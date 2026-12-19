@@ -253,6 +253,30 @@ function baseCase(overrides = {}) {
     materials: [], synthetic: false, ...overrides,
   };
 }
+// v2.809/v2.810 — Konuşmacı hücresi birleştirme ve tur arka planı için ortak
+// veri: 3 satırlık S1 turu (ortada belirsiz okuma), tek satır S2, atanmamış satır.
+function speakerSpanCase(report = {}) {
+  return __schemaMod.normalizeCase({
+    ...baseCase(),
+    report: { ...baseCase().report, ...report },
+    materials: [{
+      id: 'mspan', name: 'span.wav', type: 'audio/wav', size: 1000, duration: 10,
+      sha256: 'e'.repeat(64), tech: { codec: 'PCM (WAV)', channels: 1, sampleRate: 16000 },
+      speakers: [
+        { id: 'sp1', code: 'S1', name: 'Ağabey' },
+        { id: 'sp2', code: 'S2', name: 'Sena' }
+      ],
+      segments: [
+        { id: 'sg1', start: '00:00:00.000', end: '00:00:02.000', speakerId: 'sp1', speaker: 'Ağabey', text: 'Birinci cümle.', review: 'approved' },
+        { id: 'sg2', start: '00:00:02.000', end: '00:00:04.000', speakerId: 'sp1', speaker: 'Ağabey', text: 'İkinci cümle.', review: 'ambiguous', reading1: 'günümüz', reading2: 'gündüz' },
+        { id: 'sg3', start: '00:00:04.000', end: '00:00:06.000', speakerId: 'sp1', speaker: 'Ağabey', text: 'Üçüncü cümle.', review: 'approved' },
+        { id: 'sg4', start: '00:00:06.000', end: '00:00:08.000', speakerId: 'sp2', speaker: 'Sena', text: 'Dördüncü cümle.', review: 'approved' },
+        { id: 'sg5', start: '00:00:08.000', end: '00:00:10.000', text: 'Beşinci cümle.', review: 'approved' }
+      ],
+      log: []
+    }]
+  });
+}
 const RECORD_SECTIONS = { handoverRecord: true, fileInventory: true, custodyLog: true, notationKey: true, legalBasis: true };
 const withMaterial = (extra = {}) => baseCase({
   materials: [{
@@ -4574,28 +4598,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
 // hücreleri tur boyunca birleşir. Üç çıktı aynı davranışı göstermelidir.
 {
   console.log('\n[Senaryo 122] Konuşmacı hücresi tur bazında birleşir (v2.809)');
-  const S = __schemaMod;
-  const spanCase = (report = {}) =>
-    S.normalizeCase({
-      ...baseCase(),
-      report: { ...baseCase().report, ...report },
-      materials: [{
-        id: 'mspan', name: 'span.wav', type: 'audio/wav', size: 1000, duration: 10,
-        sha256: 'e'.repeat(64), tech: { codec: 'PCM (WAV)', channels: 1, sampleRate: 16000 },
-        speakers: [
-          { id: 'sp1', code: 'S1', name: 'Ağabey' },
-          { id: 'sp2', code: 'S2', name: 'Sena' }
-        ],
-        segments: [
-          { id: 'sg1', start: '00:00:00.000', end: '00:00:02.000', speakerId: 'sp1', speaker: 'Ağabey', text: 'Birinci cümle.', review: 'approved' },
-          { id: 'sg2', start: '00:00:02.000', end: '00:00:04.000', speakerId: 'sp1', speaker: 'Ağabey', text: 'İkinci cümle.', review: 'ambiguous', reading1: 'günümüz', reading2: 'gündüz' },
-          { id: 'sg3', start: '00:00:04.000', end: '00:00:06.000', speakerId: 'sp1', speaker: 'Ağabey', text: 'Üçüncü cümle.', review: 'approved' },
-          { id: 'sg4', start: '00:00:06.000', end: '00:00:08.000', speakerId: 'sp2', speaker: 'Sena', text: 'Dördüncü cümle.', review: 'approved' },
-          { id: 'sg5', start: '00:00:08.000', end: '00:00:10.000', text: 'Beşinci cümle.', review: 'approved' }
-        ],
-        log: []
-      }]
-    });
+  const spanCase = speakerSpanCase;
   const c = spanCase();
   const raw = htmlRaw(c);
   const spans = raw.match(/rowspan="(\d+)"/g) || [];
@@ -4627,6 +4630,45 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('anahtar kapalı: HTML rowspan yok', !/rowspan="/.test(htmlRaw(off)));
   check('anahtar kapalı: DOCX vMerge yok', !/w:vMerge/.test(await docxRaw(off)));
   check('anahtar kapalı: UDF rowspan yok', !/rowspan="/.test(await udfRaw(off)));
+}
+
+// --- Senaryo 123: v2.810 tur arka planı ------------------------------------
+// Birleşik konuşmacı hücresi satır bazlı şeritle kesilmemeli: aynı turun
+// satırları AYNI arka planı paylaşır. Şerit satır başına değil TUR başına döner.
+{
+  console.log('\n[Senaryo 123] Tur satırları aynı arka planı paylaşır (v2.810)');
+  const c = speakerSpanCase();
+  const raw = htmlRaw(c);
+  const tbl = (() => {
+    const i = raw.indexOf('Birinci cümle.');
+    return raw.slice(raw.lastIndexOf('<table', i), raw.indexOf('</table>', i));
+  })();
+  const rowBg = tbl.split('<tr>').slice(2).map((r) => {
+    const found = [...r.matchAll(/background:([^";]+)/g)].map((m) => m[1]);
+    return [...new Set(found)];
+  });
+  check('HTML: tur içinde tek arka plan', rowBg[0].length === 1 && rowBg[1].length === 1 && rowBg[2].length === 1 && rowBg[0][0] === rowBg[1][0] && rowBg[0][0] === rowBg[2][0], JSON.stringify(rowBg.slice(0, 3)));
+  check('HTML: sonraki tur farklı arka plan', rowBg[3].length === 1 && rowBg[3][0] !== rowBg[0][0], `${rowBg[0][0]} → ${rowBg[3][0]}`);
+  check('HTML: atanmamış satır kendi turunda', rowBg[4].length === 1 && rowBg[4][0] === rowBg[0][0], rowBg[4][0]);
+
+  const dx = await docxRaw(c);
+  const dtbl = (() => {
+    const i = dx.indexOf('Birinci cümle.');
+    return dx.slice(dx.lastIndexOf('<w:tbl>', i), dx.indexOf('</w:tbl>', i));
+  })();
+  check('DOCX: şerit tur başına (tek tur bantlı)', (dtbl.match(/w:fill="FBFCFD"/g) || []).length === 7, String((dtbl.match(/w:fill="FBFCFD"/g) || []).length));
+
+  const ux = await udfRaw(c);
+  const utbl = (() => {
+    const i = ux.indexOf('rowspan="3"');
+    return ux.slice(ux.lastIndexOf('<table', i), ux.indexOf('</table>', i));
+  })();
+  const uRows = utbl.split('<row ').slice(1).map((r) => [...new Set([...r.matchAll(/fillColor="([^"]+)"/g)].map((m) => m[1]))]);
+  check('UDF: tur içinde tek dolgu', uRows[1].length === 1 && uRows[2].length === 1 && uRows[3].length === 1 && uRows[1][0] === uRows[2][0] && uRows[1][0] === uRows[3][0], JSON.stringify(uRows.slice(1, 4)));
+  check('UDF: sonraki tur farklı dolgu', uRows[4].length === 1 && uRows[4][0] !== uRows[1][0], `${uRows[1][0]} → ${uRows[4][0]}`);
+
+  const off = speakerSpanCase({ speakerSpan: false });
+  check('anahtar kapalı: satır bazlı şerit korunur', !/background:transparent/.test(htmlRaw(off)));
 }
 
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

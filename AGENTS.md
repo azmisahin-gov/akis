@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.809** (`assets/app.js` → `APP_VERSION`) |
+| Sürüm | **v2.810** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4935 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **434/434**; `ui-denetim --kati` **96 hücre 0**; CSS ölü 0 |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808`; **v2/2.809** (v2.773–v2.809 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.809** (doğrulandı: 2026-12-19, Pages `built` = 8e839f5) |
-| Açık konu | **v2.809:** Deşifre tablosunda konuşmacı hücresi tur boyunca birleşik (HTML rowspan · DOCX vMerge · UDF rowspan); ayar varsayılan açık. **Sıradaki:** kullanıcı değerlendirmesi; kapsamlı UI düzeni (ertelendi). |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.809** (2.810 yayın bekliyor) |
+| Açık konu | **v2.810:** Deşifre tablosunda konuşmacı hücresi tur boyunca birleşik; tablo şeridi satır başına değil tur başına. **Sıradaki:** kullanıcı değerlendirmesi; kapsamlı UI düzeni (ertelendi). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.809.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.810.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

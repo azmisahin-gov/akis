@@ -1,10 +1,18 @@
-# Özellikler (v2.809 — mevcut durum)
+# Özellikler (v2.810 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Tablo şeridi tur başına (v2.810)
+
+- Aynı konuşmacının turu boyunca bütün satırlar aynı arka planı paylaşır;
+  şerit satır başına değil tur başına döner. Birleşik hücre "yırtılmış"
+  görünmez; okuma tur tur ilerler.
+- "Her satırda yinele" seçilirse eski satır bazlı şerit geri gelir.
+- HTML, DOCX ve UDF aynı düzeni verir.
 
 ## Konuşmacı hücresi tur boyunca birleşik (v2.809)
 

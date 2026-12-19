@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.809.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.810.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.810 — Tablo şeridi satır başına değil tur başına
+
+### KULLANICI NE GÖRECEK
+- Aynı konuşmacının turu boyunca **bütün satırlar aynı arka planı** paylaşır.
+  Birleşik konuşmacı hücresi, altındaki satırların değişen şeridiyle
+  "yırtılmış" görünmez; blok tek parça okunur.
+- Şerit satır başına değil **tur başına** döner; göz satır satır değil tur tur
+  ilerler. Konuşmacı değiştiğinde şerit de değişir.
+- Atanmamış satırlar kendi turunu oluşturur (birleşmez, şeridi kendi döner).
+- "Konuşmacı hücresi: Her satırda yinele" seçilirse **eski satır bazlı şerit**
+  geri gelir.
+- Veri, zaman aralıkları ve kararlar değişmez.
+
+### TEKNİK
+- `applySpeakerSpans` artık `st.bands` (tur paritesi) ve `st.fills` üretir;
+  şerit tur sınırında artar.
+- HTML: satır içi `background` (CSS `nth-child` şeridini geçersiz kılar).
+  DOCX: `wTable(..., { bands })`; UDF: `table(..., { bands })`.
+- `bands` yoksa üç yazıcı eski satır bazlı şeride döner (ayar kapalıyken).
+- Test: rapor Senaryo 123 — tur içinde tek arka plan, sonraki turda farklı,
+  atanmamış satır kendi turunda; DOCX 7 bantlı hücre, UDF tur içinde tek dolgu.
 
 ## v2.809 — Konuşmacı hücresi tur boyunca birleşik
 

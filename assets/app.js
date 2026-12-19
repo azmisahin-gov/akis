@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.809';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.809';
-import { openInUdfEditor } from './udf-editor.js?v=2.809';
-import { HELP_HTML } from './help-content.js?v=2.809';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.809';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.809';
-import { createStorage } from './storage/index.js?v=2.809';
-import { createPlatform } from './platform/index.js?v=2.809';
-import { iconSvg } from './icons.js?v=2.809';
+} from './schema.js?v=2.810';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.810';
+import { openInUdfEditor } from './udf-editor.js?v=2.810';
+import { HELP_HTML } from './help-content.js?v=2.810';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.810';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.810';
+import { createStorage } from './storage/index.js?v=2.810';
+import { createPlatform } from './platform/index.js?v=2.810';
+import { iconSvg } from './icons.js?v=2.810';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.809';
+} from './local-assistant.js?v=2.810';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.809';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.809';
+} from './assistant-tasks.js?v=2.810';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.810';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.809';
+const APP_VERSION = '2.810';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -25498,6 +25498,20 @@ function applySpeakerSpans(st, m, segs) {
   const cols = (st.keys || []).map((k, i) => (SPEAKER_SPAN_KEYS.includes(k) ? i : -1)).filter((i) => i >= 0);
   if (!cols.length) return st;
   const spans = speakerSpanCounts(segs, m);
+  // v2.810 — Şerit SATIR başına değil TUR başına döner: aynı turun bütün
+  // satırları aynı arka planı paylaşır. Böylece birleşik hücre, altındaki
+  // satırların değişen şeridiyle "yırtılmış" görünmez.
+  const bands = [];
+  let turn = -1;
+  let prev = null;
+  for (let r = 0; r < segs.length; r += 1) {
+    const id = segSpeakerIdentity(m, segs[r]);
+    if (!id || id !== prev) turn += 1;
+    prev = id;
+    bands.push(turn % 2);
+  }
+  st.bands = bands;
+  st.fills = st.rows.map((row, r) => row.map(() => (bands[r] ? 'var(--paper-band)' : 'transparent')));
   for (let r = 0; r < spans.length; r += 1) {
     if (spans[r] === 1) continue;
     for (const ci of cols) {
@@ -34058,7 +34072,7 @@ function cell(text, { header = false, shade = null, bold = false, width = 2200, 
   const p = `<w:p><w:pPr>${keep ? '<w:keepNext/>' : ''}${align ? `<w:jc w:val="${align}"/>` : ''}<w:spacing ${sp}/><w:ind w:left="90" w:right="90"/></w:pPr>${wRun(text, { bold: bold || header, color: col, size })}</w:p>`;
   return `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${vm}${sh}<w:vAlign w:val="center"/></w:tcPr>${p}</w:tc>`;
 }
-function wTable(rows, { widths = null, header = true, shadeFirstCol = false, keepTogether = false, keepLast = false, fills = null, align = null, density = null } = {}) {
+function wTable(rows, { widths = null, header = true, shadeFirstCol = false, keepTogether = false, keepLast = false, fills = null, align = null, density = null, bands = null } = {}) {
   const n = rows[0]?.length || 1;
   // Tablo, metin genişliğine (contentTw) oturur; sütun oranları korunur. (v2.259)
   const contentTw = (__docxFmt && __docxFmt.contentTw) || 9000;
@@ -34100,6 +34114,8 @@ function wTable(rows, { widths = null, header = true, shadeFirstCol = false, kee
             const covered = !!(obj && obj.covered);
             const span = obj && !covered ? Math.max(1, Number(obj.span) || 1) : 1;
             const custom = Array.isArray(fills) && Array.isArray(fills[ri]);
+            // v2.810 — `bands` verilirse şerit tur başına döner.
+            const band = Array.isArray(bands) ? !!bands[ri - 1] : ri % 2 === 0;
             const shade = isHead
               ? headFill
               : custom
@@ -34108,7 +34124,7 @@ function wTable(rows, { widths = null, header = true, shadeFirstCol = false, kee
                 ? neutralTheme
                   ? 'F2F5F8'
                   : 'EAF0F6'
-                : ri % 2 === 0
+                : band
                   ? neutralTheme
                     ? 'FBFCFD'
                     : 'F8FAFC'
@@ -34699,7 +34715,7 @@ function docxXml(c) {
                   const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
                   const st = segmentReportTable(c, m);
                   recOut += titleXml;
-                  recOut += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0, density: findingsDensity(c) });
+                  recOut += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0, density: findingsDensity(c), bands: st.bands });
                   if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'obs')) {
                     const obsNotes = segmentObsNotes(m);
                     if (obsNotes.length)
@@ -35431,7 +35447,7 @@ async function udfDocument(opts = {}) {
     // Paragraf sarmalı UYAP editöründe sayfa kırılması üretmiyordu.
     return '<page-break/>';
   }
-  function table(rows, widths, { header = true, shadeFirstCol = false, fills = null, grid = false, align = 0, density = null } = {}) {
+  function table(rows, widths, { header = true, shadeFirstCol = false, fills = null, grid = false, align = 0, density = null, bands = null } = {}) {
     // v2.386 — tablo teması (yalnız görsel): nötr gri / klasik koyu mavi.
     const neutralTheme = (fmt.tableTheme || 'neutral') !== 'classic';
     if (!rows?.length) return '';
@@ -35471,6 +35487,8 @@ async function udfDocument(opts = {}) {
             // sarıyordu; bu, deşifre metnine görünmez karakter sokuyordu).
             if (!isHeader) cellText = zwspWrapLongHex(cellText);
             const customFill = Array.isArray(fills) && Array.isArray(fills[ri]);
+            // v2.810 — `bands` verilirse şerit tur başına döner.
+            const band = Array.isArray(bands) ? !!bands[ri - 1] : ri % 2 === 0;
             const fill = isHeader
               ? neutralTheme
                 ? colors.pale
@@ -35481,7 +35499,7 @@ async function udfDocument(opts = {}) {
                   : '16777215'
                 : shadeFirstCol && ci === 0
                   ? colors.pale
-                  : ri % 2 === 0
+                  : band
                     ? '16777215'
                     : udfSignedColor('F8FAFC');
             const fg = isHeader
@@ -35879,7 +35897,7 @@ async function udfDocument(opts = {}) {
                   const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
                   const st = segmentReportTable(c, m);
                   if (titleP) recEl.push(titleP);
-                  recEl.push(table([[...st.headers], ...st.rows], st.widths, { header: true, density: findingsDensity(c) }));
+                  recEl.push(table([[...st.headers], ...st.rows], st.widths, { header: true, density: findingsDensity(c), bands: st.bands }));
                   if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'obs')) {
                     const obsNotes = segmentObsNotes(m);
                     if (obsNotes.length) {
@@ -44329,6 +44347,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.810': {
+    title: 'Tablo şeridi satır başına değil tur başına',
+    body:
+      'Birleşik konuşmacı hücresinin altındaki satırlar artık farklı arka planla “yırtılmış” görünmüyor: aynı konuşmacının turu boyunca bütün satırlar aynı arka planı paylaşıyor, şerit bir sonraki konuşmacıda dönüyor. Okurken göz, satır satır değil tur tur ilerliyor; mahkeme için de konuşmacı bloğu tek parça görünüyor. Veri, zamanlar ve kararlar değişmiyor. “Konuşmacı hücresi: Her satırda yinele” seçilirse eski satır bazlı şerit geri gelir. HTML, DOCX ve UDF aynı düzeni verir.'
+  },
   '2.809': {
     title: 'Konuşmacı hücresi tur boyunca birleşik',
     body:
