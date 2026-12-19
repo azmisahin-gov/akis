@@ -14560,7 +14560,16 @@ function goNextWork(m, key) {
   }
   if (item.key === 'boundary') {
     closeNextWorkDialog();
-    renderBoundaryPanel(m);
+    const already = document.body.dataset.view === 'review' && activeMaterial()?.id === m.id;
+    setActiveMaterial(m.id);
+    if (already) {
+      renderBoundaryPanel(m);
+    } else {
+      switchView('audio');
+      renderAudioList()
+        .then(() => renderBoundaryPanel(m))
+        .catch(() => {});
+    }
     return;
   }
   if (!Number.isInteger(item.index) || item.index < 0) return;
