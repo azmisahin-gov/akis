@@ -1,10 +1,18 @@
-# Özellikler (v2.808 — mevcut durum)
+# Özellikler (v2.809 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Konuşmacı hücresi tur boyunca birleşik (v2.809)
+
+- Deşifre tablosunda aynı konuşmacının ardışık satırlarında KOD, ETİKET, KİŞİ KODU
+  ve KİŞİ ETİKETİ hücreleri tek hücrede birleşir; her cümle kendi zamanı ve
+  DURUM'uyla kalır. Atanmamış satır birleşmez.
+- Ayar: Bulgular → Bölüm ayarları → Konuşmacı hücresi (varsayılan: birleştir).
+- HTML `rowspan`, DOCX birleşik hücre, UDF `rowspan`.
 
 ## Kapalı sütun notu isteğe bağlı (v2.808)
 - Tablo altı gözlem/durum notu **varsayılan kapalı**; istenirse Bulgular →

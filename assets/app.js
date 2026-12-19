@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.808';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.808';
-import { openInUdfEditor } from './udf-editor.js?v=2.808';
-import { HELP_HTML } from './help-content.js?v=2.808';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.808';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.808';
-import { createStorage } from './storage/index.js?v=2.808';
-import { createPlatform } from './platform/index.js?v=2.808';
-import { iconSvg } from './icons.js?v=2.808';
+} from './schema.js?v=2.809';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.809';
+import { openInUdfEditor } from './udf-editor.js?v=2.809';
+import { HELP_HTML } from './help-content.js?v=2.809';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.809';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.809';
+import { createStorage } from './storage/index.js?v=2.809';
+import { createPlatform } from './platform/index.js?v=2.809';
+import { iconSvg } from './icons.js?v=2.809';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.808';
+} from './local-assistant.js?v=2.809';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -284,15 +284,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.808';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.808';
+} from './assistant-tasks.js?v=2.809';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.809';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.808';
+const APP_VERSION = '2.809';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -25462,6 +25462,64 @@ function segSpeakerCells(c, m, s) {
   const personLabel = person ? (person.label || '—') : '—';
   return { code: (rec && rec.code) || '—', label: name, personCode, personLabel };
 }
+// v2.809 — KONUŞMACI HÜCRESİNİ BİRLEŞTİRME (yalnız rapor görünümü).
+// Veri cümle düzeyinde kalır: her bölüm kendi zamanını ve kararını korur.
+// Yalnız KOD/ETİKET/KİŞİ KODU/KİŞİ ETİKETİ hücreleri tur boyunca birleşir.
+// Hücre modeli: { t, span } = n satıra yayılan çapa; { covered: true } =
+// üstteki hücrenin kapladığı hücre. Üç yazıcı da bu iki biçimi tanır.
+const SPEAKER_SPAN_KEYS = ['speakerCode', 'speakerLabel', 'personCode', 'personLabel'];
+function reportSpeakerSpan(c) {
+  return !(c && c.report && c.report.speakerSpan === false);
+}
+// Kimlik ADA göre değil kayıt içi konuşmacı kaydına göre kurulur; aynı adı
+// taşıyan iki kişi yanlışlıkla birleşmesin. Atanmamış bölüm birleştirilmez.
+function segSpeakerIdentity(m, s) {
+  const rec = (s.speakerId && (m.speakers || []).find((x) => x.id === s.speakerId)) || speakerByName(m, s.speaker);
+  return rec ? String(rec.id || rec.code || '') : '';
+}
+function speakerSpanCounts(segs, m) {
+  const ids = (segs || []).map((s) => segSpeakerIdentity(m, s));
+  const spans = ids.map(() => 1);
+  let i = 0;
+  while (i < ids.length) {
+    if (!ids[i]) {
+      i += 1;
+      continue;
+    }
+    let j = i + 1;
+    while (j < ids.length && ids[j] === ids[i]) j += 1;
+    spans[i] = j - i;
+    for (let k = i + 1; k < j; k += 1) spans[k] = 0;
+    i = j;
+  }
+  return spans;
+}
+function applySpeakerSpans(st, m, segs) {
+  const cols = (st.keys || []).map((k, i) => (SPEAKER_SPAN_KEYS.includes(k) ? i : -1)).filter((i) => i >= 0);
+  if (!cols.length) return st;
+  const spans = speakerSpanCounts(segs, m);
+  for (let r = 0; r < spans.length; r += 1) {
+    if (spans[r] === 1) continue;
+    for (const ci of cols) {
+      if (spans[r] > 1) st.rows[r][ci] = { t: st.rows[r][ci], span: spans[r] };
+      else st.rows[r][ci] = { covered: true };
+    }
+  }
+  return st;
+}
+// TEK KAYNAK: deşifre tablosunun sütunları ve satırları. HTML/DOCX/UDF aynı
+// modeli çizer; satır üretimi üç yerde kopyalanmaz.
+function segmentReportTable(c, m) {
+  const segs = (m && m.segments) || [];
+  const fmt = findingsTimeFormat(c);
+  const rows = segs.map((s, si) => {
+    const sp = segSpeakerCells(c, m, s);
+    return [segmentNoLabel(si + 1), tcRange(s.start, s.end, fmt), sp.code, sp.label, sp.personCode, sp.personLabel, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
+  });
+  const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, rows, undefined, undefined, segmentHiddenColumns(segs));
+  if (reportSpeakerSpan(c)) applySpeakerSpans(st, m, segs);
+  return st;
+}
 function chanModeText(m) {
   const mode = channelMode(m);
   if (m.tech?.channels !== 2) return '—';
@@ -26369,13 +26427,18 @@ function paperTable(t, opts = {}) {
             (r, ri) =>
               `<tr>${r
                 .map((x, i) => {
+                  // v2.809 — Birleşik konuşmacı hücresi: çapa hücre rowspan alır,
+                  // kapsanan hücre hiç çizilmez (HTML'in kendi kuralı).
+                  const obj = x && typeof x === 'object' ? x : null;
+                  if (obj && obj.covered) return '';
+                  const span = obj ? Math.max(1, Number(obj.span) || 1) : 1;
                   const parts = [];
                   const extra = opts.cellClass ? opts.cellClass(i) : '';
                   if (extra) parts.push(extra);
                   if (timeSet.has(i)) parts.push('nowrap');
                   const cls = parts.join(' ');
                   const fill = fills && Array.isArray(fills[ri]) ? fills[ri][i] : null;
-                  return `<td${cls ? ` class="${cls}"` : ''}${fill ? ` style="background:${esc(fill)}"` : ''}>${esc(x)}</td>`;
+                  return `<td${span > 1 ? ` rowspan="${span}"` : ''}${cls ? ` class="${cls}"` : ''}${fill ? ` style="background:${esc(fill)}"` : ''}>${esc(obj ? obj.t : x)}</td>`;
                 })
                 .join('')}</tr>`
           )
@@ -27264,6 +27327,22 @@ function reportPartsInlineHtml(c, key) {
         ).join('') +
         `</select></label>`
       : '';
+  // v2.809 — Deşifre tablosunda konuşmacı hücresi: tur boyunca birleşik
+  // (varsayılan) veya her satırda yinelenen. Yalnız görünüm; veri değişmez.
+  const speakerSpanHtml =
+    parent === 'findings'
+      ? `<label class="rse-part-mode">Konuşmacı hücresi: <select data-speaker-span>` +
+        [
+          ['on', 'Birleştir (tur boyunca)'],
+          ['off', 'Her satırda yinele']
+        ]
+          .map(
+            ([v, l]) =>
+              `<option value="${v}"${((c.report && c.report.speakerSpan) !== false ? 'on' : 'off') === v ? ' selected' : ''}>${l}</option>`
+          )
+          .join('') +
+        `</select></label>`
+      : '';
   // v2.760 — Sütun sırası/başlığı mevcut panelde; buradan tek tıkla açılır.
   const columnsLink =
     parent === 'findings'
@@ -27276,14 +27355,14 @@ function reportPartsInlineHtml(c, key) {
       `<div class="rse-part-group-head">Görünüm</div>` +
       modeHtml +
       `<p class="rtech-hint">Yeni dosyada Bulgular “Alt başlıklı” gelir; kayıt alt parçaları 9.1.1.1 gibi numara alır. “Birleşik” seçilirse numarasız akar.</p>` +
-      resetBtn + densityHtml + timeHtml +
+      resetBtn + densityHtml + timeHtml + speakerSpanHtml +
       `<div class="rse-part-group-head">Bölüm parçaları</div>` +
       rows +
       `<div class="rse-part-group-head">Sütun sırası ve başlığı</div>` +
       columnsLink
     );
   }
-  return modeHtml + resetBtn + densityHtml + timeHtml + columnsLink + rows;
+  return modeHtml + resetBtn + densityHtml + timeHtml + speakerSpanHtml + columnsLink + rows;
 }
 // v2.754 — KAYIT KAYIT: genel kayıt bloğu ayarı varsayılandır; buradaki seçim
 // yalnız seçili kaydı ezer. Parça başlığı/sırası şimdilik genel kalır.
@@ -33621,11 +33700,7 @@ function renderReport() {
                 const reportWarn = reportMaterialWarning(m);
                 if (m.segments?.length) {
                   const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
-                  const segRows = m.segments.map((s, si) => {
-                    const sp = segSpeakerCells(c, m, s);
-                    return [segmentNoLabel(si + 1), tcRange(s.start, s.end, findingsTimeFormat(c)), sp.code, sp.label, sp.personCode, sp.personLabel, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
-                  });
-                  const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows, undefined, undefined, segmentHiddenColumns(m.segments));
+                  const st = segmentReportTable(c, m);
                   if (title) recOut += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
                   recOut += paperTable(st, fdCompact ? { cls: 'paper-table is-compact' } : {});
                   if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'obs')) {
@@ -33969,8 +34044,11 @@ function wP(
     .join('');
   return `<w:p>${ppr}${runs}</w:p>`;
 }
-function cell(text, { header = false, shade = null, bold = false, width = 2200, size = 18, color = null, headerColor = null, keep = false, align = null } = {}) {
+function cell(text, { header = false, shade = null, bold = false, width = 2200, size = 18, color = null, headerColor = null, keep = false, align = null, vMerge = null } = {}) {
   const sh = shade ? `<w:shd w:fill="${shade}"/>` : '';
+  // v2.809 — Dikey birleştirme: Word her satırda hücre ister. İlk hücre
+  // `restart`, altındakiler `continue` taşır (boş paragrafla).
+  const vm = vMerge === 'restart' ? '<w:vMerge w:val="restart"/>' : vMerge === 'continue' ? '<w:vMerge/>' : '';
   // v2.386 — başlık yazı rengi temaya bağlı (nötr: koyu; klasik: beyaz).
   const col = header ? headerColor || 'FFFFFF' : color || '24384D';
   // Hücre dolgusu PARAGRAF GİRİNTİSİYLE verilir (v2.260). Böylece tablo kenarlığı
@@ -33978,7 +34056,7 @@ function cell(text, { header = false, shade = null, bold = false, width = 2200, 
   // v2.372 — yoğunluk: sıkı rejimde satır aralığı küçülür.
   const sp = (__docxFmt && __docxFmt.density) === 'compact' ? 'w:after="20" w:line="220"' : 'w:after="50" w:line="240"';
   const p = `<w:p><w:pPr>${keep ? '<w:keepNext/>' : ''}${align ? `<w:jc w:val="${align}"/>` : ''}<w:spacing ${sp}/><w:ind w:left="90" w:right="90"/></w:pPr>${wRun(text, { bold: bold || header, color: col, size })}</w:p>`;
-  return `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${sh}<w:vAlign w:val="center"/></w:tcPr>${p}</w:tc>`;
+  return `<w:tc><w:tcPr><w:tcW w:w="${width}" w:type="dxa"/>${vm}${sh}<w:vAlign w:val="center"/></w:tcPr>${p}</w:tc>`;
 }
 function wTable(rows, { widths = null, header = true, shadeFirstCol = false, keepTogether = false, keepLast = false, fills = null, align = null, density = null } = {}) {
   const n = rows[0]?.length || 1;
@@ -34018,6 +34096,9 @@ function wTable(rows, { widths = null, header = true, shadeFirstCol = false, kee
         `<w:tr><w:trPr><w:cantSplit/>${keepTogether && ri < rows.length - 1 ? '<w:keepNext/>' : ''}${header && ri === 0 ? '<w:tblHeader w:val="true"/>' : ''}</w:trPr>${row
           .map((t, ci) => {
             const isHead = header && ri === 0;
+            const obj = t && typeof t === 'object' ? t : null;
+            const covered = !!(obj && obj.covered);
+            const span = obj && !covered ? Math.max(1, Number(obj.span) || 1) : 1;
             const custom = Array.isArray(fills) && Array.isArray(fills[ri]);
             const shade = isHead
               ? headFill
@@ -34032,16 +34113,17 @@ function wTable(rows, { widths = null, header = true, shadeFirstCol = false, kee
                     ? 'FBFCFD'
                     : 'F8FAFC'
                   : null;
-            return cell(String(t ?? ''), {
+            return cell(String((obj ? obj.t : t) ?? ''), {
               header: isHead,
-              shade,
-              bold: isHead || (shadeFirstCol && ci === 0),
+              shade: covered ? null : shade,
+              bold: !covered && (isHead || (shadeFirstCol && ci === 0)),
               width: ws[ci] || 2200,
               size: isHead ? 17 : 18,
-              color: shadeFirstCol && ci === 0 ? '1C426B' : null,
+              color: !covered && shadeFirstCol && ci === 0 ? '1C426B' : null,
               headerColor: headInk,
               keep: keepLast && !isHead && ri === rows.length - 1,
-              align
+              align,
+              vMerge: covered ? 'continue' : span > 1 ? 'restart' : null
             });
           })
           .join('')}</w:tr>`
@@ -34615,11 +34697,7 @@ function docxXml(c) {
                 const reportWarn = reportMaterialWarning(m);
                 if (m.segments?.length) {
                   const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
-                  const segRows = m.segments.map((s, si) => {
-                    const sp = segSpeakerCells(c, m, s);
-                    return [segmentNoLabel(si + 1), tcRange(s.start, s.end, findingsTimeFormat(c)), sp.code, sp.label, sp.personCode, sp.personLabel, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
-                  });
-                  const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows, undefined, undefined, segmentHiddenColumns(m.segments));
+                  const st = segmentReportTable(c, m);
                   recOut += titleXml;
                   recOut += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0, density: findingsDensity(c) });
                   if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'obs')) {
@@ -35382,7 +35460,12 @@ async function udfDocument(opts = {}) {
         const isHeader = header && ri === 0;
         const cells = row
           .map((value, ci) => {
-            let cellText = String(value ?? '');
+            // v2.809 — Birleşik hücre: çapa `rowspan` taşır, kapsanan hücre
+            // satırdan çıkarılır (UYAP'ın kendi tablo modeli böyle çalışır).
+            const obj = value && typeof value === 'object' ? value : null;
+            if (obj && obj.covered) return '';
+            const span = obj ? Math.max(1, Number(obj.span) || 1) : 1;
+            let cellText = String((obj ? obj.t : value) ?? '');
             // v2.252 — ZWSP YALNIZ saf uzun hex (SHA-256) içinde. Metin/zaman/tarih/
             // sözcük DEĞİŞMEZ (v2.251 hâlâ uzun zaman aralığı ve uzun sözcükleri
             // sarıyordu; bu, deşifre metnine görünmez karakter sokuyordu).
@@ -35415,7 +35498,7 @@ async function udfDocument(opts = {}) {
               .replace(`foreground="${colors.body}"`, `foreground="${fg}"`)
               .replace('size="11"', `size="${Math.round(9 * udfScale * 10) / 10}"`);
             const compact = (density || fmt.density) === 'compact';
-            return `<cell colspan="1" align="top" fillColor="${fill}" border="${cellBorder}" borderSpec="${borderSpec}"${borderAttrs} paddingTop="${compact ? 2 : 3}" paddingBottom="${compact ? 2 : 3}" paddingLeft="4" paddingRight="4"><paragraph Alignment="${align}" SpaceAbove="0" SpaceBelow="0" LineSpacing="${compact ? 0.06 : 0.08}">${formatted}</paragraph></cell>`;
+            return `<cell${span > 1 ? ` rowspan="${span}"` : ''} colspan="1" align="top" fillColor="${fill}" border="${cellBorder}" borderSpec="${borderSpec}"${borderAttrs} paddingTop="${compact ? 2 : 3}" paddingBottom="${compact ? 2 : 3}" paddingLeft="4" paddingRight="4"><paragraph Alignment="${align}" SpaceAbove="0" SpaceBelow="0" LineSpacing="${compact ? 0.06 : 0.08}">${formatted}</paragraph></cell>`;
           })
           .join('');
         return `<row rowName="r${++serial}" rowType="dataRow">${cells}</row>`;
@@ -35794,11 +35877,7 @@ async function udfDocument(opts = {}) {
                 const reportWarn = reportMaterialWarning(m);
                 if (m.segments?.length) {
                   const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
-                  const segRows = m.segments.map((seg, si) => {
-                    const sp = segSpeakerCells(c, m, seg);
-                    return [segmentNoLabel(si + 1), tcRange(seg.start, seg.end, findingsTimeFormat(c)), sp.code, sp.label, sp.personCode, sp.personLabel, String(seg.text || '').trim() || '—', reviewTableText(seg), segObsText(seg)];
-                  });
-                  const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, segRows, undefined, undefined, segmentHiddenColumns(m.segments));
+                  const st = segmentReportTable(c, m);
                   if (titleP) recEl.push(titleP);
                   recEl.push(table([[...st.headers], ...st.rows], st.widths, { header: true, density: findingsDensity(c) }));
                   if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'obs')) {
@@ -42038,6 +42117,18 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
     }
     return;
   }
+  const ss = e.target.closest('[data-speaker-span]');
+  if (ss) {
+    const c = currentCase();
+    if (c) {
+      c.report = c.report || {};
+      c.report.speakerSpan = ss.value !== 'off';
+      persist();
+      renderReport();
+      setReportEditSection(reportEditKey);
+    }
+    return;
+  }
   const ft = e.target.closest('[data-findings-time]');
   if (ft) {
     const c = currentCase();
@@ -44238,6 +44329,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.809': {
+    title: 'Konuşmacı hücresi tur boyunca birleşik',
+    body:
+      'Deşifre tablosunda aynı konuşmacının ardışık satırlarında KOD, ETİKET, KİŞİ KODU ve KİŞİ ETİKETİ hücreleri artık tek hücrede birleşiyor; ad her cümlede yinelenmiyor, tablo tur tur okunuyor ve satır sayısı kısalıyor. Veri değişmiyor: her cümle kendi satırında, kendi zaman aralığıyla ve kendi DURUM’uyla kalıyor. Belirsiz okuma satırı birleşmeyi bozmuyor, kendi kararını taşıyor. Atanmamış (“Belirtilmemiş”) satırlar birleştirilmiyor; iki ayrı kişi olabilir. İstemezseniz Bulgular → Bölüm ayarları → “Konuşmacı hücresi: Her satırda yinele” ile eski görünüme dönülür. HTML, DOCX ve UDF aynı görünümü verir.'
+  },
   '2.808': {
     title: 'Kapalı sütun notu isteğe bağlı ve kısa',
     body:

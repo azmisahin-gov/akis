@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.808.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.809.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.809 — Konuşmacı hücresi tur boyunca birleşik
+
+### KULLANICI NE GÖRECEK
+- Deşifre tablosunda aynı konuşmacının ardışık satırlarında **KOD, ETİKET,
+  KİŞİ KODU, KİŞİ ETİKETİ hücreleri tek hücrede birleşir**. Ad her cümlede
+  yinelenmez; tablo tur tur okunur, satır sayısı kısalır.
+- **Veri değişmez:** her cümle kendi satırında, kendi zaman aralığıyla ve kendi
+  DURUM'uyla kalır. Belirsiz okuma satırı birleşmeyi bozmaz; kendi kararını taşır.
+- **Atanmamış ("Belirtilmemiş") satırlar birleştirilmez**; iki ayrı kişi olabilir.
+- İstemezseniz **Bulgular → Bölüm ayarları → Konuşmacı hücresi: Her satırda
+  yinele** ile eski görünüme dönülür (varsayılan: birleştir).
+- Üç çıktı da aynı: HTML'de `rowspan`, DOCX'te birleşik hücre, UDF'te `rowspan`.
+
+### TEKNİK
+- Tek kaynak: `segmentReportTable(c, m)`; HTML/DOCX/UDF'teki kopya satır üretimi
+  kaldırıldı, üç çıktı aynı modeli çizer.
+- `speakerSpanCounts` / `applySpeakerSpans`: kimlik `speakerId` ile kurulur; ada
+  göre değil. Hücre modeli `{ t, span }` / `{ covered: true }`.
+- `paperTable` (rowspan), `wTable` (`w:vMerge` restart/continue), UDF `table`
+  (`rowspan`) aynı modeli tanır. UDF biçimi `udf-js` yazıcı/okuyucusuyla doğrulandı.
+- Şema: `report.speakerSpan` (varsayılan `true`).
+- Test: rapor 122 — Senaryo 122 (HTML 4×`rowspan="3"`, DOCX 4 restart + 8
+  continue, UDF satır hücreleri 7/7/3/3, anahtar kapalıyken üç çıktıda span yok).
 
 ## v2.808 — Kapalı sütun notu isteğe bağlı ve kısa
 

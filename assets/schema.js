@@ -2967,6 +2967,10 @@ export function emptyCase(over = {}) {
       // v2.657 — Okuma metni düzeni ve başlık alanları.
       readingStyle: 'inline',
       findingsDensity: '',
+      // v2.809 — Deşifre tablosunda konuşmacı hücreleri tur boyunca
+      // birleştirilsin mi? VARSAYILAN AÇIK: veri değişmez, yalnız dört
+      // konuşmacı sütunu tek hücrede gösterilir. Kullanıcı kapatabilir.
+      speakerSpan: true,
       readingShowCode: true,
       readingShowLabel: true,
       readingPartsSchema: 2,
@@ -4588,6 +4592,7 @@ export function normalizeCase(src = {}) {
       readingTime: !!report.readingTime,
       readingStyle: ['inline', 'stacked'].includes(report.readingStyle) ? report.readingStyle : 'inline',
       findingsDensity: ['', 'comfortable', 'compact'].includes(report.findingsDensity) ? report.findingsDensity : '',
+      speakerSpan: report.speakerSpan !== false,
       readingShowCode: report.readingShowCode !== false,
       readingShowLabel: report.readingShowLabel !== false,
       methodText: str(report.methodText ?? c.methodText),

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.808.**
+yazılır. **Güncel sürüm: v2.809.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.809 Konuşmacı hücresi tur boyunca birleşik** (2026-12-19):
+> Deşifre tablosunda KOD/ETİKET/KİŞİ KODU/KİŞİ ETİKETİ hücreleri aynı konuşmacının ardışık satırlarında tek hücrede birleşir; her cümle kendi zamanı ve kararıyla kalır. Atanmamış satır birleşmez. Ayar: Bulgular → Konuşmacı hücresi (varsayılan birleştir). HTML rowspan, DOCX vMerge, UDF rowspan. Rapor 122.
 
 > **v2.808 Kapalı sütun notu isteğe bağlı ve kısa** (2026-12-18):
 > Tablo altı gözlem/durum notu varsayılan kapalı; istenirse "Kapalı sütun notları" parçasıyla açılır. Liste kısa: "eşzamanlı konuşma: 60 bölüm (ilk B053, son B197)". Sütun açıksa yazmaz. Birim 4935, şema 637, akış 434/434, UI 0.

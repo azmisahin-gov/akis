@@ -4569,5 +4569,65 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('çakışma işlem cümlesi rapora girmez (D)', !D.includes('aynı konuşmacının bölümleri zaman bakımından çakışmaktadır'));
 }
 
+// --- Senaryo 122: v2.809 konuşmacı hücresi birleştirme --------------------
+// Veri cümle düzeyinde kalır; yalnız KOD/ETİKET/KİŞİ KODU/KİŞİ ETİKETİ
+// hücreleri tur boyunca birleşir. Üç çıktı aynı davranışı göstermelidir.
+{
+  console.log('\n[Senaryo 122] Konuşmacı hücresi tur bazında birleşir (v2.809)');
+  const S = __schemaMod;
+  const spanCase = (report = {}) =>
+    S.normalizeCase({
+      ...baseCase(),
+      report: { ...baseCase().report, ...report },
+      materials: [{
+        id: 'mspan', name: 'span.wav', type: 'audio/wav', size: 1000, duration: 10,
+        sha256: 'e'.repeat(64), tech: { codec: 'PCM (WAV)', channels: 1, sampleRate: 16000 },
+        speakers: [
+          { id: 'sp1', code: 'S1', name: 'Ağabey' },
+          { id: 'sp2', code: 'S2', name: 'Sena' }
+        ],
+        segments: [
+          { id: 'sg1', start: '00:00:00.000', end: '00:00:02.000', speakerId: 'sp1', speaker: 'Ağabey', text: 'Birinci cümle.', review: 'approved' },
+          { id: 'sg2', start: '00:00:02.000', end: '00:00:04.000', speakerId: 'sp1', speaker: 'Ağabey', text: 'İkinci cümle.', review: 'ambiguous', reading1: 'günümüz', reading2: 'gündüz' },
+          { id: 'sg3', start: '00:00:04.000', end: '00:00:06.000', speakerId: 'sp1', speaker: 'Ağabey', text: 'Üçüncü cümle.', review: 'approved' },
+          { id: 'sg4', start: '00:00:06.000', end: '00:00:08.000', speakerId: 'sp2', speaker: 'Sena', text: 'Dördüncü cümle.', review: 'approved' },
+          { id: 'sg5', start: '00:00:08.000', end: '00:00:10.000', text: 'Beşinci cümle.', review: 'approved' }
+        ],
+        log: []
+      }]
+    });
+  const c = spanCase();
+  const raw = htmlRaw(c);
+  const spans = raw.match(/rowspan="(\d+)"/g) || [];
+  check('HTML: 3 satırlık tur dört sütunda birleşir', spans.length === 4 && spans.every((x) => x === 'rowspan="3"'), spans.join(','));
+  const tbl = (() => {
+    const i = raw.indexOf('Birinci cümle.');
+    return raw.slice(raw.lastIndexOf('<table', i), raw.indexOf('</table>', i));
+  })();
+  const rowCells = tbl.split('<tr>').slice(2).map((r) => (r.match(/<td/g) || []).length);
+  check('HTML: 1. satır 7 hücre, 2–3. satır 3 hücre', rowCells[0] === 7 && rowCells[1] === 3 && rowCells[2] === 3, rowCells.join(','));
+  check('HTML: belirsiz satır birleşmeyi bozmaz, DURUM korunur', htmlText(c).includes('Belirsiz okuma'));
+
+  const dx = await docxRaw(c);
+  const restart = (dx.match(/<w:vMerge w:val="restart"\/>/g) || []).length;
+  const cont = (dx.match(/<w:vMerge\/>/g) || []).length;
+  check('DOCX: 4 sütun birleşik başlar, 8 devam hücresi', restart === 4 && cont === 8, `restart=${restart} continue=${cont}`);
+
+  const ux = await udfRaw(c);
+  check('UDF: rowspan="3" dört sütunda', (ux.match(/rowspan="3"/g) || []).length === 4);
+  // UDF metni CDATA havuzunda durur; tablo `rowspan` ile bulunur.
+  const utbl = (() => {
+    const i = ux.indexOf('rowspan="3"');
+    return ux.slice(ux.lastIndexOf('<table', i), ux.indexOf('</table>', i));
+  })();
+  const uCells = utbl.split('<row ').slice(1).map((r) => (r.match(/<cell/g) || []).length);
+  check('UDF: kapsanan hücreler satırdan çıkarılır', uCells[0] === 7 && uCells[1] === 7 && uCells[2] === 3 && uCells[3] === 3, uCells.join(','));
+
+  const off = spanCase({ speakerSpan: false });
+  check('anahtar kapalı: HTML rowspan yok', !/rowspan="/.test(htmlRaw(off)));
+  check('anahtar kapalı: DOCX vMerge yok', !/w:vMerge/.test(await docxRaw(off)));
+  check('anahtar kapalı: UDF rowspan yok', !/rowspan="/.test(await udfRaw(off)));
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);
