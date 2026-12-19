@@ -11,8 +11,8 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.812** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **4935 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **434/434**; `ui-denetim --kati` **96 hücre 0**; CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808`; `v2/2.809`; **v2/2.810** (v2.773–v2.810 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.811** (2.812 yayın bekliyor) |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808`; `v2/2.809`; `v2/2.810`; `v2/2.811`; **v2/2.812** (v2.773–v2.812 main'de) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.812** (doğrulandı: 2026-12-19, Pages `built` = a6522cf) |
 | Açık konu | **v2.812:** Deşifre tablosunda konuşmacı hücresi tur boyunca birleşik, dikey ortalı; şerit tur başına ve tek renk (#EEF3F8). **Sıradaki:** kullanıcı değerlendirmesi; söz kesme işareti (ertelendi); kapsamlı UI düzeni (ertelendi). |
 
 ## Hızlı doğrulama (her oturum başı)
