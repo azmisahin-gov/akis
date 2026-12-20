@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.831';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.831';
-import { openInUdfEditor } from './udf-editor.js?v=2.831';
-import { HELP_HTML } from './help-content.js?v=2.831';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.831';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.831';
-import { createStorage } from './storage/index.js?v=2.831';
-import { createPlatform } from './platform/index.js?v=2.831';
-import { iconSvg } from './icons.js?v=2.831';
+} from './schema.js?v=2.832';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.832';
+import { openInUdfEditor } from './udf-editor.js?v=2.832';
+import { HELP_HTML } from './help-content.js?v=2.832';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.832';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.832';
+import { createStorage } from './storage/index.js?v=2.832';
+import { createPlatform } from './platform/index.js?v=2.832';
+import { iconSvg } from './icons.js?v=2.832';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.831';
+} from './local-assistant.js?v=2.832';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.831';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.831';
+} from './assistant-tasks.js?v=2.832';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.832';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.831';
+const APP_VERSION = '2.832';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -25345,6 +25345,18 @@ function flashSegRow(m, index) {
 // parçayı modele verir. Kullanıcı "bu iki sınır arasındaki konuşmayı yeniden
 // çözümle" dediğinde bunu yapar. Diğer bölümlere DOKUNMAZ.
 // Metin kaybolduysa (bölme sonrası boş kaldıysa) bu yolla geri getirilir.
+// v2.832 — Yeniden çözümlemede onay yalnız korunacak metin varsa sorulur.
+// Makine çıktısı ve "Kontrol bekliyor" metin doğrudan yeniden çözümlenebilir;
+// insan eli değmiş (textRev/history), insan kararı verilmiş (onay/inaudible/
+// relisten/ambiguous) veya ikinci göz önerisi olan metin onay ister.
+function retranscribeNeedsConfirm(s) {
+  if (!s) return false;
+  if (!String(s.text || '').trim()) return false;
+  if ((Number(s.textRev) || 0) > 0) return true;
+  if (Array.isArray(s.history) && s.history.length > 0) return true;
+  if (s.proposal && String(s.proposal.text || '').trim()) return true;
+  return HUMAN_REVIEW_CODES.includes(segReview(s));
+}
 async function retranscribeSegment(materialId, index) {
   const c = currentCase();
   const m = c?.materials.find((x) => x.id === materialId);
@@ -25373,7 +25385,7 @@ async function retranscribeSegment(materialId, index) {
   }
   const oldText = s.text || '';
   const modelNote = segAsrModelNote();
-  if (oldText.trim()) {
+  if (retranscribeNeedsConfirm(s)) {
     const ok = await askConfirm(
       'Bu bölümün metni yeniden çözümlenecek',
       `Bölüm ${index + 1} (${s.start} – ${s.end}) ses dosyasından kesilip yeniden ` +
@@ -45656,6 +45668,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.832': {
+    title: 'Yeniden çözümleme onayı yalnız korunacak metinde',
+    body:
+      'Alt+Ç veya “↻ Bu aralığı çözümle” artık her metin varken onay sormaz. Metin yalnız makine çıktısıysa ve durum “Kontrol bekliyor” ise iş doğrudan başlar; bir Enter daha kalkar. Onay yine metin elle düzenlenmişse, onaylanmışsa, anlaşılmadı/yeniden dinle/belirsiz okuma kararı verilmişse veya ikinci göz önerisi varsa sorulur. Geri alma, ilerleme şeridi, hedefli tazeleme ve yarım kalan çözümleme uyarısı aynen korunur. Deşifre, ölçüm ve rapor verisi değişmez.'
+  },
   '2.831': {
     title: 'Ctrl+Alt+1…9 ile metinden konuşmacı ata',
     body:

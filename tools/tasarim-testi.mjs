@@ -4097,5 +4097,15 @@ console.log('\n[2d3] Ctrl+Alt+1…9: metin alanından konuşmacı ata (v2.831)')
   check('yardımda Ctrl+Alt+1…9', /<b>Ctrl\+Alt\+1…9<\/b> metin alanındayken konuşmacı ata/.test(help));
 }
 
+console.log('\n[2d4] Yeniden çözümleme onayı yalnız korunacak metinde (v2.832)');
+{
+  const appJs = read('assets/app.js');
+  const help = read('assets/help-content.js');
+  check('onay kararı saf fonksiyonda', /function retranscribeNeedsConfirm\(s\)/.test(appJs));
+  check('yeniden çözümleme bu kararı kullanır', /if \(retranscribeNeedsConfirm\(s\)\)/.test(appJs));
+  check('eski "metin varsa sor" koşulu kalmadı', !/if \(oldText\.trim\(\)\) \{\s*const ok = await askConfirm/.test(appJs));
+  check('yardım makine metnini açıklar', /Metin yalnız makine çıktısı ve <b>Kontrol bekliyor<\/b> ise onay sorulmadan başlar/.test(help));
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);

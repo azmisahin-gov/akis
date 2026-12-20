@@ -1,4 +1,4 @@
-# Özellikler (v2.831 — mevcut durum)
+# Özellikler (v2.832 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -2263,6 +2263,13 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
   sorun varsa Alt+Ç → metni düzelt → onayla akışında menü aramayı kaldırır.
   Metin alanında yazarken çalışmaz; Alt+1…9 gibi klavye moduna bağlıdır.
   Onay sorusu, geri alma, ilerleme şeridi ve hedefli tazeleme aynen korunur.
+- **Yeniden çözümleme onayı (v2.832):** `Alt+Ç` veya “↻ Bu aralığı
+  çözümle” yalnız **korunacak metin** varsa onay sorar. Metin boşsa,
+  yalnız makine çıktısıysa veya durum **Kontrol bekliyor** ise doğrudan
+  başlar. Elle düzenlenmiş (`textRev`/geçmiş), onaylanmış, anlaşılmadı /
+  yeniden dinle / belirsiz okuma kararı verilmiş ya da ikinci göz önerisi
+  olan metinde onay istenir. Geri alma, ilerleme şeridi ve hedefli tazeleme
+  değişmez.
 - **Ctrl+Alt+1…9 — metin alanından konuşmacı ata (v2.831):** deşifre metni
   alanında yazarken **Ctrl+Alt+1…9** (Mac’te Cmd+Alt+1…9) aktif bölüme o
   sıradaki konuşmacıyı atar; odak metin alanında kalır. `Alt+1…9` metinde

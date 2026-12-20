@@ -322,7 +322,10 @@ async function run() {
     await sleep(250);
     // v2.829 — Alt+Ç aktif bölümü yeniden çözümlemeye götürür; metin varsa
     // önce onay ister. Onay iptal edilince metin/veri değişmez.
-    await ev("document.activeElement && document.activeElement.blur()");
+    // Onaylı metin korunacak metindir; Alt+Ç onay ister.
+    await fill('#segmentPanelBody select[data-key="review"]', 'approved');
+    await sleep(150);
+    await ev("document.querySelector('#audioDetail .seg-item.is-active')?.focus()");
     await send('Input.dispatchKeyEvent', {
       type: 'keyDown', key: 'ç', code: 'Comma', text: 'ç',
       modifiers: 1, windowsVirtualKeyCode: 188, nativeVirtualKeyCode: 188
@@ -340,6 +343,8 @@ async function run() {
       (await ev("document.querySelector('#segmentPanelBody textarea[data-key=\"text\"]')?.value")) === 'Merhaba dünya nasılsın'
     );
     // v2.830 — Ctrl+Enter metin alanındayken onaylar ve sonrakine geçer.
+    await fill('#segmentPanelBody select[data-key="review"]', 'pending');
+    await sleep(150);
     await ev("document.querySelector('#segmentPanelBody textarea[data-key=\"text\"]')?.focus()");
     await send('Input.dispatchKeyEvent', {
       type: 'keyDown', key: 'Enter', code: 'Enter',

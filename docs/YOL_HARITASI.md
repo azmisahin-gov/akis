@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.831.**
+yazılır. **Güncel sürüm: v2.832.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.832 Yeniden çözümleme onayı yalnız korunacak metinde** (2026-12-20):
+> `Alt+Ç` / “↻ Bu aralığı çözümle” artık her metin varken onay sormaz. Yalnız makine çıktısı ve “Kontrol bekliyor” ise doğrudan başlar; elle düzenlenmiş (textRev/geçmiş), onaylanmış, anlaşılmadı/yeniden dinle/belirsiz okuma kararı verilmiş veya ikinci göz önerisi olan metinde onay ister. Saf `retranscribeNeedsConfirm` kararı; geri alma, ilerleme ve hedefli tazeleme değişmez. Birim 5045, şema 648, akış 457.
 
 > **v2.831 Ctrl+Alt+1…9 ile metin alanından konuşmacı ata** (2026-12-20):
 > Deşifre metni alanında yazarken **Ctrl+Alt+1…9** (Mac’te Cmd+Alt+1…9) aktif bölüme o sıradaki konuşmacıyı atar; odak metinde kalır, “metinden çık → Alt+1/2 → geri dön” adımı kalkar. Yalnız metin alanında ve Serbest/Düzenle/İncele modlarında çalışır; Oku/Zaman kapalı, AltGraph elenir. Atama yerinde güncellenir; ses yeniden çözümlenmez. Metin alanı ipucu ve yardım listesi güncellendi. Birim 5033, şema 648, akış 457.

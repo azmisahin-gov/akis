@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.831.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.832.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.832 — Yeniden çözümleme onayı yalnız korunacak metinde
+
+### KULLANICI NE GÖRECEK
+- `Alt+Ç` veya “↻ Bu aralığı çözümle” artık **her metin varken** onay
+  sormuyor. Metin yalnız makine çıktısıysa ve durum **Kontrol bekliyor**
+  ise iş doğrudan başlar; bir `Enter` daha kalkar.
+- Onay yine şu durumlarda sorulur: metin **elle düzenlenmiş** (yazılmış /
+  geçmişi var), **onaylanmış**, **anlaşılmadı / yeniden dinle / belirsiz
+  okuma** kararı verilmiş veya **ikinci göz önerisi** var.
+- Geri alma, ilerleme şeridi, hedefli tazeleme ve “önceki bölüm çözümlemesi
+  tamamlanmadı” uyarısı aynen korunur. Deşifre, ölçüm ve rapor verisi
+  değişmez.
+
+### NEDEN
+Sorunlu bölümde metin genellikle makine çıktısıdır ve “Kontrol bekliyor”
+durumundadır. Bu metni yeniden çözümlemek için her seferinde onay sormak,
+`Alt+Ç` kazancını geri alıyordu. Onay yalnız gerçekten korunacak metin
+(insan eli değmiş veya insan kararı verilmiş) varsa gerekli.
+
+### TEKNİK
+- `retranscribeNeedsConfirm(s)` saf kararı eklendi: boş metin, yalnız makine
+  metni, `pending`/`machine` durumu onay istemez; `textRev>0`, geçmiş,
+  `proposal` ve insan kararları (`approved`, `inaudible`, `relisten`,
+  `ambiguous`) onay ister.
+- `retranscribeSegment` onay bloğu bu kararı kullanır; `oldText` yalnız
+  metin geçmişine yazmak için kalır.
+- Birim testine 12 karar, tasarım testine 4 statik kontrol eklendi. Akış
+  testi değişmedi (elle düzenlenmiş metin örneği onay yolunu sınar).
 
 ## v2.831 — Metin alanından Ctrl+Alt+1…9 ile konuşmacı ata
 

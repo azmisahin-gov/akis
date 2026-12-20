@@ -148,6 +148,7 @@ const EXPOSE = [
   'SEG_DENSITIES', 'SEG_DENSITY_LABELS', 'segDensityPref',
   'FOLLOW_MODES', 'followShouldAutoStart',
   'setSegReview',
+  'retranscribeNeedsConfirm',
   'specTimeAt', 'specHzAt', 'specNearestBoundary',
   'activeSegIndex',
   'ANALYSIS_MODES', 'ANALYSIS_PANE_H', 'normalizeAnalysisMode', 'analysisLayout', 'analysisView',
@@ -13550,6 +13551,23 @@ console.log('\n== [98] Eşzamanlı bölüm (iç içe; ana bölüm BÖLÜNMEZ) �
   ]);
   const r12 = T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 } });
   eq('ad ile yazılmış aynı konuşmacı çakışması yakalanır', r12.reason, 'clash');
+}
+
+console.log('\n[v2.832] Yeniden çözümleme onayı yalnız korunacak metinde');
+{
+  const seg = (over = {}) => ({ text: 'makine metni', review: 'pending', ...over });
+  eq('boş metin onay istemez', T.retranscribeNeedsConfirm(seg({ text: '' })), false);
+  eq('boşluk metin onay istemez', T.retranscribeNeedsConfirm(seg({ text: '   ' })), false);
+  eq('makine metni + bekliyor onay istemez', T.retranscribeNeedsConfirm(seg()), false);
+  eq('makine işaretli metin onay istemez', T.retranscribeNeedsConfirm(seg({ review: 'machine' })), false);
+  eq('elle düzenlenmiş metin onay ister', T.retranscribeNeedsConfirm(seg({ textRev: 1 })), true);
+  eq('geçmişi olan metin onay ister', T.retranscribeNeedsConfirm(seg({ history: [{ text: 'eski' }] })), true);
+  eq('onaylı metin onay ister', T.retranscribeNeedsConfirm(seg({ review: 'approved' })), true);
+  eq('anlaşılmadı kararı onay ister', T.retranscribeNeedsConfirm(seg({ review: 'inaudible' })), true);
+  eq('yeniden dinle kararı onay ister', T.retranscribeNeedsConfirm(seg({ review: 'relisten' })), true);
+  eq('belirsiz okuma kararı onay ister', T.retranscribeNeedsConfirm(seg({ review: 'ambiguous' })), true);
+  eq('ikinci göz önerisi onay ister', T.retranscribeNeedsConfirm(seg({ proposal: { text: 'öneri' } })), true);
+  eq('bölüm yoksa onay istemez', T.retranscribeNeedsConfirm(null), false);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
