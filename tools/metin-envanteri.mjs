@@ -149,6 +149,7 @@ const EDIT_NOTE = {
   speakerGraphNote: ['Kod varsayılanı; **Bulgular → Bölüm ayarları → Konuşmacı zaman çizelgesi → Okuma açıklaması metni** ile dosya bazında düzenlenir.', 'otomatik açıklama'],
   speakerGraphLead: ['Kod sabiti; **Bulgular → Bölüm ayarları → Konuşmacı zaman çizelgesi → Giriş cümlesi** ile açılıp kapatılır.', 'otomatik açıklama'],
   speakerGraphScope: ['Kod sabiti; **Bulgular → Bölüm ayarları → Konuşmacı zaman çizelgesi → Kapsam notu** ile açılıp kapatılır.', 'otomatik açıklama'],
+  readingSceneIntro: ['Kod sabiti; **Rapor → Bölüm ayarları → OKUMA METNİ → Giriş** kapatılabilir.', 'otomatik açıklama'],
   DEFAULT_METHOD: ['Kod varsayılanı; **Ayarlar → Kendi varsayılan metinlerim**; dosya bazında **Rapor → Bölüm düzenle**.', 'beyan/otomatik']
 };
 const rxEscape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

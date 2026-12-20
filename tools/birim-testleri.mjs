@@ -12004,9 +12004,24 @@ console.log('\n[263] Okuma metni düzeni ve alanları (v2.657)');
   eq('zaman isteğe bağlı', /00:00:00\.000 – 00:00:10\.000/.test(T.readingHead({ report: { parts: { readingText: { time: true } } } }, g)), true);
   eq('varsayılan düzen kompakt', T.readingLayout({ report: {} }), 'inline');
   eq('alt alta seçilebilir', T.readingLayout({ report: { readingStyle: 'stacked' } }), 'stacked');
+  // v2.822 — deneysel "Sahne" düzeni: yeni bölüm değil, üçüncü düzen.
+  eq('sahne düzeni seçilebilir', T.readingLayout({ report: { readingStyle: 'scene' } }), 'scene');
+  const sm = T.emptyMaterialForTest({ id: 'm822', name: 'kayit.wav', duration: 20 });
+  sm.speakers = [{ id: 'sp822', code: 'S1', name: 'Ayşe', label: 'Ayşe', role: 'unspecified' }];
+  sm.segments = [
+    T.emptySegmentForTest({ id: 's822a', start: '00:00:00.000', end: '00:00:05.000', text: 'merhaba', speaker: 'Ayşe', review: 'approved' }),
+    T.emptySegmentForTest({ id: 's822b', start: '00:00:08.000', end: '00:00:10.000', text: 'devam', speaker: 'Ayşe', review: 'approved' })
+  ];
+  const sceneCase = T.normalizeCaseForTest({ id: 'r822', report: { readingStyle: 'scene' }, materials: [sm] });
+  const sceneModel = T.reportReadingModel(sceneCase);
+  eq('sahne modeli iki blok (ara böldü)', sceneModel.materials[0].groups.length, 2);
+  eq('sahne süre metni', sceneModel.materials[0].groups[0].durationText, '5 sn');
+  eq('sahne ara metni', sceneModel.materials[0].groups[1].gapText, '3 sn');
+  eq('sahne düzeni modelde', sceneModel.layout, 'scene');
   const norm = T.normalizeCaseForTest({ id: 'r657', report: { readingStyle: 'stacked', readingShowCode: false } });
   eq('normalize: düzen', norm.report.readingStyle, 'stacked');
   eq('normalize: kod kapalı', norm.report.readingShowCode, false);
+  eq('normalize: sahne korunur', T.normalizeCaseForTest({ report: { readingStyle: 'scene' } }).report.readingStyle, 'scene');
 }
 console.log('\n[264] Sütun sırası (v2.658)');
 {

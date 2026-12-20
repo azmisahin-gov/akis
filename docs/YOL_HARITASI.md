@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.821.**
+yazılır. **Güncel sürüm: v2.822.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.822 OKUMA METNİ: deneysel “Sahne” düzeni** (2026-12-20):
+> Yeni bölüm yok; OKUMA METNİ → Düzen → Sahne (blok blok). Aynı metin tur tur: konuşmacı, zaman, süre, ara, gözlem etiketleri. Varsayılan düzen değişmedi. Metin tabanlı; HTML/DOCX/UDF aynı. Birim 5015, rapor 1379, akış 451.
 
 > **v2.821 Konuşmacı zaman çizelgesi siyah-beyazda da okunur** (2026-12-20):
 > “Konuşma sırası” her yerde “Konuşmacı zaman çizelgesi” oldu. Açıklama “dolu blok / boşluk / kesikli çerçeve” diliyle yazılır; renk adı geçmez. Eşzamanlı konuşma kesikli siyah çerçeveyle. Giriş cümlesi, okuma açıklaması, kapsam notu ve kişi anahtarı ayrı ayrı kapatılabilir; açıklama metni düzenlenebilir. Bölüm varsayılan kapalı. Birim 5009, rapor 1371, akış 448/448.

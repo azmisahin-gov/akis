@@ -5424,6 +5424,30 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
   .report-paper .paper-reading-text { orphans: 3; widows: 3; }
 }
 
+/* v2.822 — OKUMA METNİ: deneysel "Sahne" düzeni (blok blok). */
+.report-paper .reading-scene { margin: 2px 0 0; }
+.report-paper .reading-scene-block {
+  margin: 0 0 10px;
+  padding-left: 10px;
+  border-left: 3px solid var(--line-strong);
+  break-inside: avoid;
+}
+.report-paper .reading-scene-head { margin: 0 0 2px; line-height: 1.35; }
+.report-paper .reading-scene-head span { color: var(--ink-3); font-weight: 400; }
+.report-paper .reading-scene-text { margin: 0; line-height: 1.65; text-align: justify; }
+.report-paper .reading-scene-gap {
+  margin: 0 0 8px;
+  color: var(--ink-3);
+  font-style: italic;
+  font-size: 0.92em;
+}
+.report-paper .paper-section.reading-align-left .reading-scene-text { text-align: left; }
+.report-paper .paper-section.reading-density-compact .reading-scene-block { margin-bottom: 4px; }
+.report-paper .paper-section.reading-density-compact .reading-scene-text { line-height: 1.4; }
+@media print {
+  .report-paper .reading-scene-block { break-inside: avoid; }
+}
+
 /* v2.405 — Belgeler ve Teslim penceresi. Kırpma yok: gövde kaydırılır,
    tablo hücresi sarar; durum çipi metin + renk taşır. */
 /* v2.683 — Teslim penceresi GENİŞ ve İKİ SÜTUN: solda belge seti/UYAP,

@@ -1,10 +1,20 @@
-# Özellikler (v2.821 — mevcut durum)
+# Özellikler (v2.822 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## OKUMA METNİ: deneysel “Sahne” düzeni (v2.822)
+
+- **Yeni bölüm değil.** OKUMA METNİ → Düzen → **Sahne (blok blok)**.
+- Aynı metni konuşma turları hâlinde verir: konuşmacı, zaman, süre, aralar
+  (`1,2 sn ara`) ve gözlem etiketleri (`[eşzamanlı]`, `[telefon zili]`).
+- Varsayılan düzen değişmedi; mevcut “Aynı satır” ve “Alt alta” korunur.
+- 1 sn üzeri ara yeni blok açar; süre/ara bölüm zaman damgalarından hesaplanır.
+- Metin tabanlı: HTML/DOCX/UDF aynı; UYAP’ta görsel kaybı riski yok.
+- Beğenilmezse düzen değiştirilmez; veri ve tablo etkilenmez.
 
 ## Konuşmacı zaman çizelgesi: siyah-beyaz güvenli (v2.821)
 

@@ -3466,6 +3466,30 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const rstack = S.normalizeCase({ ...rbase, report: { ...rbase.report, readingStyle: 'stacked' } });
   check('okuma metni alt alta (seçenek)', /<p class="paper-reading-head"><b>[^<]*<\/b><\/p><p class="paper-reading-text">OKUMA İŞARETİ<\/p>/.test(htmlRaw(rstack)), '');
 
+  // v2.822 — DENEYSEL SAHNE DÜZENİ: yeni bölüm değil, üçüncü düzen.
+  const sceneBase = S.normalizeCase({
+    ...withMaterial(),
+    materials: [
+      {
+        ...withMaterial().materials[0],
+        segments: [
+          { id: 'sc1', start: '00:00:00', end: '00:00:05', speaker: 'K', text: 'BİRİNCİ', review: 'onaylandi' },
+          { id: 'sc2', start: '00:00:08', end: '00:00:10', speaker: 'K', text: 'İKİNCİ', review: 'onaylandi', obs: { overlap: true } }
+        ]
+      }
+    ],
+    report: { readingStyle: 'scene' }
+  });
+  const HS = htmlText(sceneBase), US = await udfText(sceneBase), DS = await docxText(sceneBase);
+  checkShared('sahne girişi', REPORT_TEXT.readingSceneIntro, HS, US, DS);
+  checkShared('sahne birinci metin', 'BİRİNCİ', HS, US, DS);
+  checkShared('sahne ikinci metin', 'İKİNCİ', HS, US, DS);
+  checkShared('sahne ara metni', '3 sn ara', HS, US, DS);
+  checkShared('sahne süre metni', '5 sn', HS, US, DS);
+  checkShared('sahne gözlem etiketi', '[eşzamanlı]', HS, US, DS);
+  check('sahne HTML blokları', /class="reading-scene-block"/.test(htmlRaw(sceneBase)), '');
+  check('varsayılan düzende sahne bloğu yok', !/class="reading-scene-block"/.test(htmlRaw(mk('OKUMA İŞARETİ'))), '');
+
   const off = S.normalizeCase({ ...mk('OKUMA İŞARETİ'), report: { sections: { readingText: false, findings: false } } });
   const HO = htmlText(off), UO = await udfText(off), DO = await docxText(off);
   for (const [name, out] of [['HTML', HO], ['UDF', UO], ['DOCX', DO]]) {

@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.821';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.821';
-import { openInUdfEditor } from './udf-editor.js?v=2.821';
-import { HELP_HTML } from './help-content.js?v=2.821';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.821';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.821';
-import { createStorage } from './storage/index.js?v=2.821';
-import { createPlatform } from './platform/index.js?v=2.821';
-import { iconSvg } from './icons.js?v=2.821';
+} from './schema.js?v=2.822';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.822';
+import { openInUdfEditor } from './udf-editor.js?v=2.822';
+import { HELP_HTML } from './help-content.js?v=2.822';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.822';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.822';
+import { createStorage } from './storage/index.js?v=2.822';
+import { createPlatform } from './platform/index.js?v=2.822';
+import { iconSvg } from './icons.js?v=2.822';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.821';
+} from './local-assistant.js?v=2.822';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.821';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.821';
+} from './assistant-tasks.js?v=2.822';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.822';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.821';
+const APP_VERSION = '2.822';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -390,6 +390,10 @@ const REPORT_TEXT = {
   // yalnız okunabilir metin olarak eklenir. Kanıt tablosu DEĞİŞMEZ.
   readingIntro:
     'Aşağıdaki okuma metni, aynı konuşmacının ardışık bölümlerinden türetilmiş salt okunur bir metindir. Konuşmacı adı her blokta bir kez yazılır; onaylı bölümlerde ayrıca durum etiketi basılmaz. Zaman damgalı ayrıntı, kontrol durumu ve bölüm tablosu Bulgular bölümündedir. Kısaca: bu bölüm, konuşmayı konuşmacı sırasına göre okunabilir bir metin olarak verir; kanıt tablosunun yerini almaz.',
+  // v2.822 — DENEYSEL "Sahne" düzeni. Yeni bölüm değil; OKUMA METNİ'nin
+  // üçüncü düzeni. Yalnız mevcut bölüm/zaman/gözlem verisini kullanır.
+  readingSceneIntro:
+    'Sahne düzeni, aynı okuma metnini konuşma turları hâlinde verir: konuşmacı, zaman, süre, aralar ve gözlem etiketleri. Köşeli parantezli etiketler uzman gözlemidir; söz değildir. Yeni bir bulgu üretmez; Deşifre tablosunun yerini almaz.',
   emptyFileNo: '—',
   // Görevlendirme bölümünde HİÇBİR bilgi yoksa yazılan dürüst cümle (uydurma yok).
   defaultScope:
@@ -21304,7 +21308,8 @@ function readingHead(c, g) {
 }
 // v2.657 — Okuma metni düzeni: aynı satır (kompakt) veya alt alta (başlık+metin).
 function readingLayout(c) {
-  return (c && c.report && c.report.readingStyle) === 'stacked' ? 'stacked' : 'inline';
+  const v = c && c.report && c.report.readingStyle;
+  return v === 'stacked' || v === 'scene' ? v : 'inline';
 }
 function paragraphViewText(m) {
   return readingGroupsFor(m)
@@ -21375,10 +21380,14 @@ function readingTagsFor(sp, seg) {
   for (const [key, label] of READING_OBS_TAGS) if (obs[key] && !tags.includes(label)) tags.push(label);
   return tags;
 }
-function readingScreenGroups(c, m, mode = readingScreenMode) {
+function readingScreenGroups(c, m, mode = readingScreenMode, opts = {}) {
   const segs = (m && m.segments) || [];
   const groups = [];
+  // v2.822 — Sahne düzeni için: aynı konuşmacı devam etse bile uzun ara
+  // yeni blok açar. Varsayılan 0 = mevcut davranış (bölme yok).
+  const splitGapSec = Math.max(0, Number(opts && opts.splitGapSec) || 0);
   let cur = null;
+  let prevEnd = null;
   for (let i = 0; i < segs.length; i += 1) {
     const seg = segs[i];
     const sp = readingSpeakerForSegment(m, seg);
@@ -21387,13 +21396,18 @@ function readingScreenGroups(c, m, mode = readingScreenMode) {
     const tags = readingTagsFor(sp, seg);
     const person = sp ? casePersonForSpeaker(c, sp) : null;
     const key = `${display}|${status}|${tags.join(',')}`;
-    if (cur && cur.key === key) {
+    const startSec = secondsFromTimecode(seg.start);
+    const endSec = secondsFromTimecode(seg.end);
+    const gapSec = prevEnd == null ? 0 : startSec - prevEnd;
+    const split = splitGapSec > 0 && gapSec > splitGapSec;
+    if (cur && cur.key === key && !split) {
       cur.items.push(seg);
       cur.end = seg.end;
     } else {
       cur = { key, display, status, tags, sp, person, start: seg.start, end: seg.end, items: [seg], firstIndex: i };
       groups.push(cur);
     }
+    prevEnd = prevEnd == null ? endSec : Math.max(prevEnd, endSec);
   }
   return groups.map((g) => ({
     display: g.display,
@@ -21518,21 +21532,59 @@ function reportReadingKeyText(c) {
     )
     .join('; ')}.`;
 }
+// v2.822 — Sahne düzeninin süre/ara metni. Ölçüm değil, bölüm zaman
+// damgalarından hesaplanan süredir; rapora yalnız bu değer yazılır.
+function sceneSecText(sec) {
+  const n = Math.max(0, Number(sec) || 0);
+  if (n < 60) {
+    const r = Math.round(n * 10) / 10;
+    return `${String(r).replace('.', ',')} sn`;
+  }
+  const m = Math.floor(n / 60);
+  let s = Math.round(n % 60);
+  if (s === 60) return `${m + 1} dk`;
+  return `${m} dk ${s} sn`;
+}
 function reportReadingModel(c) {
   const scheme = reportReadingScheme(c);
   const mode = readingSchemeMode(c);
+  const layout = readingLayout(c);
   const key = reportReadingKeyText(c);
   const materials = [];
   for (const m of (c && c.materials) || []) {
-    const groups = readingScreenGroups(c, m, mode);
+    // Sahne düzeninde uzun ara yeni blok açar; diğer düzenlerde davranış aynı.
+    const groups = readingScreenGroups(c, m, mode, { splitGapSec: layout === 'scene' ? 1 : 0 });
     if (!groups.length) continue;
+    let prevEnd = null;
+    const mapped = groups.map((g) => {
+      const startSec = secondsFromTimecode(g.start);
+      const endSec = secondsFromTimecode(g.end);
+      const gapSec = prevEnd == null ? null : startSec - prevEnd;
+      prevEnd = prevEnd == null ? endSec : Math.max(prevEnd, endSec);
+      return {
+        head: readingHead(c, g),
+        text: g.text,
+        display: g.display,
+        displayLabel: g.displayLabel,
+        personCode: g.personCode,
+        personLabel: g.personLabel,
+        status: g.status,
+        tags: Array.isArray(g.tags) ? g.tags : [],
+        start: g.start,
+        end: g.end,
+        count: g.count,
+        segmentNo: g.segmentNo,
+        durationText: sceneSecText(Math.max(0, endSec - startSec)),
+        gapText: gapSec != null && gapSec >= 0.5 ? sceneSecText(gapSec) : ''
+      };
+    });
     materials.push({
       name: reportRecordName(c, m),
       spkLine: materialSpeakerLine(m),
-      groups: groups.map((g) => ({ head: readingHead(c, g), text: g.text }))
+      groups: mapped
     });
   }
-  return { key, materials, scheme, align: reportReadingAlign(c), density: reportReadingDensity(c) };
+  return { key, materials, scheme, align: reportReadingAlign(c), density: reportReadingDensity(c), layout };
 }
 function renderParagraphView(m) {
   const dlg = $('#paragraphDialog');
@@ -28132,7 +28184,7 @@ function renderReportSectionEditor(c) {
     const opt = (v, t, sel) => `<option value="${v}"${sel === v ? ' selected' : ''}>${t}</option>`;
     contentSection =
       `<details class="rse-section" open><summary>Görünüm</summary><div class="rse-section-body">` +
-      `<label class="field"><span>Düzen</span><select data-reading-style>${opt('inline', 'Aynı satır (kompakt)', r.readingStyle || 'inline')}${opt('stacked', 'Alt alta (başlık + metin)', r.readingStyle || 'inline')}</select></label>` +
+      `<label class="field"><span>Düzen</span><select data-reading-style>${opt('inline', 'Aynı satır (kompakt)', r.readingStyle || 'inline')}${opt('stacked', 'Alt alta (başlık + metin)', r.readingStyle || 'inline')}${opt('scene', 'Sahne (blok blok)', r.readingStyle || 'inline')}</select></label>` +
       `<label class="field"><span>Etiket şeması</span><select data-reading-scheme>${REPORT_READING_SCHEMES.map((k) => opt(k, esc(REPORT_READING_SCHEME_LABEL[k] || k), reportReadingScheme(c))).join('')}</select></label>` +
       `<label class="field"><span>Hizalama</span><select data-reading-align>${REPORT_READING_ALIGNS.map((k) => opt(k, esc(REPORT_READING_ALIGN_LABEL[k] || k), reportReadingAlign(c))).join('')}</select></label>` +
       `<label class="field"><span>Yoğunluk</span><select data-reading-density>${REPORT_READING_DENSITIES.map((k) => opt(k, esc(REPORT_READING_DENSITY_LABEL[k] || k), reportReadingDensity(c))).join('')}</select></label>` +
@@ -34320,17 +34372,36 @@ function renderReport() {
         for (const rec of model.materials) {
           parts.push(`<h4>${esc(rec.name)}</h4>`);
           if (rec.spkLine) parts.push(`<p class="paper-muted">${esc(rec.spkLine)}</p>`);
-          for (const g of rec.groups) {
-            if (readingLayout(c) === 'inline')
-              parts.push(`<p class="paper-reading-line">${g.head ? `<b>${esc(g.head)}</b>  ` : ''}<span class="paper-reading-text">${esc(g.text)}</span></p>`);
-            else
-              parts.push(`<p class="paper-reading-head"><b>${esc(g.head)}</b></p><p class="paper-reading-text">${esc(g.text)}</p>`);
+          if (model.layout === 'scene') {
+            parts.push(`<div class="reading-scene">`);
+            for (const g of rec.groups) {
+              if (g.gapText) parts.push(`<p class="reading-scene-gap">(${esc(g.gapText)} ara)</p>`);
+              const who = [
+                P('speakerCode') ? g.display : '',
+                P('speakerLabel') ? g.displayLabel : ''
+              ].filter(Boolean).join(' · ');
+              const meta = [`${shortClock(g.start)} – ${shortClock(g.end)}`, g.durationText];
+              if (P('tags') && g.tags.length) meta.push(...g.tags.map((t) => `[${t}]`));
+              if (P('status') && g.status && g.status !== 'Onaylandı') meta.push(`[${g.status}]`);
+              parts.push(
+                `<div class="reading-scene-block"><p class="reading-scene-head">${who ? `<b>${esc(who)}</b> · ` : ''}<span>${esc(meta.filter(Boolean).join(' · '))}</span></p><p class="reading-scene-text">${esc(g.text || '(metin yok)')}</p></div>`
+              );
+            }
+            parts.push(`</div>`);
+          } else {
+            for (const g of rec.groups) {
+              if (readingLayout(c) === 'inline')
+                parts.push(`<p class="paper-reading-line">${g.head ? `<b>${esc(g.head)}</b>  ` : ''}<span class="paper-reading-text">${esc(g.text)}</span></p>`);
+              else
+                parts.push(`<p class="paper-reading-head"><b>${esc(g.head)}</b></p><p class="paper-reading-text">${esc(g.text)}</p>`);
+            }
           }
         }
       }
       if (!parts.length) return '';
       const cls = `paper-section${model.align === 'left' ? ' reading-align-left' : ''}${model.density === 'compact' ? ' reading-density-compact' : ''}`;
-      return `<div class="${cls}"><h3>${esc(H('readingText'))}</h3>${P('intro') ? `<p class="paper-muted">${esc(REPORT_TEXT.readingIntro)}</p>` : ''}${parts.join('')}</div>`;
+      const intro = model.layout === 'scene' ? REPORT_TEXT.readingSceneIntro : REPORT_TEXT.readingIntro;
+      return `<div class="${cls}"><h3>${esc(H('readingText'))}</h3>${P('intro') ? `<p class="paper-muted">${esc(intro)}</p>` : ''}${parts.join('')}</div>`;
     },
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in). Yalnız görünürse çizilir.
     conclusion: () => `<div class="paper-section"><h3>${esc(H('conclusion'))}</h3>${narrativeParagraphs(c.conclusionText || defaultTextFor('conclusionText')).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
@@ -35331,18 +35402,38 @@ function docxXml(c) {
         for (const rec of model.materials) {
           out += wP(rec.name, { bold: true, color: '385873', size: 18, before: compact ? 40 : 60, after: compact ? 10 : 20, keep: true });
           if (rec.spkLine) out += wP(rec.spkLine, { color: '6F8295', size: 17 });
-          for (const g of rec.groups) {
-            if (readingLayout(c) === 'inline') {
-              out += `<w:p><w:pPr><w:jc w:val="${align}"/><w:spacing w:before="${compact ? 30 : 60}" w:after="${compact ? 20 : 40}" w:line="${compact ? 260 : 300}" w:lineRule="auto"/></w:pPr>${g.head ? wRun(g.head + '  ', { bold: true, color: '385873', size: 18 }) : ''}${wRun(g.text, { size: 20 })}</w:p>`;
-            } else {
-              out += wP(g.head, { bold: true, color: '385873', size: 18, before: compact ? 30 : 60, after: compact ? 10 : 20, keep: true });
-              out += wP(g.text, { align });
+          if (model.layout === 'scene') {
+            for (const g of rec.groups) {
+              if (g.gapText) out += wP(`(${g.gapText} ara)`, { color: '74869A', size: 16, italic: true, keepLines: true, before: 20 });
+              const who = [P('speakerCode') ? g.display : '', P('speakerLabel') ? g.displayLabel : ''].filter(Boolean).join(' · ');
+              const meta = [`${shortClock(g.start)} – ${shortClock(g.end)}`, g.durationText];
+              if (P('tags') && g.tags.length) meta.push(...g.tags.map((t) => `[${t}]`));
+              if (P('status') && g.status && g.status !== 'Onaylandı') meta.push(`[${g.status}]`);
+              out += wP(`${who || '—'} · ${meta.filter(Boolean).join(' · ')}`, {
+                bold: true,
+                color: '385873',
+                size: 18,
+                keep: true,
+                before: compact ? 30 : 60,
+                after: compact ? 10 : 20
+              });
+              out += wP(g.text || '(metin yok)', { align, size: 20 });
+            }
+          } else {
+            for (const g of rec.groups) {
+              if (readingLayout(c) === 'inline') {
+                out += `<w:p><w:pPr><w:jc w:val="${align}"/><w:spacing w:before="${compact ? 30 : 60}" w:after="${compact ? 20 : 40}" w:line="${compact ? 260 : 300}" w:lineRule="auto"/></w:pPr>${g.head ? wRun(g.head + '  ', { bold: true, color: '385873', size: 18 }) : ''}${wRun(g.text, { size: 20 })}</w:p>`;
+              } else {
+                out += wP(g.head, { bold: true, color: '385873', size: 18, before: compact ? 30 : 60, after: compact ? 10 : 20, keep: true });
+                out += wP(g.text, { align });
+              }
             }
           }
         }
       }
       if (!out) return '';
-      return headingXml(H('readingText')) + (P('intro') ? wP(REPORT_TEXT.readingIntro, { color: '6F8295', size: 17, keep: true }) : '') + out;
+      const intro = model.layout === 'scene' ? REPORT_TEXT.readingSceneIntro : REPORT_TEXT.readingIntro;
+      return headingXml(H('readingText')) + (P('intro') ? wP(intro, { color: '6F8295', size: 17, keep: true }) : '') + out;
     },
     // v2.311 (C2) — TERİM/KONU LİSTESİ (opt-in).
     conclusion: () =>
@@ -36602,23 +36693,51 @@ async function udfDocument(opts = {}) {
       const align = model.align === 'left' ? 0 : 3;
       const compact = model.density === 'compact';
       el.push(h(H('readingText')));
-      if (P('intro')) el.push(paragraph(REPORT_TEXT.readingIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
+      if (P('intro'))
+        el.push(
+          paragraph(model.layout === 'scene' ? REPORT_TEXT.readingSceneIntro : REPORT_TEXT.readingIntro, {
+            size: 9,
+            italic: true,
+            color: 'muted',
+            after: 4
+          })
+        );
       if (P('key') && model.key) el.push(paragraph(`Kişi Anahtarı: ${model.key}`, { size: 9, color: 'muted', after: 4 }));
       if (!P('groups')) return;
       for (const rec of model.materials) {
         el.push(paragraph(rec.name, { size: 10, bold: true, color: 'mid', before: compact ? 2 : 4, after: compact ? 1 : 2 }));
         if (rec.spkLine) el.push(paragraph(rec.spkLine, { size: 9, color: 'muted', after: compact ? 1 : 2 }));
-        for (const g of rec.groups) {
-          if (readingLayout(c) === 'inline') {
+        if (model.layout === 'scene') {
+          for (const g of rec.groups) {
+            if (g.gapText) el.push(paragraph(`(${g.gapText} ara)`, { size: 9, italic: true, color: 'muted', after: 2 }));
+            const who = [P('speakerCode') ? g.display : '', P('speakerLabel') ? g.displayLabel : ''].filter(Boolean).join(' · ');
+            const meta = [`${shortClock(g.start)} – ${shortClock(g.end)}`, g.durationText];
+            if (P('tags') && g.tags.length) meta.push(...g.tags.map((t) => `[${t}]`));
+            if (P('status') && g.status && g.status !== 'Onaylandı') meta.push(`[${g.status}]`);
             el.push(
-              paragraphRuns(
-                [...(g.head ? [{ text: g.head + '  ', bold: true, color: 'mid', size: 10 }] : []), { text: g.text, size: 11 }],
-                { align, before: compact ? 1 : 2, after: compact ? 2 : 3 }
-              )
+              paragraph(`${who || '—'} · ${meta.filter(Boolean).join(' · ')}`, {
+                size: 10,
+                bold: true,
+                color: 'mid',
+                before: compact ? 2 : 4,
+                after: 1
+              })
             );
-          } else {
-            el.push(paragraph(g.head, { size: 10, bold: true, color: 'mid', before: compact ? 2 : 4, after: compact ? 1 : 2 }));
-            el.push(paragraph(g.text, { justify: model.align !== 'left' }));
+            el.push(paragraph(g.text || '(metin yok)', { justify: model.align !== 'left', after: compact ? 2 : 4 }));
+          }
+        } else {
+          for (const g of rec.groups) {
+            if (readingLayout(c) === 'inline') {
+              el.push(
+                paragraphRuns(
+                  [...(g.head ? [{ text: g.head + '  ', bold: true, color: 'mid', size: 10 }] : []), { text: g.text, size: 11 }],
+                  { align, before: compact ? 1 : 2, after: compact ? 2 : 3 }
+                )
+              );
+            } else {
+              el.push(paragraph(g.head, { size: 10, bold: true, color: 'mid', before: compact ? 2 : 4, after: compact ? 1 : 2 }));
+              el.push(paragraph(g.text, { justify: model.align !== 'left' }));
+            }
           }
         }
       }
@@ -42613,7 +42732,7 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
     const c = currentCase();
     if (!c) return;
     c.report = c.report || {};
-    c.report.readingStyle = rstyle.value === 'stacked' ? 'stacked' : 'inline';
+    c.report.readingStyle = ['inline', 'stacked', 'scene'].includes(rstyle.value) ? rstyle.value : 'inline';
     persist();
     renderReport();
     return;
@@ -44970,6 +45089,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.822': {
+    title: 'OKUMA METNİ: deneysel Sahne düzeni',
+    body:
+      'OKUMA METNİ bölümüne deneysel bir “Sahne (blok blok)” düzeni eklendi. Yeni bir bölüm açılmadı; mevcut OKUMA METNİ’nin üçüncü düzeni. Sahne, aynı metni konuşma turları hâlinde verir: konuşmacı, zaman, süre, aralar ve gözlem etiketleri. Varsayılan düzen değişmedi; istersen Rapor → Bölüm ayarları → OKUMA METNİ → Düzen’den seçersin. Beğenmezsen mevcut düzeni kullanmaya devam edersin; tablo ve veri değişmez.'
+  },
   '2.821': {
     title: 'Konuşmacı zaman çizelgesi siyah-beyazda da okunur',
     body:

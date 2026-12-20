@@ -1593,6 +1593,19 @@ async function run() {
     check('bulgular ayarları açılır', await ev("/Kayıt alt parçaları/.test(document.querySelector('#reportSectionEditorFields').textContent)"));
     await click('#reportSectionEditorFields [data-rse-close]');
     await sleep(200);
+    // v2.822 — OKUMA METNİ: deneysel "Sahne" düzeni (yeni bölüm değil).
+    await click('#reportSections [data-report-edit="readingText"]');
+    await waitFor("!!document.querySelector('#reportSectionEditorFields [data-reading-style]')", 3000, 'okuma metni düzeni');
+    check('okuma metni sahne seçeneği var', await ev("[...document.querySelectorAll('#reportSectionEditorFields [data-reading-style] option')].some(o=>o.value==='scene')"));
+    await ev("(()=>{const s=document.querySelector('#reportSectionEditorFields [data-reading-style]');s.value='scene';s.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
+    await sleep(500);
+    check('sahne düzeni raporda açılır', /Sahne düzeni/.test(await txt('#reportPreview')));
+    check('sahne bloğu çizilir', await ev("!!document.querySelector('#reportPreview .reading-scene-block')"));
+    await shot('okuma-metni-sahne');
+    await ev("(()=>{const s=document.querySelector('#reportSectionEditorFields [data-reading-style]');s.value='inline';s.dispatchEvent(new Event('change',{bubbles:true}));return true;})()");
+    await sleep(400);
+    await click('#reportSectionEditorFields [data-rse-close]');
+    await sleep(200);
     await click('#reportSections [data-report-edit="method"]');
     await waitFor("document.querySelector('#reportSectionEditor')?.classList.contains('open')", 4000, 'yöntem düzenleyici');
     const methodSel = '#reportSectionEditorFields [data-rse-field="methodText"]';

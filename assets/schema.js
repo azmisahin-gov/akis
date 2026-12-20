@@ -4596,7 +4596,7 @@ export function normalizeCase(src = {}) {
       embeddedExplicit: report.embeddedExplicit === true,
       speakerMethod: !!report.speakerMethod,
       readingTime: !!report.readingTime,
-      readingStyle: ['inline', 'stacked'].includes(report.readingStyle) ? report.readingStyle : 'inline',
+      readingStyle: ['inline', 'stacked', 'scene'].includes(report.readingStyle) ? report.readingStyle : 'inline',
       findingsDensity: ['', 'comfortable', 'compact'].includes(report.findingsDensity) ? report.findingsDensity : '',
       speakerSpan: report.speakerSpan !== false,
       readingShowCode: report.readingShowCode !== false,

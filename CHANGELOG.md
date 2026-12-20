@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.821.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.822.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.822 — OKUMA METNİ: deneysel “Sahne” düzeni
+
+### KULLANICI NE GÖRECEK
+- **Yeni bölüm yok.** Mevcut **OKUMA METNİ** bölümüne üçüncü bir düzen eklendi:
+  **Sahne (blok blok)**.
+- Varsayılan düzen değişmedi; raporlar kendiliğinden değişmez.
+- İstersen **Rapor → Bölüm ayarları → OKUMA METNİ → Düzen → Sahne** seçersin.
+- Sahne, aynı metni konuşma turları hâlinde verir:
+  - Konuşmacı, zaman ve süre.
+  - Turlar arası ara: `(1,2 sn ara)`.
+  - Gözlem etiketleri: `[eşzamanlı]`, `[telefon zili]`, `[fısıltı]`.
+  - Onaylanmamışsa durum: `[kontrol bekliyor]`.
+- Beğenmezsen mevcut düzeni kullanırsın; tablo ve veri değişmez.
+- Metin tabanlıdır: HTML/DOCX/UDF aynı metni basar; UYAP’ta görsel kaybı riski yok.
+
+### TEKNİK
+- `readingStyle` üçüncü değer: `scene`; normalize ve ayar seçicisi güncellendi.
+- `readingScreenGroups(..., { splitGapSec })`: sahne düzeninde 1 sn üzeri ara
+  yeni blok açar; diğer düzenlerde davranış aynı.
+- `reportReadingModel` bloklara `durationText` ve `gapText` ekler; süre/ara
+  bölüm zaman damgalarından hesaplanır, ölçüm değildir.
+- HTML/DOCX/UDF aynı sahne bloğunu basar; `.reading-scene-*` stilleri eklendi.
+- Test: birim 5015, rapor 1379, akış 451; yeni testler sahne düzeni, ara/süre,
+  gözlem etiketi ve üç çıktı eşitliği.
 
 ## v2.821 — Konuşmacı zaman çizelgesi siyah-beyazda da okunur
 
