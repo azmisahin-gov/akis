@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.832';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.832';
-import { openInUdfEditor } from './udf-editor.js?v=2.832';
-import { HELP_HTML } from './help-content.js?v=2.832';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.832';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.832';
-import { createStorage } from './storage/index.js?v=2.832';
-import { createPlatform } from './platform/index.js?v=2.832';
-import { iconSvg } from './icons.js?v=2.832';
+} from './schema.js?v=2.833';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.833';
+import { openInUdfEditor } from './udf-editor.js?v=2.833';
+import { HELP_HTML } from './help-content.js?v=2.833';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.833';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.833';
+import { createStorage } from './storage/index.js?v=2.833';
+import { createPlatform } from './platform/index.js?v=2.833';
+import { iconSvg } from './icons.js?v=2.833';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.832';
+} from './local-assistant.js?v=2.833';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.832';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.832';
+} from './assistant-tasks.js?v=2.833';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.833';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.832';
+const APP_VERSION = '2.833';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -18246,7 +18246,7 @@ function setSegDensity(value, m) {
   return next;
 }
 let kbMode = 'free';
-function focusActiveTextarea(m) {
+function focusActiveTextarea(m, { atEnd = false } = {}) {
   if (!m) return false;
   const idx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
   const ta = document.querySelector(
@@ -18254,7 +18254,22 @@ function focusActiveTextarea(m) {
   );
   if (!ta) return false;
   ta.focus({ preventScroll: true });
+  if (atEnd) {
+    const n = String(ta.value || '').length;
+    try {
+      ta.setSelectionRange(n, n);
+    } catch (e) {}
+  }
   return true;
+}
+// v2.833 — Yeniden çözümleme bitince metne odaklanma kararı. Odak başka bir
+// yazma alanındaysa veya bir pencere açıksa çalınmaz; kullanıcı başka bölüme
+// geçtiyse de odak taşınmaz.
+const RETRANSCRIBE_FOCUS_BLOCK_TAGS = ['TEXTAREA', 'INPUT', 'SELECT'];
+function shouldFocusTextAfterRetranscribe(activeSeg, index, activeTag, dialogOpen) {
+  if (!Number.isInteger(activeSeg) || activeSeg !== index) return false;
+  if (dialogOpen) return false;
+  return !RETRANSCRIBE_FOCUS_BLOCK_TAGS.includes(String(activeTag || '').toUpperCase());
 }
 // v2.738 — OYNATMA BAŞLARKEN METİN ODAĞI BIRAKILIR. Kullanıcı metni
 // düzelttikten sonra ▶'ye basıp Boşluk'a basınca hâlâ metin alanında kalıyor
@@ -18395,7 +18410,7 @@ function handleSegKey(e, card, m) {
     e.preventDefault();
     const idx = activeSegIndex(m);
     if ((m.segments || [])[idx]) {
-      if (!e.repeat) retranscribeSegment(m.id, idx);
+      if (!e.repeat) retranscribeSegment(m.id, idx, { focusText: true });
     } else {
       showToast('Önce bir bölüm seçin.');
     }
@@ -25357,7 +25372,7 @@ function retranscribeNeedsConfirm(s) {
   if (s.proposal && String(s.proposal.text || '').trim()) return true;
   return HUMAN_REVIEW_CODES.includes(segReview(s));
 }
-async function retranscribeSegment(materialId, index) {
+async function retranscribeSegment(materialId, index, opts = {}) {
   const c = currentCase();
   const m = c?.materials.find((x) => x.id === materialId);
   if (!m) return;
@@ -25452,6 +25467,13 @@ async function retranscribeSegment(materialId, index) {
     // YALNIZ ilgili yerler: oynatıcı, dalga ve metin imleci yerinde kalır.
     persist();
     refreshSegAfterRetranscribe(m, index);
+    if (opts && opts.focusText) {
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      const dialogOpen = !!document.querySelector('dialog[open]');
+      if (shouldFocusTextAfterRetranscribe(m.activeSeg, index, activeTag, dialogOpen)) {
+        requestAnimationFrame(() => focusActiveTextarea(m, { atEnd: true }));
+      }
+    }
     showToast(`Bölüm ${index + 1} yeniden çözümlendi. Metni dinleyerek doğrulayın.`);
   } catch (e) {
     showToast(`Yeniden çözümleme başarısız: ${e.message}`, true);
@@ -45668,6 +45690,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.833': {
+    title: 'Çözümleme bitince metin alanına odaklan',
+    body:
+      'Alt+Ç ile başlattığınız bölüm çözümlemesi bitince deşifre metni alanı kendiliğinden odaklanır ve imleç metnin sonuna gelir; hemen yazmaya başlarsınız, fareyle metne tıklamak gerekmez. Odak başka bir yazma alanındaysa, bir pencere açıksa veya siz başka bir bölüme geçtiyseniz odak çalınmaz. Fare menüsünden (⋮ → ↻ Bu aralığı çözümle) başlatılan çözümlemede odak değişmez. Deşifre, onay, ölçüm ve rapor verisi değişmez.'
+  },
   '2.832': {
     title: 'Yeniden çözümleme onayı yalnız korunacak metinde',
     body:

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.832.**
+yazılır. **Güncel sürüm: v2.833.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.833 Yeniden çözümleme bitince metin alanına odaklan** (2026-12-20):
+> **Alt+Ç** ile başlatılan bölüm çözümlemesi bitince deşifre metni alanı odaklanır ve imleç sona gelir; fareyle metne tıklama kalkar. Odak başka yazma alanındaysa, pencere açıksa veya başka bölüme geçildiyse çalınmaz. Fare menüsünden başlatılan çözümlemede odak değişmez. Saf `shouldFocusTextAfterRetranscribe` kararı; `focusActiveTextarea(..., { atEnd: true })`. Birim 5054, şema 648, akış 457.
 
 > **v2.832 Yeniden çözümleme onayı yalnız korunacak metinde** (2026-12-20):
 > `Alt+Ç` / “↻ Bu aralığı çözümle” artık her metin varken onay sormaz. Yalnız makine çıktısı ve “Kontrol bekliyor” ise doğrudan başlar; elle düzenlenmiş (textRev/geçmiş), onaylanmış, anlaşılmadı/yeniden dinle/belirsiz okuma kararı verilmiş veya ikinci göz önerisi olan metinde onay ister. Saf `retranscribeNeedsConfirm` kararı; geri alma, ilerleme ve hedefli tazeleme değişmez. Birim 5045, şema 648, akış 457.

@@ -1441,7 +1441,7 @@ console.log('\n[13] Bölüm aralığını yeniden çözümle');
   const ROOT = path.resolve(path.dirname(url.fileURLToPath(import.meta.url)), '..');
   const app = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
 
-  ok('retranscribeSegment var', /async function retranscribeSegment\(materialId, index\)/.test(app));
+  ok('retranscribeSegment var', /async function retranscribeSegment\(materialId, index(?:, opts = \{\})?\)/.test(app));
   ok('zaman aralığı doğrulanıyor', /secondsFromTimecode\(s\.start\)[\s\S]{0,300}secondsFromTimecode\(s\.end\)/.test(app));
   ok('ses aralığa kırpılıyor (subarray)', /audio\.subarray\(from, to\)/.test(app));
   // İmza birebir aranmaz (v2.111'de profil parametresi eklendi). Davranış

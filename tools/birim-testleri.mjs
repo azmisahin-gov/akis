@@ -149,6 +149,7 @@ const EXPOSE = [
   'FOLLOW_MODES', 'followShouldAutoStart',
   'setSegReview',
   'retranscribeNeedsConfirm',
+  'shouldFocusTextAfterRetranscribe',
   'specTimeAt', 'specHzAt', 'specNearestBoundary',
   'activeSegIndex',
   'ANALYSIS_MODES', 'ANALYSIS_PANE_H', 'normalizeAnalysisMode', 'analysisLayout', 'analysisView',
@@ -13568,6 +13569,19 @@ console.log('\n[v2.832] Yeniden çözümleme onayı yalnız korunacak metinde');
   eq('belirsiz okuma kararı onay ister', T.retranscribeNeedsConfirm(seg({ review: 'ambiguous' })), true);
   eq('ikinci göz önerisi onay ister', T.retranscribeNeedsConfirm(seg({ proposal: { text: 'öneri' } })), true);
   eq('bölüm yoksa onay istemez', T.retranscribeNeedsConfirm(null), false);
+}
+
+console.log('\n[v2.833] Yeniden çözümleme sonrası metne odaklanma');
+{
+  eq('aktif bölüm aynıysa odaklanır', T.shouldFocusTextAfterRetranscribe(0, 0, 'BODY', false), true);
+  eq('başka bölümse odaklanmaz', T.shouldFocusTextAfterRetranscribe(1, 0, 'BODY', false), false);
+  eq('aktif bölüm yoksa odaklanmaz', T.shouldFocusTextAfterRetranscribe(null, 0, 'BODY', false), false);
+  eq('pencere açıksa odaklanmaz', T.shouldFocusTextAfterRetranscribe(0, 0, 'BODY', true), false);
+  eq('metin alanındaysa odak çalınmaz', T.shouldFocusTextAfterRetranscribe(0, 0, 'TEXTAREA', false), false);
+  eq('girdi alanındaysa odak çalınmaz', T.shouldFocusTextAfterRetranscribe(0, 0, 'INPUT', false), false);
+  eq('seçim alanındaysa odak çalınmaz', T.shouldFocusTextAfterRetranscribe(0, 0, 'SELECT', false), false);
+  eq('küçük harf etiket de elenir', T.shouldFocusTextAfterRetranscribe(0, 0, 'textarea', false), false);
+  eq('boş etiket odaklanır', T.shouldFocusTextAfterRetranscribe(0, 0, '', false), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

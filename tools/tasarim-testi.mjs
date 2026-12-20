@@ -4107,5 +4107,15 @@ console.log('\n[2d4] Yeniden çözümleme onayı yalnız korunacak metinde (v2.8
   check('yardım makine metnini açıklar', /Metin yalnız makine çıktısı ve <b>Kontrol bekliyor<\/b> ise onay sorulmadan başlar/.test(help));
 }
 
+console.log('\n[2d5] Yeniden çözümleme sonrası metne odaklanma (v2.833)');
+{
+  const appJs = read('assets/app.js');
+  const help = read('assets/help-content.js');
+  check('Alt+Ç odak seçeneğini geçirir', /retranscribeSegment\(m\.id, idx, \{ focusText: true \}\)/.test(appJs));
+  check('odak kararı saf fonksiyonda', /function shouldFocusTextAfterRetranscribe\(activeSeg, index, activeTag, dialogOpen\)/.test(appJs));
+  check('odak sona yerleşir', /focusActiveTextarea\(m, \{ atEnd: true \}\)/.test(appJs));
+  check('yardım odağı açıklar', /Alt\+Ç<\/b> ile başlatılan çözümleme bitince metin alanı odaklanır/.test(help));
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);

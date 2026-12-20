@@ -1,4 +1,4 @@
-# Özellikler (v2.832 — mevcut durum)
+# Özellikler (v2.833 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -2263,6 +2263,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
   sorun varsa Alt+Ç → metni düzelt → onayla akışında menü aramayı kaldırır.
   Metin alanında yazarken çalışmaz; Alt+1…9 gibi klavye moduna bağlıdır.
   Onay sorusu, geri alma, ilerleme şeridi ve hedefli tazeleme aynen korunur.
+- **Yeniden çözümleme sonrası odak (v2.833):** **Alt+Ç** ile başlatılan
+  çözümleme bitince deşifre metni alanı odaklanır ve imleç sona gelir;
+  hemen yazmaya başlanır. Odak başka bir yazma alanındaysa, bir pencere
+  açıksa veya kullanıcı başka bölüme geçtiyse odak çalınmaz. Fare
+  menüsünden başlatılan çözümlemede odak değişmez.
 - **Yeniden çözümleme onayı (v2.832):** `Alt+Ç` veya “↻ Bu aralığı
   çözümle” yalnız **korunacak metin** varsa onay sorar. Metin boşsa,
   yalnız makine çıktısıysa veya durum **Kontrol bekliyor** ise doğrudan

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.832.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.833.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.833 — Yeniden çözümleme bitince metin alanına odaklan
+
+### KULLANICI NE GÖRECEK
+- **Alt+Ç** ile başlattığınız bölüm çözümlemesi bitince deşifre metni
+  alanı **kendiliğinden odaklanır** ve imleç metnin sonuna gelir. Hemen
+  yazmaya başlarsınız; fareyle metne tıklamak gerekmez.
+- Odak başka bir yazma alanındaysa, bir pencere açıksa veya siz başka bir
+  bölüme geçtiyseniz **odak çalınmaz**.
+- Fare menüsünden (**⋮ → ↻ Bu aralığı çözümle**) başlatılan çözümlemede
+  odak değişmez; mevcut davranış korunur.
+- Deşifre, onay, ölçüm ve rapor verisi değişmez.
+
+### NEDEN
+Alt+Ç ve Ctrl+Enter ile akış klavyeye taşındı; kalan son fare adımı,
+çözümleme bitince metin alanına tıklamaktı. Bu adım yalnız klavyeden
+başlatılan çözümlemede kaldırıldı; fare kullanıcısının odağı korunur.
+
+### TEKNİK
+- `retranscribeSegment(materialId, index, opts)` üçüncü parametre aldı.
+  Alt+Ç `{ focusText: true }` geçirir; menü yolu geçirmez.
+- `shouldFocusTextAfterRetranscribe(activeSeg, index, activeTag, dialogOpen)`
+  saf kararı eklendi. `focusActiveTextarea(m, { atEnd: true })` odağı verir
+  ve imleci sona alır.
+- Birim testine 9 karar, tasarım testine 4 statik kontrol eklendi.
 
 ## v2.832 — Yeniden çözümleme onayı yalnız korunacak metinde
 
