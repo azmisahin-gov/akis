@@ -1,4 +1,4 @@
-# Özellikler (v2.830 — mevcut durum)
+# Özellikler (v2.831 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -2263,6 +2263,13 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
   sorun varsa Alt+Ç → metni düzelt → onayla akışında menü aramayı kaldırır.
   Metin alanında yazarken çalışmaz; Alt+1…9 gibi klavye moduna bağlıdır.
   Onay sorusu, geri alma, ilerleme şeridi ve hedefli tazeleme aynen korunur.
+- **Ctrl+Alt+1…9 — metin alanından konuşmacı ata (v2.831):** deşifre metni
+  alanında yazarken **Ctrl+Alt+1…9** (Mac’te Cmd+Alt+1…9) aktif bölüme o
+  sıradaki konuşmacıyı atar; odak metin alanında kalır. `Alt+1…9` metinde
+  çalışmadığı için metinden çıkmak gerekmez. Yalnız metin alanında ve
+  Serbest/Düzenle/İncele modlarında çalışır; AltGr karakterleriyle
+  karışmaması için AltGraph durumu elenir. Atama anında liste ve detay
+  yerinde güncellenir; ses yeniden çözümlenmez.
 - **Ctrl+Enter — metin alanından onayla (v2.830):** deşifre metni alanında
   yazarken **Ctrl+Enter** (Mac’te Cmd+Enter) aktif bölümü onaylar ve
   sonraki bölüme geçer. **Esc + 1** veya satıra tıklama adımı kalkar. Yalnız
@@ -2601,6 +2608,7 @@ tuşları bozulmaz.
   - `↑` `↓` önceki/sonraki bölüm
   - `Enter` aktif bölümü onayla ve sonrakine geç
   - `Ctrl+Enter` metin alanındayken onayla ve sonrakine geç
+  - `Ctrl+Alt+1…9` metin alanındayken konuşmacı ata
   - `Y` aktif bölümü dinle
   - `Alt+Ç` aktif bölümü yeniden çözümle (sağ tık menüsündeki “Bu aralığı çözümle”)
   - `[` `]` oynatma hızını düşür/artır

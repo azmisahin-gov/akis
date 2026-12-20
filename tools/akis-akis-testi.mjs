@@ -358,6 +358,29 @@ async function run() {
     check('Ctrl+Enter onay bildirimi görünür', /onaylandı/.test(await ev("document.querySelector('#toast')?.textContent||''")));
     await fill('#segmentPanelBody select[data-key="review"]', 'pending');
     await sleep(150);
+    // v2.831 — Ctrl+Alt+1 metin alanındayken konuşmacı atar; odak metinde kalır.
+    await ev("document.querySelector('#segmentPanelBody textarea[data-key=\"text\"]')?.focus()");
+    await send('Input.dispatchKeyEvent', {
+      type: 'keyDown', key: '1', code: 'Digit1', text: '1',
+      modifiers: 3, windowsVirtualKeyCode: 49, nativeVirtualKeyCode: 49
+    });
+    await send('Input.dispatchKeyEvent', {
+      type: 'keyUp', key: '1', code: 'Digit1',
+      modifiers: 3, windowsVirtualKeyCode: 49, nativeVirtualKeyCode: 49
+    });
+    await waitFor(
+      "/S1|zaten|konuşmacı/.test(document.querySelector('#toast')?.textContent||'')",
+      3000,
+      'Ctrl+Alt+1 ataması'
+    );
+    check(
+      'Ctrl+Alt+1 metinden konuşmacı atar',
+      /S1|zaten/.test(await ev("document.querySelector('#toast')?.textContent||''"))
+    );
+    check(
+      'atama sonrası odak metin alanında',
+      await ev("document.activeElement?.tagName === 'TEXTAREA' && document.activeElement?.dataset?.key === 'text'")
+    );
     // v2.787 — Ses profili karşılaştırma diyaloğu.
     await click('#segmentPanelBody [data-voice-compare]');
     await waitFor("!!document.querySelector('#voiceCompareDialog[open]')", 5000, 'ses profili diyaloğu');

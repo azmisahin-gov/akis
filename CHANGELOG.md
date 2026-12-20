@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.830.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.831.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.831 — Metin alanından Ctrl+Alt+1…9 ile konuşmacı ata
+
+### KULLANICI NE GÖRECEK
+- Deşifre metni alanında yazarken **Ctrl+Alt+1…9** (Mac’te
+  **Cmd+Alt+1…9**) aktif bölüme o sıradaki konuşmacıyı atar. Odak metin
+  alanında kalır; yazmaya ara vermek gerekmez.
+- Böylece “metinden çık → Alt+1/2 → metne geri dön” adımı kalkar.
+  `Alt+1…9` metin alanında çalışmadığı için ayrı kombinasyon kullanılır.
+- Yalnız deşifre metni alanında ve **Serbest / Düzenle / İncele**
+  modlarında çalışır. **Oku** ve **Zaman** modlarında kapalıdır. AltGr
+  karakterleriyle karışmaması için **AltGraph** durumu elenir.
+- Atama anında liste ve detay yerinde güncellenir; ses yeniden
+  çözümlenmez. Deşifre metni, onay ve rapor verisi değişmez.
+
+### NEDEN
+Ctrl+Enter onay adımını kaldırdı; kalan darboğaz konuşmacı atamasıydı.
+Bilirkişi metni düzeltirken konuşmacıyı değiştirmek isterse önce metinden
+çıkıyor, `Alt+1/2` basıyor ve geri dönüyordu. Ctrl+Alt+1…9 bu üç adımı tek
+kombinasyona indirir.
+
+### TEKNİK
+- `handleSegKey` içinde **Ctrl/Cmd+Alt+1…9**, `dataset.key === 'text'` olan
+  metin alanında `assignSpeakerHotkey(m, n-1)` çağırır. Mevcut atama yolu
+  kullanılır; yeni veri yolu yoktur.
+- `getModifierState('AltGraph')` ile AltGr elenir. Metin alanı `title`
+  ipucu, yardım ekranı ve klavye listesi güncellendi.
+- Tasarım testi kısayolun kapsamını ve AltGraph korumasını; akış testi
+  gerçek Chromium’da atamayı ve odağın metinde kalmasını denetler.
 
 ## v2.830 — Metin alanından Ctrl+Enter ile onayla ve sonrakine geç
 

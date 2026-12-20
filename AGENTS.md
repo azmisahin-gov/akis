@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.830** (`assets/app.js` → `APP_VERSION`); canlıda |
-| Testler | `bash tools/test.sh` → **5033 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **455/455**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
+| Sürüm | **v2.831** (`assets/app.js` → `APP_VERSION`); canlıda |
+| Testler | `bash tools/test.sh` → **5033 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **457/457**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.830` (v2.773–v2.830 main'de); **v2/2.830** = `9ee411f` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.830** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-20) |
-| Açık konu | **v2.830:** Deşifre metni alanında **Ctrl+Enter** aktif bölümü onaylar ve sonrakine geçer; “satıra tıkla → 1 → ↓” adımları kalkar. Sorunsuz bölümde **Enter** onaylayıp ilerler. Yalnız metin alanında çalışır; Oku/Zaman modlarında karar üretmez. **Sıradaki:** metin alanındayken konuşmacı ataması (Ctrl+Alt+1…9); yeniden çözümleme onayını yalnız elle düzenlenmiş/onaylanmış metinde sormak; yeniden çözümleme sonrası metin alanına odaklanma; v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası; yerel yardımcı isteğinden önce otomatik ASR çıkarma. Dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma açık. |
+| Açık konu | **v2.831:** Deşifre metni alanında **Ctrl+Alt+1…9** aktif bölüme konuşmacı atar; odak metinde kalır, “metinden çık → Alt+1/2 → geri dön” adımı kalkar. Yalnız metin alanında ve Serbest/Düzenle/İncele modlarında çalışır; AltGraph elenir. **Sıradaki:** yeniden çözümleme onayını yalnız elle düzenlenmiş/onaylanmış metinde sormak; yeniden çözümleme sonrası metin alanına odaklanma; v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası; yerel yardımcı isteğinden önce otomatik ASR çıkarma. Dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma açık. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.830.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.831.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

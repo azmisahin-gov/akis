@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.830';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.830';
-import { openInUdfEditor } from './udf-editor.js?v=2.830';
-import { HELP_HTML } from './help-content.js?v=2.830';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.830';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.830';
-import { createStorage } from './storage/index.js?v=2.830';
-import { createPlatform } from './platform/index.js?v=2.830';
-import { iconSvg } from './icons.js?v=2.830';
+} from './schema.js?v=2.831';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.831';
+import { openInUdfEditor } from './udf-editor.js?v=2.831';
+import { HELP_HTML } from './help-content.js?v=2.831';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.831';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.831';
+import { createStorage } from './storage/index.js?v=2.831';
+import { createPlatform } from './platform/index.js?v=2.831';
+import { iconSvg } from './icons.js?v=2.831';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.830';
+} from './local-assistant.js?v=2.831';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.830';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.830';
+} from './assistant-tasks.js?v=2.831';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.831';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.830';
+const APP_VERSION = '2.831';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -15981,7 +15981,7 @@ function segDetailHtml(m) {
           </div>
           <div class="sd-ta-wrap">
             <div class="sd-hl" aria-hidden="true"></div>
-            <textarea data-seg="${i}" data-key="text" title="Yazarken Boşluk harf ekler. Dinlemek için Esc ile çıkın; Boşluk veya F8 oynatır." placeholder="${isSecondEyesEditor() ? 'Düzeltmenizi yazın — öneri olarak kaydedilir, ana metne girmez.' : 'Kaydı dinleyerek metni doğrulayın ve düzeltin.'}">${esc(isSecondEyesEditor() && s.proposal ? s.proposal.text : s.text || '')}</textarea>
+            <textarea data-seg="${i}" data-key="text" title="Yazarken Boşluk harf ekler. Dinlemek için Esc ile çıkın; Boşluk veya F8 oynatır. Konuşmacı atamak için Ctrl+Alt+1…9." placeholder="${isSecondEyesEditor() ? 'Düzeltmenizi yazın — öneri olarak kaydedilir, ana metne girmez.' : 'Kaydı dinleyerek metni doğrulayın ve düzeltin.'}">${esc(isSecondEyesEditor() && s.proposal ? s.proposal.text : s.text || '')}</textarea>
           </div>
         </div>
         ${asrDiffHtml(m, s, i)}
@@ -18325,6 +18325,24 @@ function handleSegKey(e, card, m) {
       openWordMenu(m, Number(wordEl.closest('.seg-item')?.dataset.segItem), Number(wordEl.dataset.wordIndex), wordEl, card);
       return true;
     }
+  }
+  // v2.831 — Ctrl/Cmd+Alt+1…9: metin alanındayken aktif bölüme konuşmacı
+  // ata. Alt+1…9 metinde çalışmaz; bu kombinasyon metinden çıkmayı önler.
+  // AltGr (Ctrl+Alt) ile karışmaması için AltGraph durumu ayrıca elenir.
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    e.altKey &&
+    !e.shiftKey &&
+    /^[1-9]$/.test(e.key) &&
+    tag === 'textarea' &&
+    e.target.dataset &&
+    e.target.dataset.key === 'text' &&
+    !(typeof e.getModifierState === 'function' && e.getModifierState('AltGraph')) &&
+    (kbMode === 'free' || kbMode === 'edit' || kbMode === 'review')
+  ) {
+    e.preventDefault();
+    assignSpeakerHotkey(m, Number(e.key) - 1);
+    return true;
   }
   // v2.830 — Ctrl/Cmd+Enter: deşifre metni alanındayken aktif bölümü onayla
   // ve sonrakine geç. Esc + 1 veya satıra tıklama adımını kaldırır. Yalnız
@@ -45638,6 +45656,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.831': {
+    title: 'Ctrl+Alt+1…9 ile metinden konuşmacı ata',
+    body:
+      'Deşifre metni alanında yazarken Ctrl+Alt+1…9 (Mac’te Cmd+Alt+1…9) aktif bölüme o sıradaki konuşmacıyı atar; odak metin alanında kalır. Böylece “metinden çık → Alt+1/2 → metne geri dön” adımı kalkar. Yalnız metin alanında ve Serbest/Düzenle/İncele modlarında çalışır; Oku ve Zaman modlarında kapalıdır. AltGr karakterleriyle karışmaması için AltGraph durumu elenir. Atama anında liste ve detay yerinde güncellenir; ses yeniden çözümlenmez. Deşifre metni, onay ve rapor verisi değişmez.'
+  },
   '2.830': {
     title: 'Ctrl+Enter ile metin alanından onayla',
     body:

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.830.**
+yazılır. **Güncel sürüm: v2.831.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.831 Ctrl+Alt+1…9 ile metin alanından konuşmacı ata** (2026-12-20):
+> Deşifre metni alanında yazarken **Ctrl+Alt+1…9** (Mac’te Cmd+Alt+1…9) aktif bölüme o sıradaki konuşmacıyı atar; odak metinde kalır, “metinden çık → Alt+1/2 → geri dön” adımı kalkar. Yalnız metin alanında ve Serbest/Düzenle/İncele modlarında çalışır; Oku/Zaman kapalı, AltGraph elenir. Atama yerinde güncellenir; ses yeniden çözümlenmez. Metin alanı ipucu ve yardım listesi güncellendi. Birim 5033, şema 648, akış 457.
 
 > **v2.830 Ctrl+Enter ile metin alanından onayla ve sonrakine geç** (2026-12-20):
 > Deşifre metni alanında yazarken **Ctrl+Enter** (Mac’te Cmd+Enter) aktif bölümü onaylar ve sonraki bölüme geçer; “satıra tıkla → 1 → ↓” adımları kalkar. Sorunsuz bölümde **Enter** onaylayıp ilerler. Kısayol yalnız metin alanında çalışır; Oku ve Zaman modlarında karar üretmez. Metin değiştiyse durum yine Kontrol bekliyor olur. Metin alanı ipucu ve yardım listesi güncellendi. Birim 5033, şema 648, akış 455.

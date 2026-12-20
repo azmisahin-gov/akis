@@ -4084,5 +4084,18 @@ console.log('\n[2d2] Ctrl+Enter: metin alanından onayla ve sonrakine geç (v2.8
   check('yardımda Ctrl+Enter', /<b>Ctrl\+Enter<\/b> metin alanındayken onayla ve sonrakine geç/.test(help));
 }
 
+console.log('\n[2d3] Ctrl+Alt+1…9: metin alanından konuşmacı ata (v2.831)');
+{
+  const appJs = read('assets/app.js');
+  const help = read('assets/help-content.js');
+  check(
+    'Ctrl+Alt+1…9 kısayolu tanımlı',
+    /e\.altKey[\s\S]{0,200}\/\^\[1-9\]\$\/[\s\S]{0,260}dataset\.key === 'text'[\s\S]{0,260}assignSpeakerHotkey/.test(appJs)
+  );
+  check('AltGraph koruması var', /getModifierState\('AltGraph'\)/.test(appJs));
+  check('metin alanı ipucu konuşmacı atamasını yazar', /Konuşmacı atamak için Ctrl\+Alt\+1…9/.test(appJs));
+  check('yardımda Ctrl+Alt+1…9', /<b>Ctrl\+Alt\+1…9<\/b> metin alanındayken konuşmacı ata/.test(help));
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);
