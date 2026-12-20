@@ -12,7 +12,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 | Sürüm | **v2.822** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **5015 birim + 637 şema + 35 bağlam** + rapor 1379/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **451/451**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.821`; **v2/2.822** (v2.773–v2.822 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.822** (yayın sonrası doğrulanacak) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.822** (doğrulandı: 2026-12-20) |
 | Açık konu | **v2.822:** OKUMA METNİ’ne deneysel **Sahne (blok blok)** düzeni; yeni bölüm yok, varsayılan düzen değişmedi; tur/süre/ara/gözlem etiketleri; metin tabanlı. **Sıradaki:** gerçek veriyle değerlendir; beğenilirse “Sahne notu” ve OKUMA METNİ’ni Bulgular’a taşıma ayrı karar. Tam çözümleme sessiz kısaltmayı engelle (veri güvenliği); yerel yardımcıda akış + ASR hattını bırakma; söz kesme işareti (ertelendi). |
 
 ## Hızlı doğrulama (her oturum başı)
