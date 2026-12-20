@@ -11,8 +11,8 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.833** (`assets/app.js` → `APP_VERSION`); canlıda |
 | Testler | `bash tools/test.sh` → **5054 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **457/457**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.832` (v2.773–v2.832 main'de); **v2/2.832** = `227755c` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.832** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-20) |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.833` (v2.773–v2.833 main'de); **v2/2.833** = `19eb452` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.833** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-20) |
 | Açık konu | **v2.833:** **Alt+Ç** ile başlatılan çözümleme bitince deşifre metni alanı odaklanır, imleç sona gelir; odak başka yazma alanındaysa/pencere açıksa/başka bölümdeyse çalınmaz. Fare menüsünde odak değişmez. **Sıradaki:** v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası; yerel yardımcı isteğinden önce otomatik ASR çıkarma; dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma. |
 
 ## Hızlı doğrulama (her oturum başı)
