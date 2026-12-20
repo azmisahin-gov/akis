@@ -2569,3 +2569,39 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
   border-radius: 8px;
   background: var(--surface-2);
 }
+
+/* Bölüm yeniden çözümleme ilerlemesi (v2.824). Sağ tık menüsü kapandıktan
+   sonra da görünür; kaydırma konumundan bağımsızdır. */
+.asr-job-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: min(560px, calc(100vw - 24px));
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px #132c4d26;
+}
+.asr-job-bar[hidden] { display: none; }
+.asr-job-main { flex: 1 1 auto; min-width: 0; }
+.asr-job-main b { display: block; font: 700 12px Manrope, 'Segoe UI', sans-serif; color: var(--ink); }
+.asr-job-main span { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--ink-2); }
+.asr-job-track { flex: 0 0 120px; height: 6px; border-radius: 20px; background: var(--bg); overflow: hidden; }
+.asr-job-track span { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #315f91, #4f86bd); transition: width .25s ease; }
+.asr-job-bar.is-indeterminate .asr-job-track span { width: 35%; animation: asrJobSlide 1.2s ease-in-out infinite; }
+@keyframes asrJobSlide { 0% { margin-left: -35%; } 100% { margin-left: 100%; } }
+@media (max-width: 640px) {
+  .asr-job-bar { flex-wrap: wrap; }
+  .asr-job-track { flex-basis: 100%; order: 3; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .asr-job-bar.is-indeterminate .asr-job-track span { animation: none; width: 100%; margin-left: 0; }
+}
+.badge.busy { background: #eef4fb; color: #2f6f95; }
+.seg-item.is-busy { outline: 2px solid #4f86bd55; outline-offset: -2px; }

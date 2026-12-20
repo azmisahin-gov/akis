@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.823.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.824.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,37 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.824 — Bölüm çözümlemesinde görünür ilerleme
+
+### KULLANICI NE GÖRECEK
+- Bir bölümü **sağ tık → “↻ Bu aralığı çözümle”** ile yeniden çözümlediğinizde
+  iş artık **sessizce başlamaz**. Ekranın altında **kalıcı ilerleme şeridi**
+  çıkar ve dört aşamayı yazar: **model hazırlanıyor · ses hazırlanıyor · metin
+  üretiliyor · kaydediliyor**.
+- Model indirilmesi gerekiyorsa **yüzde ve dosya sayısı** aynı şeritte görünür
+  (`%42 · 3/7 dosya`). Böylece “model tekrar yükleniyor” görüntüsü açıklanır.
+- Seçili model, yüklü modelden farklıysa **başlamadan önce** nedeni söylenir:
+  “Seçili model (Orta) yüklü modelden (Küçük) farklı; önce seçili model
+  yüklenecek.”
+- Bölüm satırında **“çözümleniyor…”** rozeti çıkar; hangi bölümün işlendiği
+  listede görünür.
+- İş sürerken aynı bölüme **ikinci kez basmak işi bozmaz**; “zaten çözümleniyor”
+  uyarısı verilir. Başka bir bölüm çalışıyorsa onun bitmesi beklenir.
+- Şerit **Gizle** ile kapatılabilir; iş arka planda sürer ve sonuç bildirimle
+  gelir.
+- Sayfa iş sürerken yeniden yüklendiyse (çökme veya elle yenileme) sonraki
+  açılışta **“Önceki bölüm çözümlemesi tamamlanmadı”** uyarısı çıkar.
+- Metin, onay, ölçüm ve kayıt verisi değişmez; yalnız görünürlük ve çift
+  başlatma koruması eklendi.
+
+### NEDEN
+Sağ tık menüsü tıklamadan hemen sonra kapandığı için eski kod “Çözümleniyor…”
+yazısını **artık ekranda olmayan** düğmeye yazıyordu. Model indirmesi veya uzun
+bölüm çözümlemesi sırasında kullanıcı hiçbir ilerleme görmüyor, işin başlamadığını
+sanıp tekrar basıyordu. Tekrar basma aynı ASR hattında ikinci bir çözümleme
+başlatıyordu. Artık iş durumu oturumluk tutulur, ekranın altındaki şeritte ve
+bölüm satırında görünür; aynı anda tek iş çalışır.
 
 ## v2.823 — Aktarılan söz tırnakla gösterilir
 

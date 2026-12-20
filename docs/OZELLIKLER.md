@@ -1,4 +1,4 @@
-# Özellikler (v2.823 — mevcut durum)
+# Özellikler (v2.824 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -2245,7 +2245,13 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
   bekliyor"a döner.
 - **↻ Bu aralığı çözümle:** yalnız o bölümün başlangıç–bitiş aralığını ses
   dosyasından kesip modele verir. Diğer bölümlere dokunmaz. Metin kaybolduysa
-  geri getirir; eski metin geçmişe yazılır.
+  geri getirir; eski metin geçmişe yazılır. **Görünür ilerleme (v2.824):**
+  iş başlayınca ekranın altında kalıcı şerit çıkar (model hazırlanıyor · ses
+  hazırlanıyor · metin üretiliyor · kaydediliyor); model indirmesinde yüzde ve
+  dosya sayısı yazar. Bölüm satırında "çözümleniyor…" rozeti görünür. Seçili
+  model yüklü modelden farklıysa neden başlamadan söylenir. Aynı bölüme ikinci
+  basış işi bozmaz; sayfa iş sürerken yeniden yüklendiyse açılışta "önceki
+  çözümleme tamamlanmadı" uyarısı çıkar.
 - **Sonrakine ekle:** aktif bölümü sonrakiyle birleştirir; metinler boşlukla
   birleşir.
 - **Paragraf oluştur:** ardışık ve aynı konuşmacıya ait bölümleri toplar.

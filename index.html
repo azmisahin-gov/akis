@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.823'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.824'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.823">
-  <link rel="stylesheet" href="assets/app.css?v=2.823">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.824">
+  <link rel="stylesheet" href="assets/app.css?v=2.824">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.823">
+  <link rel="stylesheet" href="assets/shell.css?v=2.824">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.823">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.823">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.824">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.824">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.823"></script>
+  <script type="module" src="assets/app.js?v=2.824"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -481,6 +481,15 @@
         <div class="export-note"><b>Birincil çıktı – UYAP UDF:</b> Uygulama, yüklediğiniz boş UYAP UDF belgesindeki sayfa ayarlarını ve stil tanımlarını temel alarak doğrudan .udf dosyası oluşturur. Word çıktısı yalnızca isteğe bağlı yardımcı kopyadır. İlk kullanımdan önce oluşturulan belgeyi kendi UYAP Doküman Editörü sürümünüzde açıp sayfa düzenini kontrol edin. Uygulama e-imza oluşturmaz ve belgeyi UYAP’a göndermez.</div>
       </section>
 
+      <div class="asr-job-bar" id="asrJobBar" hidden role="region" aria-label="Bölüm çözümleme durumu">
+        <div class="asr-job-main">
+          <b id="asrJobTitle">Bölüm çözümleniyor</b>
+          <span id="asrJobText">Hazırlanıyor…</span>
+        </div>
+        <div class="asr-job-track" id="asrJobTrack" role="progressbar" aria-label="Çözümleme ilerlemesi" aria-valuemin="0" aria-valuemax="100"><span id="asrJobFill"></span></div>
+        <button type="button" class="mini-button" id="asrJobHideBtn" title="İlerleme şeridini gizle. Çözümleme arka planda sürer; sonuç bildirimle gelir.">Gizle</button>
+        <span class="sr-only" id="asrJobLive" role="status" aria-live="polite"></span>
+      </div>
       <footer class="statusbar" id="statusBar">
         <span class="sb-item" id="sbCase">—</span>
         <span class="sb-sep"></span>

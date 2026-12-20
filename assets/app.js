@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.823';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.823';
-import { openInUdfEditor } from './udf-editor.js?v=2.823';
-import { HELP_HTML } from './help-content.js?v=2.823';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.823';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.823';
-import { createStorage } from './storage/index.js?v=2.823';
-import { createPlatform } from './platform/index.js?v=2.823';
-import { iconSvg } from './icons.js?v=2.823';
+} from './schema.js?v=2.824';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.824';
+import { openInUdfEditor } from './udf-editor.js?v=2.824';
+import { HELP_HTML } from './help-content.js?v=2.824';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.824';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.824';
+import { createStorage } from './storage/index.js?v=2.824';
+import { createPlatform } from './platform/index.js?v=2.824';
+import { iconSvg } from './icons.js?v=2.824';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.823';
+} from './local-assistant.js?v=2.824';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.823';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.823';
+} from './assistant-tasks.js?v=2.824';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.824';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.823';
+const APP_VERSION = '2.824';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -15389,6 +15389,7 @@ function shortClock(tc) {
 function segItemHtml(m, s, i, prev, issue, boundary = null) {
   const rev = segReview(s);
   const halluc = isHallucination(s.text);
+  const segAsrBusy = segAsrJob.active && segAsrJob.materialId === m.id && segAsrJob.index === i;
   const spkRec = s.speaker ? speakerByName(m, s.speaker) : null;
   const spkList = speakerIndexList(m);
   const spkIdx = s.speakerId
@@ -15491,10 +15492,10 @@ function segItemHtml(m, s, i, prev, issue, boundary = null) {
   // sırasında satırları ayırt edebilmek.
   // v2.698 — AKTİF SATIR SATIR İÇİ DÜZENLENİR: sağdaki kalıcı panel kaldırıldı;
   // detay yalnız aktif satırın altında açılır. Diğer satırlar ince dizin kalır.
-  return `<div class="seg-item st-${rev} ${halluc ? 'is-empty' : ''} ${s.proposal ? 'has-proposal' : ''}${s.speaker && s.speaker !== 'Belirtilmedi' ? ' has-spk' : ''}${boundary ? ' has-boundary' : ''}" data-seg-item="${i}" role="button" tabindex="0"${s.speaker && s.speaker !== 'Belirtilmedi' ? ` style="--spk-color:${spkColor}"` : ''} title="${esc((s.text || '').trim().slice(0, 240))}">
+  return `<div class="seg-item st-${rev} ${halluc ? 'is-empty' : ''} ${s.proposal ? 'has-proposal' : ''}${s.speaker && s.speaker !== 'Belirtilmedi' ? ' has-spk' : ''}${boundary ? ' has-boundary' : ''}${segAsrBusy ? ' is-busy' : ''}" data-seg-item="${i}" role="button" tabindex="0"${segAsrBusy ? ' aria-busy="true"' : ''}${s.speaker && s.speaker !== 'Belirtilmedi' ? ` style="--spk-color:${spkColor}"` : ''} title="${esc((s.text || '').trim().slice(0, 240))}">
     <span class="seg-no">${i + 1}</span>
     <span class="seg-time" title="Başlangıç – bitiş (milisaniye detayda)"><span class="seg-start">${esc(shortClock(s.start))}</span><span class="seg-dash" aria-hidden="true">–</span><span class="seg-end">${esc(shortClock(s.end))}</span></span>
-    <span class="seg-badges">${timeBadge}${lenBadge}${bndBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${obsBadges}${spk}${propBadge}${modelBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle, geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
+    <span class="seg-badges">${segAsrBusy ? '<span class="badge busy" title="Bu bölüm yeniden çözümleniyor; ilerleme ekranın altındaki şeritte.">çözümleniyor…</span>' : ''}${timeBadge}${lenBadge}${bndBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${obsBadges}${spk}${propBadge}${modelBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle, geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
     <span class="seg-text-preview ${preview ? '' : 'is-empty'}" aria-hidden="true">${previewHtml}</span>
   </div>`;
 }
@@ -24166,6 +24167,8 @@ async function ensureModel() {
     const cachedNote = cachedFiles.size ? ` · ${cachedFiles.size} dosya önbellekten` : '';
     $('#modelStatus').innerHTML =
       `<b>${esc(label)}</b> yükleniyor… %${pct} (${done}/${denom} dosya)${cachedNote}${esc(active)}`;
+    // Bölüm yeniden çözümlemesi modeli bekliyorsa aynı yüzde alt şeritte de görünür.
+    segAsrJobModelProgress(pct, done, denom);
     const bar = $('#modelLoadBar');
     if (bar) {
       bar.hidden = false;
@@ -24880,6 +24883,180 @@ function asrProfileOptions(profileId) {
   ];
   return attempts;
 }
+// BÖLÜM YENİDEN ÇÖZÜMLEME İŞİ (v2.824)
+// Sağ tık menüsü tıklamadan sonra kapanır; ilerleme orada gösterilemez.
+// İş durumu OTURUMLUKTUR (şemaya yazılmaz) ve ekranın altındaki şeritte
+// görünür. Aynı anda tek bölüm çözümlenir: ASR hattı yeniden girişli değildir.
+const SEG_ASR_JOB_KEY = 'akis.segAsrJob';
+const SEG_ASR_PHASE_LABEL = {
+  model: 'Model hazırlanıyor',
+  decode: 'Ses hazırlanıyor',
+  transcribe: 'Metin üretiliyor',
+  save: 'Kaydediliyor'
+};
+const segAsrJob = {
+  active: false,
+  hidden: false,
+  key: '',
+  materialId: '',
+  index: -1,
+  phase: '',
+  pct: null,
+  detail: '',
+  startedAt: 0
+};
+function segAsrKey(materialId, index) {
+  return `${materialId}:${index}`;
+}
+// İkinci tıklama ilk işi bozmasın: aynı bölüm veya başka bölüm çalışıyorsa
+// kullanıcıya NEREDE ilerleme göreceğini söyle.
+function segAsrBlockedMessage(m, index) {
+  if (segAsrJob.active) {
+    return segAsrJob.key === segAsrKey(m.id, index)
+      ? 'Bu bölüm zaten çözümleniyor. İlerleme ekranın altındaki şeritte.'
+      : 'Başka bir bölüm çözümleniyor. İlerleme ekranın altındaki şeritte; bitmesini bekleyin.';
+  }
+  const busy = ((currentCase() && currentCase().materials) || []).find(
+    (x) => x && materialStatus(x) === 'transcribing'
+  );
+  if (busy) {
+    return busy.id === m.id
+      ? 'Bu kayıt zaten çözümleniyor; ilerleme kayıt kartında. Bitmesini bekleyin.'
+      : `Başka bir kayıt çözümleniyor (${uiRecordName(busy)}); ilerleme o kaydın kartında. Bitmesini bekleyin.`;
+  }
+  return '';
+}
+// Model hazır değilse veya seçili model yüklü modelden farklıysa nedeni
+// başlamadan önce yaz. Kullanıcı "model neden yeniden yükleniyor?" diye
+// tahmin etmek zorunda kalmaz.
+function segAsrModelNote() {
+  const selected = $('#modelSelect') ? $('#modelSelect').value : '';
+  const loaded = asrPipeline && asrPipeline.__modelId;
+  if (!loaded) {
+    return ' Model henüz yüklenmedi; ilk kullanımda model indirilebilir ve bu birkaç dakika sürebilir. İlerlemeyi ekranın altındaki şeritte göreceksiniz.';
+  }
+  if (selected && selected !== loaded) {
+    return ` Seçili model (${modelShortName(selected)}) yüklü modelden (${modelShortName(loaded)}) farklı; önce seçili model yüklenecek.`;
+  }
+  return '';
+}
+function renderSegAsrJobBar() {
+  const bar = $('#asrJobBar');
+  if (!bar) return;
+  if (!segAsrJob.active || segAsrJob.hidden) {
+    bar.hidden = true;
+    return;
+  }
+  const m = ((currentCase() && currentCase().materials) || []).find((x) => x.id === segAsrJob.materialId);
+  const title = $('#asrJobTitle');
+  const text = $('#asrJobText');
+  const track = $('#asrJobTrack');
+  const fill = $('#asrJobFill');
+  if (title) title.textContent = `${m ? uiRecordName(m) : 'Kayıt'} · Bölüm ${segAsrJob.index + 1} yeniden çözümleniyor`;
+  const phase = SEG_ASR_PHASE_LABEL[segAsrJob.phase] || 'Hazırlanıyor';
+  if (text) {
+    const pct = segAsrJob.pct;
+    text.textContent = `${phase}…${pct == null ? '' : ` %${pct}`}${segAsrJob.detail ? ` · ${segAsrJob.detail}` : ''}`;
+  }
+  if (segAsrJob.pct == null) {
+    bar.classList.add('is-indeterminate');
+    if (track) track.removeAttribute('aria-valuenow');
+    if (fill) fill.style.width = '';
+  } else {
+    bar.classList.remove('is-indeterminate');
+    if (fill) fill.style.width = `${Math.max(0, Math.min(100, segAsrJob.pct))}%`;
+    if (track) track.setAttribute('aria-valuenow', String(segAsrJob.pct));
+  }
+  bar.hidden = false;
+}
+// Ekran okuyucuya yalnız FAZ değişimini duyur; yüzde her dosyada güncellenir
+// ve canlı bölgeye yazılırsa konuşmayı keser.
+function segAsrJobAnnounce(message) {
+  const live = $('#asrJobLive');
+  if (live) live.textContent = message;
+}
+function setSegAsrJobPhase(phase, opts = {}) {
+  if (!segAsrJob.active) return;
+  segAsrJob.phase = phase;
+  segAsrJob.pct = opts.pct == null ? null : opts.pct;
+  segAsrJob.detail = opts.detail || '';
+  renderSegAsrJobBar();
+  segAsrJobAnnounce(`${SEG_ASR_PHASE_LABEL[phase] || 'Hazırlanıyor'}.`);
+}
+function segAsrJobModelProgress(pct, done, denom) {
+  if (!segAsrJob.active || segAsrJob.phase !== 'model') return;
+  segAsrJob.pct = Math.max(0, Math.min(99, Number(pct) || 0));
+  segAsrJob.detail = denom ? `${done}/${denom} dosya` : '';
+  renderSegAsrJobBar();
+}
+function beginSegAsrJob(m, index) {
+  segAsrJob.active = true;
+  segAsrJob.hidden = false;
+  segAsrJob.key = segAsrKey(m.id, index);
+  segAsrJob.materialId = m.id;
+  segAsrJob.index = index;
+  segAsrJob.phase = 'model';
+  segAsrJob.pct = null;
+  segAsrJob.detail = '';
+  segAsrJob.startedAt = Date.now();
+  try {
+    sessionStorage.setItem(
+      SEG_ASR_JOB_KEY,
+      JSON.stringify({ key: segAsrJob.key, materialId: m.id, name: uiRecordName(m), index })
+    );
+  } catch (e) {}
+  try {
+    updateSegListItem(m, index);
+  } catch (e) {}
+  renderSegAsrJobBar();
+  segAsrJobAnnounce(`Bölüm ${index + 1} yeniden çözümleniyor. Model hazırlanıyor.`);
+}
+function endSegAsrJob() {
+  const m = ((currentCase() && currentCase().materials) || []).find((x) => x.id === segAsrJob.materialId);
+  const index = segAsrJob.index;
+  segAsrJob.active = false;
+  segAsrJob.hidden = false;
+  segAsrJob.key = '';
+  segAsrJob.materialId = '';
+  segAsrJob.index = -1;
+  segAsrJob.phase = '';
+  segAsrJob.pct = null;
+  segAsrJob.detail = '';
+  try {
+    sessionStorage.removeItem(SEG_ASR_JOB_KEY);
+  } catch (e) {}
+  if (m && index >= 0) {
+    try {
+      updateSegListItem(m, index);
+    } catch (e) {}
+  }
+  renderSegAsrJobBar();
+  segAsrJobAnnounce('Bölüm çözümlemesi bitti.');
+}
+// Sayfa iş sürerken yeniden yüklendiyse (çökme veya elle yenileme) sonuç
+// sessizce kaybolmasın: bir sonraki açılışta açıkça söyle.
+function maybeReportInterruptedSegAsr() {
+  let raw = '';
+  try {
+    raw = sessionStorage.getItem(SEG_ASR_JOB_KEY) || '';
+  } catch (e) {
+    return;
+  }
+  if (!raw) return;
+  try {
+    sessionStorage.removeItem(SEG_ASR_JOB_KEY);
+  } catch (e) {}
+  let job = null;
+  try {
+    job = JSON.parse(raw);
+  } catch (e) {}
+  const label = job && job.name ? `${job.name} · Bölüm ${Number(job.index) + 1}` : 'Bir bölüm';
+  showToast(
+    `Önceki bölüm çözümlemesi tamamlanmadı (${label}). Sayfa yeniden yüklendi veya tarayıcı kapandı; metni kontrol edin, gerekirse bölümü yeniden çözümleyin.`,
+    true
+  );
+}
+
 // BÖLÜM ARALIĞINI YENİDEN ÇÖZÜMLE (v2.76)
 // Tek bir bölümün başlangıç–bitiş aralığını ses dosyasından kesip yalnız o
 // parçayı modele verir. Kullanıcı "bu iki sınır arasındaki konuşmayı yeniden
@@ -24891,6 +25068,11 @@ async function retranscribeSegment(materialId, index) {
   if (!m) return;
   const s = (m.segments || [])[index];
   if (!s) return;
+  const blocked = segAsrBlockedMessage(m, index);
+  if (blocked) {
+    showToast(blocked);
+    return;
+  }
   const a = secondsFromTimecode(s.start);
   const b = secondsFromTimecode(s.end);
   if (!(Number.isFinite(a) && Number.isFinite(b) && b > a)) {
@@ -24906,24 +25088,23 @@ async function retranscribeSegment(materialId, index) {
     showToast('Ses dosyası yerel depoda bulunamadı.');
     return;
   }
-  const btn = $(`[data-retranscribe-seg="${index}"]`);
   const oldText = s.text || '';
+  const modelNote = segAsrModelNote();
   if (oldText.trim()) {
     const ok = await askConfirm(
       'Bu bölümün metni yeniden çözümlenecek',
       `Bölüm ${index + 1} (${s.start} – ${s.end}) ses dosyasından kesilip yeniden ` +
         'çözümlenecek. Bu bölümün mevcut metni ve onayı değişecek. ' +
-        'Diğer bölümlere dokunulmaz. Ctrl+Z ile geri alınabilir. Devam edilsin mi?'
+        `Diğer bölümlere dokunulmaz. Ctrl+Z ile geri alınabilir.${modelNote} Devam edilsin mi?`
     );
     if (!ok) return;
   }
   snapshotForUndo(`bölüm ${index + 1} yeniden çözümlendi`);
-  if (btn) {
-    btn.disabled = true;
-    btn.textContent = 'Çözümleniyor…';
-  }
+  beginSegAsrJob(m, index);
+  showToast(`Bölüm ${index + 1} çözümleniyor. İlerleme ekranın altındaki şeritte.${modelNote}`);
   try {
     const pipe = await ensureModel();
+    setSegAsrJobPhase('decode');
     const audio = await decodeForAsr(blob);
     const sr = 16000;
     const from = Math.max(0, Math.floor(a * sr));
@@ -24935,6 +25116,7 @@ async function retranscribeSegment(materialId, index) {
     }
     // Bölüm yeniden çözümlemesi de kendi profilini sabitler (v2.111).
     const segProfile = savedProfilePref();
+    setSegAsrJobPhase('transcribe');
     const found = await transcribeWindow(pipe, slice, a, segProfile);
     const meaningful = found.filter((f) => !isHallucination(f.text));
     if (!meaningful.length) {
@@ -24958,6 +25140,7 @@ async function retranscribeSegment(materialId, index) {
       return;
     }
     const text = meaningful.map((f) => f.text).join(' ').replace(/\s+/g, ' ').trim();
+    setSegAsrJobPhase('save');
     // Eski metni geçmişe yaz; yeni metin doğrulanmamıştır.
     if (oldText.trim()) {
       pushSegmentHistory(s, oldText);
@@ -24980,12 +25163,9 @@ async function retranscribeSegment(materialId, index) {
     renderOverview();
     showToast(`Bölüm ${index + 1} yeniden çözümlendi. Metni dinleyerek doğrulayın.`);
   } catch (e) {
-    showToast(`Yeniden çözümleme başarısız: ${e.message}`);
+    showToast(`Yeniden çözümleme başarısız: ${e.message}`, true);
   } finally {
-    if (btn) {
-      btn.disabled = false;
-      btn.textContent = '↻ Bu aralığı çözümle';
-    }
+    endSegAsrJob();
   }
 }
 // YENİDEN ÇÖZÜMLEME KORUMASI — saf karar fonksiyonu (v2.103).
@@ -42114,6 +42294,13 @@ document.addEventListener('click', (e) => {
     if (!applyReviewChoice(m, i, el.value)) el.value = segReview(s);
   });
   $('#loadModelBtn').addEventListener('click', () => ensureModel().catch((e) => showToast(e.message)));
+  const asrJobHideBtn = $('#asrJobHideBtn');
+  if (asrJobHideBtn)
+    asrJobHideBtn.addEventListener('click', () => {
+      segAsrJob.hidden = true;
+      renderSegAsrJobBar();
+      showToast('İlerleme şeridi gizlendi. Çözümleme arka planda sürüyor; sonuç bildirimle gelir.');
+    });
   const modelSelectEl = $('#modelSelect');
   if (modelSelectEl)
     modelSelectEl.addEventListener('change', () => {
@@ -45171,6 +45358,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.824': {
+    title: 'Bölüm çözümlemesinde görünür ilerleme',
+    body:
+      'Bir bölümü sağ tık → “↻ Bu aralığı çözümle” ile yeniden çözümlediğinizde iş artık sessizce başlamaz. Ekranın altında kalıcı bir ilerleme şeridi çıkar: model hazırlanıyor, ses hazırlanıyor, metin üretiliyor, kaydediliyor. Model indirilmesi gerekiyorsa yüzde ve dosya sayısı aynı şeritte görünür; seçili model yüklü modelden farklıysa nedeni başlamadan önce yazılır. Bölüm satırında “çözümleniyor…” rozeti çıkar. İş sürerken aynı bölüme ikinci kez basmak işi bozmaz; uyarı verilir. Şerit “Gizle” ile kapatılabilir; iş arka planda sürer. Sayfa iş sürerken yeniden yüklendiyse (çökme veya elle yenileme) sonraki açılışta “önceki bölüm çözümlemesi tamamlanmadı” uyarısı çıkar. Metin, onay ve ölçümler değişmez.'
+  },
   '2.823': {
     title: 'Aktarılan söz tırnakla gösterilir',
     body:
@@ -47542,6 +47734,8 @@ async function init() {
   ensureFloatingBackdropInView();
   // v2.537 — Adres çubuğu/derin bağlantı, olaylar bağlandıktan SONRA uygulanır.
   initRouting();
+  // v2.824 — Önceki oturumda yarıda kalan bölüm çözümlemesi sessiz kalmasın.
+  maybeReportInterruptedSegAsr();
   // GECİKME UYARISI (v2.338, A-3): açılışta bir kez, günde bir kez.
   // Yükleme bitmeden çağrılmaz — aksi hâlde boş dosya için yanlış uyarı çıkar.
   try {

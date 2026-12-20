@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.823** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **5031 birim + 637 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **451/451**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.822`; **v2/2.823** (v2.773–v2.823 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.823** (doğrulandı: 2026-12-20) |
-| Açık konu | **v2.823:** Deşifrede **aktarılan söz** tırnakla gösterilir (“ ”): kendi sözü veya karşı tarafın daha önce söylediği söz; tırnak zaman farkını gösterir, atıf “dedim/dedin/dedi”den okunur. Şu ana ait soru/istek tırnaklanmaz; dolaylı anlatımda tırnak yok. Etiket menüsünde “Aktarılan söz (“ ”)” düğmesi; Sıradaki işte dengesiz tırnak uyarısı (kilit yok). **Sıradaki:** gerçek veriyle değerlendir; uyarının pratikte gürültü üretip üretmediğine bak. Tam çözümleme sessiz kısaltmayı engelle (veri güvenliği); yerel yardımcıda akış + ASR hattını bırakma; söz kesme işareti (ertelendi). |
+| Sürüm | **v2.824** (`assets/app.js` → `APP_VERSION`); canlıya **henüz yayınlanmadı** |
+| Testler | `bash tools/test.sh` → **5031 birim + 643 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **451/451**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.823` (v2.773–v2.823 main'de); v2.824 yerel, push bekliyor |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.823** (doğrulandı: 2026-12-20); yerel 2.824 yayınlanmadı |
+| Açık konu | **v2.824:** Bölümü sağ tık → “↻ Bu aralığı çözümle” işi artık **görünür**: ekranın altında kalıcı şerit (model hazırlanıyor · ses hazırlanıyor · metin üretiliyor · kaydediliyor), model indirmesinde yüzde/dosya sayısı; bölüm satırında “çözümleniyor…” rozeti. Seçili model yüklü modelden farklıysa nedeni başlamadan yazılır. Aynı bölüme ikinci basış işi bozmaz (`segAsrBlockedMessage`). Sayfa iş sürerken yeniden yüklendiyse açılışta “önceki bölüm çözümlemesi tamamlanmadı” uyarısı (`sessionStorage`). İş durumu oturumluk; şemaya/rapora yazılmaz. **Sıradaki:** gerçek veriyle uzun kayıtta dene; bölüm çözümlemesi tüm dosyayı 16 kHz'e çözdüğü için bellek tepe noktasını ölç (WAV aralığını doğrudan çözme seçeneği ayrı sürüm). Dengesiz tırnak uyarısı (v2.823) ve tam çözümlemede sessiz kısaltma hâlâ açık. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.823.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.824.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

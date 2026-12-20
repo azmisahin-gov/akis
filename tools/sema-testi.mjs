@@ -1465,6 +1465,13 @@ console.log('\n[13] Bölüm aralığını yeniden çözümle');
   ok('işlem günlüğüne yazılıyor', /Bölüm yeniden çözümlendi/.test(app));
   ok('düğme var', /data-retranscribe-seg/.test(app));
   ok('düğme tıklaması bağlı', /dataset\.retranscribeSeg[\s\S]{0,300}retranscribeSegment/.test(app));
+  // v2.824 — Sağ tık menüsü kapandıktan sonra ilerleme görünür olmalı.
+  ok('görünür ilerleme işi başlatır', /beginSegAsrJob\(m, index\)/.test(segBody));
+  ok('iş her durumda kapatılır', /finally\s*\{\s*endSegAsrJob\(\)/.test(segBody));
+  ok('çift başlatma engellenir', /function segAsrBlockedMessage/.test(app));
+  ok('model indirme yüzdesi şeride yazılır', /segAsrJobModelProgress\(pct, done, denom\)/.test(app));
+  ok('yarıda kalan iş açılışta bildirilir', /maybeReportInterruptedSegAsr\(\)/.test(app));
+  ok('bölüm satırında çözümleniyor rozeti var', /badge busy/.test(app));
 }
 
 // --- 7b. Birleştirme önizlemesi (compareCases) --------------------------
