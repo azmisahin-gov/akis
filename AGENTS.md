@@ -12,7 +12,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 | Sürüm | **v2.821** (`assets/app.js` → `APP_VERSION`) |
 | Testler | `bash tools/test.sh` → **5009 birim + 637 şema + 35 bağlam** + rapor 1371/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **448/448**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.820`; **v2/2.821** (v2.773–v2.821 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.821** (yayın sonrası doğrulanacak) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.821** (doğrulandı: 2026-12-20) |
 | Açık konu | **v2.821:** “Konuşma sırası” → **Konuşmacı zaman çizelgesi**; “dolu blok/boşluk/kesikli çerçeve” dili (renk adı yok); eşzamanlı konuşma kesikli siyah çerçeve; giriş/okuma/kapsam/kişi anahtarı ayrı kapatılabilir; açıklama metni düzenlenebilir; bölüm varsayılan kapalı. **Sıradaki:** tam çözümleme sessiz kısaltmayı engelle (veri güvenliği); yerel yardımcıda akış + ASR hattını bırakma; söz kesme işareti (ertelendi). |
 
 ## Hızlı doğrulama (her oturum başı)
