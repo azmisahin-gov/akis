@@ -9,10 +9,10 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.828** (`assets/app.js` → `APP_VERSION`); canlıya **henüz yayınlanmadı** |
+| Sürüm | **v2.828** (`assets/app.js` → `APP_VERSION`); canlıda |
 | Testler | `bash tools/test.sh` → **5033 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **451/451**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.827` (v2.773–v2.827 main'de); v2.828 yerel, push bekliyor |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.827** (doğrulandı: 2026-12-20); yerel 2.828 yayınlanmadı |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.828` (v2.773–v2.828 main'de); **v2/2.828** = `7cc74c8` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.828** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-20) |
 | Açık konu | **v2.828:** Açılışta (sürüm güncellemesi/sekme yenileme) etkin bölüm listeye ve ana alana kaydırılır (`revealActiveSegment`). Deşifre metnine tıklayınca “Düzenleme · F8 oynat · Esc çık” ipucu için üst satırda yer ayrılır; alan kaymaz. Metin yüksekliği `data-ta-fixed` ile korunur; `syncTextEditor` artık sabit yüksekliği silmez, yazarken/çizimde korunur, etikete çift tık sıfırlar. Gerçek Chromium’da 10/10 doğrulandı (kayma yok, yükseklik yenileme sonrası 300 px, son bölüm görünür). **Sıradaki:** v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası (WAV aralığını doğrudan çözme ayrı sürüm); yerel yardımcı isteğinden önce otomatik ASR çıkarma seçeneği. Dengesiz tırnak uyarısı (v2.823) ve tam çözümlemede sessiz kısaltma hâlâ açık. |
 
 ## Hızlı doğrulama (her oturum başı)
