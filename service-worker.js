@@ -12,7 +12,7 @@
  * SÜRÜM: `CACHE` ve `ASSETS` içindeki `?v=` her sürümde APP_VERSION ile
  * birlikte artırılır. `tools/surum-testi.mjs` bunu denetler.
  */
-const VERSION = '2.824';
+const VERSION = '2.825';
 const CACHE = `akis-${VERSION}`;
 const ASSETS = [
   './',
@@ -53,7 +53,10 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches
       .keys()
-      .then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k))))
+      // Yalnız ESKİ AKİS kabuk önbelleklerini sil. Konuşma modeli ayrı
+      // `transformers-cache` içinde tutulur; burada silinirse her sürüm
+      // güncellemesinde model yeniden indirilir (v2.825).
+      .then((keys) => Promise.all(keys.filter((k) => k.startsWith('akis-') && k !== CACHE).map((k) => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.824.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.825.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,40 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.825 — Model önbelleği korunur, VRAM boşaltılabilir
+
+### KULLANICI NE GÖRECEK
+- **Uygulama güncellemesi indirilmiş modeli artık silmiyor.** Service worker
+  yalnız eski AKİS kabuk önbelleklerini temizler; konuşma modelinin dosyaları
+  `transformers-cache` içinde kalır. Sürüm güncellemesinden sonra model
+  yeniden **indirilmez**.
+- Model durumu artık iki şeyi ayırır: **“önbellekten yükleniyor”** (dosyalar
+  hazır, indirme yok) ve **“indiriliyor”** (gerçekten ağdan geliyor). Dosyalar
+  bittikten sonra **“model belleğe alınıyor”** aşaması görünür; bu, GPU/CPU
+  oturumunun kurulduğu ve model büyüklüğüne göre sürebilen aşamadır.
+- Ayarlar → Model → **Bellekten çıkar**: yüklü modeli bellekten/VRAM’den
+  çıkarır. **İndirilmiş dosyalar silinmez**; yeniden çözümlemede önbellekten
+  yüklenir. Çözümleme sürerken çıkarma engellenir.
+- **Sekme arka plana geçince modeli bellekten çıkar (30 sn)** anahtarı
+  eklendi (varsayılan kapalı). Açıksa başka uygulamaya geçince model VRAM’den
+  çıkarılır; AKİS’e dönünce model önbellekten yeniden yüklenir. Böylece
+  **6 GB VRAM**’de Large model ile llama.cpp/Gemma aynı anda zorlanmaz.
+- Başarılı çalışma birimi/duyarlılık (ör. WebGPU · q4) hatırlanır; sonraki
+  açılışta önce o denenir. Başarısız fp16 denemesi her seferinde
+  tekrarlanmaz.
+- Deşifre metni, onaylar, ölçümler ve rapor değişmez.
+
+### NEDEN
+Service worker’ın `activate` olayı **kendisi dışındaki bütün cache’leri**
+siliyordu. Model dosyaları da ayrı bir cache’te (`transformers-cache`)
+tutulduğu için her uygulama sürümünde siliniyor, bir sonraki çözümlemede model
+yeniden indiriliyordu. Ayrıca arayüz önbellekten yüklemeyi de “indiriliyor”
+diye yazdığı için kullanıcı her açılışta indirme olduğunu sanıyordu. Model
+dosyaları önbellekte kalsa bile tarayıcı modeli her sayfa açılışında belleğe
+alır; bu indirme değildir. Sınırlı VRAM’de llama.cpp/Gemma ile çakışmayı
+önlemek için açık “Bellekten çıkar” düğmesi ve isteğe bağlı arka plan
+çıkarma eklendi.
 
 ## v2.824 — Bölüm çözümlemesinde görünür ilerleme
 

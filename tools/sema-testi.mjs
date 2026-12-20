@@ -1469,9 +1469,15 @@ console.log('\n[13] Bölüm aralığını yeniden çözümle');
   ok('görünür ilerleme işi başlatır', /beginSegAsrJob\(m, index\)/.test(segBody));
   ok('iş her durumda kapatılır', /finally\s*\{\s*endSegAsrJob\(\)/.test(segBody));
   ok('çift başlatma engellenir', /function segAsrBlockedMessage/.test(app));
-  ok('model indirme yüzdesi şeride yazılır', /segAsrJobModelProgress\(pct, done, denom\)/.test(app));
+  ok('model indirme yüzdesi şeride yazılır', /segAsrJobModelProgress\(pct, done, denom/.test(app));
   ok('yarıda kalan iş açılışta bildirilir', /maybeReportInterruptedSegAsr\(\)/.test(app));
   ok('bölüm satırında çözümleniyor rozeti var', /badge busy/.test(app));
+  // v2.825 — Model belleği/VRAM yönetimi.
+  ok('model bellekten çıkarılabilir', /function unloadAsrModel/.test(app));
+  ok('arka plan model çıkarma ayarı var', /AUTO_UNLOAD_HIDDEN_KEY/.test(app) && /onModelVisibilityChange/.test(app));
+  ok('model önbellek dosya sayısı okunur', /function modelCacheFileCount/.test(app));
+  ok('başarılı yükleme planı hatırlanır', /function saveLoadPlan/.test(app));
+  ok('bellekten çıkar düğmesi bağlı', /#unloadModelBtn[\s\S]{0,160}unloadAsrModel/.test(app));
 }
 
 // --- 7b. Birleştirme önizlemesi (compareCases) --------------------------

@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.824'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.825'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.824">
-  <link rel="stylesheet" href="assets/app.css?v=2.824">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.825">
+  <link rel="stylesheet" href="assets/app.css?v=2.825">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.824">
+  <link rel="stylesheet" href="assets/shell.css?v=2.825">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.824">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.824">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.825">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.825">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.824"></script>
+  <script type="module" src="assets/app.js?v=2.825"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -523,7 +523,7 @@
       <!-- Görünüm paneli JS ile çizilir (assets/app.js → renderAppearancePanel). -->
       <div id="appearanceHost" data-settings-section="appearance"></div>
       <div id="behaviorHost" data-settings-section="appearance"></div>
-      <div class="model-panel panel" data-settings-section="model"><div class="model-copy"><div class="eyebrow">TÜRKÇE KONUŞMA ÇÖZÜMLEME</div><h3>Yerel konuşma modeli<span class="info-i" tabindex="0" data-tip="Kaynak dil Türkçe, görev transkripsiyon olarak sabitlenir; çeviri yapılmaz. Çözümleme tarayıcıda çalışır, ses uzak sunucuya gönderilmez.">i</span></h3><p>Kaynak dil Türkçe, görev konuşmayı yazıya dökme olarak sabitlenir. Çeviri görevi kullanılmaz. Çözümleme tarayıcıda çalışır; ses uzak bir sunucuya gönderilmez.</p><div class="model-details"><span id="deviceBadge">● Donanım algılanıyor…</span><span>● Türkçe dil kilidi</span><span>● Transkripsiyon modu</span><span>● Tarayıcı önbelleği</span></div></div><div class="model-controls"><label class="field"><span>Çözümleme modeli</span><select id="modelSelect"><option value="onnx-community/whisper-tiny">Tiny – en hızlı, en düşük doğruluk (GPU ~73 MB / CPU ~144 MB)</option><option value="onnx-community/whisper-base">Temel – hızlı, en düşük doğruluk (GPU ~139 MB / CPU ~278 MB)</option><option value="onnx-community/whisper-small" selected>Küçük – orta doğruluk (GPU ~463 MB / CPU ~923 MB)</option><option value="onnx-community/whisper-medium-ONNX">Orta – ölçülen en yüksek doğruluk (GPU ~1,46 GB / CPU ~2,9 GB)</option><option value="onnx-community/whisper-large-v3-turbo">Large-v3-turbo – ölçülmedi (GPU ~1,54 GB / CPU ~657 MB)</option></select></label><button id="loadModelBtn" class="button button-primary" type="button">Modeli yükle</button><label class="field"><span>Çözümleme profili<span class="info-i" tabindex="0" data-tip="Profil, aynı modelin dil ipucu ve bağlam istemini değiştirir. Şive tanıma, kaynak ayrıştırma veya ayrı bir uzmanlık modeli DEĞİLDİR; böyle bir yetenek iddia edilmez. Seçim yalnız bu tarayıcıda saklanır, rapora yazılmaz.">i</span></span><select id="asrProfileSelect"></select></label><label class="field model-device-field"><span>Çalışma birimi</span><select id="modelDeviceSelect"><option value="auto">Otomatik (WebGPU varsa GPU)</option><option value="webgpu">WebGPU (GPU — hızlı)</option><option value="wasm">WASM (CPU — yavaş, bellek dostu)</option></select></label><div id="modelLoadBar" class="progress-wrap" hidden><div class="progress-bar"><span style="width:0%"></span></div></div><div id="loadedModelBadge" class="loaded-model-badge">Yüklü model: yok — çözümleme için model yükleyin</div><div id="modelRecommendation" class="model-recommendation"></div><div id="modelStatus" class="model-status">Model henüz yüklenmedi. İlk yükleme internet bağlantısı gerektirir.</div></div></div>
+      <div class="model-panel panel" data-settings-section="model"><div class="model-copy"><div class="eyebrow">TÜRKÇE KONUŞMA ÇÖZÜMLEME</div><h3>Yerel konuşma modeli<span class="info-i" tabindex="0" data-tip="Kaynak dil Türkçe, görev transkripsiyon olarak sabitlenir; çeviri yapılmaz. Çözümleme tarayıcıda çalışır, ses uzak sunucuya gönderilmez.">i</span></h3><p>Kaynak dil Türkçe, görev konuşmayı yazıya dökme olarak sabitlenir. Çeviri görevi kullanılmaz. Çözümleme tarayıcıda çalışır; ses uzak bir sunucuya gönderilmez.</p><div class="model-details"><span id="deviceBadge">● Donanım algılanıyor…</span><span>● Türkçe dil kilidi</span><span>● Transkripsiyon modu</span><span>● Tarayıcı önbelleği</span></div></div><div class="model-controls"><label class="field"><span>Çözümleme modeli</span><select id="modelSelect"><option value="onnx-community/whisper-tiny">Tiny – en hızlı, en düşük doğruluk (GPU ~73 MB / CPU ~144 MB)</option><option value="onnx-community/whisper-base">Temel – hızlı, en düşük doğruluk (GPU ~139 MB / CPU ~278 MB)</option><option value="onnx-community/whisper-small" selected>Küçük – orta doğruluk (GPU ~463 MB / CPU ~923 MB)</option><option value="onnx-community/whisper-medium-ONNX">Orta – ölçülen en yüksek doğruluk (GPU ~1,46 GB / CPU ~2,9 GB)</option><option value="onnx-community/whisper-large-v3-turbo">Large-v3-turbo – ölçülmedi (GPU ~1,54 GB / CPU ~657 MB)</option></select></label><div class="model-actions"><button id="loadModelBtn" class="button button-primary" type="button">Modeli yükle</button><button id="unloadModelBtn" class="button button-light" type="button" title="Yüklü konuşma modelini bellekten/VRAM'den çıkarır. İndirilmiş dosyalar silinmez; yeniden çözümlemede önbellekten yüklenir.">Bellekten çıkar</button></div><label class="report-toggle" title="Sekme arka plana geçince 30 sn sonra modeli bellekten çıkarır. VRAM'i boşaltır; geri dönünce model önbellekten yeniden yüklenir. Çözümleme sürerken çalışmaz. Varsayılan kapalı."><input type="checkbox" id="autoUnloadModelToggle"> <span>Sekme arka plana geçince modeli bellekten çıkar (30 sn)</span></label><label class="field"><span>Çözümleme profili<span class="info-i" tabindex="0" data-tip="Profil, aynı modelin dil ipucu ve bağlam istemini değiştirir. Şive tanıma, kaynak ayrıştırma veya ayrı bir uzmanlık modeli DEĞİLDİR; böyle bir yetenek iddia edilmez. Seçim yalnız bu tarayıcıda saklanır, rapora yazılmaz.">i</span></span><select id="asrProfileSelect"></select></label><label class="field model-device-field"><span>Çalışma birimi</span><select id="modelDeviceSelect"><option value="auto">Otomatik (WebGPU varsa GPU)</option><option value="webgpu">WebGPU (GPU — hızlı)</option><option value="wasm">WASM (CPU — yavaş, bellek dostu)</option></select></label><div id="modelLoadBar" class="progress-wrap" hidden><div class="progress-bar"><span style="width:0%"></span></div></div><div id="loadedModelBadge" class="loaded-model-badge">Yüklü model: yok — çözümleme için model yükleyin</div><div id="modelRecommendation" class="model-recommendation"></div><div id="modelStatus" class="model-status">Model henüz yüklenmedi. İlk yükleme internet bağlantısı gerektirir.</div></div></div>
             <div class="panel auto-prep-panel" data-settings-section="model">
         <div class="panel-heading"><div><div class="eyebrow">ÇÖZÜMLEME SONRASI HAZIRLIK</div><h3>Otomatik ölçüm<span class="info-i" tabindex="0" data-tip="Çözümleme bitince seviye/kırpılma, bölüm sessizliği ve konuşmacı varsa perde ölçülür. Spektrogram incelemesi, onay ve uzman metinleri otomatikleştirilmez.">i</span></h3></div></div>
         <p class="queue-copy">Çözümleme tamamlanınca rapor için gerekli <b>ölçümler</b> kendiliğinden hazırlanır. Ses bir kez çözülür; sonuçlar işlem günlüğüne yazılır. Hata olursa sessiz kalmaz.</p>

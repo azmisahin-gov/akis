@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.824** (`assets/app.js` → `APP_VERSION`); canlıda |
-| Testler | `bash tools/test.sh` → **5031 birim + 643 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **451/451**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.824` (v2.773–v2.824 main'de); **v2/2.824** = `bf597bb` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.824** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-20) |
-| Açık konu | **v2.824:** Bölümü sağ tık → “↻ Bu aralığı çözümle” işi artık **görünür**: ekranın altında kalıcı şerit (model hazırlanıyor · ses hazırlanıyor · metin üretiliyor · kaydediliyor), model indirmesinde yüzde/dosya sayısı; bölüm satırında “çözümleniyor…” rozeti. Seçili model yüklü modelden farklıysa nedeni başlamadan yazılır. Aynı bölüme ikinci basış işi bozmaz (`segAsrBlockedMessage`). Sayfa iş sürerken yeniden yüklendiyse açılışta “önceki bölüm çözümlemesi tamamlanmadı” uyarısı (`sessionStorage`). İş durumu oturumluk; şemaya/rapora yazılmaz. **Sıradaki:** gerçek veriyle uzun kayıtta dene; bölüm çözümlemesi tüm dosyayı 16 kHz'e çözdüğü için bellek tepe noktasını ölç (WAV aralığını doğrudan çözme seçeneği ayrı sürüm). Dengesiz tırnak uyarısı (v2.823) ve tam çözümlemede sessiz kısaltma hâlâ açık. |
+| Sürüm | **v2.825** (`assets/app.js` → `APP_VERSION`); canlıya **henüz yayınlanmadı** |
+| Testler | `bash tools/test.sh` → **5031 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **451/451**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.824` (v2.773–v2.824 main'de); v2.825 yerel, push bekliyor |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.824** (doğrulandı: 2026-12-20); yerel 2.825 yayınlanmadı |
+| Açık konu | **v2.825:** Model önbelleği korunur: service worker yalnız eski `akis-*` kabuk cache’lerini siler; `transformers-cache` (model dosyaları) korunur. Durum “önbellekten yükleniyor” / “indiriliyor” ayrımı ve “model belleğe alınıyor” aşaması. Ayarlar → Model → **Bellekten çıkar** (VRAM; dosyalar silinmez) + isteğe bağlı “sekme arka plana geçince 30 sn sonra çıkar”. Başarılı cihaz/dtype planı hatırlanır. 6 GB VRAM’de Large + llama.cpp/Gemma çakışması için. **Sıradaki:** gerçek Large modelle güncelleme sonrası yeniden indirme olmadığını doğrula; bellek tepe noktasını ölç (WAV aralığını doğrudan çözme ayrı sürüm); yerel yardımcı isteğinden önce otomatik ASR çıkarma seçeneği düşünülebilir. Dengesiz tırnak uyarısı (v2.823) ve tam çözümlemede sessiz kısaltma hâlâ açık. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.824.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.825.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

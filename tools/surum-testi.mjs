@@ -115,6 +115,13 @@ const swVersion = (swSrc.match(/const VERSION = '([^']+)'/) || [])[1];
 check('service-worker.js VERSION bulundu', !!swVersion, swVersion || 'yok');
 check('service-worker VERSION = APP_VERSION', swVersion === version, `SW=${swVersion} · APP=${version}`);
 check('service-worker önbelleği sürümden türetilir', /const CACHE = `akis-\$\{VERSION\}`/.test(swSrc));
+// v2.825 — Model dosyaları `transformers-cache` içinde tutulur. SW activate
+// yalnız eski AKİS kabuk cache'lerini silmeli; hepsini silerse her sürümde
+// model yeniden indirilir.
+check(
+  'service worker yalnız eski akis-* cache siler (model önbelleği korunur)',
+  /keys\.filter\(\(k\) => k\.startsWith\('akis-'\) && k !== CACHE\)/.test(swSrc)
+);
 try {
   const manifest = JSON.parse(read('manifest.json'));
   check('manifest adı var', !!manifest.name && !!manifest.short_name, manifest.short_name || '');

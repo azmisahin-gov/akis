@@ -1783,7 +1783,9 @@ async function run() {
       await sleep(600);
     }
     check('service worker sayfayı denetliyor', await ev('!!navigator.serviceWorker.controller'));
-    await waitFor("(async () => { const ks = await caches.keys(); if (!ks.length) return false; const c = await caches.open(ks[0]); return (await c.keys()).length > 10; })()", 10000, 'SW önbelleği');
+    // Model önbelleği ayrı bir cache olabilir; uygulama kabuğunu taşıyan
+    // cache'i ada göre değil, içeriğine göre bul.
+    await waitFor("(async () => { const ks = await caches.keys(); for (const k of ks) { const c = await caches.open(k); if ((await c.keys()).length > 10) return true; } return false; })()", 10000, 'SW önbelleği');
     await send('Network.enable');
     await send('Network.emulateNetworkConditions', { offline: true, latency: 0, downloadThroughput: 0, uploadThroughput: 0 });
     await ev("window.__testReload = '1'");

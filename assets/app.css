@@ -1286,3 +1286,7 @@ body.follow-on #view-audio .seg-detail *{transition:none!important;animation:non
 #akisMenu .am-foot{padding:6px 10px 2px;margin-top:2px;border-top:1px solid var(--line-2);font-size:var(--fs-2xs);color:var(--ink-2)}
 #akisMenu .am-head b,#akisMenu .am-foot b{color:var(--ink)}
 button,.rail,.topbar,.toolbar,.statusbar,.settings-tabs,.chip,.seg-menu,.akis-menu{-webkit-user-select:none;user-select:none}
+
+/* Model belleği (v2.825): yükle / bellekten çıkar yan yana. */
+.model-actions{display:flex;flex-wrap:wrap;gap:8px}
+.model-actions .button{flex:1 1 auto}

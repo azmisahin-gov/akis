@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.824';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.824';
-import { openInUdfEditor } from './udf-editor.js?v=2.824';
-import { HELP_HTML } from './help-content.js?v=2.824';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.824';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.824';
-import { createStorage } from './storage/index.js?v=2.824';
-import { createPlatform } from './platform/index.js?v=2.824';
-import { iconSvg } from './icons.js?v=2.824';
+} from './schema.js?v=2.825';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.825';
+import { openInUdfEditor } from './udf-editor.js?v=2.825';
+import { HELP_HTML } from './help-content.js?v=2.825';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.825';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.825';
+import { createStorage } from './storage/index.js?v=2.825';
+import { createPlatform } from './platform/index.js?v=2.825';
+import { iconSvg } from './icons.js?v=2.825';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.824';
+} from './local-assistant.js?v=2.825';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.824';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.824';
+} from './assistant-tasks.js?v=2.825';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.825';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.824';
+const APP_VERSION = '2.825';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -347,6 +347,9 @@ function dtypeLabel(dtype) {
   return `encoder ${dtype.encoder_model || '?'} / decoder ${dtype.decoder_model_merged || '?'}`;
 }
 const DEFAULT_ASR_MODEL = 'onnx-community/whisper-small';
+// Whisper ONNX paketi ~7 dosya (encoder + decoder + ekler). Hem ilerleme
+// yüzdesinde hem "tamamı önbellekte mi?" kontrolünde kullanılır.
+const ASR_EXPECTED_FILES = 7;
 // Kısa model adları: yükleme durumunda ve kayıt kartlarında gösterilir.
 const MODEL_LOAD_LABELS = {
   'onnx-community/whisper-tiny': 'Tiny model',
@@ -24121,6 +24124,122 @@ function renderDelilResult(summary, pack, results, fileName) {
   if (typeof dlg.showModal === 'function') dlg.showModal();
   else dlg.setAttribute('open', '');
 }
+// ---- Model belleği / VRAM (v2.825) ---------------------------------------
+// 6 GB VRAM'de Large model ile llama.cpp/Gemma aynı anda sığmayabilir.
+// Modeli "bellekten çıkarmak" indirilmiş dosyaları SİLMEZ; yalnız ONNX
+// oturumunu ve GPU ağırlıklarını bırakır. Yeniden çözümlemede dosyalar
+// `transformers-cache` içinden hızla yüklenir.
+const ASR_LOAD_PLAN_KEY = 'akis.asrLoadPlan';
+const AUTO_UNLOAD_HIDDEN_KEY = 'akis.autoUnloadHidden';
+const AUTO_UNLOAD_DELAY_MS = 30000;
+let autoUnloadTimer = null;
+let unloadedWhileHidden = false;
+
+// Başarılı yükleme planını hatırla: WebGPU'da fp16 başarısız olup q4'e
+// düşüldüyse sonraki açılışta önce q4 denenir; başarısız deneme tekrarlanmaz.
+function savedLoadPlan(modelId) {
+  try {
+    const all = JSON.parse(localStorage.getItem(ASR_LOAD_PLAN_KEY) || '{}');
+    const p = all && all[modelId];
+    return p && typeof p.dtype === 'string' && typeof p.device === 'string' ? p : null;
+  } catch (e) {
+    return null;
+  }
+}
+function saveLoadPlan(modelId, device, dtype) {
+  try {
+    const all = JSON.parse(localStorage.getItem(ASR_LOAD_PLAN_KEY) || '{}');
+    all[modelId] = { device, dtype, at: new Date().toISOString() };
+    localStorage.setItem(ASR_LOAD_PLAN_KEY, JSON.stringify(all));
+  } catch (e) {}
+}
+function autoUnloadHiddenPref() {
+  try {
+    return localStorage.getItem(AUTO_UNLOAD_HIDDEN_KEY) === '1';
+  } catch (e) {
+    return false;
+  }
+}
+function saveAutoUnloadHiddenPref(on) {
+  try {
+    localStorage.setItem(AUTO_UNLOAD_HIDDEN_KEY, on ? '1' : '0');
+  } catch (e) {}
+}
+function anyAsrRunning() {
+  if (modelLoading || segAsrJob.active || queueRunning) return true;
+  const c = currentCase();
+  return !!c && (c.materials || []).some((m) => m && materialStatus(m) === 'transcribing');
+}
+// Modeli bellekten/VRAM'den çıkarır. Önbellek dosyalarına DOKUNMAZ.
+async function unloadAsrModel({ silent = false, reason = 'manual' } = {}) {
+  if (!asrPipeline) {
+    if (!silent) showToast('Bellekte yüklü konuşma modeli yok.');
+    return false;
+  }
+  if (anyAsrRunning()) {
+    if (!silent) showToast('Çözümleme sürüyor; modeli şimdi bellekten çıkaramazsınız. Bitmesini bekleyin.');
+    return false;
+  }
+  if (!silent) showToast('Model bellekten çıkarılıyor…');
+  try {
+    // dispose() GPU/CPU oturumunu bırakır; await edilmezse VRAM bir süre
+    // daha tutulabilir (llama.cpp/Gemma ile çakışma).
+    if (asrPipeline.dispose) await asrPipeline.dispose();
+  } catch (e) {}
+  asrPipeline = null;
+  loadedModelId = null;
+  updateModelBadge();
+  const st = $('#modelStatus');
+  if (st) {
+    st.textContent =
+      reason === 'hidden'
+        ? 'Sekme arka plandayken model bellekten çıkarıldı (VRAM boşaltıldı). Yeniden çözümlemede önbellekten yüklenecek.'
+        : 'Model bellekten çıkarıldı. İndirilmiş dosyalar önbellekte; yeniden çözümlemede önbellekten yüklenecek.';
+  }
+  if (reason === 'hidden') unloadedWhileHidden = true;
+  if (!silent) showToast('Model bellekten çıkarıldı. Dosyalar önbellekte; yeniden çözümlemede önbellekten yüklenir.');
+  return true;
+}
+function scheduleAutoUnloadOnHidden() {
+  if (autoUnloadTimer) {
+    clearTimeout(autoUnloadTimer);
+    autoUnloadTimer = null;
+  }
+  if (document.visibilityState !== 'hidden' || !autoUnloadHiddenPref()) return;
+  autoUnloadTimer = setTimeout(() => {
+    autoUnloadTimer = null;
+    if (document.visibilityState !== 'hidden' || !autoUnloadHiddenPref()) return;
+    if (anyAsrRunning()) return;
+    unloadAsrModel({ silent: true, reason: 'hidden' });
+  }, AUTO_UNLOAD_DELAY_MS);
+}
+function onModelVisibilityChange() {
+  if (document.visibilityState === 'hidden') {
+    scheduleAutoUnloadOnHidden();
+    return;
+  }
+  if (autoUnloadTimer) {
+    clearTimeout(autoUnloadTimer);
+    autoUnloadTimer = null;
+  }
+  if (unloadedWhileHidden) {
+    unloadedWhileHidden = false;
+    showToast('Model, VRAM boşaltmak için arka planda bellekten çıkarıldı. Yeniden çözümlemede önbellekten yüklenecek.');
+  }
+}
+// Önbellekte bu modele ait kaç dosya var? Metin "indiriliyor" yerine
+// "önbellekten yükleniyor" yazmak için kullanılır.
+async function modelCacheFileCount(modelId) {
+  try {
+    if (!(await caches.has(MODEL_CACHE))) return 0;
+    const cache = await caches.open(MODEL_CACHE);
+    const keys = await cache.keys();
+    return keys.filter((r) => modelIdFromUrl(r.url) === modelId).length;
+  } catch (e) {
+    return 0;
+  }
+}
+
 async function ensureModel() {
   const modelId = $('#modelSelect').value;
   if (asrPipeline && asrPipeline.__modelId === modelId) return asrPipeline;
@@ -24139,6 +24258,9 @@ async function ensureModel() {
   const devSel = $('#modelDeviceSelect') ? $('#modelDeviceSelect').value : 'auto';
   const useDevice = devSel === 'auto' ? asrDevice : devSel;
   const candidates = dtypeCandidates(useDevice);
+  // Son başarılı yükleme planı (varsa) önce denenir; başarısız dtype tekrarı
+  // her açılışta saat harcamasın. Yalnız "Otomatik" cihaz seçiminde kullanılır.
+  const remembered = savedLoadPlan(modelId);
   let dtype = candidates[0];
   // Genel ilerleme: dosya bazlı yüzde yerine, tamamlanan dosya sayısına göre
   // yüzde hesaplanır. Böylece "%100 → %3" gibi zıplayan, anlaşılmaz görüntü
@@ -24146,12 +24268,15 @@ async function ensureModel() {
   const fileState = new Map();
   let maxPct = 0;
   let sawDownload = false;
+  // İlk kontrol önbellekte dosya bulduysa, ilk ilerleme olayı gelene kadar da
+  // "indiriliyor" yazıp kullanıcıyı yanıltmayalım.
+  let cacheSeen = false;
   // Beklenen dosya sayısı sabittir (Whisper ONNX paketi ~7 dosya).
   // "%70'ten başlıyor" gizemi: önbellekteki dosyalar anında %100 rapor edilir;
   // 7 dosyadan 5'i önbellekteyse 5/7=%71 çıkar. Bu teknik olarak doğru ama
   // kullanıcıya yanıltıcı gelir. Bu yüzden önbellekten gelen dosyalar ayrı
   // sayılır ve ilerleme metni "önbellekten yüklendi" olarak açıklanır.
-  const EXPECTED_FILES = 7;
+  const EXPECTED_FILES = ASR_EXPECTED_FILES;
   const cachedFiles = new Set();
   const refreshLoadStatus = (activeFile) => {
     const vals = [...fileState.values()];
@@ -24165,10 +24290,17 @@ async function ensureModel() {
     const active = activeFile ? ` · ${activeFile}` : '';
     // Önbellekten gelenler varsa açıkça belirt (yanıltıcı "%70 başlangıç" yerine).
     const cachedNote = cachedFiles.size ? ` · ${cachedFiles.size} dosya önbellekten` : '';
+    // Tamamlanan dosyaların hepsi önbellekten geldiyse "önbellekten";
+    // aralarında indirilen varsa nötr "hazırlanıyor" yaz.
+    const allDoneCached = done > 0 && cachedFiles.size >= done;
+    const verb = allDoneCached ? 'önbellekten yükleniyor' : cacheSeen ? 'hazırlanıyor' : 'indiriliyor';
     $('#modelStatus').innerHTML =
-      `<b>${esc(label)}</b> yükleniyor… %${pct} (${done}/${denom} dosya)${cachedNote}${esc(active)}`;
+      `<b>${esc(label)}</b> ${verb}… %${pct} (${done}/${denom} dosya)${cachedNote}${esc(active)}`;
+    if (pct >= 99 && done >= denom) {
+      $('#modelStatus').textContent = `${label} dosyaları hazır; model belleğe alınıyor…`;
+    }
     // Bölüm yeniden çözümlemesi modeli bekliyorsa aynı yüzde alt şeritte de görünür.
-    segAsrJobModelProgress(pct, done, denom);
+    segAsrJobModelProgress(pct, done, denom, cachedFiles.size);
     const bar = $('#modelLoadBar');
     if (bar) {
       bar.hidden = false;
@@ -24176,7 +24308,14 @@ async function ensureModel() {
       if (fill) fill.style.width = pct + '%';
     }
   };
-  $('#modelStatus').textContent = `${spec.label} indiriliyor… İlk kullanımda dosya boyutu yüksek olabilir.`;
+  const cachedCount = await modelCacheFileCount(modelId);
+  cacheSeen = cachedCount > 0;
+  $('#modelStatus').textContent =
+    cachedCount >= ASR_EXPECTED_FILES
+      ? `${spec.label} önbellekten yükleniyor… ${cachedCount} dosya hazır; yeniden indirilmiyor.`
+      : cachedCount
+        ? `${spec.label} hazırlanıyor… ${cachedCount} dosya önbellekte; eksik dosyalar indirilir.`
+        : `${spec.label} indiriliyor… İlk kullanımda dosya boyutu yüksek olabilir.`;
   $('#loadModelBtn').disabled = true;
   try {
     const { pipeline, env } = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.2');
@@ -24213,8 +24352,13 @@ async function ensureModel() {
     // Deneme planı: önce istenen cihaz + dtype adayları. GPU'da hepsi
     // başarısız olursa (ör. bellek yetmez → Aborted) CPU (WASM) ile son bir
     // deneme yapılır. Böylece model, GPU belleğine sığmasa da çalışır.
-    const plan = candidates.map((d) => ({ dtype: d, device: useDevice }));
-    if (useDevice !== 'wasm') plan.push({ dtype: 'fp32', device: 'wasm' });
+    const plan = [];
+    const addPlan = (d, dev) => {
+      if (!plan.some((s) => s.dtype === d && s.device === dev)) plan.push({ dtype: d, device: dev });
+    };
+    if (devSel === 'auto' && remembered && remembered.device === useDevice) addPlan(remembered.dtype, remembered.device);
+    for (const d of candidates) addPlan(d, useDevice);
+    if (useDevice !== 'wasm') addPlan('fp32', 'wasm');
     let usedDtype = null;
     let usedDevice = useDevice;
     let lastErr = null;
@@ -24227,7 +24371,7 @@ async function ensureModel() {
       }
       try {
         $('#modelStatus').textContent =
-          `${spec.label} yükleniyor… (${step.device === 'webgpu' ? 'GPU' : 'CPU'} · ${dtypeLabel(step.dtype)})`;
+          `${spec.label} belleğe alınıyor… (${step.device === 'webgpu' ? 'GPU' : 'CPU'} · ${dtypeLabel(step.dtype)})`;
         asrPipeline = await loadWith(step.dtype, step.device);
         usedDtype = step.dtype;
         usedDevice = step.device;
@@ -24243,6 +24387,7 @@ async function ensureModel() {
     asrPipeline.__dtype = usedDtype;
     asrPipeline.__device = usedDevice;
     loadedModelId = modelId;
+    saveLoadPlan(modelId, usedDevice, usedDtype);
     dtype = usedDtype;
     const bar = $('#modelLoadBar');
     if (bar) {
@@ -24983,10 +25128,15 @@ function setSegAsrJobPhase(phase, opts = {}) {
   renderSegAsrJobBar();
   segAsrJobAnnounce(`${SEG_ASR_PHASE_LABEL[phase] || 'Hazırlanıyor'}.`);
 }
-function segAsrJobModelProgress(pct, done, denom) {
+function segAsrJobModelProgress(pct, done, denom, cached = 0) {
   if (!segAsrJob.active || segAsrJob.phase !== 'model') return;
   segAsrJob.pct = Math.max(0, Math.min(99, Number(pct) || 0));
-  segAsrJob.detail = denom ? `${done}/${denom} dosya` : '';
+  if (segAsrJob.pct >= 99 && denom && done >= denom) {
+    segAsrJob.detail = 'dosyalar hazır · belleğe alınıyor';
+  } else {
+    const cacheNote = cached ? ` · ${cached} önbellekten` : '';
+    segAsrJob.detail = denom ? `${done}/${denom} dosya${cacheNote}` : '';
+  }
   renderSegAsrJobBar();
 }
 function beginSegAsrJob(m, index) {
@@ -42294,6 +42444,20 @@ document.addEventListener('click', (e) => {
     if (!applyReviewChoice(m, i, el.value)) el.value = segReview(s);
   });
   $('#loadModelBtn').addEventListener('click', () => ensureModel().catch((e) => showToast(e.message)));
+  const unloadModelBtn = $('#unloadModelBtn');
+  if (unloadModelBtn) unloadModelBtn.addEventListener('click', () => unloadAsrModel());
+  const autoUnloadToggle = $('#autoUnloadModelToggle');
+  if (autoUnloadToggle) {
+    autoUnloadToggle.checked = autoUnloadHiddenPref();
+    autoUnloadToggle.addEventListener('change', () => {
+      saveAutoUnloadHiddenPref(autoUnloadToggle.checked);
+      showToast(
+        autoUnloadToggle.checked
+          ? 'Arka planda model çıkarma açık: sekme 30 sn gizli kalırsa model VRAM’den çıkarılır.'
+          : 'Arka planda model çıkarma kapalı.'
+      );
+    });
+  }
   const asrJobHideBtn = $('#asrJobHideBtn');
   if (asrJobHideBtn)
     asrJobHideBtn.addEventListener('click', () => {
@@ -45358,6 +45522,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.825': {
+    title: 'Model önbelleği korunur, VRAM boşaltılabilir',
+    body:
+      'Uygulama güncellemeleri artık indirilmiş konuşma modelini silmiyor; model dosyaları `transformers-cache` içinde kalıyor. Model her sayfa açılışında yeniden belleğe alınır; bu indirme değildir. Durum satırı artık “önbellekten yükleniyor” ile “indiriliyor”u ayırır ve dosyalar bittikten sonra “model belleğe alınıyor” aşamasını gösterir. 6 GB VRAM için: Ayarlar → Model → “Bellekten çıkar” yüklü modeli VRAM’den çıkarır; indirilmiş dosyalar silinmez. İstersen “Sekme arka plana geçince modeli bellekten çıkar (30 sn)” aç; llama.cpp/Gemma’ya geçince VRAM boşalır, AKİS’e dönünce model önbellekten yeniden yüklenir. Çözümleme sürerken çıkarma engellenir. Başarılı çalışma birimi/duyarlılık hatırlanır; başarısız deneme her açılışta tekrarlanmaz.'
+  },
   '2.824': {
     title: 'Bölüm çözümlemesinde görünür ilerleme',
     body:
@@ -47728,6 +47897,8 @@ async function init() {
   initInfoTips();
   initServiceWorker();
   initPersistentStorage();
+  // v2.825 — Sekme arka plana geçince isteğe bağlı model çıkarma (VRAM).
+  document.addEventListener('visibilitychange', onModelVisibilityChange);
   initMediaSession();
   renderObsHelp();
   renderQueue();

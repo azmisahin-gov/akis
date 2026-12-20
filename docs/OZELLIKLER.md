@@ -1,4 +1,4 @@
-# Özellikler (v2.824 — mevcut durum)
+# Özellikler (v2.825 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -2414,6 +2414,16 @@ Ayrıntılı yapı ve kurallar: [`MIMARI.md`](MIMARI.md).
   large-v3-turbo.
 - Kaynak dil Türkçe, görev "transcribe" olarak sabitlenir (çeviri yapılmaz).
 - WebGPU algılama; yoksa otomatik WASM (CPU) geri dönüşü.
+- **Model önbelleği sürüm güncellemesinde korunur (v2.825):** service worker
+  yalnız eski `akis-*` kabuk önbelleklerini siler; model dosyaları
+  `transformers-cache` içinde kalır. Durum satırı **“önbellekten yükleniyor”**
+  ile **“indiriliyor”**u ayırır; dosyalar bittikten sonra **“model belleğe
+  alınıyor”** aşaması yazar. Başarılı çalışma birimi/duyarlılık planı hatırlanır.
+- **Bellekten çıkar (v2.825):** yüklü modeli bellekten/VRAM’den çıkarır;
+  indirilmiş dosyalar silinmez. İsteğe bağlı **“Sekme arka plana geçince
+  modeli bellekten çıkar (30 sn)”** anahtarı VRAM’i boşaltır. Çözümleme
+  sürerken çıkarma engellenir. 6 GB VRAM’de Large + llama.cpp/Gemma çakışması
+  için kullanılır.
 - Kayıtlar 30 saniyelik pencerelere bölünür; her pencere sonunda ilerleme
   kaydedilir, işlem kesintiye uğrarsa kalan bölümler korunur.
 - Çözümleme iptal edilebilir.
