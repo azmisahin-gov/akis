@@ -11,8 +11,8 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.832** (`assets/app.js` → `APP_VERSION`); canlıda |
 | Testler | `bash tools/test.sh` → **5045 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **457/457**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.831` (v2.773–v2.831 main'de); **v2/2.831** = `245adb1` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.831** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-20) |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.832` (v2.773–v2.832 main'de); **v2/2.832** = `227755c` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.832** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-20) |
 | Açık konu | **v2.832:** `Alt+Ç` / “↻ Bu aralığı çözümle” onayı yalnız korunacak metinde sorar: makine metni + “Kontrol bekliyor” doğrudan başlar; elle düzenlenmiş/onaylanmış/insan kararı/ikinci göz önerisi onay ister. **Sıradaki:** yeniden çözümleme sonrası metin alanına odaklanma; v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası; yerel yardımcı isteğinden önce otomatik ASR çıkarma. Dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma açık. |
 
 ## Hızlı doğrulama (her oturum başı)
