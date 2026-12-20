@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.828.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.829.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.829 — Alt+Ç ile aktif bölümü yeniden çözümle
+
+### KULLANICI NE GÖRECEK
+- Bölüm satırını seçip **Alt+Ç** basınca, sağ tık/⋮ menüsündeki
+  **“↻ Bu aralığı çözümle”** çalışır. Fareyle menü açıp öğe aramak gerekmez.
+- Dinle → sorun varsa **Alt+Ç** → metni düzelt → **1** ile onayla akışındaki
+  iki fare adımı kalkar. Onay sorusu, geri alma, alttaki ilerleme şeridi ve
+  yalnız o bölümü tazeleme aynen korunur.
+- Kısayol metin alanında yazarken çalışmaz; **Alt+1…9** gibi klavye moduna
+  bağlıdır. Bölüm menüsü ipucunda ve yardım ekranındaki klavye listesinde
+  görünür.
+- Deşifre, onay, ölçüm ve rapor verisi değişmez.
+
+### NEDEN
+Bilirkişi akışı “dinle → onayla → aşağı geç; sorun varsa sağ tık → çözümle →
+metni düzelt → onayla” biçiminde. Sorunlu bölümde her seferinde fareyle menü
+açmak, 400+ bölümlü dosyada elle işlem yükünü artırıyordu. Alt+Ç, mevcut
+menü eylemini klavyeye taşır; yeni bir veri yolu veya otomatik karar eklemez.
+
+### TEKNİK
+- `handleSegKey` içinde **Alt+Ç** (`e.key === 'ç' || e.key === 'Ç'`) aktif
+  bölüm için `retranscribeSegment(m.id, idx)` çağırır; `e.repeat` ile tuş
+  basılı tutulunca iş çoğalmaz.
+- Menü öğesine `aria-keyshortcuts="Alt+Ç"`, bölüm ⋮ düğmesine ipucu, yardım
+  ve alt klavye listesine satır eklendi.
+- Tasarım testi yeni kısayolun tanımını, tekrar korumasını ve yardım/ipucu
+  metinlerini denetler. Akış testi 453/453 (Alt+Ç onayı ve iptali gerçek Chromium’da).
 
 ## v2.828 — Son bölüme dönüş, metin alanı kayması ve yükseklik hatırlama
 

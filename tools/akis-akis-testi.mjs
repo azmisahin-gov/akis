@@ -320,6 +320,25 @@ async function run() {
     // değiştirir, canlı vurgu listede kalır; sağ panelde ikinci vurgu olmaz.
     await fill('#segmentPanelBody textarea[data-key="text"]', 'Merhaba dünya nasılsın');
     await sleep(250);
+    // v2.829 — Alt+Ç aktif bölümü yeniden çözümlemeye götürür; metin varsa
+    // önce onay ister. Onay iptal edilince metin/veri değişmez.
+    await ev("document.activeElement && document.activeElement.blur()");
+    await send('Input.dispatchKeyEvent', {
+      type: 'keyDown', key: 'ç', code: 'Comma', text: 'ç',
+      modifiers: 1, windowsVirtualKeyCode: 188, nativeVirtualKeyCode: 188
+    });
+    await send('Input.dispatchKeyEvent', {
+      type: 'keyUp', key: 'ç', code: 'Comma',
+      modifiers: 1, windowsVirtualKeyCode: 188, nativeVirtualKeyCode: 188
+    });
+    await waitFor("!!document.querySelector('#confirmDialog[open]')", 5000, 'Alt+Ç onay penceresi');
+    check('Alt+Ç yeniden çözümleme onayı açar', /yeniden çözümlenecek/.test(await txt('#confirmDialog')));
+    await click('#confirmCancel');
+    await waitFor("!document.querySelector('#confirmDialog').open", 3000, 'Alt+Ç onayı iptal');
+    check(
+      'Alt+Ç iptal edilince metin korunur',
+      (await ev("document.querySelector('#segmentPanelBody textarea[data-key=\"text\"]')?.value")) === 'Merhaba dünya nasılsın'
+    );
     // v2.787 — Ses profili karşılaştırma diyaloğu.
     await click('#segmentPanelBody [data-voice-compare]');
     await waitFor("!!document.querySelector('#voiceCompareDialog[open]')", 5000, 'ses profili diyaloğu');

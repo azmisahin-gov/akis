@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.828.**
+yazılır. **Güncel sürüm: v2.829.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.829 Alt+Ç ile aktif bölümü yeniden çözümle** (2026-12-20):
+> Bölüm satırı seçiliyken **Alt+Ç**, sağ tık/⋮ menüsündeki “↻ Bu aralığı çözümle” işini çalıştırır. Dinle → sorun varsa Alt+Ç → metni düzelt → 1 ile onayla akışında iki fare adımı kalkar. Onay sorusu, geri alma, ilerleme şeridi ve hedefli tazeleme korunur; metin alanında yazarken çalışmaz, Alt+1…9 gibi klavye moduna bağlıdır. Yardım ve alt klavye listesine eklendi. Birim 5033, şema 648, akış 453.
 
 > **v2.828 Son bölüme dönüş, metin alanı kayması ve yükseklik hatırlama** (2026-12-20):
 > Açılışta (sürüm güncellemesi/sekme yenileme) etkin bölüm listeye ve ana alana kaydırılır. Deşifre metnine tıklayınca “Düzenleme · F8 oynat · Esc çık” ipucu için yer ayrılır; metin alanı kaymaz. Kulakçıktan ayarlanan metin yüksekliği `data-ta-fixed` ile korunur; yazarken/çizimde sıfırlanmaz, etikete çift tık sıfırlar. Birim 5033, şema 648, akış 451.

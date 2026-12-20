@@ -1,4 +1,4 @@
-# Özellikler (v2.828 — mevcut durum)
+# Özellikler (v2.829 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -2258,6 +2258,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
   geri yükleme (v2.827):** tam kart çizilmez; yalnız liste, panel, durum ve
   sayaçlar tazelenir. Arka plan gömülü metadata okuması da tam kart çizmez.
   Yeniden çözümleme sonrası değişen satır kısa süre vurgulanır.
+- **Alt+Ç — aktif bölümü yeniden çözümle (v2.829):** sağ tık/⋮ menüsündeki
+  “↻ Bu aralığı çözümle” ile aynı işi fare menüsü açmadan yapar. Dinle →
+  sorun varsa Alt+Ç → metni düzelt → onayla akışında menü aramayı kaldırır.
+  Metin alanında yazarken çalışmaz; Alt+1…9 gibi klavye moduna bağlıdır.
+  Onay sorusu, geri alma, ilerleme şeridi ve hedefli tazeleme aynen korunur.
 - **Açılışta son bölüm (v2.828):** sürüm güncellemesi/sekme yenilemesinden
   sonra etkin bölüm korunur ve liste doğrudan o satıra kaydırılır.
 - **Deşifre metin alanı (v2.828):** odakta görünen “Düzenleme · F8 oynat ·
@@ -2590,6 +2595,7 @@ tuşları bozulmaz.
   - `↑` `↓` önceki/sonraki bölüm
   - `Enter` aktif bölümü onayla ve sonrakine geç
   - `Y` aktif bölümü dinle
+  - `Alt+Ç` aktif bölümü yeniden çözümle (sağ tık menüsündeki “Bu aralığı çözümle”)
   - `[` `]` oynatma hızını düşür/artır
   - `←` `→` 5 saniye geri/ileri
   - Metin alanındayken `Esc` ile alandan çık, klavye gezinmesine dön

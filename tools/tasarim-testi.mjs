@@ -4056,5 +4056,20 @@ console.log('\n[2dw] Yardım sayfası: içindekiler + arama + çizimler (v2.720)
   check('dar ekranda içindekiler gizlenir', /@media \(max-width: 760px\)[\s\S]{0,200}\.help-toc\s*\{\s*display:\s*none/.test(shell));
 }
 
+console.log('\n[2dx] Alt+Ç: aktif bölümü yeniden çözümle (v2.829)');
+{
+  const appJs = read('assets/app.js');
+  const help = read('assets/help-content.js');
+  check(
+    'Alt+Ç kısayolu tanımlı',
+    /e\.altKey[\s\S]{0,160}e\.key === 'ç' \|\| e\.key === 'Ç'[\s\S]{0,300}retranscribeSegment/.test(appJs)
+  );
+  check('Alt+Ç tekrar basışta işi çoğaltmaz', /if \(!e\.repeat\) retranscribeSegment/.test(appJs));
+  check('menü öğesi kısayolu bildirir', /data-retranscribe-seg="\$\{index\}" aria-keyshortcuts="Alt\+Ç"/.test(appJs));
+  check('bölüm menüsü ipucunda Alt+Ç', /çözümle \(Alt\+Ç\)/.test(appJs));
+  check('alt kısayol listesinde Alt+Ç', /<kbd>Alt<\/kbd>\+<kbd>Ç<\/kbd> bu bölümü çözümle/.test(appJs));
+  check('yardımda Alt+Ç', /<b>Alt\+Ç<\/b> aktif bölümü yeniden çözümle/.test(help));
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);

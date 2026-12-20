@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.828';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.828';
-import { openInUdfEditor } from './udf-editor.js?v=2.828';
-import { HELP_HTML } from './help-content.js?v=2.828';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.828';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.828';
-import { createStorage } from './storage/index.js?v=2.828';
-import { createPlatform } from './platform/index.js?v=2.828';
-import { iconSvg } from './icons.js?v=2.828';
+} from './schema.js?v=2.829';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.829';
+import { openInUdfEditor } from './udf-editor.js?v=2.829';
+import { HELP_HTML } from './help-content.js?v=2.829';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.829';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.829';
+import { createStorage } from './storage/index.js?v=2.829';
+import { createPlatform } from './platform/index.js?v=2.829';
+import { iconSvg } from './icons.js?v=2.829';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.828';
+} from './local-assistant.js?v=2.829';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.828';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.828';
+} from './assistant-tasks.js?v=2.829';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.829';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.828';
+const APP_VERSION = '2.829';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -14930,7 +14930,7 @@ function openSegMenu(m, index, anchor) {
     `<button role="menuitem" data-split-play="${index}" title="Oynatma imlecinden böler ve yeni bölümü hemen dinletir.">Böl ve dinlet</button>` +
     `<button role="menuitem" data-nested-seg="${index}" title="A–B aralığını başka konuşmacının sözü olarak bu bölümün İÇİNE yerleştirir (E). Ana konuşmacı susmadıysa kullanın; bölüm ikiye ayrılır, araya yeni bölüm girer.">Eşzamanlı bölüm (A–B)</button>` +
     `<button role="menuitem" data-duplicate-seg="${index}" title="Aynı zaman aralığında ikinci bir bölüm oluşturur. Üst üste konuşmada iki konuşmacıyı ayrı bölümlerde tutmak için kullanın; sınırları ana dalgada sürükleyin.">Çoğalt (üst üste)</button>` +
-    `<button role="menuitem" data-retranscribe-seg="${index}">↻ Bu aralığı çözümle</button>` +
+    `<button role="menuitem" data-retranscribe-seg="${index}" aria-keyshortcuts="Alt+Ç" title="Bu bölümün ses aralığını yeniden çözümler (Alt+Ç). Diğer bölümlere dokunmaz.">↻ Bu aralığı çözümle</button>` +
     `<button role="menuitem" data-suggest-speaker="${index}">≈ Konuşmacıyı tahmin et</button>` +
     `<button role="menuitem" data-assistant-seg="${index}" title="Seçili metni veya bölümün tamamını yerel modele gönderir; kabul etmeden metne yazılmaz.">Yerel yardımcı (seçim veya bölüm)</button>` +
     `<label class="seg-menu-spk"><span>Konuşmacı</span><select data-seg="${index}" data-key="speaker" aria-label="Konuşmacı ata">${spkSelectOptions(m, s.speaker)}</select></label>` +
@@ -15504,7 +15504,7 @@ function segItemHtml(m, s, i, prev, issue, boundary = null) {
   return `<div class="seg-item st-${rev} ${halluc ? 'is-empty' : ''} ${s.proposal ? 'has-proposal' : ''}${s.speaker && s.speaker !== 'Belirtilmedi' ? ' has-spk' : ''}${boundary ? ' has-boundary' : ''}${segAsrBusy ? ' is-busy' : ''}" data-seg-item="${i}" role="button" tabindex="0"${segAsrBusy ? ' aria-busy="true"' : ''}${s.speaker && s.speaker !== 'Belirtilmedi' ? ` style="--spk-color:${spkColor}"` : ''} title="${esc((s.text || '').trim().slice(0, 240))}">
     <span class="seg-no">${i + 1}</span>
     <span class="seg-time" title="Başlangıç – bitiş (milisaniye detayda)"><span class="seg-start">${esc(shortClock(s.start))}</span><span class="seg-dash" aria-hidden="true">–</span><span class="seg-end">${esc(shortClock(s.end))}</span></span>
-    <span class="seg-badges">${segAsrBusy ? '<span class="badge busy" title="Bu bölüm yeniden çözümleniyor; ilerleme ekranın altındaki şeritte.">çözümleniyor…</span>' : ''}${timeBadge}${lenBadge}${bndBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${obsBadges}${spk}${propBadge}${modelBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle, geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
+    <span class="seg-badges">${segAsrBusy ? '<span class="badge busy" title="Bu bölüm yeniden çözümleniyor; ilerleme ekranın altındaki şeritte.">çözümleniyor…</span>' : ''}${timeBadge}${lenBadge}${bndBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${obsBadges}${spk}${propBadge}${modelBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle (Alt+Ç), geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
     <span class="seg-text-preview ${preview ? '' : 'is-empty'}" aria-hidden="true">${previewHtml}</span>
   </div>`;
 }
@@ -17045,7 +17045,7 @@ function renderSegments(m, card) {
     <div class="seg-workspace">
       <div class="seg-list${density === 'index' ? ' is-index' : ''}" id="seg-list-${esc(m.id)}" role="list">${segListHtml(m)}</div>
     </div>
-    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>F8</kbd> oynat/durdur (metinde de) · <kbd>F</kbd> otomatik geçiş · <kbd>G</kbd> vurgu · <kbd>O</kbd> eşzamanlı konuşma · <kbd>D</kbd> yoğunluk · <kbd>L</kbd> dinleme · <kbd>H</kbd> imleç takibi · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> yardımcı · <kbd>Ctrl</kbd>+<kbd>K</kbd> palet · <kbd>S</kbd> böl · <kbd>E</kbd> eşzamanlı bölüm · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
+    <details class="kbd-fold"><summary>Klavye kısayolları<span class="seg-legend" title="Mavi çerçeve: düzenlediğiniz seçili bölüm. Altın çizgi: şu an çalınan bölüm. İkisi farklı satır olabilir; seçim sizde kalır."><i class="lg-active"></i> Seçili bölüm<i class="lg-live"></i> Çalınan bölüm</span></summary><div class="kbd-hint"><b>Klavye modu:</b> Serbest · Oku · Düzenle · Zaman · İncele — hangi tuşların etkin olduğunu belirler. <b>Klavye:</b> <kbd>Boşluk</kbd> oynat/durdur · <kbd>↑</kbd><kbd>↓</kbd> bölüm · <kbd>Shift</kbd>+<kbd>↑</kbd><kbd>↓</kbd> öteki konuşmacı · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd>/<kbd>4</kbd> karar · <kbd>Enter</kbd> onayla · <kbd>Y</kbd> dinle · <kbd>R</kbd> 2 sn geri · <kbd>[</kbd><kbd>]</kbd> hız · <kbd>←</kbd><kbd>→</kbd> 5 sn · <kbd>Shift</kbd>+<kbd>←</kbd><kbd>→</kbd> 1 sn · <kbd>Alt</kbd>+<kbd>←</kbd><kbd>→</kbd> kelime · <kbd>Alt</kbd>+<kbd>Enter</kbd> kelimeyi dinlet · <kbd>F8</kbd> oynat/durdur (metinde de) · <kbd>F</kbd> otomatik geçiş · <kbd>G</kbd> vurgu · <kbd>O</kbd> eşzamanlı konuşma · <kbd>D</kbd> yoğunluk · <kbd>L</kbd> dinleme · <kbd>H</kbd> imleç takibi · <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Y</kbd> yardımcı · <kbd>Ctrl</kbd>+<kbd>K</kbd> palet · <kbd>Alt</kbd>+<kbd>Ç</kbd> bu bölümü çözümle · <kbd>S</kbd> böl · <kbd>E</kbd> eşzamanlı bölüm · <kbd>M</kbd> birleştir · <kbd>A</kbd>/<kbd>B</kbd> döngü · <kbd>K</kbd> döngü aç/kapa · Metin alanındayken <kbd>Esc</kbd> ile çık</div></details>`;
   syncSegFilterBanner(m, root);
   // Aktif bölüm işaretini kur
   const active = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
@@ -18351,6 +18351,19 @@ function handleSegKey(e, card, m) {
   if (e.altKey && !e.ctrlKey && !e.metaKey && !typing && /^[1-9]$/.test(e.key)) {
     e.preventDefault();
     assignSpeakerHotkey(m, Number(e.key) - 1);
+    return true;
+  }
+  // Alt+Ç — aktif bölümün ses aralığını yeniden çözümle. Sağ tık menüsündeki
+  // "↻ Bu aralığı çözümle" ile aynı iş; fare menüsü açmadan dinle→çözümle→düzelt
+  // akışını hızlandırır. Metin alanında yazarken çalışmaz; Alt+1…9 gibi moda bağlıdır.
+  if (e.altKey && !e.ctrlKey && !e.metaKey && !typing && (e.key === 'ç' || e.key === 'Ç')) {
+    e.preventDefault();
+    const idx = activeSegIndex(m);
+    if ((m.segments || [])[idx]) {
+      if (!e.repeat) retranscribeSegment(m.id, idx);
+    } else {
+      showToast('Önce bir bölüm seçin.');
+    }
     return true;
   }
   if (e.ctrlKey || e.metaKey || e.altKey) return false;
@@ -45608,6 +45621,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.829': {
+    title: 'Alt+Ç ile bölümü yeniden çözümle',
+    body:
+      'Bölüm satırı seçiliyken Alt+Ç, sağ tık menüsündeki “↻ Bu aralığı çözümle” işini çalıştırır. Dinle → sorun varsa Alt+Ç → metni düzelt → 1 ile onayla akışında fareyle menü açıp öğe aramak gerekmez. Onay sorusu, Ctrl+Z ile geri alma, alttaki ilerleme şeridi ve yalnız o bölümü tazeleme aynen korunur. Kısayol metin alanında yazarken çalışmaz; Alt+1…9 gibi klavye moduna bağlıdır. Deşifre, onay, ölçüm ve rapor verisi değişmez.'
+  },
   '2.828': {
     title: 'Son bölüme dönüş, metin alanı kayması ve yükseklik',
     body:
