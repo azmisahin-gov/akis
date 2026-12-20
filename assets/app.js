@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.825';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.825';
-import { openInUdfEditor } from './udf-editor.js?v=2.825';
-import { HELP_HTML } from './help-content.js?v=2.825';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.825';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.825';
-import { createStorage } from './storage/index.js?v=2.825';
-import { createPlatform } from './platform/index.js?v=2.825';
-import { iconSvg } from './icons.js?v=2.825';
+} from './schema.js?v=2.826';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.826';
+import { openInUdfEditor } from './udf-editor.js?v=2.826';
+import { HELP_HTML } from './help-content.js?v=2.826';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.826';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.826';
+import { createStorage } from './storage/index.js?v=2.826';
+import { createPlatform } from './platform/index.js?v=2.826';
+import { iconSvg } from './icons.js?v=2.826';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.825';
+} from './local-assistant.js?v=2.826';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.825';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.825';
+} from './assistant-tasks.js?v=2.826';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.826';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.825';
+const APP_VERSION = '2.826';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -25207,6 +25207,26 @@ function maybeReportInterruptedSegAsr() {
   );
 }
 
+// Yeniden çözümleme sonrası YALNIZ ilgili yerleri tazele (v2.826).
+// Eski yol `renderAudioList()` çağırıyordu: oynatıcı, dalga, metin alanı ve
+// liste baştan kuruluyor; kullanıcı bunu "sayfa yenilendi" gibi görüyordu.
+function refreshSegAfterRetranscribe(m, index) {
+  if (!m) return;
+  refreshAudioStatusZone(m);
+  // Filtre/süzgeç açıksa satırın görünürlüğü değişebilir; listeyi yeniden çiz
+  // (renderSegList kaydırmayı kendi korur). "Tümü"de tek satır yeter.
+  if (segFilter(m) !== 'all' || segSpkFilter(m)) {
+    renderSegList(m);
+  } else {
+    updateSegListItem(m, index);
+  }
+  refreshSegChips(m);
+  if (Number.isInteger(m.activeSeg) && m.activeSeg === index) {
+    renderSegDetail(m);
+  }
+  renderOverview();
+}
+
 // BÖLÜM ARALIĞINI YENİDEN ÇÖZÜMLE (v2.76)
 // Tek bir bölümün başlangıç–bitiş aralığını ses dosyasından kesip yalnız o
 // parçayı modele verir. Kullanıcı "bu iki sınır arasındaki konuşmayı yeniden
@@ -25304,13 +25324,9 @@ async function retranscribeSegment(materialId, index) {
     setSegReview(s, 'pending');
     s.words = meaningful.flatMap((f) => f.words || []);
     logEvent(m, 'Bölüm yeniden çözümlendi', `Bölüm ${index + 1}: ${s.start}–${s.end} · ${meaningful.length} parça`);
-    // KAYDIRMA KORUNUR (v2.194): renderAudioList kartı yeniden kuruyor ve
-    // liste başa dönüyordu (kullanıcı: "çözümleye basınca liste yenileniyor").
-    const scroll = captureSegScroll(m);
+    // YALNIZ ilgili yerler: oynatıcı, dalga ve metin imleci yerinde kalır.
     persist();
-    await renderAudioList();
-    restoreSegScroll(m, scroll, index);
-    renderOverview();
+    refreshSegAfterRetranscribe(m, index);
     showToast(`Bölüm ${index + 1} yeniden çözümlendi. Metni dinleyerek doğrulayın.`);
   } catch (e) {
     showToast(`Yeniden çözümleme başarısız: ${e.message}`, true);
@@ -45522,6 +45538,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.826': {
+    title: 'Bölüm yeniden çözümlemesi sayfayı yenilemez',
+    body:
+      'Bir bölümü yeniden çözümlediğinizde sayfa/liste baştan kurulmaz. Yalnız o bölümün satırı, kaydın durum bölgesi, filtre sayaçları ve bölüm açıksa detay paneli güncellenir. Oynatıcı, dalga formu, metin imleci ve kaydırma konumu yerinde kalır; ses çalıyorsa çalmaya devam eder. Filtre/süzgeç açıksa yalnız bölüm listesi kaydırma korunarak yeniden çizilir. Yeni metin yine “Kontrol bekliyor” durumuna döner; deşifre, onay, ölçüm ve rapor verisi değişmez.'
+  },
   '2.825': {
     title: 'Model önbelleği korunur, VRAM boşaltılabilir',
     body:

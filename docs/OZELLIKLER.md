@@ -1,4 +1,4 @@
-# Özellikler (v2.825 — mevcut durum)
+# Özellikler (v2.826 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -2251,7 +2251,10 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
   dosya sayısı yazar. Bölüm satırında "çözümleniyor…" rozeti görünür. Seçili
   model yüklü modelden farklıysa neden başlamadan söylenir. Aynı bölüme ikinci
   basış işi bozmaz; sayfa iş sürerken yeniden yüklendiyse açılışta "önceki
-  çözümleme tamamlanmadı" uyarısı çıkar.
+  çözümleme tamamlanmadı" uyarısı çıkar. **Hedefli tazeleme (v2.826):**
+  çözümleme bitince tam sayfa/liste yeniden çizilmez; yalnız bölüm satırı,
+  durum bölgesi, filtre sayaçları ve açık detay güncellenir. Oynatıcı, dalga,
+  metin imleci ve kaydırma konumu korunur.
 - **Sonrakine ekle:** aktif bölümü sonrakiyle birleştirir; metinler boşlukla
   birleşir.
 - **Paragraf oluştur:** ardışık ve aynı konuşmacıya ait bölümleri toplar.

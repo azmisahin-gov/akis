@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.825** (`assets/app.js` → `APP_VERSION`); canlıda |
+| Sürüm | **v2.826** (`assets/app.js` → `APP_VERSION`); canlıya **henüz yayınlanmadı** |
 | Testler | `bash tools/test.sh` → **5031 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **451/451**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.825` (v2.773–v2.825 main'de); **v2/2.825** = `3b1fe75` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.825** (Pages `built`; canlı dosyalar ve SW model önbelleği koruması doğrulandı: 2026-12-20) |
-| Açık konu | **v2.825:** Model önbelleği korunur: service worker yalnız eski `akis-*` kabuk cache’lerini siler; `transformers-cache` (model dosyaları) korunur. Durum “önbellekten yükleniyor” / “indiriliyor” ayrımı ve “model belleğe alınıyor” aşaması. Ayarlar → Model → **Bellekten çıkar** (VRAM; dosyalar silinmez) + isteğe bağlı “sekme arka plana geçince 30 sn sonra çıkar”. Başarılı cihaz/dtype planı hatırlanır. 6 GB VRAM’de Large + llama.cpp/Gemma çakışması için. **Sıradaki:** gerçek Large modelle güncelleme sonrası yeniden indirme olmadığını doğrula; bellek tepe noktasını ölç (WAV aralığını doğrudan çözme ayrı sürüm); yerel yardımcı isteğinden önce otomatik ASR çıkarma seçeneği düşünülebilir. Dengesiz tırnak uyarısı (v2.823) ve tam çözümlemede sessiz kısaltma hâlâ açık. |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.825` (v2.773–v2.825 main'de); v2.826 yerel, push bekliyor |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.825** (doğrulandı: 2026-12-20); yerel 2.826 yayınlanmadı |
+| Açık konu | **v2.826:** Bölüm yeniden çözümlemesi sonrası `renderAudioList()` kaldırıldı. Yalnız bölüm satırı, durum bölgesi, filtre sayaçları ve açık detay tazelenir; oynatıcı, dalga, metin imleci ve kaydırma korunur. Filtreli listede yalnız bölüm listesi yeniden çizilir. Gerçek Chromium’da sahte modelle 11/11 doğrulandı (aynı card/player/list/detail düğümleri, currentTime korunur). **Sıradaki:** v2.825’in Large modelle canlı doğrulaması; bellek tepe noktası (WAV aralığını doğrudan çözme ayrı sürüm); yerel yardımcı isteğinden önce otomatik ASR çıkarma seçeneği. Dengesiz tırnak uyarısı (v2.823) ve tam çözümlemede sessiz kısaltma hâlâ açık. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.825.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.826.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

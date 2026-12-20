@@ -1597,14 +1597,20 @@ console.log('\n[2as11] Ses profili karşılaştırma (v2.787)');
   check('kimlik değil notu', /Kimlik tespiti değildir/.test(js));
 }
 
-console.log('\n[2at] Yeniden çözümleme sonrası kaydırma korunur (v2.194)');
+console.log('\n[2at] Yeniden çözümleme tam sayfayı yeniden çizmez (v2.826)');
 {
-  // KULLANICI: "Çözümleye bastığımda bölüm listesi yenileniyor, kullanım
-  // deneyimini etkiliyor." retranscribeSegment renderAudioList() çağırıyordu.
+  // KULLANICI: "Yeniden çözümleme sırasında sayfa yenilenmiş gibi oluyor;
+  // odağımı kaybediyorum. Yalnız ilgili yerleri güncelle."
+  // Eski yol renderAudioList() çağırıyordu: oynatıcı, dalga ve metin alanı
+  // baştan kuruluyordu.
   const js = read('assets/app.js');
-  check('yeniden çözümleme kaydırmayı yakalar', /async function retranscribeSegment[\s\S]{0,7000}captureSegScroll\(m\)/.test(js));
-  check('yeniden çözümleme kaydırmayı geri yükler', /async function retranscribeSegment[\s\S]{0,7500}restoreSegScroll\(m, scroll, index\)/.test(js));
-  check('renderAudioList bekleniyor (await)', /await renderAudioList\(\)[\s\S]{0,200}restoreSegScroll/.test(js));
+  const segStart = js.indexOf('async function retranscribeSegment');
+  const segEnd = js.indexOf('async function transcribe(', segStart);
+  const body = segStart >= 0 && segEnd > segStart ? js.slice(segStart, segEnd) : '';
+  check('yeniden çözümleme tam listeyi yeniden çizmez', !!body && !/renderAudioList\(/.test(body));
+  check('yeniden çözümleme yalnız ilgili bölümü tazeler', /refreshSegAfterRetranscribe\(m, index\)/.test(body));
+  check('hedefli tazeleme bölüm satırını günceller', /function refreshSegAfterRetranscribe[\s\S]{0,500}updateSegListItem\(m, index\)/.test(js));
+  check('hedefli tazeleme filtre listesini korur', /function refreshSegAfterRetranscribe[\s\S]{0,500}renderSegList\(m\)/.test(js));
 }
 
 console.log('\n[2au] Paragraf görünümü salt okunur (v2.195)');

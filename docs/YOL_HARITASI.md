@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.825.**
+yazılır. **Güncel sürüm: v2.826.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.826 Bölüm yeniden çözümlemesi sayfayı yenilemez** (2026-12-20):
+> Yeniden çözümleme sonrası `renderAudioList()` kaldırıldı; yalnız bölüm satırı, durum bölgesi, filtre sayaçları ve açık detay tazelenir. Oynatıcı, dalga, metin imleci ve kaydırma korunur; çalma devam eder. Filtreli listede yalnız bölüm listesi yeniden çizilir. Birim 5031, şema 648, akış 451.
 
 > **v2.825 Model önbelleği korunur, VRAM boşaltılabilir** (2026-12-20):
 > Service worker artık yalnız eski `akis-*` kabuk önbelleklerini siler; `transformers-cache` korunur, sürüm güncellemesi modeli yeniden indirmez. Durum “önbellekten yükleniyor” / “indiriliyor” ayrımını ve “model belleğe alınıyor” aşamasını yazar. Ayarlar → Model → **Bellekten çıkar** VRAM’i boşaltır (dosyalar silinmez); isteğe bağlı “sekme arka plana geçince 30 sn sonra çıkar” anahtarı. Başarılı cihaz/dtype planı hatırlanır. Large + llama/Gemma 6 GB VRAM notu. Birim 5031, şema 648, akış 451.

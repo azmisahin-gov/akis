@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.825.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.826.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.826 — Bölüm yeniden çözümlemesi sayfayı yenilemez
+
+### KULLANICI NE GÖRECEK
+- Bir bölümü yeniden çözümlediğinizde **sayfa/liste baştan kurulmaz**.
+  Yalnız o bölümün **satırı**, kaydın **durum bölgesi**, **filtre sayaçları**
+  ve bölüm açıksa **detay paneli** güncellenir.
+- **Oynatıcı, dalga formu, metin imleci ve kaydırma konumu yerinde kalır.**
+  Ses çalıyorsa çalmaya devam eder; çözümleme bitince metin ve rozetler
+  yerinde değişir.
+- Filtre/süzgeç açıksa yalnız bölüm listesi (kaydırma korunarak) yeniden
+  çizilir; oynatıcı ve metin alanı yine yeniden kurulmaz.
+- Yeni metin yine **Kontrol bekliyor** durumuna döner; satırdaki metin,
+  “model çıktısı farklı” işareti ve kontrol sayacı anında görünür.
+- Deşifre, onay, ölçüm ve rapor verisi değişmez.
+
+### NEDEN
+Yeniden çözümleme bitince `renderAudioList()` çağrılıyordu. Bu fonksiyon
+kayıt kartını, oynatıcıyı, dalga formunu ve bölüm listesini baştan kuruyordu.
+Kullanıcı bunu “sayfa yenilendi” gibi görüyor, oynatma konumu/odağı
+kayboluyordu. Artık yalnız değişen yerler tazeleniyor; tam çizim yalnız
+filtreli listede ve o da oynatıcıya dokunmadan yapılıyor.
 
 ## v2.825 — Model önbelleği korunur, VRAM boşaltılabilir
 
