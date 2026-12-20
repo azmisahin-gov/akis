@@ -339,6 +339,25 @@ async function run() {
       'Alt+Ç iptal edilince metin korunur',
       (await ev("document.querySelector('#segmentPanelBody textarea[data-key=\"text\"]')?.value")) === 'Merhaba dünya nasılsın'
     );
+    // v2.830 — Ctrl+Enter metin alanındayken onaylar ve sonrakine geçer.
+    await ev("document.querySelector('#segmentPanelBody textarea[data-key=\"text\"]')?.focus()");
+    await send('Input.dispatchKeyEvent', {
+      type: 'keyDown', key: 'Enter', code: 'Enter',
+      modifiers: 2, windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13
+    });
+    await send('Input.dispatchKeyEvent', {
+      type: 'keyUp', key: 'Enter', code: 'Enter',
+      modifiers: 2, windowsVirtualKeyCode: 13, nativeVirtualKeyCode: 13
+    });
+    await waitFor(
+      "document.querySelector('#segmentPanelBody select[data-key=\"review\"]')?.value === 'approved'",
+      3000,
+      'Ctrl+Enter onayı'
+    );
+    check('Ctrl+Enter metin alanından onaylar', true);
+    check('Ctrl+Enter onay bildirimi görünür', /onaylandı/.test(await ev("document.querySelector('#toast')?.textContent||''")));
+    await fill('#segmentPanelBody select[data-key="review"]', 'pending');
+    await sleep(150);
     // v2.787 — Ses profili karşılaştırma diyaloğu.
     await click('#segmentPanelBody [data-voice-compare]');
     await waitFor("!!document.querySelector('#voiceCompareDialog[open]')", 5000, 'ses profili diyaloğu');

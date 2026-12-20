@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.829.**
+yazılır. **Güncel sürüm: v2.830.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.830 Ctrl+Enter ile metin alanından onayla ve sonrakine geç** (2026-12-20):
+> Deşifre metni alanında yazarken **Ctrl+Enter** (Mac’te Cmd+Enter) aktif bölümü onaylar ve sonraki bölüme geçer; “satıra tıkla → 1 → ↓” adımları kalkar. Sorunsuz bölümde **Enter** onaylayıp ilerler. Kısayol yalnız metin alanında çalışır; Oku ve Zaman modlarında karar üretmez. Metin değiştiyse durum yine Kontrol bekliyor olur. Metin alanı ipucu ve yardım listesi güncellendi. Birim 5033, şema 648, akış 455.
 
 > **v2.829 Alt+Ç ile aktif bölümü yeniden çözümle** (2026-12-20):
 > Bölüm satırı seçiliyken **Alt+Ç**, sağ tık/⋮ menüsündeki “↻ Bu aralığı çözümle” işini çalıştırır. Dinle → sorun varsa Alt+Ç → metni düzelt → 1 ile onayla akışında iki fare adımı kalkar. Onay sorusu, geri alma, ilerleme şeridi ve hedefli tazeleme korunur; metin alanında yazarken çalışmaz, Alt+1…9 gibi klavye moduna bağlıdır. Yardım ve alt klavye listesine eklendi. Birim 5033, şema 648, akış 453.

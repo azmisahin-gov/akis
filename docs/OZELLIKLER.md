@@ -1,4 +1,4 @@
-# Özellikler (v2.829 — mevcut durum)
+# Özellikler (v2.830 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -2263,9 +2263,15 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
   sorun varsa Alt+Ç → metni düzelt → onayla akışında menü aramayı kaldırır.
   Metin alanında yazarken çalışmaz; Alt+1…9 gibi klavye moduna bağlıdır.
   Onay sorusu, geri alma, ilerleme şeridi ve hedefli tazeleme aynen korunur.
+- **Ctrl+Enter — metin alanından onayla (v2.830):** deşifre metni alanında
+  yazarken **Ctrl+Enter** (Mac’te Cmd+Enter) aktif bölümü onaylar ve
+  sonraki bölüme geçer. **Esc + 1** veya satıra tıklama adımı kalkar. Yalnız
+  metin alanında çalışır; **Oku** ve **Zaman** klavye modlarında karar
+  üretmez. Metin değiştiyse durum yine **Kontrol bekliyor** olur; onay
+  bilirkişinindir, ikinci göz kullanamaz.
 - **Açılışta son bölüm (v2.828):** sürüm güncellemesi/sekme yenilemesinden
   sonra etkin bölüm korunur ve liste doğrudan o satıra kaydırılır.
-- **Deşifre metin alanı (v2.828):** odakta görünen “Düzenleme · F8 oynat ·
+- **Deşifre metin alanı (v2.828):** odakta görünen “Düzenleme · Ctrl+Enter onayla · F8 oynat ·
   Esc çık” ipucu için üst satırda yer ayrılır; metin alanı kaymaz. Kulakçıktan
   ayarlanan yükseklik `data-ta-fixed` ile korunur; yazarken/çizimde sıfırlanmaz,
   “Deşifre metni” etiketine çift tık sıfırlar.
@@ -2594,6 +2600,7 @@ tuşları bozulmaz.
   - `Boşluk` oynat/durdur
   - `↑` `↓` önceki/sonraki bölüm
   - `Enter` aktif bölümü onayla ve sonrakine geç
+  - `Ctrl+Enter` metin alanındayken onayla ve sonrakine geç
   - `Y` aktif bölümü dinle
   - `Alt+Ç` aktif bölümü yeniden çözümle (sağ tık menüsündeki “Bu aralığı çözümle”)
   - `[` `]` oynatma hızını düşür/artır

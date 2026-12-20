@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.829** (`assets/app.js` → `APP_VERSION`); canlıda |
-| Testler | `bash tools/test.sh` → **5033 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **453/453**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.828` (v2.773–v2.828 main'de); **v2/2.828** = `7cc74c8` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.828** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-20) |
-| Açık konu | **v2.829:** Bölüm satırı seçiliyken **Alt+Ç**, sağ tık/⋮ menüsündeki “↻ Bu aralığı çözümle” işini çalıştırır; dinle → çözümle → düzelt → onayla akışında fare adımı kalkar. Onay sorusu, geri alma, ilerleme şeridi ve hedefli tazeleme korunur; metin alanında yazarken çalışmaz, Alt+1…9 gibi klavye moduna bağlıdır. **Sıradaki:** metin alanından çıkmadan onay (Ctrl+Enter) ve onay sonrası otomatik ilerleme; v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası (WAV aralığını doğrudan çözme ayrı sürüm); yerel yardımcı isteğinden önce otomatik ASR çıkarma seçeneği. Dengesiz tırnak uyarısı (v2.823) ve tam çözümlemede sessiz kısaltma hâlâ açık. |
+| Sürüm | **v2.830** (`assets/app.js` → `APP_VERSION`); canlıda |
+| Testler | `bash tools/test.sh` → **5033 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **455/455**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.829` (v2.773–v2.829 main'de); **v2/2.829** = `f02ad89` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.829** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-20) |
+| Açık konu | **v2.830:** Deşifre metni alanında **Ctrl+Enter** aktif bölümü onaylar ve sonrakine geçer; “satıra tıkla → 1 → ↓” adımları kalkar. Sorunsuz bölümde **Enter** onaylayıp ilerler. Yalnız metin alanında çalışır; Oku/Zaman modlarında karar üretmez. **Sıradaki:** metin alanındayken konuşmacı ataması (Ctrl+Alt+1…9); yeniden çözümleme onayını yalnız elle düzenlenmiş/onaylanmış metinde sormak; yeniden çözümleme sonrası metin alanına odaklanma; v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası; yerel yardımcı isteğinden önce otomatik ASR çıkarma. Dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma açık. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.829.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.830.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

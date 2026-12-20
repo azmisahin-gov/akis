@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.829';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.829';
-import { openInUdfEditor } from './udf-editor.js?v=2.829';
-import { HELP_HTML } from './help-content.js?v=2.829';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.829';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.829';
-import { createStorage } from './storage/index.js?v=2.829';
-import { createPlatform } from './platform/index.js?v=2.829';
-import { iconSvg } from './icons.js?v=2.829';
+} from './schema.js?v=2.830';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.830';
+import { openInUdfEditor } from './udf-editor.js?v=2.830';
+import { HELP_HTML } from './help-content.js?v=2.830';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.830';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.830';
+import { createStorage } from './storage/index.js?v=2.830';
+import { createPlatform } from './platform/index.js?v=2.830';
+import { iconSvg } from './icons.js?v=2.830';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.829';
+} from './local-assistant.js?v=2.830';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.829';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.829';
+} from './assistant-tasks.js?v=2.830';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.830';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.829';
+const APP_VERSION = '2.830';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -15882,7 +15882,7 @@ function activeObsChipsHtml(i, s) {
 }
 // Metin kutusunun üst şeridi TEK KAYNAK: yalnız etiket ve ASR düğmesi.
 function editorTopHtml(m, s, i) {
-  return `<span class="sd-editor-label" data-ta-height-reset="1" title="Metin alanı yüksekliği hatırlanır. Sıfırlamak için bu etikete çift tıkla.">Deşifre metni</span><button type="button" class="mini-button sd-summary-btn" data-segment-summary="${i}" title="Seçili metinden veya bölümün tamamından cümle seçerek kısa özet çıkarır. Model kullanmaz; yeni cümle yazmaz.">Özet</button><button type="button" class="mini-button" data-voice-compare="${i}" title="Bu bölümü başka bir bölümle akustik olarak karşılaştır: perde, RMS, spektral bant ve ortalama spektrum. Kimlik tespiti değildir.">Ses profili</button><button type="button" class="mini-button sd-assistant-btn" data-assistant-ask="${i}" title="Seçili metin için yerel modelden öneri al. Metin yalnız yerel sunucuya gider; kabul etmeden metne yazılmaz.">Yerel yardımcı</button><span class="sd-edit-state" aria-hidden="true">Düzenleme · F8 oynat · Esc çık</span>`;
+  return `<span class="sd-editor-label" data-ta-height-reset="1" title="Metin alanı yüksekliği hatırlanır. Sıfırlamak için bu etikete çift tıkla.">Deşifre metni</span><button type="button" class="mini-button sd-summary-btn" data-segment-summary="${i}" title="Seçili metinden veya bölümün tamamından cümle seçerek kısa özet çıkarır. Model kullanmaz; yeni cümle yazmaz.">Özet</button><button type="button" class="mini-button" data-voice-compare="${i}" title="Bu bölümü başka bir bölümle akustik olarak karşılaştır: perde, RMS, spektral bant ve ortalama spektrum. Kimlik tespiti değildir.">Ses profili</button><button type="button" class="mini-button sd-assistant-btn" data-assistant-ask="${i}" title="Seçili metin için yerel modelden öneri al. Metin yalnız yerel sunucuya gider; kabul etmeden metne yazılmaz.">Yerel yardımcı</button><span class="sd-edit-state" aria-hidden="true">Düzenleme · Ctrl+Enter onayla · F8 oynat · Esc çık</span>`;
 }
 function segDetailHtml(m) {
   const segs = m.segments || [];
@@ -18325,6 +18325,23 @@ function handleSegKey(e, card, m) {
       openWordMenu(m, Number(wordEl.closest('.seg-item')?.dataset.segItem), Number(wordEl.dataset.wordIndex), wordEl, card);
       return true;
     }
+  }
+  // v2.830 — Ctrl/Cmd+Enter: deşifre metni alanındayken aktif bölümü onayla
+  // ve sonrakine geç. Esc + 1 veya satıra tıklama adımını kaldırır. Yalnız
+  // metin alanında çalışır; Oku/Zaman modlarında karar üretmez.
+  if (
+    (e.ctrlKey || e.metaKey) &&
+    !e.altKey &&
+    !e.shiftKey &&
+    e.key === 'Enter' &&
+    tag === 'textarea' &&
+    e.target.dataset &&
+    e.target.dataset.key === 'text' &&
+    (kbMode === 'free' || kbMode === 'edit' || kbMode === 'review')
+  ) {
+    e.preventDefault();
+    approveActiveSegment(m);
+    return true;
   }
   // Ctrl+Z / Cmd+Z: geri al. Metin alanındaysa tarayıcının kendi geri alması
   // çalışsın (yazarken karakter geri alma); belge düzeyinde işlem geri alınır.
@@ -45621,6 +45638,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.830': {
+    title: 'Ctrl+Enter ile metin alanından onayla',
+    body:
+      'Deşifre metni alanında yazarken Ctrl+Enter (Mac’te Cmd+Enter) aktif bölümü onaylar ve sonraki bölüme geçer. Böylece metni düzelt → satıra tıkla → 1 → ↓ yerine tek hareket yeter. Sorunsuz bölümde Enter da onaylar ve ilerler. Kısayol yalnız deşifre metni alanında çalışır; Oku ve Zaman klavye modlarında karar üretmez. Metin değiştiyse durum yine “Kontrol bekliyor” olur; onay bilirkişinindir, ikinci göz kullanamaz. Deşifre, ölçüm ve rapor verisi değişmez.'
+  },
   '2.829': {
     title: 'Alt+Ç ile bölümü yeniden çözümle',
     body:

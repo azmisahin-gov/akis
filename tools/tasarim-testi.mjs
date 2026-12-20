@@ -4071,5 +4071,18 @@ console.log('\n[2dx] Alt+Ç: aktif bölümü yeniden çözümle (v2.829)');
   check('yardımda Alt+Ç', /<b>Alt\+Ç<\/b> aktif bölümü yeniden çözümle/.test(help));
 }
 
+console.log('\n[2d2] Ctrl+Enter: metin alanından onayla ve sonrakine geç (v2.830)');
+{
+  const appJs = read('assets/app.js');
+  const help = read('assets/help-content.js');
+  check(
+    'Ctrl+Enter kısayolu tanımlı',
+    /\(e\.ctrlKey \|\| e\.metaKey\)[\s\S]{0,260}e\.key === 'Enter'[\s\S]{0,260}dataset\.key === 'text'[\s\S]{0,260}approveActiveSegment/.test(appJs)
+  );
+  check('Ctrl+Enter yalnız onay modlarında', /kbMode === 'free' \|\| kbMode === 'edit' \|\| kbMode === 'review'/.test(appJs));
+  check('metin alanı ipucu Ctrl+Enter taşır', /Düzenleme · Ctrl\+Enter onayla · F8 oynat · Esc çık/.test(appJs));
+  check('yardımda Ctrl+Enter', /<b>Ctrl\+Enter<\/b> metin alanındayken onayla ve sonrakine geç/.test(help));
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TASARIM TUTARLI' : failures + ' SAPMA VAR'} ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.829.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.830.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.830 — Metin alanından Ctrl+Enter ile onayla ve sonrakine geç
+
+### KULLANICI NE GÖRECEK
+- Deşifre metni alanında yazarken **Ctrl+Enter** (Mac’te **Cmd+Enter**)
+  aktif bölümü onaylar ve sonraki bölüme geçer.
+- Böylece “metni düzelt → satıra tıkla → 1’e bas → ↓’ye bas” yerine tek
+  hareket yeter: **Ctrl+Enter**. Sorunsuz bölümde de `1` + `↓` yerine
+  **Enter** onaylar ve ilerler.
+- Kısayol yalnız deşifre metni alanında çalışır; **Oku** ve **Zaman**
+  klavye modlarında karar üretmez. Metin değiştiyse durum yine **Kontrol
+  bekliyor** olur; onay bilirkişinindir, ikinci göz kullanamaz.
+- Metin alanının üst ipucu artık “Düzenleme · Ctrl+Enter onayla · F8 oynat ·
+  Esc çık” yazar. Deşifre, ölçüm ve rapor verisi değişmez.
+
+### NEDEN
+Alt+Ç ile yeniden çözümleme fare menüsünden kurtuldu; kalan en yavaş adım
+metni düzeltip onaylamaktı. Metin alanındayken `1` harf olarak yazılıyor,
+kullanıcı önce satıra tıklamak veya Esc’ye basmak zorunda kalıyordu. Ctrl+Enter
+bu iki adımı tek kısayola indirir ve onaydan sonra sıradaki bölüme geçer.
+
+### TEKNİK
+- `handleSegKey` içinde **Ctrl/Cmd+Enter**, `dataset.key === 'text'` olan
+  metin alanında `approveActiveSegment(m)` çağırır. Serbest/Düzenle/İncele
+  modlarında açıktır; Oku ve Zaman modlarında kapalıdır.
+- Metin alanı ipucu ve yardım ekranı klavye listesi güncellendi.
+- Tasarım testi kısayolun kapsamını ve ipucu metnini; akış testi gerçek
+  Chromium’da onay ve bildirim yolunu denetler.
 
 ## v2.829 — Alt+Ç ile aktif bölümü yeniden çözümle
 
