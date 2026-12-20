@@ -13223,7 +13223,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
       delete this[k];
     }
   };
-  const ta = { style, offsetHeight: 0 };
+  const ta = { style, dataset: {}, offsetHeight: 0 };
   const root = { querySelector: () => ta };
   T.store.removeItem('akis.transcriptHeight');
   eq('kayıt yoksa tercih 0', T.transcriptHeightPref(), 0);
@@ -13232,12 +13232,14 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   T.applyTranscriptHeightPref(root);
   eq('yükseklik uygulanır', ta.style.height, '260px');
   eq('sabit yükseklik (esnemez)', ta.style.flex, '0 0 auto');
+  eq('sabit yükseklik işareti', ta.dataset.taFixed, '1');
   T.store.setItem('akis.transcriptHeight', '5');
   eq('çok küçük yükseklik reddedilir', T.transcriptHeightPref(), 0);
   T.store.removeItem('akis.transcriptHeight');
   T.applyTranscriptHeightPref(root);
   eq('kayıt silinince esnek', ta.style.height, undefined);
   eq('kayıt silinince flex kaldırılır', ta.style.flex, undefined);
+  eq('kayıt silinince sabit işareti kalkar', ta.dataset.taFixed, undefined);
 }
 
 // [291] v2.753 — RAPOR ÖZETİ: yalnız veri, metin tekrarı yok.

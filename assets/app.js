@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.827';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.827';
-import { openInUdfEditor } from './udf-editor.js?v=2.827';
-import { HELP_HTML } from './help-content.js?v=2.827';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.827';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.827';
-import { createStorage } from './storage/index.js?v=2.827';
-import { createPlatform } from './platform/index.js?v=2.827';
-import { iconSvg } from './icons.js?v=2.827';
+} from './schema.js?v=2.828';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.828';
+import { openInUdfEditor } from './udf-editor.js?v=2.828';
+import { HELP_HTML } from './help-content.js?v=2.828';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.828';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.828';
+import { createStorage } from './storage/index.js?v=2.828';
+import { createPlatform } from './platform/index.js?v=2.828';
+import { iconSvg } from './icons.js?v=2.828';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.827';
+} from './local-assistant.js?v=2.828';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.827';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.827';
+} from './assistant-tasks.js?v=2.828';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.828';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.827';
+const APP_VERSION = '2.828';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7689,12 +7689,15 @@ function applyTranscriptHeightPref(root) {
   if (!ta) return;
   const pref = transcriptHeightPref();
   if (!pref) {
+    delete ta.dataset.taFixed;
     ta.style.removeProperty('height');
     ta.style.removeProperty('flex');
     return;
   }
   const vh = typeof window !== 'undefined' && Number(window.innerHeight) > 0 ? Number(window.innerHeight) : 900;
   const h = Math.max(TRANSCRIPT_MIN_H, Math.min(pref, Math.round(vh * 0.6)));
+  // Sabit yükseklik işareti: syncTextEditor her tuşta/çizimde bunu silmesin.
+  ta.dataset.taFixed = '1';
   ta.style.setProperty('height', `${h}px`);
   ta.style.setProperty('flex', '0 0 auto');
 }
@@ -7705,6 +7708,7 @@ function bindTranscriptHeight(root) {
   const save = () => {
     const h = Math.round(ta.offsetHeight);
     if (!(h >= TRANSCRIPT_MIN_H)) return;
+    ta.dataset.taFixed = '1';
     try {
       localStorage.setItem(TRANSCRIPT_HEIGHT_KEY, String(h));
     } catch (e) {}
@@ -15878,7 +15882,7 @@ function activeObsChipsHtml(i, s) {
 }
 // Metin kutusunun üst şeridi TEK KAYNAK: yalnız etiket ve ASR düğmesi.
 function editorTopHtml(m, s, i) {
-  return `<span class="sd-editor-label" data-ta-height-reset="1" title="Metin alanı yüksekliği hatırlanır. Sıfırlamak için bu etikete çift tıkla.">Deşifre metni</span><button type="button" class="mini-button sd-summary-btn" data-segment-summary="${i}" title="Seçili metinden veya bölümün tamamından cümle seçerek kısa özet çıkarır. Model kullanmaz; yeni cümle yazmaz.">Özet</button><button type="button" class="mini-button" data-voice-compare="${i}" title="Bu bölümü başka bir bölümle akustik olarak karşılaştır: perde, RMS, spektral bant ve ortalama spektrum. Kimlik tespiti değildir.">Ses profili</button><button type="button" class="mini-button sd-assistant-btn" data-assistant-ask="${i}" title="Seçili metin için yerel modelden öneri al. Metin yalnız yerel sunucuya gider; kabul etmeden metne yazılmaz.">Yerel yardımcı</button><span class="sd-edit-state" aria-hidden="true">Düzenleme · F8 oynatır, Esc çıkar</span>`;
+  return `<span class="sd-editor-label" data-ta-height-reset="1" title="Metin alanı yüksekliği hatırlanır. Sıfırlamak için bu etikete çift tıkla.">Deşifre metni</span><button type="button" class="mini-button sd-summary-btn" data-segment-summary="${i}" title="Seçili metinden veya bölümün tamamından cümle seçerek kısa özet çıkarır. Model kullanmaz; yeni cümle yazmaz.">Özet</button><button type="button" class="mini-button" data-voice-compare="${i}" title="Bu bölümü başka bir bölümle akustik olarak karşılaştır: perde, RMS, spektral bant ve ortalama spektrum. Kimlik tespiti değildir.">Ses profili</button><button type="button" class="mini-button sd-assistant-btn" data-assistant-ask="${i}" title="Seçili metin için yerel modelden öneri al. Metin yalnız yerel sunucuya gider; kabul etmeden metne yazılmaz.">Yerel yardımcı</button><span class="sd-edit-state" aria-hidden="true">Düzenleme · F8 oynat · Esc çık</span>`;
 }
 function segDetailHtml(m) {
   const segs = m.segments || [];
@@ -16882,7 +16886,10 @@ function refreshAudioState(m) {
 // temizlenir (alan yine esnek kabuğu doldurur).
 function syncTextEditor(ta, measure = true) {
   if (!ta) return;
-  if (ta.style.height) ta.style.height = '';
+  // Kulakçıktan sabit yükseklik seçildiyse korunur. Önceki sürüm her
+  // çizimde/tuş vuruşunda inline yüksekliği siliyordu; hatırlanan yükseklik
+  // bu yüzden uygulanmıyordu (v2.828).
+  if (ta.dataset.taFixed !== '1' && ta.style.height) ta.style.height = '';
   // Ölçüm (clientWidth/clientHeight) yerleşimi zorlar. Yazarken vurgu katmanı
   // zaten temizlendiği için ölçmek gerekmez; 500 bölümlü dosyada tuş başına
   // tam yerleşim maliyeti bundandı (v2.515 ölçümü).
@@ -17136,6 +17143,28 @@ function restoreSegScroll(m, st, focusIndex) {
   if (list && Number.isInteger(focusIndex)) {
     const item = list.querySelector(`.seg-item[data-seg-item="${focusIndex}"]`);
     if (item) scrollListToItem(list, item);
+  }
+}
+// Açılışta (sürüm güncellemesi/sekme yenileme) son çalışılan bölümü görünür
+// alana getirir. scrollIntoView kullanılmaz; liste ve ana alan mutlak hesapla
+// kaydırılır (v2.828).
+function revealActiveSegment(m) {
+  if (!m) return;
+  const list = document.querySelector(`#seg-list-${CSS.escape(m.id)}`);
+  const idx = activeSegIndex(m);
+  const item = list && list.querySelector(`.seg-item[data-seg-item="${idx}"]`);
+  if (!list || !item) return;
+  scrollListToItem(list, item);
+  const main = document.querySelector('.main-area');
+  if (!main) return;
+  const ir = item.getBoundingClientRect();
+  const mr = main.getBoundingClientRect();
+  // Görünmeyen (katlanmış) panelde ölçüm sıfırdır; kaydırma yapma.
+  if (ir.width <= 0 || ir.height <= 0) return;
+  if (ir.top < mr.top + 8) {
+    main.scrollTop = Math.max(0, main.scrollTop - (mr.top + 8 - ir.top));
+  } else if (ir.bottom > mr.bottom - 8) {
+    main.scrollTop = Math.max(0, main.scrollTop + (ir.bottom - (mr.bottom - 8)));
   }
 }
 function setActiveSegment(m, index, { scroll = true } = {}) {
@@ -45579,6 +45608,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.828': {
+    title: 'Son bölüme dönüş, metin alanı kayması ve yükseklik',
+    body:
+      'Sürüm güncellemesi veya sekme yenilemesinden sonra son çalıştığınız bölüm etkin kalır ve liste doğrudan o bölüme kaydırılır; sayfa başına dönmez. Deşifre metnine tıklayınca “Düzenleme · F8 oynat · Esc çık” ipucu için üst satırda yer ayrıldığı için metin alanı artık kaymaz. Kulakçıktan ayarladığınız metin yüksekliği bölüm değişince, yazarken ve sayfa yenilendikten sonra korunur; “Deşifre metni” etiketine çift tık yüksekliği sıfırlar. Deşifre, onay, ölçüm ve rapor verisi değişmez.'
+  },
   '2.827': {
     title: 'Bölüm silme de sayfayı yenilemez',
     body:
@@ -48010,10 +48044,12 @@ async function init() {
   positionDueNotice();
   refreshUsage();
   refreshStorage();
-  restoreAudioUrls().then(() => {
-    renderAudioList();
+  restoreAudioUrls().then(async () => {
+    await renderAudioList();
+    // Sürüm güncellemesi/sekme yenileme sonrası son çalışılan bölümü göster.
+    revealActiveSegment(activeMaterial());
     // Eski kayıtlarda gömülü etiket okunmamış olabilir; arka planda tamamla.
     backfillEmbedded(currentCase());
-  });
+  }).catch((e) => console.warn('Kayıtlar açılamadı', e));
 }
 init().catch((e) => { console.error(e); });

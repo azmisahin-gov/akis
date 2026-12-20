@@ -934,12 +934,15 @@ body.listen-mode #view-audio > .panel.segment-panel { display: none !important; 
 /* v2.739 — Düzenleme durumu görünür; yalnız metin alanı odaktayken çıkar.
    Oynatma odağı bırakır (v2.738); Esc etkin satıra döner. */
 #view-audio .sd-edit-state {
-  display: none;
+  /* v2.828 — Yer ayırır ama görünmez; metne tıklayınca üst satır yüksekliği
+     değişip metin alanı aşağı kaymaz. */
+  display: inline-flex;
+  visibility: hidden;
   color: var(--ink-3);
   font: 500 var(--fs-2xs) var(--font-ui);
   white-space: normal;
 }
-#view-audio .sd-editor:focus-within .sd-edit-state { display: inline-flex; }
+#view-audio .sd-editor:focus-within .sd-edit-state { visibility: visible; }
 /* --- v2.745 — Ortak Yardımcı penceresi --------------------------------
    Eski satır içi bant kaldırıldı; aynı akış her metin alanından açılan tek
    pencerede çalışır. Kırpma yok: uzun kaynak/fark kendi içinde kayar. */
