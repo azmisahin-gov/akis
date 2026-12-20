@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.820';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.820';
-import { openInUdfEditor } from './udf-editor.js?v=2.820';
-import { HELP_HTML } from './help-content.js?v=2.820';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.820';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.820';
-import { createStorage } from './storage/index.js?v=2.820';
-import { createPlatform } from './platform/index.js?v=2.820';
-import { iconSvg } from './icons.js?v=2.820';
+} from './schema.js?v=2.821';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.821';
+import { openInUdfEditor } from './udf-editor.js?v=2.821';
+import { HELP_HTML } from './help-content.js?v=2.821';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.821';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.821';
+import { createStorage } from './storage/index.js?v=2.821';
+import { createPlatform } from './platform/index.js?v=2.821';
+import { iconSvg } from './icons.js?v=2.821';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.820';
+} from './local-assistant.js?v=2.821';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.820';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.820';
+} from './assistant-tasks.js?v=2.821';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.821';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.820';
+const APP_VERSION = '2.821';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -721,14 +721,20 @@ Object.assign(REPORT_TEXT, {
     'Her kayıt için kayıt bilgisi, o kayıtta konuşanlar, varsa uyarılar ve zaman damgalı deşifre tablosu verilir. Bu açıklama her kayıtta yinelenmez. Aynı içeriği taşıyan mükerrer kayıtlar ayrıca gösterilir ve bir kez değerlendirilir; üst üste konuşmalar kimin ne zaman konuştuğunu göstermek üzere ayrıştırılır.',
   recordSpeakersHeading: 'Konuşmacılar (bu kayıt)',
   recordTranscriptHeading: 'Deşifre (zaman damgalı)',
-  // Konuşmacı zaman çizelgesi (v2.600; v2.795'te ad ve okunabilirlik).
+  // Konuşmacı zaman çizelgesi (v2.600; v2.795'te ad ve okunabilirlik;
+  // v2.821'de siyah-beyaz güvenli dil ve düzenlenebilir açıklama).
   // Metin üç çıktıda AYNI; UDF resim kabul etmediği için çizim metinle yapılır.
-  speakerGraphHeading: 'Konuşma sırası',
+  speakerGraphHeading: 'Konuşmacı zaman çizelgesi',
+  speakerGraphLead:
+    'Kim, ne zaman ve ne kadar konuştu? Bu çizelge, kayıttaki konuşma sıralarını tek bakışta gösterir; sözlerin içeriği deşifre tablosundadır.',
   speakerGraphNote:
-    'Her satır bir konuşmacıdır, her sütun eşit bir zaman aralığıdır. ■ o aralıkta konuşma olduğunu, · sessizlik olduğunu gösterir; aynı sütunda iki ■ üst üste konuşmadır.',
-  // v2.801 — GÖRÜNTÜ (ekran şeridi) için açıklama. Tablo yedeğinden farklıdır.
+    'Her satır bir konuşmacıdır; her sütun eşit bir zaman aralığıdır. ■ o aralıkta en az bir konuşma olduğunu, · konuşma bulunmadığını gösterir. Aynı sütunda iki ■, bölüm kayıtlarında iki konuşmacının aynı anda göründüğünü belirtir.',
+  // v2.821 — GÖRÜNTÜ (ekran şeridi) açıklaması. Renk adı geçmez; siyah-beyaz
+  // çıktıda da okunur. Metin kullanıcı tarafından düzenlenebilir.
   speakerGraphImageNote:
-    'Her satır bir konuşmacıdır. Renkli blok, o konuşmacının gösterilen zaman aralığında konuştuğunu; boşluk konuşma olmadığını gösterir. Kırmızı çerçeve üst üste konuşmayı belirtir. Alt eksen kayıt zamanıdır.',
+    'Her satır bir konuşmacıdır (S1, S2…). Dolu blok, o konuşmacının konuştuğu zaman aralığını; boşluk, konuşma bulunmayan aralığı gösterir. Aynı zaman aralığında iki satır doluysa, bölüm kayıtları o anda iki konuşmacıyı birlikte gösteriyor demektir. Alt eksen kayıt zamanıdır. Kesikli çerçeve eşzamanlı konuşmayı belirtir.',
+  speakerGraphScope:
+    'Bu çizelge yeni bir bulgu üretmez ve dinlemenin yerini almaz; bölüm kayıtlarındaki zaman damgalarının görsel özetidir. Konuşmacı kimliğini tespit etmez; ses analizi yapılmamıştır.',
   speakerGraphUnnamed: 'Konuşmacı {n}',
   speakerGraphEmpty: 'Konuşmacı ve zaman bilgisi olmadığı için grafik çizilmedi.',
 
@@ -2314,6 +2320,11 @@ function freshCase() {
       findingsDensity: '',
       findingsTimeFormat: 'short',
       graphLabels: emptyReportGraphLabels(),
+      graphLead: true,
+      graphNote: true,
+      graphScope: true,
+      graphLegend: true,
+      timelineNote: '',
       columnOrderSchema: REPORT_COLUMN_ORDER_SCHEMA,
       includeEmbedded: true,
       embeddedExplicit: true,
@@ -8814,7 +8825,9 @@ function drawSpeakerTimeline(canvas, m) {
     if (s.obs && s.obs.overlap) {
       ctx.strokeStyle = '#c0392b';
       ctx.lineWidth = 1.5;
+      if (ctx.setLineDash) ctx.setLineDash([4, 3]);
       ctx.strokeRect(x0 + 0.5, y + 2.5, Math.max(1, x1 - x0) - 1, rowH - 5);
+      if (ctx.setLineDash) ctx.setLineDash([]);
     }
   }
   // Konuşmacı kodu: çubuğun üstünde, tema uyumlu küçük zeminle (okunur kalır).
@@ -19594,8 +19607,8 @@ function speakerTimelineImage(c, m) {
     const plotX = labelW;
     const plotW = width - labelW - 12;
     const xOf = (t) => Math.round(plotX + (Math.min(dur, Math.max(0, t)) / dur) * plotW);
-    // Satır çizgileri
-    ctx.strokeStyle = '#dce4eb';
+    // Satır çizgileri — siyah-beyazda komşu satırlar birbirine yapışmasın.
+    ctx.strokeStyle = '#aebbc7';
     ctx.lineWidth = 1;
     for (let i = 0; i <= speakers.length; i++) {
       const y = padTop + i * rowH;
@@ -19638,9 +19651,12 @@ function speakerTimelineImage(c, m) {
       ctx.fillStyle = SPEAKER_TIMELINE_COLORS[ri % SPEAKER_TIMELINE_COLORS.length];
       ctx.fillRect(x0, y, x1 - x0, rowH - 12);
       if (s.obs && s.obs.overlap) {
-        ctx.strokeStyle = '#c0392b';
+        // Renk yerine ŞEKİL: kesikli siyah çerçeve siyah-beyazda da görünür.
+        ctx.strokeStyle = '#111111';
         ctx.lineWidth = 2;
+        if (ctx.setLineDash) ctx.setLineDash([6, 4]);
         ctx.strokeRect(x0 + 1, y + 1, Math.max(1, x1 - x0) - 2, rowH - 14);
+        if (ctx.setLineDash) ctx.setLineDash([]);
       }
     }
     // Zaman ekseni
@@ -19671,6 +19687,23 @@ function reportGraphNoteOn(c) {
   const v = c && c.report ? c.report.graphNote : undefined;
   return v === undefined ? true : !!v;
 }
+function reportGraphLeadOn(c) {
+  const v = c && c.report ? c.report.graphLead : undefined;
+  return v === undefined ? true : !!v;
+}
+function reportGraphScopeOn(c) {
+  const v = c && c.report ? c.report.graphScope : undefined;
+  return v === undefined ? true : !!v;
+}
+function reportGraphLegendOn(c) {
+  const v = c && c.report ? c.report.graphLegend : undefined;
+  return v === undefined ? true : !!v;
+}
+function reportTimelineNote(c, kind) {
+  const custom = c && c.report && typeof c.report.timelineNote === 'string' ? c.report.timelineNote.trim() : '';
+  if (custom) return custom;
+  return kind === 'table' ? REPORT_TEXT.speakerGraphNote : REPORT_TEXT.speakerGraphImageNote;
+}
 function speakerGraphHtml(c, m, { heading = true } = {}) {
   const g = speakerGraphModel(c, m);
   if (!g.ok) return `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphEmpty)}</p>`;
@@ -19678,39 +19711,40 @@ function speakerGraphHtml(c, m, { heading = true } = {}) {
   const legend = g.legend;
   return (
     (heading ? `<p class="paper-muted"><b>${esc(REPORT_TEXT.speakerGraphHeading)}</b></p>` : '') +
+    (reportGraphLeadOn(c) ? `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphLead)}</p>` : '') +
     (img
-      ? `<img class="spk-graph-img" src="data:image/png;base64,${img.base64}" width="${img.width}" height="${img.height}" alt="${esc(REPORT_TEXT.speakerGraphHeading)}">`
+      ? `<img class="spk-graph-img" src="data:image/png;base64,${img.base64}" width="${img.width}" height="${img.height}" alt="${esc(reportTimelineNote(c, 'image'))}">`
       : paperTable({ headers: g.headers, rows: g.tableRows, widths: g.widths, fills: g.fills })) +
-    (legend.length ? `<p class="paper-muted">${esc(legend.join(' · '))}</p>` : '') +
-    (reportGraphNoteOn(c) ? `<p class="paper-muted">${esc(img ? REPORT_TEXT.speakerGraphImageNote : g.note)}</p>` : '')
+    (reportGraphLegendOn(c) && legend.length ? `<p class="paper-muted">${esc(legend.join(' · '))}</p>` : '') +
+    (reportGraphNoteOn(c) ? `<p class="paper-muted">${esc(reportTimelineNote(c, img ? 'image' : 'table'))}</p>` : '') +
+    (reportGraphScopeOn(c) ? `<p class="paper-muted">${esc(REPORT_TEXT.speakerGraphScope)}</p>` : '')
   );
 }
 function speakerGraphDocx(c, m, { heading = true } = {}) {
   const g = speakerGraphModel(c, m);
   if (!g.ok) return wP(REPORT_TEXT.speakerGraphEmpty, { color: '74869A', size: 17, italic: true, keepLines: true });
+  const img = speakerTimelineImage(c, m);
   return (
     (heading
       ? wP(REPORT_TEXT.speakerGraphHeading, { bold: true, color: '6F8295', size: 17, keep: true, before: 160, after: 60 })
       : wP('', { before: 160, after: 0 })) +
-    (() => {
-      const img = speakerTimelineImage(c, m);
-      return img
-        ? docxGraphImage(img, REPORT_TEXT.speakerGraphHeading)
-        : wTable([[...g.headers], ...g.tableRows], {
-            widths: g.widths,
-            header: true,
-            fills: [g.headers.map(() => null), ...g.fills]
-          });
-    })() +
-    (() => {
-      const img = speakerTimelineImage(c, m);
-      return (
-        (g.legend.length ? wP(g.legend.join(' · '), { color: '6F8295', size: 16, keepLines: true, before: 60 }) : '') +
-        (reportGraphNoteOn(c)
-          ? wP(img ? REPORT_TEXT.speakerGraphImageNote : g.note, { color: '74869A', size: 16, italic: true, keepLines: true, before: 60, after: 180 })
-          : '')
-      );
-    })()
+    (reportGraphLeadOn(c) ? wP(REPORT_TEXT.speakerGraphLead, { color: '6F8295', size: 17, keepLines: true, before: 60 }) : '') +
+    (img
+      ? docxGraphImage(img, REPORT_TEXT.speakerGraphHeading)
+      : wTable([[...g.headers], ...g.tableRows], {
+          widths: g.widths,
+          header: true,
+          fills: [g.headers.map(() => null), ...g.fills]
+        })) +
+    (reportGraphLegendOn(c) && g.legend.length
+      ? wP(g.legend.join(' · '), { color: '6F8295', size: 16, keepLines: true, before: 60 })
+      : '') +
+    (reportGraphNoteOn(c)
+      ? wP(reportTimelineNote(c, img ? 'image' : 'table'), { color: '74869A', size: 16, italic: true, keepLines: true, before: 60 })
+      : '') +
+    (reportGraphScopeOn(c)
+      ? wP(REPORT_TEXT.speakerGraphScope, { color: '74869A', size: 16, italic: true, keepLines: true, before: 60, after: 180 })
+      : '')
   );
 }
 // v2.613 — KONUM SENKRONU: dalga/spektrogram/zaman çizelgesinde tıklama veya
@@ -27933,13 +27967,23 @@ function reportGraphLabelsEditorHtml(c) {
         )}${name && name !== code ? ` · ${esc(name)}` : ''}</label>`
     )
     .join('');
+  const noteCustom = c && c.report && typeof c.report.timelineNote === 'string' ? c.report.timelineNote : '';
   return (
     `<div class="rse-field" data-graph-labels><span>Grafik etiketleri</span>` +
     `<div class="rse-check-grid">${rows}</div>` +
     `<span>Görünen konuşmacılar</span>` +
     `<div class="rse-check-grid" data-timeline-speakers>${spkRows || '<span class="rtech-hint">Konuşmacı yok.</span>'}</div>` +
-    `<label class="rse-part-toggle"><input type="checkbox" data-graph-note${reportGraphNoteOn(c) ? ' checked' : ''}> <span class="rse-part-name">Grafiğin altına açıklama yaz</span></label>` +
-    `<p class="rtech-hint">Konuşma sırasında hangi bilgiler ve hangi konuşmacılar görünsün? İşaretini kaldırdığınız konuşmacı üç çıktıda da çizilmez; veri silinmez.</p></div>`
+    `<div class="rse-part-group-head">Metinler</div>` +
+    `<div class="rse-check-grid">` +
+    `<label><input type="checkbox" data-graph-lead${reportGraphLeadOn(c) ? ' checked' : ''}> Giriş cümlesi</label>` +
+    `<label><input type="checkbox" data-graph-note${reportGraphNoteOn(c) ? ' checked' : ''}> Okuma açıklaması</label>` +
+    `<label><input type="checkbox" data-graph-scope${reportGraphScopeOn(c) ? ' checked' : ''}> Kapsam notu</label>` +
+    `<label><input type="checkbox" data-graph-legend${reportGraphLegendOn(c) ? ' checked' : ''}> Kişi anahtarı</label>` +
+    `</div>` +
+    `<label class="rse-field"><span>Okuma açıklaması metni</span>` +
+    `<textarea rows="4" data-graph-note-text placeholder="Boş bırakırsanız varsayılan açıklama yazılır.">${esc(noteCustom)}</textarea></label>` +
+    `<div class="rse-part-reset-row"><button type="button" class="mini-button" data-graph-note-reset title="Özel açıklamayı siler; varsayılan metne döner.">↺ Varsayılan açıklama</button></div>` +
+    `<p class="rtech-hint">Giriş cümlesi, okuma açıklaması, kapsam notu ve kişi anahtarı üç çıktıda da aynı basılır. Açıklamayı boş bırakırsanız varsayılan metin yazılır. İşaretini kaldırdığınız alan çıktıda görünmez; veri silinmez.</p></div>`
   );
 }
 function reportPartsEditorHtml(c, key) {
@@ -36331,6 +36375,7 @@ async function udfDocument(opts = {}) {
                 if (!g.ok) recEl.push(paragraph(REPORT_TEXT.speakerGraphEmpty, { size: 9, italic: true, color: 'muted', after: 4 }));
                 else {
                   if (titleP) recEl.push(titleP);
+                  if (reportGraphLeadOn(c)) recEl.push(paragraph(REPORT_TEXT.speakerGraphLead, { size: 9, color: 'mid', after: 4 }));
                   const img = speakerTimelineImage(c, m);
                   if (img) recEl.push(addImage(img.base64, img.width, img.height));
                   else
@@ -36340,9 +36385,19 @@ async function udfDocument(opts = {}) {
                         fills: [g.headers.map(() => null), ...g.fills]
                       })
                     );
-                  if (g.legend.length) recEl.push(paragraph(g.legend.join(' · '), { size: 9, color: 'mid', after: 4 }));
+                  if (reportGraphLegendOn(c) && g.legend.length)
+                    recEl.push(paragraph(g.legend.join(' · '), { size: 9, color: 'mid', after: 4 }));
                   if (reportGraphNoteOn(c))
-                    recEl.push(paragraph(img ? REPORT_TEXT.speakerGraphImageNote : g.note, { size: 9, italic: true, color: 'muted', after: 4 }));
+                    recEl.push(
+                      paragraph(reportTimelineNote(c, img ? 'image' : 'table'), {
+                        size: 9,
+                        italic: true,
+                        color: 'muted',
+                        after: 4
+                      })
+                    );
+                  if (reportGraphScopeOn(c))
+                    recEl.push(paragraph(REPORT_TEXT.speakerGraphScope, { size: 9, italic: true, color: 'muted', after: 4 }));
                 }
               } else if (cd.key === 'warnings') {
                 const reportWarn = reportMaterialWarning(m);
@@ -36894,6 +36949,8 @@ function isEmptyCase(c) {
     c.expert?.registryNo,
     c.report?.conclusionText,
     c.report?.limitationsText,
+    // v2.821 — kullanıcı tanımlı zaman çizelgesi açıklaması dosya verisidir.
+    c.report?.timelineNote,
     // v2.401: ELLE yazılan rapor no kullanıcı verisidir; otomatik türetilen
     // rapor no boş dosyayı DOLDURMAZ (hayalet dosya olmaz).
     c.report?.noManual ? c.report?.no : '',
@@ -42426,6 +42483,17 @@ $('#reportSectionEditorFields')?.addEventListener('input', (e) => {
   c[f.dataset.rseField] = f.value;
   persist();
 });
+$('#reportSectionEditorFields')?.addEventListener('click', (e) => {
+  const r = e.target.closest('[data-graph-note-reset]');
+  if (!r) return;
+  const c = currentCase();
+  if (!c) return;
+  c.report = c.report || {};
+  c.report.timelineNote = '';
+  persist();
+  renderReport();
+  showToast('Konuşmacı zaman çizelgesi açıklaması varsayılana döndü.');
+});
 $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
   const gn = e.target.closest('[data-graph-note]');
   if (gn) {
@@ -42433,6 +42501,46 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
     if (!c) return;
     c.report = c.report || {};
     c.report.graphNote = !!gn.checked;
+    persist();
+    renderReport();
+    return;
+  }
+  const gLead = e.target.closest('[data-graph-lead]');
+  if (gLead) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.graphLead = !!gLead.checked;
+    persist();
+    renderReport();
+    return;
+  }
+  const gScope = e.target.closest('[data-graph-scope]');
+  if (gScope) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.graphScope = !!gScope.checked;
+    persist();
+    renderReport();
+    return;
+  }
+  const gLegend = e.target.closest('[data-graph-legend]');
+  if (gLegend) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.graphLegend = !!gLegend.checked;
+    persist();
+    renderReport();
+    return;
+  }
+  const gNoteText = e.target.closest('[data-graph-note-text]');
+  if (gNoteText) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.timelineNote = String(gNoteText.value || '').slice(0, 4000);
     persist();
     renderReport();
     return;
@@ -44862,6 +44970,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.821': {
+    title: 'Konuşmacı zaman çizelgesi siyah-beyazda da okunur',
+    body:
+      'Konuşma sırası bölümünün adı artık her yerde “Konuşmacı zaman çizelgesi”. Açıklama “dolu blok”, “boşluk” ve “kesikli çerçeve” diliyle yazılır; renk adı geçmez, siyah-beyaz çıktıda da okunur. Giriş cümlesi, okuma açıklaması, kapsam notu ve kişi anahtarı ayrı ayrı kapatılabilir; okuma açıklaması metni düzenlenebilir. Bölüm yine varsayılan kapalıdır; istediğiniz kayıtta açıp istediğiniz alanı gizleyebilirsiniz.'
+  },
   '2.820': {
     title: 'Süzgeç görünür, araç çubuğu okunur',
     body:

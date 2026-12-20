@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.820 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.821 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -1093,25 +1093,45 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 
 > DAYANAK sütunu, konuşmacı etiketinin neye dayandığını söyler: uzman değerlendirmesi, konuşmada beyan, üçüncü kişinin hitabı, ses benzerliği ölçümü veya dosya bilgisi. Etiket tek başına kimlik tespiti değildir; eşleştirme uzman değerlendirmesidir.
 
+**`speakerGraphLead`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti; **Bulgular → Bölüm ayarları → Konuşmacı zaman çizelgesi → Giriş cümlesi** ile açılıp kapatılır.
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> Kim, ne zaman ve ne kadar konuştu? Bu çizelge, kayıttaki konuşma sıralarını tek bakışta gösterir; sözlerin içeriği deşifre tablosundadır.
+
 **`speakerGraphNote`**
 
 - **Belge/bölüm:** Rapor · Diğer uzun metinler
 - **Koşul:** Bölüm açıksa
-- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Düzenlenebilir:** Kod varsayılanı; **Bulgular → Bölüm ayarları → Konuşmacı zaman çizelgesi → Okuma açıklaması metni** ile dosya bazında düzenlenir.
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Her satır bir konuşmacıdır, her sütun eşit bir zaman aralığıdır. ■ o aralıkta konuşma olduğunu, · sessizlik olduğunu gösterir; aynı sütunda iki ■ üst üste konuşmadır.
+> Her satır bir konuşmacıdır; her sütun eşit bir zaman aralığıdır. ■ o aralıkta en az bir konuşma olduğunu, · konuşma bulunmadığını gösterir. Aynı sütunda iki ■, bölüm kayıtlarında iki konuşmacının aynı anda göründüğünü belirtir.
 
 **`speakerGraphImageNote`**
 
 - **Belge/bölüm:** Rapor · Diğer uzun metinler
 - **Koşul:** Bölüm açıksa
-- **Düzenlenebilir:** Kod sabiti (dosya bazında düzenlenemez).
+- **Düzenlenebilir:** Kod varsayılanı; **Bulgular → Bölüm ayarları → Konuşmacı zaman çizelgesi → Okuma açıklaması metni** ile dosya bazında düzenlenir.
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Her satır bir konuşmacıdır. Renkli blok, o konuşmacının gösterilen zaman aralığında konuştuğunu; boşluk konuşma olmadığını gösterir. Kırmızı çerçeve üst üste konuşmayı belirtir. Alt eksen kayıt zamanıdır.
+> Her satır bir konuşmacıdır (S1, S2…). Dolu blok, o konuşmacının konuştuğu zaman aralığını; boşluk, konuşma bulunmayan aralığı gösterir. Aynı zaman aralığında iki satır doluysa, bölüm kayıtları o anda iki konuşmacıyı birlikte gösteriyor demektir. Alt eksen kayıt zamanıdır. Kesikli çerçeve eşzamanlı konuşmayı belirtir.
+
+**`speakerGraphScope`**
+
+- **Belge/bölüm:** Rapor · Diğer uzun metinler
+- **Koşul:** Bölüm açıksa
+- **Düzenlenebilir:** Kod sabiti; **Bulgular → Bölüm ayarları → Konuşmacı zaman çizelgesi → Kapsam notu** ile açılıp kapatılır.
+- **Tür:** otomatik açıklama
+- **Durum:** Aktif
+
+> Bu çizelge yeni bir bulgu üretmez ve dinlemenin yerini almaz; bölüm kayıtlarındaki zaman damgalarının görsel özetidir. Konuşmacı kimliğini tespit etmez; ses analizi yapılmamıştır.
 
 **`speakerDurationHeaders`**
 
@@ -1319,32 +1339,32 @@ sabitlerinden gelmediği için gözden kaçabilir. Tarama bunu engeller.
 
 | Üretici | Satır | Tür | Metin (kısaltıldı) |
 |---|---|---|---|
-| `letterDefaultBody` | 32350 | belge metni | Mahkemenizin dosyasında tarafıma tevdi edilen bilirkişilik görevi kapsamında hazırlanan bilirkişi raporu EK-1 olarak sunulmaktadır. |
-| `letterDefaultBody` | 32354 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
-| `letterPaperHtml` | 32455 | belge metni | Bu alanları Dosya sayfasından tamamlayın; eksik bilgiyle üst yazı üretilmez. |
-| `renderReport` | 33679 | parça (dinamik) | yerde aynı konuşmacının bölümleri zaman bakımından çakışıyor ( |
-| `renderReport` | 33681 | belge metni | ); sınırlar düzeltilmeden rapor çıktısı kilitlidir. |
-| `renderReport` | 33687 | belge metni | Teknik inceleme konusu girilmedi; görevlendirme bölümünde bu satır görünmez. |
-| `renderReport` | 33689 | belge metni | Görevlendirme kapsamı ve sınırları girilmedi; raporda “Kapsam ve sınırlar” satırı görünmez. |
-| `renderReport` | 33694 | belge metni | Teknik sınırlılıklar yazılmadı; bölüm varsayılan yer tutucu cümleyle yazılır. |
-| `renderReport` | 33699 | belge metni | İnceleme yöntemi varsayılan metinle yazıldı; kendi yönteminizi doğrulayın. |
-| `renderReport` | 33711 | parça (dinamik) | kayıt dosyası boş (0 bayt); bu kayıtlar bakımından deşifre oluşturulamaz. |
-| `renderReport` | 33714 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
-| `renderReport` | 33725 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
-| `renderReport` | 33731 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
-| `renderReport` | 33742 | parça (dinamik) | bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir. |
-| `renderReport` | 33762 | parça (dinamik) | onaylı deşifre bölümünde anlamlı metin yok (dolgu/boş). |
-| `renderReport` | 33764 | parça (dinamik) | onaylı deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
-| `renderReport` | 33772 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
-| `docxLetterXml` | 34748 | belge metni | Ön envanter hazır değil: mahkeme/merci, dosya no ve bilirkişi adı eksik. |
-| `docxXml` | 35117 | belge metni | Konuşmacı Kodu: S1/S2 (kayıt içi). Kişi Kodu: A/B/C (dosya geneli). |
-| `udfDocument` | 35789 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
-| `udfDocument` | 35792 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
-| `udfDocument` | 35797 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
-| `udfDocument` | 36768 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
-| `udfDocument` | 36783 | hata/arayüz | Ön envanter UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
-| `udfDocument` | 36785 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
-| `udfDocument` | 36786 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `letterDefaultBody` | 32394 | belge metni | Mahkemenizin dosyasında tarafıma tevdi edilen bilirkişilik görevi kapsamında hazırlanan bilirkişi raporu EK-1 olarak sunulmaktadır. |
+| `letterDefaultBody` | 32398 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
+| `letterPaperHtml` | 32499 | belge metni | Bu alanları Dosya sayfasından tamamlayın; eksik bilgiyle üst yazı üretilmez. |
+| `renderReport` | 33723 | parça (dinamik) | yerde aynı konuşmacının bölümleri zaman bakımından çakışıyor ( |
+| `renderReport` | 33725 | belge metni | ); sınırlar düzeltilmeden rapor çıktısı kilitlidir. |
+| `renderReport` | 33731 | belge metni | Teknik inceleme konusu girilmedi; görevlendirme bölümünde bu satır görünmez. |
+| `renderReport` | 33733 | belge metni | Görevlendirme kapsamı ve sınırları girilmedi; raporda “Kapsam ve sınırlar” satırı görünmez. |
+| `renderReport` | 33738 | belge metni | Teknik sınırlılıklar yazılmadı; bölüm varsayılan yer tutucu cümleyle yazılır. |
+| `renderReport` | 33743 | belge metni | İnceleme yöntemi varsayılan metinle yazıldı; kendi yönteminizi doğrulayın. |
+| `renderReport` | 33755 | parça (dinamik) | kayıt dosyası boş (0 bayt); bu kayıtlar bakımından deşifre oluşturulamaz. |
+| `renderReport` | 33758 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
+| `renderReport` | 33769 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
+| `renderReport` | 33775 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
+| `renderReport` | 33786 | parça (dinamik) | bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir. |
+| `renderReport` | 33806 | parça (dinamik) | onaylı deşifre bölümünde anlamlı metin yok (dolgu/boş). |
+| `renderReport` | 33808 | parça (dinamik) | onaylı deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
+| `renderReport` | 33816 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
+| `docxLetterXml` | 34792 | belge metni | Ön envanter hazır değil: mahkeme/merci, dosya no ve bilirkişi adı eksik. |
+| `docxXml` | 35161 | belge metni | Konuşmacı Kodu: S1/S2 (kayıt içi). Kişi Kodu: A/B/C (dosya geneli). |
+| `udfDocument` | 35833 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
+| `udfDocument` | 35836 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
+| `udfDocument` | 35841 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
+| `udfDocument` | 36823 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
+| `udfDocument` | 36838 | hata/arayüz | Ön envanter UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `udfDocument` | 36840 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `udfDocument` | 36841 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
 
 ## 7) Kısa etiket ve başlıklar (60 karakterden kısa)
 
@@ -1435,7 +1455,7 @@ Hukuki cümle değil; sütun adı/boş durum metni gibi **etiketler**.
 | `recordSpeakersPrefix` | Bu kaydın konuşmacıları: |
 | `recordSpeakersHeading` | Konuşmacılar (bu kayıt) |
 | `recordTranscriptHeading` | Deşifre (zaman damgalı) |
-| `speakerGraphHeading` | Konuşma sırası |
+| `speakerGraphHeading` | Konuşmacı zaman çizelgesi |
 | `speakerGraphUnnamed` | Konuşmacı {n} |
 | `speakerGraphEmpty` | Konuşmacı ve zaman bilgisi olmadığı için grafik çizilmedi. |
 | `speakerVerifiedSuffix` | doğrulandı |

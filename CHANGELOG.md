@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.820.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.821.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,41 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.821 — Konuşmacı zaman çizelgesi siyah-beyazda da okunur
+
+### KULLANICI NE GÖRECEK
+- Raporun Bulgular bölümündeki eski **“Konuşma sırası”** parçasının adı artık
+  her yerde **“Konuşmacı zaman çizelgesi”**. Ekran, rapor başlığı, ayar ve
+  yardım aynı adı kullanır.
+- Açıklama renge bağlı değil: **“dolu blok”**, **“boşluk”** ve **“kesikli
+  çerçeve”** yazar. Siyah-beyaz çıktıda da okunur; “renkli blok” veya “kırmızı
+  çerçeve” ifadesi geçmez.
+- Eşzamanlı konuşma artık **kesikli çerçeve** ile işaretlenir; renkli çıktıda
+  da, siyah-beyazda da görünür.
+- Bölümün metin alanları ayrı ayrı açılıp kapatılabilir: **Giriş cümlesi**,
+  **Okuma açıklaması**, **Kapsam notu**, **Kişi anahtarı**.
+- **Okuma açıklaması metni düzenlenebilir.** Boş bırakılırsa varsayılan metin
+  yazılır; “↺ Varsayılan açıklama” ile geri dönülür.
+- Bölüm yine **varsayılan kapalıdır**; istediğiniz kayıtta açabilir, istediğiniz
+  alanı gizleyebilirsiniz. Veri silinmez.
+- Kapsam notu açıkken çizelgenin **yeni bir bulgu üretmediği**, dinlemenin
+  yerini almadığı ve konuşmacı kimliği tespiti olmadığı yazar.
+
+### TEKNİK
+- `REPORT_TEXT.speakerGraphHeading` = `Konuşmacı zaman çizelgesi`;
+  `speakerGraphLead` ve `speakerGraphScope` eklendi.
+- `speakerGraphImageNote` / `speakerGraphNote` renk adı taşımaz; “sessizlik”
+  yerine “konuşma bulunmadığı” yazar.
+- Rapor görselinde eşzamanlı çerçeve `#111` + `setLineDash([6,4])`; satır
+  çizgileri koyulaştırıldı. Ekran şeridinde de kesikli çizgi.
+- `c.report`: `graphLead`, `graphScope`, `graphLegend`, `timelineNote`
+  alanları eklendi; normalize ve `freshCase` güncellendi. `timelineNote` dosya
+  verisi sayılır (`isEmptyCase`).
+- Bölüm ayarlarına metin anahtarları ve açıklama metni kutusu eklendi; üç çıktı
+  (HTML/DOCX/UDF) aynı metni basar.
+- Test: birim 5009, rapor 1371, akış 448/448; yeni testler ad, renk adı yasağı, aç/kapat,
+  özel açıklama ve üç çıktı eşitliği.
 
 ## v2.820 — Süzgeç görünür, araç çubuğu okunur
 

@@ -185,6 +185,7 @@ const EXPOSE = [
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName', 'renameSpeakerRecord', 'ensureSpeakers', 'SPEAKER_UI_COLORS', 'SPEAKER_TIMELINE_COLORS', 'computeSpectrogramFromSamples', 'SPEC_QUALITY', 'SPEC_QUALITY_ORDER', 'averageSpectrumDb', 'voiceProfileFromSamples', 'spectralSimilarity',
   'speakerGraphModel', 'speakerGraphHtml', 'speakerGraphDocx', 'SPEAKER_BAR_WIDTH',
+  'reportGraphNoteOn', 'reportGraphLeadOn', 'reportGraphScopeOn', 'reportGraphLegendOn', 'reportTimelineNote',
   'speakerLegendItems', 'materialSpeakerLine', 'speakerDurationRows', 'speakerTimelineRows', 'speakerGroups', 'materialSpeakerRows',
   'addManualSegment', 'addSpeakerAndAssign',
   'speakerEmbeddingProfiles',
@@ -11606,6 +11607,35 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
     eq('açıklama varsayılan açık', T.reportGraphNoteOn({}), true);
     eq('açıklama kapatılır', T.reportGraphNoteOn({ report: { graphNote: false } }), false);
     eq('açıklama şemada korunur', T.normalizeCaseForTest({ report: { graphNote: false } }).report.graphNote, false);
+    // v2.821 — ad tek, metin siyah-beyaz güvenli ve alanlar ayrı kapatılabilir.
+    eq('çizelge başlığı yeni ad', T.REPORT_TEXT.speakerGraphHeading, 'Konuşmacı zaman çizelgesi');
+    const graphTexts = [
+      T.REPORT_TEXT.speakerGraphLead,
+      T.REPORT_TEXT.speakerGraphNote,
+      T.REPORT_TEXT.speakerGraphImageNote,
+      T.REPORT_TEXT.speakerGraphScope
+    ].join(' ');
+    eq('çizelge metni renk adı taşımaz', /renkli|kırmızı/i.test(graphTexts), false);
+    eq('çizelge metni sessizlik iddiası taşımaz', /sessizlik/i.test(graphTexts), false);
+    eq('giriş cümlesi varsayılan açık', T.reportGraphLeadOn({}), true);
+    eq('kapsam notu varsayılan açık', T.reportGraphScopeOn({}), true);
+    eq('kişi anahtarı varsayılan açık', T.reportGraphLegendOn({}), true);
+    const graphOff = T.normalizeCaseForTest({
+      report: { graphLead: false, graphScope: false, graphLegend: false, timelineNote: 'Özel açıklama' }
+    });
+    eq('giriş cümlesi kapatılır', T.reportGraphLeadOn(graphOff), false);
+    eq('kapsam notu kapatılır', T.reportGraphScopeOn(graphOff), false);
+    eq('kişi anahtarı kapatılır', T.reportGraphLegendOn(graphOff), false);
+    eq('özel açıklama şemada korunur', graphOff.report.timelineNote, 'Özel açıklama');
+    const gCustom = T.speakerGraphHtml({ report: { timelineNote: 'Özel açıklama' } }, m);
+    eq('özel açıklama HTML çıktısında', gCustom.includes('Özel açıklama'), true);
+    eq('özel açıklama varsayılanı ezer', gCustom.includes(T.REPORT_TEXT.speakerGraphNote), false);
+    const gNoLead = T.speakerGraphHtml({ report: { graphLead: false, graphScope: false } }, m);
+    eq('giriş cümlesi kapatılınca yok', gNoLead.includes(T.REPORT_TEXT.speakerGraphLead), false);
+    eq('kapsam notu kapatılınca yok', gNoLead.includes(T.REPORT_TEXT.speakerGraphScope), false);
+    const gDefault = T.speakerGraphHtml({}, m);
+    eq('giriş cümlesi varsayılan çıktıda', gDefault.includes(T.REPORT_TEXT.speakerGraphLead), true);
+    eq('kapsam notu varsayılan çıktıda', gDefault.includes(T.REPORT_TEXT.speakerGraphScope), true);
     // v2.805 — içerik yoksa DURUM/GÖZLEM sütunu çizilmez.
     eq('onaylı+gözlemsiz: iki sütun gizli', T.segmentHiddenColumns([{ review: 'approved' }]), ['obs', 'review']);
     eq('gözlem varsa gözlem kalır', T.segmentHiddenColumns([{ review: 'approved', obs: { overlap: true } }]), ['review']);

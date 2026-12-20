@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.820.**
+yazılır. **Güncel sürüm: v2.821.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.821 Konuşmacı zaman çizelgesi siyah-beyazda da okunur** (2026-12-20):
+> “Konuşma sırası” her yerde “Konuşmacı zaman çizelgesi” oldu. Açıklama “dolu blok / boşluk / kesikli çerçeve” diliyle yazılır; renk adı geçmez. Eşzamanlı konuşma kesikli siyah çerçeveyle. Giriş cümlesi, okuma açıklaması, kapsam notu ve kişi anahtarı ayrı ayrı kapatılabilir; açıklama metni düzenlenebilir. Bölüm varsayılan kapalı. Birim 5009, rapor 1371, akış 448/448.
 
 > **v2.820 Süzgeç görünür, araç çubuğu okunur** (2026-12-19):
 > Süzgeç çipleri kısa ad + sayı; süzgeç açıkken kalıcı “Süzgeç açık … N/M” şeridi ve Tümünü göster; konuşmacı çipi n/total + ×; araçlarda Yoğunluk/Sıradaki/Paragraf/Terim etiketleri; anlam rengi; 901–1279 px’te yalnız ikon + sayı, şerit açık. Birim 4993, şema 637, akış 441/441, UI 0.

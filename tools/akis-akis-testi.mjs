@@ -1533,6 +1533,9 @@ async function run() {
     await waitFor("!!document.querySelector('#reportSectionEditorFields [data-record-part-src]')", 3000, 'kayıt kayıt ayarı');
     check('kayıt kayıt ayarı görünür', await ev("!!document.querySelector('#reportSectionEditorFields [data-record-part-src]') && /Kayıt alt parçaları/.test(document.querySelector('#reportSectionEditorFields').textContent)"));
     check('grafik etiketleri ayarı var', await ev("document.querySelectorAll('#reportSectionEditorFields [data-graph-label]').length === 4"));
+    check('zaman çizelgesi metin anahtarları var', await ev("document.querySelectorAll('#reportSectionEditorFields [data-graph-lead], #reportSectionEditorFields [data-graph-note], #reportSectionEditorFields [data-graph-scope], #reportSectionEditorFields [data-graph-legend]').length === 4"));
+    check('okuma açıklaması düzenlenebilir', await ev("!!document.querySelector('#reportSectionEditorFields [data-graph-note-text]') && !!document.querySelector('#reportSectionEditorFields [data-graph-note-reset]')"));
+    check('zaman çizelgesi adı yeni', /Konuşmacı zaman çizelgesi/.test(await txt('#reportSectionEditorFields')));
     check('bulgular yeni parçaları görünür', await ev("/Dosya geneli kişi anahtarı/.test(document.querySelector('#reportSectionEditorFields').textContent) && /Kayıt inceleme özeti/.test(document.querySelector('#reportSectionEditorFields').textContent)"));
     check('bulgular yoğunluk ayarı görünür', await ev("!!document.querySelector('#reportSectionEditorFields [data-findings-density]')"));
     check('bulgular zaman ayarı görünür', await ev("!!document.querySelector('#reportSectionEditorFields [data-findings-time]')"));
@@ -1554,6 +1557,17 @@ async function run() {
     const recId = await ev("(()=>{const s=document.querySelector('#reportSectionEditorFields [data-record-part-src]');if(!s||s.options.length<2)return '';s.selectedIndex=1;s.dispatchEvent(new Event('change',{bubbles:true}));return s.value;})()");
     check('kayıt seçilir', !!recId, String(recId));
     await sleep(300);
+    // v2.821 — Konuşmacı zaman çizelgesi: yeni ad, renk adı yok, kapsam notu var.
+    await ev("(()=>{const cb=document.querySelector('#reportSectionEditorFields [data-record-part-on$=\"|timeline\"]');if(!cb)return false;if(!cb.checked)cb.click();return true;})()");
+    await sleep(500);
+    const timelineText = await txt('#reportPreview');
+    check('zaman çizelgesi raporda açılır', /Konuşmacı zaman çizelgesi/.test(timelineText));
+    check('zaman çizelgesi giriş cümlesi var', /Kim, ne zaman ve ne kadar konuştu\?/.test(timelineText));
+    check('zaman çizelgesi kapsam notu var', /yeni bir bulgu üretmez/.test(timelineText));
+    check('zaman çizelgesi renk adı taşımaz', !/Renkli blok|Kırmızı çerçeve/.test(timelineText));
+    await ev("(()=>{const e=[...document.querySelectorAll('#reportPreview p, #reportPreview h3, #reportPreview h4')].find(x=>x.textContent.includes('Konuşmacı zaman çizelgesi'));if(e)e.scrollIntoView({block:'center'});return !!e;})()");
+    await sleep(300);
+    await shot('zaman-cizelgesi');
     const prevText = await ev("document.querySelector('#reportPreview').textContent");
     const dIdx = prevText.indexOf('Deşifre');
     check('kayıt deşifresi başlangıçta görünür', /Deşifre (tablosu|\(zaman damgalı\))/.test(prevText), dIdx >= 0 ? prevText.slice(dIdx, dIdx + 80) : 'Deşifre yok');

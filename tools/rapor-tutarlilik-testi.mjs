@@ -4169,7 +4169,11 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const H = htmlText(on), U = await udfText(on), D = await docxText(on);
   const HR = htmlRaw(on), UR = await udfRaw(on), DR = await docxRaw(on);
   checkShared('grafik başlığı', REPORT_TEXT.speakerGraphHeading, H, U, D);
+  checkShared('grafik girişi', REPORT_TEXT.speakerGraphLead, H, U, D);
   checkShared('grafik notu', REPORT_TEXT.speakerGraphNote, H, U, D);
+  checkShared('grafik kapsamı', REPORT_TEXT.speakerGraphScope, H, U, D);
+  const customNote = S.normalizeCase({ ...on, report: { ...(on.report || {}), timelineNote: 'Özel çizelge açıklaması' } });
+  checkShared('grafik özel açıklaması', 'Özel çizelge açıklaması', htmlText(customNote), await udfText(customNote), await docxText(customNote));
   // v2.803 — açıklama kapatılabilir (üç çıktıda da).
   const noNote = S.normalizeCase({ ...on, report: { ...(on.report || {}), graphNote: false } });
   const HN = htmlText(noNote), UN = await udfText(noNote), DN = await docxText(noNote);

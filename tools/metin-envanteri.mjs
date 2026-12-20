@@ -145,6 +145,10 @@ const EDIT_NOTE = {
   defaultConclusion: ['Kod varsayılanı; **Ayarlar → Kendi varsayılan metinlerim**; dosya bazında **Rapor → Bölüm düzenle**.', 'beyan/otomatik'],
   impartialityTemplate: ['Kod sabiti; beyan alanındaki **“Engel bulunmadığını yaz”** düğmesi yazar.', 'beyan'],
   impartialityHint: ['Kod sabiti (panel ipucu).', 'arayüz'],
+  speakerGraphImageNote: ['Kod varsayılanı; **Bulgular → Bölüm ayarları → Konuşmacı zaman çizelgesi → Okuma açıklaması metni** ile dosya bazında düzenlenir.', 'otomatik açıklama'],
+  speakerGraphNote: ['Kod varsayılanı; **Bulgular → Bölüm ayarları → Konuşmacı zaman çizelgesi → Okuma açıklaması metni** ile dosya bazında düzenlenir.', 'otomatik açıklama'],
+  speakerGraphLead: ['Kod sabiti; **Bulgular → Bölüm ayarları → Konuşmacı zaman çizelgesi → Giriş cümlesi** ile açılıp kapatılır.', 'otomatik açıklama'],
+  speakerGraphScope: ['Kod sabiti; **Bulgular → Bölüm ayarları → Konuşmacı zaman çizelgesi → Kapsam notu** ile açılıp kapatılır.', 'otomatik açıklama'],
   DEFAULT_METHOD: ['Kod varsayılanı; **Ayarlar → Kendi varsayılan metinlerim**; dosya bazında **Rapor → Bölüm düzenle**.', 'beyan/otomatik']
 };
 const rxEscape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');

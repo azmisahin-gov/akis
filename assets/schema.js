@@ -2376,7 +2376,7 @@ export const REPORT_SECTION_PARTS = {
     { key: 'recordMeta', label: 'Kayıt bilgisi', group: 'record', hint: 'Süre, biçim ve dosya bilgisi.' },
     { key: 'warnings', label: 'Teknik uyarılar', group: 'record', hint: 'Çözümlenemeyen/konuşma bulunmayan kayıt ve dil tutarsızlığı uyarıları; yalnız uyarı varsa çıkar.' },
     { key: 'recordSpeakers', label: 'Konuşmacı tablosu', group: 'record', table: 'materialSpeakers', hint: 'Bu kayıtta konuşanların tablosu; konuşmacı varsa çıkar.' },
-    { key: 'timeline', label: 'Konuşma sırası', group: 'record', defaultOff: true, hint: 'Ekrandaki konuşmacı şeridinin rapor hâli: her satır bir konuşmacı, renkli blok konuşulan zaman aralığı. Hangi konuşmacıların çizileceğini ve etiketlerini buradan seçin. Varsayılan kapalı.' },
+    { key: 'timeline', label: 'Konuşmacı zaman çizelgesi', group: 'record', defaultOff: true, hint: 'Her satır bir konuşmacı, dolu blok konuşulan zaman aralığı. Hangi konuşmacıların çizileceğini, etiketlerini ve açıklama metnini buradan seçin. Varsayılan kapalı.' },
     { key: 'transcript', label: 'Deşifre tablosu', group: 'record', table: 'segments', hint: 'Zaman damgalı deşifre tablosu; bölüm varsa çıkar.' },
     { key: 'ambiguousNotes', label: 'Belirsiz okuma notları', group: 'record', hint: 'Deşifre tablosunun altında B001 gibi bölüm numarasıyla iki okumayı ve seçileni yazar; belirsiz okuma varsa çıkar.' },
     // v2.808 — DURUM/GÖZLEM sütunu kapalıysa bilgiyi özetleyen İSTEĞE BAĞLI not.
@@ -3034,6 +3034,12 @@ export function emptyCase(over = {}) {
       timelineHidden: [],
       // v2.803 — grafiğin altına açıklama yazılsın mı? (varsayılan: evet)
       graphNote: true,
+      // v2.821 — çizelgenin metin alanları ayrı ayrı açılıp kapatılabilir.
+      graphLead: true,
+      graphScope: true,
+      graphLegend: true,
+      // v2.821 — kullanıcı tanımlı okuma açıklaması; boşsa varsayılan yazılır.
+      timelineNote: '',
       // v2.650 — kullanıcı tanımlı sütun genişlikleri (%).
       columnWidths: {},
       // v2.658 — kullanıcı tanımlı sütun sırası (tablo → anahtar dizisi).
@@ -4666,6 +4672,10 @@ export function normalizeCase(src = {}) {
       graphLabels: normalizeReportGraphLabels(report.graphLabels),
       timelineHidden: normalizeTimelineHidden(report.timelineHidden),
       graphNote: report.graphNote === undefined ? true : !!report.graphNote,
+      graphLead: report.graphLead === undefined ? true : !!report.graphLead,
+      graphScope: report.graphScope === undefined ? true : !!report.graphScope,
+      graphLegend: report.graphLegend === undefined ? true : !!report.graphLegend,
+      timelineNote: str(report.timelineNote).slice(0, 4000),
       coverAlign: normalizeFrontAlign(report.coverAlign, { heading: 'center', body: 'center' }),
       identityAlign: normalizeFrontAlign(report.identityAlign, { heading: 'left', body: 'left' }),
       columnWidths: normalizeReportColumnWidths(report.columnWidths),

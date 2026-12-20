@@ -1,10 +1,27 @@
-# Özellikler (v2.820 — mevcut durum)
+# Özellikler (v2.821 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Konuşmacı zaman çizelgesi: siyah-beyaz güvenli (v2.821)
+
+- Bölümün adı her yerde **“Konuşmacı zaman çizelgesi”**; eski “Konuşma sırası”
+  adı kullanılmaz.
+- Açıklama **“dolu blok”**, **“boşluk”** ve **“kesikli çerçeve”** diliyle
+  yazılır; renk adı geçmez. Siyah-beyaz çıktıda da okunur.
+- Eşzamanlı konuşma kesikli çerçeveyle işaretlenir; renk tek başına anlam
+  taşımaz.
+- **Giriş cümlesi**, **Okuma açıklaması**, **Kapsam notu** ve **Kişi anahtarı**
+  ayrı ayrı açılıp kapatılabilir.
+- **Okuma açıklaması metni düzenlenebilir**; boşsa varsayılan yazılır.
+  “↺ Varsayılan açıklama” özel metni siler.
+- Bölüm varsayılan kapalıdır; kayıt bazında açılır, alanlar gizlenebilir.
+  Veri silinmez.
+- Kapsam notu: çizelge yeni bulgu üretmez, dinlemenin yerini almaz, konuşmacı
+  kimliği tespiti değildir.
 
 ## Detay odağında panel yanında (v2.819)
 
@@ -132,11 +149,13 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - “Konuşmacı Etiketi” açıkken yalnız ad; kişi de açıksa `Ali — A`.
 - Kod ve etiket kapalıysa satır etiketi boş kalır; görsel/tablo/üç çıktı aynı.
 
-## Grafik açıklaması nötr ve kapatılabilir (v2.803)
-- Açıklama yalnız grafiği anlatır: satır=konuşmacı, renkli blok=konuşulan
-  aralık, kırmızı çerçeve=üst üste, alt eksen=kayıt zamanı.
-- Uygulama/ekran ifadesi yoktur.
-- “Grafiğin altına açıklama yaz” anahtarı (varsayılan açık) üç çıktıyı yönetir.
+## Grafik açıklaması nötr ve kapatılabilir (v2.803 — v2.821'de güncellendi)
+- Açıklama yalnız grafiği anlatır: satır=konuşmacı, dolu blok=konuşulan
+  aralık, boşluk=konuşma yok, kesikli çerçeve=eşzamanlı konuşma, alt eksen=kayıt
+  zamanı.
+- Uygulama/ekran ifadesi ve renk adı yoktur.
+- Giriş cümlesi, açıklama, kapsam notu ve kişi anahtarı ayrı anahtarlarla
+  yönetilir; açıklama metni düzenlenebilir.
 
 ## Rapor dilinde baskı/renk açıklaması yok (v2.802)
 - “Siyah-beyaz çıktıda da ayırt edilir” gibi baskı açıklamaları rapora girmez.

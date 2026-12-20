@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.820** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **4993 birim + 637 şema + 35 bağlam** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **441/441**; `ui-denetim --kati` **96 hücre 0**; CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808`; `v2/2.809`; `v2/2.810`; `v2/2.811`; `v2/2.812`; `v2/2.813`; `v2/2.814`; `v2/2.815`; `v2/2.816`; `v2/2.817`; `v2/2.818`; `v2/2.819`; **v2/2.820** (v2.773–v2.820 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.820** (doğrulandı: 2026-12-19) |
-| Açık konu | **v2.820:** süzgeç çipleri kısa ad + sayı; süzgeç açıkken kalıcı “Süzgeç açık … N/M” şeridi + Tümünü göster; konuşmacı çipi n/total + ×; araç etiketleri; 901–1279 px’te ikon + sayı. **Sıradaki:** tam çözümleme sessiz kısaltmayı engelle (veri güvenliği); yerel yardımcıda akış + ASR hattını bırakma; söz kesme işareti (ertelendi). |
+| Sürüm | **v2.821** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **5009 birim + 637 şema + 35 bağlam** + rapor 1371/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **448/448**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.820`; **v2/2.821** (v2.773–v2.821 main'de) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.821** (yayın sonrası doğrulanacak) |
+| Açık konu | **v2.821:** “Konuşma sırası” → **Konuşmacı zaman çizelgesi**; “dolu blok/boşluk/kesikli çerçeve” dili (renk adı yok); eşzamanlı konuşma kesikli siyah çerçeve; giriş/okuma/kapsam/kişi anahtarı ayrı kapatılabilir; açıklama metni düzenlenebilir; bölüm varsayılan kapalı. **Sıradaki:** tam çözümleme sessiz kısaltmayı engelle (veri güvenliği); yerel yardımcıda akış + ASR hattını bırakma; söz kesme işareti (ertelendi). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.820.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.821.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,
