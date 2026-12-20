@@ -9,10 +9,10 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.824** (`assets/app.js` → `APP_VERSION`); canlıya **henüz yayınlanmadı** |
+| Sürüm | **v2.824** (`assets/app.js` → `APP_VERSION`); canlıda |
 | Testler | `bash tools/test.sh` → **5031 birim + 643 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **451/451**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.823` (v2.773–v2.823 main'de); v2.824 yerel, push bekliyor |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.823** (doğrulandı: 2026-12-20); yerel 2.824 yayınlanmadı |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.824` (v2.773–v2.824 main'de); **v2/2.824** = `bf597bb` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.824** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-20) |
 | Açık konu | **v2.824:** Bölümü sağ tık → “↻ Bu aralığı çözümle” işi artık **görünür**: ekranın altında kalıcı şerit (model hazırlanıyor · ses hazırlanıyor · metin üretiliyor · kaydediliyor), model indirmesinde yüzde/dosya sayısı; bölüm satırında “çözümleniyor…” rozeti. Seçili model yüklü modelden farklıysa nedeni başlamadan yazılır. Aynı bölüme ikinci basış işi bozmaz (`segAsrBlockedMessage`). Sayfa iş sürerken yeniden yüklendiyse açılışta “önceki bölüm çözümlemesi tamamlanmadı” uyarısı (`sessionStorage`). İş durumu oturumluk; şemaya/rapora yazılmaz. **Sıradaki:** gerçek veriyle uzun kayıtta dene; bölüm çözümlemesi tüm dosyayı 16 kHz'e çözdüğü için bellek tepe noktasını ölç (WAV aralığını doğrudan çözme seçeneği ayrı sürüm). Dengesiz tırnak uyarısı (v2.823) ve tam çözümlemede sessiz kısaltma hâlâ açık. |
 
 ## Hızlı doğrulama (her oturum başı)
