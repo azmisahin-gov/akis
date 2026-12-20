@@ -1470,7 +1470,7 @@ console.log('\n[2as2] Liste yeniden çiziminde kaydırma merkezî korunur (v2.77
   const js = read('assets/app.js');
   check('renderSegments kaydırmayı yakalar', /function renderSegments\(m, card\)[\s\S]{0,900}captureSegScroll\(m\)/.test(js));
   check('renderSegments kaydırmayı geri yükler', /function renderSegments\(m, card\)[\s\S]{0,12000}restoreSegScroll\(m, scroll/.test(js));
-  check('renderSegList kaydırmayı korur', /function renderSegList\(m\)[\s\S]{0,300}captureSegScroll\(m\)[\s\S]{0,300}restoreSegScroll/.test(js));
+  check('renderSegList kaydırmayı korur', /function renderSegList\(m\)[\s\S]{0,300}captureSegScroll\(m\)[\s\S]{0,700}restoreSegScroll/.test(js));
   check('çoğaltma merkezî çizimi kullanır', /function duplicateSegment[\s\S]{0,1200}renderSegments\(m, card\)/.test(js));
 }
 
@@ -1611,6 +1611,22 @@ console.log('\n[2at] Yeniden çözümleme tam sayfayı yeniden çizmez (v2.826)'
   check('yeniden çözümleme yalnız ilgili bölümü tazeler', /refreshSegAfterRetranscribe\(m, index\)/.test(body));
   check('hedefli tazeleme bölüm satırını günceller', /function refreshSegAfterRetranscribe[\s\S]{0,500}updateSegListItem\(m, index\)/.test(js));
   check('hedefli tazeleme filtre listesini korur', /function refreshSegAfterRetranscribe[\s\S]{0,500}renderSegList\(m\)/.test(js));
+  check('yeniden çözümleme satırı vurgular', /refreshSegAfterRetranscribe[\s\S]{0,700}flashSegRow/.test(js));
+  check(
+    'bölüm silme tam listeyi yeniden çizmez',
+    /dataset\.deleteSeg[\s\S]{0,700}refreshSegmentsAfterStructuralChange\(m\)/.test(js) &&
+      !/dataset\.deleteSeg[\s\S]{0,700}renderAudioList\(/.test(js)
+  );
+  check(
+    'önceki bölümler tam listeyi yeniden çizmez',
+    /dataset\.restoreSegments[\s\S]{0,900}refreshSegmentsAfterStructuralChange/.test(js) &&
+      !/dataset\.restoreSegments[\s\S]{0,900}renderAudioList\(/.test(js)
+  );
+  check(
+    'arka plan metadata okuması tam listeyi yeniden çizmez',
+    /async function backfillEmbedded[\s\S]{0,2000}refreshAudioStatusZone\(m\)/.test(js) &&
+      !/async function backfillEmbedded[\s\S]{0,2000}renderAudioList\(/.test(js)
+  );
 }
 
 console.log('\n[2au] Paragraf görünümü salt okunur (v2.195)');

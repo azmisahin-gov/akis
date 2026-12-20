@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.826.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.827.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.827 — Bölüm silme ve arka plan güncellemeleri de sayfayı yenilemez
+
+### KULLANICI NE GÖRECEK
+- **Bölümü sil** artık tüm kayıt kartını/oynatıcıyı yeniden kurmaz. Yalnız
+  bölüm listesi, sağ panel, durum bölgesi ve sayaçlar tazelenir; **oynatıcı,
+  dalga ve oynatma konumu yerinde kalır**. “Bölüm N silindi. Ctrl+Z ile geri
+  alınabilir.” bildirimi çıkar.
+- **Önceki bölümleri geri yükle** de aynı şekilde yalnız bölüm listesini ve
+  durumları tazeler; oynatıcı yeniden kurulmaz.
+- **Arka planda gömülü metadata okuması** artık çalışırken tam kart çizmez;
+  yalnız durum satırı ve açık “Kayıt kökeni” paneli güncellenir. Deşifre
+  yazarken kendiliğinden sayfa yenilenmesi olmaz.
+- **Bölme, birleştirme, çoğaltma ve toplu onay** sonrası kart başlığındaki
+  kontrol oranı ve sol kayıt satırı da yerinde tazelenir; tam kart çizilmez.
+- **Yeniden çözümleme** bitince değişen bölüm satırı kısa süre vurgulanır
+  (hareket azaltma ayarında animasyon yok). Değişiklik sayfa yenilemeden
+  fark edilir.
+- Liste yeniden çizilse bile **seçili bölüm işareti** korunur.
+- Deşifre, onay, ölçüm ve rapor verisi değişmez.
+
+### NEDEN
+Yeniden çözümleme v2.826’da hedefli hâle gelmişti; ancak **bölüm silme** ve
+**önceki bölümleri geri yükleme** hâlâ `renderAudioList()` çağırıyordu. Aynı
+şekilde arka plandaki gömülü metadata tamamlama da tam kart çiziyor, kullanıcı
+çalışırken sayfa yenilenmiş gibi oluyordu. Bu yollar hedefli tazelemeye
+alındı; `renderSegments` de kart başlığındaki kontrol oranını yerinde
+güncelliyor.
 
 ## v2.826 — Bölüm yeniden çözümlemesi sayfayı yenilemez
 

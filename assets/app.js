@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.826';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.826';
-import { openInUdfEditor } from './udf-editor.js?v=2.826';
-import { HELP_HTML } from './help-content.js?v=2.826';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.826';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.826';
-import { createStorage } from './storage/index.js?v=2.826';
-import { createPlatform } from './platform/index.js?v=2.826';
-import { iconSvg } from './icons.js?v=2.826';
+} from './schema.js?v=2.827';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.827';
+import { openInUdfEditor } from './udf-editor.js?v=2.827';
+import { HELP_HTML } from './help-content.js?v=2.827';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.827';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.827';
+import { createStorage } from './storage/index.js?v=2.827';
+import { createPlatform } from './platform/index.js?v=2.827';
+import { iconSvg } from './icons.js?v=2.827';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.826';
+} from './local-assistant.js?v=2.827';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.826';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.826';
+} from './assistant-tasks.js?v=2.827';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.827';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.826';
+const APP_VERSION = '2.827';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -12388,14 +12388,16 @@ async function backfillEmbedded(c) {
     }
     if (!changed) return;
     persist();
-    renderAudioList();
-    renderOverview();
-    if (currentCase() === c) {
-      for (const m of pending) {
+    // Arka plan okuması kullanıcının çalışmasını bölmesin: tam kart çizimi
+    // yerine yalnız durum satırı ve açık köken paneli tazelenir (v2.827).
+    for (const m of pending) {
+      refreshAudioStatusZone(m);
+      if (currentCase() === c) {
         const host = $(`#origin-panel-${m.id}`);
         if (host) host.innerHTML = originPanelHtml(m);
       }
     }
+    renderOverview();
   } finally {
     embeddedBackfillBusy.delete(c.id);
   }
@@ -15547,6 +15549,12 @@ function renderSegList(m) {
   const scroll = captureSegScroll(m);
   root.innerHTML = segListHtml(m);
   syncSegListEmpty(root);
+  // Aktif satır işareti de kurulur; silme/geri yükleme sonrası seçim görünür
+  // kalır (v2.827).
+  const active = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+  root
+    .querySelectorAll('.seg-item')
+    .forEach((el) => el.classList.toggle('is-active', Number(el.dataset.segItem) === active));
   syncSegFilterBanner(m, $(`#segments-${CSS.escape(m.id)}`));
   restoreSegScroll(m, scroll, Number.isInteger(m.activeSeg) ? m.activeSeg : null);
 }
@@ -17051,6 +17059,9 @@ function renderSegments(m, card) {
   renderReviewSegmentPanel(m);
   if (Number.isFinite(m.__playheadSec) && m.__playheadSec > 0) refreshLiveStrip(m, m.__playheadSec);
   if (scroll) restoreSegScroll(m, scroll, Number.isInteger(m.activeSeg) ? m.activeSeg : null);
+  // Bölüm sayısı/kontrol oranı değiştiyse kart başlığındaki durum ve sol
+  // satırdaki kontrol yüzdesi de yerinde tazelensin; tam kart çizimi yok.
+  refreshAudioStatusZone(m);
 }
 // Aktif bölümü değiştirir. Liste DOM'u yeniden kurulmaz; yalnızca sınıf taşınır
 // ve sağ panel yenilenir. Kaydırma ve odak korunur.
@@ -25225,6 +25236,31 @@ function refreshSegAfterRetranscribe(m, index) {
     renderSegDetail(m);
   }
   renderOverview();
+  // İş bitince satırı kısa süre vurgula; kullanıcı değişikliği fark etsin.
+  // setTimeout(0): `endSegAsrJob()` finally'de satırı bir kez daha tazeler.
+  setTimeout(() => flashSegRow(m, index), 0);
+}
+// Yapısal işlem (silme / önceki bölümleri geri yükleme) sonrası yalnız
+// bölüm listesi ve durum bölgeleri tazelenir; oynatıcı ve dalga korunur.
+// Araç çubuğu yeniden kurulmaz; sayaçlar yerinde tazelenir.
+function refreshSegmentsAfterStructuralChange(m) {
+  if (!m) return;
+  renderSegList(m);
+  refreshSegChips(m);
+  renderReviewSegmentPanel(m);
+  refreshAudioStatusZone(m);
+  renderOverview();
+}
+// Değişen satırı kısa süre vurgular (sayfa yenilemeden "fark ettir").
+function flashSegRow(m, index) {
+  const row = document.querySelector(
+    `#seg-list-${CSS.escape(m.id)} .seg-item[data-seg-item="${index}"]`
+  );
+  if (!row) return;
+  row.classList.remove('just-updated');
+  void row.offsetWidth;
+  row.classList.add('just-updated');
+  setTimeout(() => row.classList.remove('just-updated'), 1500);
 }
 
 // BÖLÜM ARALIĞINI YENİDEN ÇÖZÜMLE (v2.76)
@@ -40914,8 +40950,8 @@ document.addEventListener('click', (e) => {
       m.activeSeg = 0;
       logEvent(m, 'Önceki bölümler geri yüklendi', `${m.segments.length} bölüm`);
       persist();
-      renderAudioList();
-      renderOverview();
+      // Tam kart/oynatıcı yeniden çizilmez; bölüm listesi ve durumlar tazelenir.
+      refreshSegmentsAfterStructuralChange(m);
       showToast('Önceki bölümler geri yüklendi.');
     } else if (b.dataset.log) {
       const lm = c.materials.find((x) => x.id === b.dataset.log);
@@ -41739,11 +41775,16 @@ document.addEventListener('click', (e) => {
       const card = b.closest('.audio-card') || audioCardEl();
       const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
-      snapshotForUndo(`bölüm ${Number(b.dataset.deleteSeg) + 1} silindi`);
-      m.segments.splice(Number(b.dataset.deleteSeg), 1);
+      if (!m) return;
+      const idx = Number(b.dataset.deleteSeg);
+      if (!m.segments[idx]) return;
+      snapshotForUndo(`bölüm ${idx + 1} silindi`);
+      m.segments.splice(idx, 1);
+      m.activeSeg = m.segments.length ? Math.min(idx, m.segments.length - 1) : 0;
       persist();
-      renderAudioList();
-      renderOverview();
+      // Tam kart/oynatıcı yeniden çizilmez; yalnız bölüm listesi ve durumlar.
+      refreshSegmentsAfterStructuralChange(m);
+      showToast(`Bölüm ${idx + 1} silindi. Ctrl+Z ile geri alınabilir.`);
     }
   });
   // SAĞ TIK: kelimede kelime menüsü, satırda satır menüsü (v2.177/v2.739).
@@ -45538,6 +45579,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.827': {
+    title: 'Bölüm silme de sayfayı yenilemez',
+    body:
+      'Bölüm silme ve “önceki bölümleri geri yükle” artık tüm kayıt kartını/oynatıcıyı yeniden kurmaz. Yalnız bölüm listesi, sağ panel, durum bölgesi ve sayaçlar tazelenir; oynatıcı, dalga ve oynatma konumu yerinde kalır. Silme sonrası “Bölüm N silindi. Ctrl+Z ile geri alınabilir.” bildirimi çıkar. Arka planda gömülü metadata okuması da çalışırken tam kart çizmez; deşifre yazarken kendiliğinden sayfa yenilenmesi olmaz. Bölme, birleştirme, çoğaltma ve toplu onay sonrası kart başlığındaki kontrol oranı yerinde güncellenir. Yeniden çözümleme sonrası değişen satır kısa süre vurgulanır (hareket azaltmada animasyon yok).'
+  },
   '2.826': {
     title: 'Bölüm yeniden çözümlemesi sayfayı yenilemez',
     body:

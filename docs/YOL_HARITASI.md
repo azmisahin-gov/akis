@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.826.**
+yazılır. **Güncel sürüm: v2.827.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.827 Bölüm silme ve arka plan güncellemeleri de sayfayı yenilemez** (2026-12-20):
+> Bölüm silme ve “önceki bölümleri geri yükle” artık `renderAudioList()` çağırmaz; yalnız liste, panel, durum ve sayaçlar tazelenir, oynatıcı/oynatma konumu korunur. Arka plan gömülü metadata okuması tam kart çizmez. `renderSegments` kart başlığındaki kontrol oranını yerinde günceller. Yeniden çözümleme sonrası satır kısa süre vurgulanır. Birim 5031, şema 648, akış 451.
 
 > **v2.826 Bölüm yeniden çözümlemesi sayfayı yenilemez** (2026-12-20):
 > Yeniden çözümleme sonrası `renderAudioList()` kaldırıldı; yalnız bölüm satırı, durum bölgesi, filtre sayaçları ve açık detay tazelenir. Oynatıcı, dalga, metin imleci ve kaydırma korunur; çalma devam eder. Filtreli listede yalnız bölüm listesi yeniden çizilir. Birim 5031, şema 648, akış 451.

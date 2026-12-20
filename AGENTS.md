@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.826** (`assets/app.js` → `APP_VERSION`); canlıda |
+| Sürüm | **v2.827** (`assets/app.js` → `APP_VERSION`); canlıya **henüz yayınlanmadı** |
 | Testler | `bash tools/test.sh` → **5031 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **451/451**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.826` (v2.773–v2.826 main'de); **v2/2.826** = `5e3ec84` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.826** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-20) |
-| Açık konu | **v2.826:** Bölüm yeniden çözümlemesi sonrası `renderAudioList()` kaldırıldı. Yalnız bölüm satırı, durum bölgesi, filtre sayaçları ve açık detay tazelenir; oynatıcı, dalga, metin imleci ve kaydırma korunur. Filtreli listede yalnız bölüm listesi yeniden çizilir. Gerçek Chromium’da sahte modelle 11/11 doğrulandı (aynı card/player/list/detail düğümleri, currentTime korunur). **Sıradaki:** v2.825’in Large modelle canlı doğrulaması; bellek tepe noktası (WAV aralığını doğrudan çözme ayrı sürüm); yerel yardımcı isteğinden önce otomatik ASR çıkarma seçeneği. Dengesiz tırnak uyarısı (v2.823) ve tam çözümlemede sessiz kısaltma hâlâ açık. |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.826` (v2.773–v2.826 main'de); v2.827 yerel, push bekliyor |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.826** (doğrulandı: 2026-12-20); yerel 2.827 yayınlanmadı |
+| Açık konu | **v2.827:** Bölüm silme ve “önceki bölümleri geri yükle” artık `renderAudioList()` çağırmaz; yalnız liste, panel, durum ve sayaçlar tazelenir, oynatıcı/oynatma konumu korunur. Arka plan gömülü metadata okuması tam kart çizmez. `renderSegments` kart başlığındaki kontrol oranını yerinde günceller. Yeniden çözümleme sonrası satır kısa süre vurgulanır. Gerçek Chromium’da silme 10/10 doğrulandı (aynı card/player, currentTime korunur). **Sıradaki:** v2.825/2.826’nın Large modelle canlı doğrulaması; bellek tepe noktası (WAV aralığını doğrudan çözme ayrı sürüm); yerel yardımcı isteğinden önce otomatik ASR çıkarma seçeneği. Dengesiz tırnak uyarısı (v2.823) ve tam çözümlemede sessiz kısaltma hâlâ açık. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.826.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.827.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

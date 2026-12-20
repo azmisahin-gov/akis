@@ -2605,3 +2605,14 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
 }
 .badge.busy { background: #eef4fb; color: #2f6f95; }
 .seg-item.is-busy { outline: 2px solid #4f86bd55; outline-offset: -2px; }
+
+/* Değişen bölüm satırı kısa süre vurgulanır (v2.827): sayfa yenilenmeden
+   kullanıcı hangi satırın değiştiğini fark eder. */
+@keyframes segJustUpdated {
+  0% { background: #e8f1fb; box-shadow: inset 3px 0 #4f86bd; }
+  100% { background: transparent; box-shadow: inset 3px 0 transparent; }
+}
+.seg-item.just-updated { animation: segJustUpdated 1.5s ease-out; }
+@media (prefers-reduced-motion: reduce) {
+  .seg-item.just-updated { animation: none; }
+}
