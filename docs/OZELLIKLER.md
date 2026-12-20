@@ -1,10 +1,25 @@
-# Özellikler (v2.822 — mevcut durum)
+# Özellikler (v2.823 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Aktarılan söz tırnakla gösterilir (v2.823)
+
+- Konuşmacı daha önce söylenmiş bir sözü yinelediğinde deşifrede **tırnak**
+  içinde görünür: `“Abi ben Cengiz’i seviyorum.”` Tırnak, sözün şimdi
+  söylendiği anlamına gelmez.
+- Sözün kime ait olduğu alıntıyı çevreleyen **“dedim / dedin / dedi”**
+  fiilinden okunur; raporda ayrıca atıf hükmü kurulmaz.
+- **Şu ana ait soru ve istek cümleleri tırnaklanmaz**; dolaylı anlatımda tırnak
+  kullanılmaz. Alıntı satırlar arasına yayılırsa her satırda yeniden açılır.
+- Etiket menüsünde **“Aktarılan söz (“ ”)”** düğmesi seçimi tırnak içine alır;
+  seçim yoksa imleci tırnakların arasına bırakır.
+- **Tırnak dengesiz** uyarısı Sıradaki iş listesinde görünür; çıktıyı kilitlemez,
+  otomatik düzeltme yapmaz.
+- Gösterim anahtarına satır eklendi; HTML/DOCX/UDF aynı kuralı basar.
 
 ## OKUMA METNİ: deneysel “Sahne” düzeni (v2.822)
 

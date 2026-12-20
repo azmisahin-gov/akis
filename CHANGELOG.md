@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.822.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.823.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.823 — Aktarılan söz tırnakla gösterilir
+
+### KULLANICI NE GÖRECEK
+- Konuşmacı, daha önce söylenmiş bir sözü (kendi sözü de olabilir) olduğu gibi
+  yinelediğinde deşifrede **tırnak içinde** görünür:
+  `“Abi ben Cengiz’i seviyorum.”`
+- Tırnak, sözün **şimdi söylendiği** anlamına gelmez. Sözün kime ait olduğu,
+  alıntıyı çevreleyen **“dedim / dedin / dedi”** fiilinden okunur.
+- **Şu ana ait soru ve istek cümleleri tırnaklanmaz.** Dolaylı anlatımda
+  (“kabul etti dedi” gibi söz yinelenmiyorsa) tırnak kullanılmaz.
+- Etiket menüsünde **“Aktarılan söz (“ ”)”** düğmesi var: seçili sözü tırnak
+  içine alır; seçim yoksa imlece `“ ”` yazar, imleci tırnakların arasına bırakır.
+- Alıntı birden çok satıra yayılırsa **her satırda tırnak yeniden açılır**;
+  satırlar birlikte tek söz sayılır.
+- Tırnak açılıp kapanmamışsa **Sıradaki iş** listesinde “Tırnak dengesiz”
+  uyarısı çıkar. Uyarı çıktıyı **kilitlemez**; **otomatik düzeltme yapılmaz**.
+- Raporun **Deşifre gösterim anahtarı** tablosuna yeni satır eklendi; HTML,
+  DOCX ve UDF aynı kuralı basar.
+- Veri, mevcut deşifre metinleri, onaylar ve ölçümler değişmez. Tırnak yazımı
+  kullanıcıya bırakılır; eski metinler toplu değiştirilmez.
+
+### NEDEN
+Deşifrede çıplak yazılan bir alıntı, “bu söz burada, bu muhataba söylendi” diye
+okunabiliyordu. Oysa konuşmacı çoğu zaman kendi eski sözünü veya karşı tarafın
+başka bir anda söylediği sözü yineliyor. Tırnak, bu zaman farkını görünür kılar;
+atıf yine duyulan aktarım fiilinden okunur, uygulama kimin söylediğini tahmin
+etmez.
 
 ## v2.822 — OKUMA METNİ: deneysel “Sahne” düzeni
 

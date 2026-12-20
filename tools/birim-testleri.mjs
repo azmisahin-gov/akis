@@ -133,7 +133,7 @@ const EXPOSE = [
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
   'QUICK_TAGS', 'QUICK_TAG_GROUPS', 'QUICK_TAG_DEFS', 'quickTagButton', 'quickMenuHtml', 'quickTagRecent', 'rememberQuickTag', 'filterQuickMenu',
-  'NOTATION_DEFS', 'NOTATION_INSERTS', 'insertNotationAt', 'unknownBracketTags',
+  'NOTATION_DEFS', 'NOTATION_INSERTS', 'insertNotationAt', 'insertQuoteAt', 'quoteBalance', 'unknownBracketTags',
   'reportFormat', 'normalizeReportFormat', 'emptyReportFormat', 'REPORT_FONT_KEYS', 'REPORT_FONT_DOCX', 'REPORT_FONT_CSS', 'REPORT_ORIENTATIONS',
   'caseWorkload', 'formatWorkloadDuration',
   'parseDateOnly', 'dateOnlyStr', 'dateValueToDay', 'addDaysToDate', 'calendarDaysBetween',
@@ -12859,22 +12859,29 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('özel eşik hareketi', T.wordLongPressReached(300, 5, { holdMs: 300, movePx: 4 }), false);
 }
 
-// [288] v2.740 — DEŞİFRE YAZIM İŞARETLERİ (S2).
+// [288] v2.740 / v2.823 — DEŞİFRE YAZIM İŞARETLERİ (S2).
 {
-  console.log('\n[288] Deşifre yazım işaretleri (v2.740)');
+  console.log('\n[288] Deşifre yazım işaretleri (v2.740, v2.823)');
   const defs = T.NOTATION_DEFS || [];
   eq('NOTATION_DEFS tanımlı', Array.isArray(defs), true);
-  eq('dört yazım kuralı', defs.length, 4);
-  for (const code of ['-', '…', 'Tekrar', 'Kendini düzeltme']) {
+  eq('beş yazım kuralı', defs.length, 5);
+  for (const code of ['-', '…', 'Tekrar', 'Kendini düzeltme', '“ ”']) {
     eq('işaret kayıtlı: ' + code, defs.some((d) => d.code === code), true);
   }
   eq('her satırda etiket/ipucu/rapor ipucu', defs.every((d) => d.label && d.hint && d.reportHint), true);
   const ins = T.NOTATION_INSERTS || [];
-  eq('iki hızlı ekleme', ins.length, 2);
+  eq('üç hızlı ekleme', ins.length, 3);
   eq('tire ekleme', ins.some((x) => x.token === '-'), true);
   eq('üç nokta ekleme', ins.some((x) => x.token === '…'), true);
+  eq('aktarılan söz ekleme', ins.some((x) => x.closeToken === '”'), true);
   const menu = T.quickMenuHtml(0, 'çu');
-  eq('menüde yazım işaretleri', /data-notation-insert="wordBreak"/.test(menu) && /data-notation-insert="pause"/.test(menu), true);
+  eq(
+    'menüde yazım işaretleri',
+    /data-notation-insert="wordBreak"/.test(menu) &&
+      /data-notation-insert="pause"/.test(menu) &&
+      /data-notation-insert="quote"/.test(menu),
+    true
+  );
   const a = T.insertNotationAt('çu', '-', 2, 2);
   eq('yarım kelime tireyi ekler', a.text, 'çu-');
   eq('imleç tire sonunda', a.caret, 3);
@@ -12885,6 +12892,33 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('seçim değiştirilir', c.text, 'a…c');
   const d = T.insertNotationAt('abc', '…', null, null);
   eq('imleç yoksa sona', d.text, 'abc…');
+  // v2.823 — aktarılan söz: seçim tırnak içine alınır; seçim yoksa imleç
+  // tırnakların arasında kalır. Metin değiştirilmez, tamamlanmaz.
+  const qsrc = 'Abi ben Cengiz’i seviyorum.';
+  const q1 = T.insertQuoteAt(qsrc, 0, qsrc.length);
+  eq('seçim tırnak içine alınır', q1.text, '“Abi ben Cengiz’i seviyorum.”');
+  eq('imleç kapanış tırnağından sonra', q1.caret, qsrc.length + 2);
+  const q2 = T.insertQuoteAt('abc', 1, 1);
+  eq('seçim yoksa boş tırnak', q2.text, 'a“”bc');
+  eq('imleç tırnakların arasında', q2.caret, 2);
+  const q3 = T.insertQuoteAt('abc', null, null);
+  eq('imleç yoksa sona tırnak', q3.text, 'abc“”');
+  eq('son tırnakta imleç içeride', q3.caret, 4);
+  // Tırnak dengesi KAYIT düzeyinde: alıntı satırlar arasına yayılabilir.
+  eq('dengeli tırnak', T.quoteBalance([{ text: '“a”' }]).ok, true);
+  eq('satırlar arası alıntı dengeli', T.quoteBalance([{ text: '“a' }, { text: 'b”' }]).ok, true);
+  const qb3 = T.quoteBalance([{ text: '“a' }]);
+  eq('kapanmamış tırnak yakalanır', qb3.ok, false);
+  eq('kapanmamış tırnağın satırı', qb3.index, 0);
+  eq('fazla kapanış tırnağı yakalanır', T.quoteBalance([{ text: 'a”' }]).ok, false);
+  eq('tek düz tırnak yakalanır', T.quoteBalance([{ text: '"a' }]).ok, false);
+  const qMat = {
+    id: 'mQ', name: 'a.wav', duration: 10,
+    speakers: [{ id: 'sp1', code: 'S1', label: 'Tanık' }],
+    segments: [{ id: 'q1', start: '00:00:00.000', end: '00:00:01.000', text: '“a', speakerId: 'sp1', speaker: 'S1', review: 'approved', obs: {} }],
+    log: []
+  };
+  eq('sıradaki işte tırnak uyarısı', T.nextWorkItems(qMat).some((x) => x.key === 'quote'), true);
   eq('bilinmeyen etiket', T.unknownBracketTags('[bilinmeyen] [anlaşılmıyor] [bkz. 3] [...]'), ['[bilinmeyen]']);
   const warnMenu = T.quickMenuHtml(0, 'metin [bilinmeyen]');
   eq('menü tanımsız işareti uyarır', /Tanımsız işaret/.test(warnMenu) && /\[bilinmeyen\]/.test(warnMenu), true);
@@ -12894,6 +12928,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('raporda yazım tablosu', !!nt, true);
   eq('yazım satırları = NOTATION_DEFS', nt ? nt.rows.length : -1, defs.length);
   eq('tire satırı', nt ? nt.rows.some((r) => r[0] === '-') : false, true);
+  eq('aktarılan söz satırı', nt ? nt.rows.some((r) => r[0] === '“ ”') : false, true);
 }
 
 

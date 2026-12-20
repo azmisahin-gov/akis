@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.822';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.822';
-import { openInUdfEditor } from './udf-editor.js?v=2.822';
-import { HELP_HTML } from './help-content.js?v=2.822';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.822';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.822';
-import { createStorage } from './storage/index.js?v=2.822';
-import { createPlatform } from './platform/index.js?v=2.822';
-import { iconSvg } from './icons.js?v=2.822';
+} from './schema.js?v=2.823';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.823';
+import { openInUdfEditor } from './udf-editor.js?v=2.823';
+import { HELP_HTML } from './help-content.js?v=2.823';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.823';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.823';
+import { createStorage } from './storage/index.js?v=2.823';
+import { createPlatform } from './platform/index.js?v=2.823';
+import { iconSvg } from './icons.js?v=2.823';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.822';
+} from './local-assistant.js?v=2.823';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.822';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.822';
+} from './assistant-tasks.js?v=2.823';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.823';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.822';
+const APP_VERSION = '2.823';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -463,7 +463,7 @@ const REPORT_TEXT = {
     'Açma ve kapatma kaydı, materyalin inceleme sırasında hangi ambalajda olduğunu ve hangi mühürle kapatıldığını gösterir. Yeni mühür numarası eski mührün yerine geçer; ikisi de kayıtta korunur.',
   packagingItemHeaders: ['SIRA', 'TÜR', 'MARKA / ETİKET', 'MÜHÜR / AMBALAJ', 'AÇILDI', 'KAPATILDI', 'KAPATAN', 'YENİ MÜHÜR', 'NOT'],
   notationKeyIntro:
-    'Raporda kullanılan konuşmacı kodları, metin işaretleri, deşifre yazım kuralları, gözlem işaretleri ve teknik terimlerin sade açıklamaları aşağıdadır. Bu deşifre, kayıtta işitilebilen konuşmanın ortografik (yazı diliyle) ayrıntılı verbatim aktarımıdır; Jeffersonian konuşma çözümlemesi transkripti değildir. Tekrarlar, yarım kalan sözler, durak ve kendini düzeltmeler duyulduğu gibi korunur; duyulmayan söz tahminle tamamlanmaz. Zaman kodları kayıt başlangıcına göre [SS:DD:SS.mmm] biçimindedir. Deşifre metni kaynak ses kaydının yerine geçmez; özellikle belirsiz bölümler, gösterilen zaman aralıkları esas alınarak kaynak kayıtla birlikte değerlendirilmelidir. Görevlendiren merciin özel gösterim talimatı varsa o talimat önceliklidir. Metin işaretleri ve yazım kuralları deşifre metninin içinde görünür; gözlem işaretleri ilgili bölümün yanında yazılır. Teknik terimlerin sade açıklaması bu bölümdeki “Teknik terimler” tablosundadır.',
+    'Raporda kullanılan konuşmacı kodları, metin işaretleri, deşifre yazım kuralları, gözlem işaretleri ve teknik terimlerin sade açıklamaları aşağıdadır. Bu deşifre, kayıtta işitilebilen konuşmanın ortografik (yazı diliyle) ayrıntılı verbatim aktarımıdır; Jeffersonian konuşma çözümlemesi transkripti değildir. Tekrarlar, yarım kalan sözler, durak ve kendini düzeltmeler duyulduğu gibi korunur; daha önce söylenmiş bir söz olduğu gibi yinelendiğinde tırnak içinde (“…”) gösterilir ve bu, sözün o anda söylendiği anlamına gelmez; duyulmayan söz tahminle tamamlanmaz. Zaman kodları kayıt başlangıcına göre [SS:DD:SS.mmm] biçimindedir. Deşifre metni kaynak ses kaydının yerine geçmez; özellikle belirsiz bölümler, gösterilen zaman aralıkları esas alınarak kaynak kayıtla birlikte değerlendirilmelidir. Görevlendiren merciin özel gösterim talimatı varsa o talimat önceliklidir. Metin işaretleri ve yazım kuralları deşifre metninin içinde görünür; gözlem işaretleri ilgili bölümün yanında yazılır. Teknik terimlerin sade açıklaması bu bölümdeki “Teknik terimler” tablosundadır.',
   noMaterials: 'İncelemeye sunulan ses kaydı bulunmamaktadır.',
   segmentCountLabel: 'Deşifre bölümü',
   noTranscript: 'Bu kayıt için deşifre metni oluşturulmamıştır.',
@@ -876,6 +876,15 @@ const NOTATION_DEFS = [
     label: 'Kendini düzeltme',
     hint: 'İlk ifade de kalır; ikinci ifade de yazılır.',
     reportHint: 'Kendini düzeltmede ilk ifade de ikinci ifade de korunur; aradaki ses/durak olduğu gibi yazılır. Örnek: `şey, kıyafeti`.'
+  },
+  {
+    // v2.823 — Aktarılan söz. `[etiket]` değildir; metnin içinde görünen
+    // yazım kuralıdır. Alıntı satır ortasında başlayıp bitebildiği için
+    // segment bayrağı yetmez (ör. “O yüzden …” demedin mi?).
+    code: '“ ”',
+    label: 'Aktarılan söz',
+    hint: 'Daha önce söylenmiş bir sözü (kendi sözü de olabilir) olduğu gibi yinelediğini gösterir; söz şimdi söylenmiş sayılmaz.',
+    reportHint: 'Konuşmacının, şu anda söylediği sözden önce (aynı görüşme içinde veya daha önce) söylenmiş bir sözü olduğu gibi yinelediğini gösterir. Kendi sözü de olabilir (`“…” dedim`), karşı tarafın sözü de (`“…” dedin/dedi`). Tırnak, sözün şimdi söylendiği anlamına gelmez; kime ait olduğu, alıntıyı çevreleyen aktarım fiilinden okunur. Söz olduğu gibi yinelenmiyorsa (dolaylı anlatım) tırnak kullanılmaz; şu ana ait soru ve istek cümleleri tırnaklanmaz. Alıntı birden çok satıra yayılırsa her satırda tırnak yeniden açılır. Alıntı içinde duyulmayan yer `[anlaşılmıyor]` ile gösterilir; `…` içerik atlaması değildir.'
   }
 ];
 // Hızlı ekleme düğmeleri: metne `[etiket]` değil, yazım işareti ekler.
@@ -892,6 +901,13 @@ const NOTATION_INSERTS = [
     label: 'Duraksama (…)',
     token: '…',
     hint: 'İmlece üç nokta ekler; içerik atlaması değildir.'
+  },
+  {
+    id: 'quote',
+    label: 'Aktarılan söz (“ ”)',
+    token: '“',
+    closeToken: '”',
+    hint: 'Seçili sözü tırnak içine alır; seçim yoksa imlece “ ” yazar ve imleci tırnakların arasına bırakır.'
   }
 ];
 // Yazım işaretini İMLECİN olduğu yere ekler (seçim varsa yerine). Boşluk
@@ -908,6 +924,52 @@ function insertNotationAt(full, token, start, end) {
   e = e == null || e < s ? s : Math.min(e, src.length);
   const out = src.slice(0, s) + tok + src.slice(e);
   return { text: out, caret: s + tok.length, mode: 'cursor' };
+}
+// Seçili sözü tırnak içine alır; seçim yoksa `“”` yazar ve imleci tırnakların
+// arasına bırakır. Metni DEĞİŞTİRMEZ, tamamlamaz. SAF fonksiyon.
+function insertQuoteAt(full, start, end) {
+  const src = String(full == null ? '' : full);
+  const s = Number.isInteger(start) && start >= 0 && start <= src.length ? start : null;
+  let e = Number.isInteger(end) && end >= 0 && end <= src.length ? end : null;
+  if (s == null) {
+    const out = src + '“”';
+    return { text: out, caret: out.length - 1, mode: 'cursor' };
+  }
+  if (e == null || e < s) e = s;
+  const out = src.slice(0, s) + '“' + src.slice(s, e) + '”' + src.slice(e);
+  return { text: out, caret: s === e ? s + 1 : e + 2, mode: s === e ? 'cursor' : 'selection' };
+}
+// Tırnak dengesi KAYIT düzeyinde: alıntı bölümler arasına yayılabilir. Düz
+// tırnak (`"`) çift sayılmalıdır; açılış/kapanış eşleşmezse uyarı üretilir.
+// Otomatik düzeltme YOKTUR; dönen `index` uyarının gösterileceği bölümdür.
+function quoteBalance(segs) {
+  let depth = 0;
+  let opens = 0;
+  let closes = 0;
+  let straight = 0;
+  let strayClose = -1;
+  let lastOpen = -1;
+  let lastStraight = -1;
+  (segs || []).forEach((s, i) => {
+    const text = String((s && s.text) || '');
+    for (const ch of text) {
+      if (ch === '“') {
+        depth++;
+        opens++;
+        lastOpen = i;
+      } else if (ch === '”') {
+        closes++;
+        depth--;
+        if (depth < 0 && strayClose < 0) strayClose = i;
+      } else if (ch === '"') {
+        straight++;
+        lastStraight = i;
+      }
+    }
+  });
+  const ok = depth === 0 && strayClose < 0 && straight % 2 === 0;
+  const index = strayClose >= 0 ? strayClose : depth > 0 ? lastOpen : lastStraight;
+  return { ok, opens, closes, straight, index };
 }
 // Metinde tanımsız `[etiket]` var mı? Yalnız küçük harfli sözcük etiketleri
 // denetlenir; `[bkz. 3]`, `[...]` gibi alıntı/eksiltme işaretleri DOKUNULMAZ.
@@ -978,7 +1040,7 @@ function quickMenuHtml(i, text = '') {
   }).join('');
   return (
     `<div class="sd-quick-menu" role="group" aria-label="Etiket ekle" hidden>` +
-    `<div class="qt-head"><div class="qt-head-row"><b>Etiket ekle · ${QUICK_TAGS.length}</b><button type="button" class="mini-button qt-close" data-quick-close="${i}" aria-label="Kapat" title="Menüyü kapat (Esc)">Kapat ×</button></div><div class="qt-guide">Metin işareti deşifre metnine yazılır; rapora metin olarak geçer. “Yazım işaretleri” yarım kelimeyi ve duraksamayı gösterir; otomatik tamamlama yapmaz. Yalnız GÖZLEM sütununda görünmesi yeterliyse sağdaki “Gözlem işaretle”yi kullanın.</div><input type="search" class="qt-search" placeholder="Etiket ara…" aria-label="Hızlı etiket ara" autocomplete="off"></div>` +
+    `<div class="qt-head"><div class="qt-head-row"><b>Etiket ekle · ${QUICK_TAGS.length}</b><button type="button" class="mini-button qt-close" data-quick-close="${i}" aria-label="Kapat" title="Menüyü kapat (Esc)">Kapat ×</button></div><div class="qt-guide">Metin işareti deşifre metnine yazılır; rapora metin olarak geçer. “Yazım işaretleri” yarım kelimeyi, duraksamayı ve aktarılan sözü gösterir; otomatik tamamlama yapmaz. Yalnız GÖZLEM sütununda görünmesi yeterliyse sağdaki “Gözlem işaretle”yi kullanın.</div><input type="search" class="qt-search" placeholder="Etiket ara…" aria-label="Hızlı etiket ara" autocomplete="off"></div>` +
     warnHtml +
     notationHtml +
     recentHtml +
@@ -14388,6 +14450,18 @@ function nextWorkItems(m) {
     countWhere(tagMissing),
     firstWhere(tagMissing),
     { tone: 'info', apply: 'tags' }
+  );
+
+  // 11b. Tırnak dengesi (v2.823): aktarılan söz tırnağı açılıp kapanmamış.
+  // Uyarıdır; çıktıyı KİLİTLEMEZ ve otomatik düzeltme yapmaz.
+  const qb = quoteBalance(segs);
+  add(
+    'quote',
+    'Tırnak dengesiz',
+    'Aktarılan söz tırnağı açılmış ama kapanmamış (veya tersi). Metni kontrol edin; otomatik düzeltme yapılmaz.',
+    qb.ok ? 0 : 1,
+    qb.ok ? -1 : qb.index,
+    { tone: 'info' }
   );
 
   // 12. Kayıt düzeyi ölçüm uyarısı (kırpılma / düşük SNR).
@@ -41425,12 +41499,14 @@ document.addEventListener('click', (e) => {
       const at = ta && typeof ta.selectionStart === 'number' ? ta.selectionStart : null;
       const en = ta && typeof ta.selectionEnd === 'number' ? ta.selectionEnd : null;
       const prev = s.text;
-      const ins = insertNotationAt(s.text || '', def.token, at, en);
+      const ins = def.closeToken
+        ? insertQuoteAt(s.text || '', at, en)
+        : insertNotationAt(s.text || '', def.token, at, en);
       applyTextEdit(s, ins.text);
       pushSegmentHistory(s, prev);
       persist();
       renderSegDetail(m);
-      if (ins.mode === 'cursor') {
+      if (ins.mode !== 'end') {
         const ta2 = scope.querySelector('.sd-text textarea');
         if (ta2) {
           requestAnimationFrame(() => {
@@ -41444,7 +41520,13 @@ document.addEventListener('click', (e) => {
       updateSegListItem(m, ix);
       refreshSegChips(m);
       renderOverview();
-      showToast(def.id === 'pause' ? 'Duraksama işareti eklendi.' : 'Yarım kelime tire eklendi.');
+      showToast(
+        def.closeToken
+          ? 'Aktarılan söz tırnak içine alındı.'
+          : def.id === 'pause'
+            ? 'Duraksama işareti eklendi.'
+            : 'Yarım kelime tire eklendi.'
+      );
       return;
     }
     if (tag) {
@@ -45089,6 +45171,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.823': {
+    title: 'Aktarılan söz tırnakla gösterilir',
+    body:
+      'Konuşmacı, daha önce söylenmiş bir sözü (kendi sözü veya karşı tarafın sözü) olduğu gibi yinelediğinde artık tırnak içinde gösterilir: “Abi ben Cengiz’i seviyorum.” Tırnak, sözün şimdi söylendiği anlamına gelmez; kime ait olduğu alıntıyı çevreleyen “dedim / dedin / dedi” fiilinden okunur. Şu ana ait soru ve istek cümleleri tırnaklanmaz; dolaylı anlatımda tırnak kullanılmaz. Etiket menüsünde “Aktarılan söz (“ ”)” düğmesi seçili metni tırnak içine alır. Tırnak açılıp kapanmamışsa “Sıradaki iş” listesinde uyarı çıkar; otomatik düzeltme yapılmaz. Raporun deşifre gösterim anahtarına yeni satır eklendi; HTML, DOCX ve UDF aynı kuralı basar.'
+  },
   '2.822': {
     title: 'OKUMA METNİ: deneysel Sahne düzeni',
     body:

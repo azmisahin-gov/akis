@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.822.**
+yazılır. **Güncel sürüm: v2.823.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.823 Aktarılan söz tırnakla gösterilir** (2026-12-20):
+> Konuşmacının daha önce söylenmiş bir sözü (kendi sözü veya karşı tarafın sözü) yinelediği tırnak içinde gösterilir; tırnak “şimdi söylendi” anlamına gelmez. Şu ana ait soru/istek tırnaklanmaz; dolaylı anlatımda tırnak yok. Etiket menüsüne “Aktarılan söz (“ ”)” düğmesi; Sıradaki işte dengesiz tırnak uyarısı (kilit yok, otomatik düzeltme yok). Gösterim anahtarına yeni satır; üç çıktı aynı. Birim 5031, rapor 1381, akış 451.
 
 > **v2.822 OKUMA METNİ: deneysel “Sahne” düzeni** (2026-12-20):
 > Yeni bölüm yok; OKUMA METNİ → Düzen → Sahne (blok blok). Aynı metin tur tur: konuşmacı, zaman, süre, ara, gözlem etiketleri. Varsayılan düzen değişmedi. Metin tabanlı; HTML/DOCX/UDF aynı. Birim 5015, rapor 1379, akış 451.

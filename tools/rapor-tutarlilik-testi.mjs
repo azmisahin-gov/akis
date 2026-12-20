@@ -3947,6 +3947,8 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('anahtar durak', '…', H, U, D);
   checkShared('anahtar tekrar', 'ben, ben', H, U, D);
   checkShared('anahtar kendini düzeltme', 'şey, kıyafeti', H, U, D);
+  checkShared('anahtar aktarılan söz', '“ ”', H, U, D);
+  checkShared('anahtar aktarılan söz kuralı', 'şu anda söylediği sözden önce', H, U, D);
   const obs = (__schemaMod.OBS_DEFS && __schemaMod.OBS_DEFS[0] && __schemaMod.OBS_DEFS[0].label) || '';
   if (obs) checkShared('anahtar gözlem işareti', obs, H, U, D);
 

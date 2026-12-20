@@ -128,3 +128,20 @@ Ayrıntı ve durum: [`KALAN_ISLER.md`](KALAN_ISLER.md) §1c.
 - **Örnek:** “E- Sena … ka- karı … bizde bizde …” cümlesinde yardımcının
   “E-”yi silmesi, “ka-”yı “karı” diye tamamlaması, bir “bizde”yi ve bir “var”ı
   silmesi, “da” eklemesi uyarı verir.
+
+## 10. Aktarılan söz (2026-12-20, v2.823)
+
+- **Ayrı gözlem etiketi eklenmez.** Daha önce söylenmiş bir sözün olduğu gibi
+  yinelenmesi bir konuşma olayı değil, deşifre yazımıdır; `NOTATION_DEFS` içinde
+  `“ ”` kuralı olarak tanımlanır. `[aktarım]` gibi bir etiket yoktur.
+- Tırnak **zaman** farkını gösterir, muhatap farkını değil: söz aynı görüşmede
+  veya daha önce söylenmiş olabilir; kendi sözü de karşı tarafın sözü de olabilir.
+- **Şu ana ait soru ve istek cümleleri tırnaklanmaz**; dolaylı anlatımda
+  (“kabul etti dedi” gibi söz yinelenmiyorsa) tırnak kullanılmaz.
+- Alıntı satır ortasında başlayıp bitebildiği için **segment bayrağı yoktur**;
+  yazım metnin içindedir. Birden çok satıra yayılırsa her satırda yeniden açılır;
+  satırlar birlikte tek söz sayılır.
+- **Dengesiz tırnak uyarısı** kayıt düzeyinde hesaplanır (alıntı satırlar
+  arasına yayılabilir); çıktıyı kilitlemez, otomatik düzeltme yapmaz. Düz tırnak
+  (`"`) çift sayılmalıdır; açılış/kapanış eşleşmezse uyarı üretilir.
+- Rapor anahtarı `NOTATION_DEFS`ten üretilir; HTML/DOCX/UDF aynı satırı basar.

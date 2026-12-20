@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.822** (`assets/app.js` → `APP_VERSION`) |
-| Testler | `bash tools/test.sh` → **5015 birim + 637 şema + 35 bağlam** + rapor 1379/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **451/451**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.821`; **v2/2.822** (v2.773–v2.822 main'de) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.822** (doğrulandı: 2026-12-20) |
-| Açık konu | **v2.822:** OKUMA METNİ’ne deneysel **Sahne (blok blok)** düzeni; yeni bölüm yok, varsayılan düzen değişmedi; tur/süre/ara/gözlem etiketleri; metin tabanlı. **Sıradaki:** gerçek veriyle değerlendir; beğenilirse “Sahne notu” ve OKUMA METNİ’ni Bulgular’a taşıma ayrı karar. Tam çözümleme sessiz kısaltmayı engelle (veri güvenliği); yerel yardımcıda akış + ASR hattını bırakma; söz kesme işareti (ertelendi). |
+| Sürüm | **v2.823** (`assets/app.js` → `APP_VERSION`) |
+| Testler | `bash tools/test.sh` → **5031 birim + 637 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **451/451**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.822`; **v2/2.823** (v2.773–v2.823 main'de) |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.823** (doğrulandı: 2026-12-20) |
+| Açık konu | **v2.823:** Deşifrede **aktarılan söz** tırnakla gösterilir (“ ”): kendi sözü veya karşı tarafın daha önce söylediği söz; tırnak zaman farkını gösterir, atıf “dedim/dedin/dedi”den okunur. Şu ana ait soru/istek tırnaklanmaz; dolaylı anlatımda tırnak yok. Etiket menüsünde “Aktarılan söz (“ ”)” düğmesi; Sıradaki işte dengesiz tırnak uyarısı (kilit yok). **Sıradaki:** gerçek veriyle değerlendir; uyarının pratikte gürültü üretip üretmediğine bak. Tam çözümleme sessiz kısaltmayı engelle (veri güvenliği); yerel yardımcıda akış + ASR hattını bırakma; söz kesme işareti (ertelendi). |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.822.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.823.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,
