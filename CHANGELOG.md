@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.834.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.835.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.835 — Rapor: “iç içe satır” gösterim anahtarında sade dille
+
+### KULLANICI NE GÖRECEK
+- Raporun **Deşifre gösterim anahtarı** bölümünde, “Teknik terimler” tablosuna
+  **İç içe satır** satırı eklendi: zaman aralığı başka bir satırın aralığının
+  içinde kalan satırın ne demek olduğu sade dille yazılı.
+- Metin: “Zaman aralığı başka bir satırın aralığının içinde kalan satır. O söz,
+  aralığı kapsayan satırda konuşan kişi konuşurken söylenmiştir. Kapsayan satır
+  bölünmemiş, sözü olduğu gibi bırakılmıştır; iki kişinin sözü ayrı satırlarda
+  gösterilir.”
+- Deşifre tablosunun **hücreleri, sütunları ve metni değişmedi**. Açıklama B
+  numarası istemez (NO sütunu varsayılan kapalı).
+- Üç çıktı (HTML/DOCX/UDF) aynı satırı basar.
+
+### NEDEN
+Kullanıcı: “baktıkları zaman aptal bile anlayabilmeli.” Tabloda bir satırın
+zaman aralığı başka bir satırın içinde kalınca okuyucu “bu satır neden ayrı”
+diye soruyordu. Açıklama GÖZLEM hücresine sığdırılsaydı sütun iki satır daha
+uzayacak, tablo şişecekti; ayrı sütun ise çoğu satırda boş kalacaktı. Bu yüzden
+açıklama raporun kendi sözlüğüne, tablo okunurken başvurulan yere yazıldı.
+“Üstteki satır” denmedi: ikinci karşılığın ana satırı hemen üstünde olmayabilir.
+
+### TEKNİK
+- `recordSectionDefs().notationKey` → “Teknik terimler (sade açıklama)” tablosuna
+  bir satır. HTML, DOCX ve UDF aynı modelden beslendiği için tek yerden üç çıktı.
+- Tablo hücresi (`segObsText`) ve deşifre metni değişmedi; veri aynı kaldı.
+- Birim 5091, şema 648, akış 457.
 
 ## v2.834 — Eşzamanlı bölüm: zaman sırası, aralıktan hedef, kenar toleransı
 

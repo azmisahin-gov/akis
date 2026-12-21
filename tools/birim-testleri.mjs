@@ -128,7 +128,7 @@ const EXPOSE = [
   'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
-  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
+  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
@@ -13651,6 +13651,15 @@ console.log('\n== [98] Eşzamanlı bölüm (iç içe; ana bölüm BÖLÜNMEZ) �
     seg({ id: 'm2', start: '00:00:16.000', end: '00:00:16.400', speaker: 'S2', speakerId: 'spN2', parentId: 'm1' })
   ]);
   eq('dışarı taşan çocukta kimlik bağı yok sayılır', moved.parent[1], -1);
+
+  // (w) RAPOR: iç içe satırın ne demek olduğu gösterim anahtarında SADE dille
+  // yazılır; tablo hücresi ve metin değişmez (üç çıktı aynı modeli basar).
+  const notation = T.recordSectionDefs(T.emptyCaseForTest({ id: 'cnote' })).notationKey;
+  const noteRows = (notation && notation.tables ? notation.tables : []).flatMap((t) => t.rows || []);
+  const nestedRow = noteRows.find((r) => r && r[0] === 'İç içe satır');
+  eq('gösterim anahtarında iç içe satır tanımlı', !!nestedRow, true);
+  eq('iç içe satır tanımı sade dille', /kapsayan satırda konuşan kişi konuşurken/i.test(nestedRow[1]), true);
+  eq('tanım bölünmediğini söyler', /bölünmemiş/i.test(nestedRow[1]), true);
 }
 
 console.log('\n[v2.832] Yeniden çözümleme onayı yalnız korunacak metinde');

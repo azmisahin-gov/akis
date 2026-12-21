@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.834';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.834';
-import { openInUdfEditor } from './udf-editor.js?v=2.834';
-import { HELP_HTML } from './help-content.js?v=2.834';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.834';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.834';
-import { createStorage } from './storage/index.js?v=2.834';
-import { createPlatform } from './platform/index.js?v=2.834';
-import { iconSvg } from './icons.js?v=2.834';
+} from './schema.js?v=2.835';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.835';
+import { openInUdfEditor } from './udf-editor.js?v=2.835';
+import { HELP_HTML } from './help-content.js?v=2.835';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.835';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.835';
+import { createStorage } from './storage/index.js?v=2.835';
+import { createPlatform } from './platform/index.js?v=2.835';
+import { iconSvg } from './icons.js?v=2.835';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.834';
+} from './local-assistant.js?v=2.835';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.834';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.834';
+} from './assistant-tasks.js?v=2.835';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.835';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.834';
+const APP_VERSION = '2.835';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -31539,6 +31539,11 @@ function recordSectionDefs(c) {
             ['Zaman kodu [SS:DD:SS.mmm]', 'Kaydın başından itibaren saat:dakika:saniye.milisaniye. Örnek: 00:01:23.450 = 1 dakika 23 saniye 450 milisaniye.'],
             ['Konuşmacı Kodu (S1, S2…)', 'Aynı kayıtta konuşanları ayırt etmek için verilen geçici ad. Kimlik tespiti değildir; her kayıtta S1’den başlar.'],
             ['Eşzamanlı konuşma (üst üste konuşma)', 'İki veya daha fazla kişinin aynı anda konuşması. Bir sorun değil, kimin ne zaman konuştuğunu gösteren bulgudur; mümkün olduğunca ayrıştırılır.'],
+            // v2.835 — İç içe satırın ne demek olduğu SADE dille, tablo okunurken
+            // başvurulacak yerde yazılır. B numarası gerektirmez (NO sütunu
+            // varsayılan kapalı); "üstteki satır" denmez, çünkü ikinci karşılığın
+            // ana satırı hemen üstünde olmayabilir.
+            ['İç içe satır', 'Zaman aralığı başka bir satırın aralığının içinde kalan satır. O söz, aralığı kapsayan satırda konuşan kişi konuşurken söylenmiştir. Kapsayan satır bölünmemiş, sözü olduğu gibi bırakılmıştır; iki kişinin sözü ayrı satırlarda gösterilir.'],
             ['Mükerrer kayıt', 'Aynı içeriği taşıyan ikinci kayıt. Bir kez incelenir; hangi kaydın esas alındığı envanterde gösterilir.'],
             ['SHA-256', 'Dosyanın dijital parmak izi. Dosya değişirse bu değer de değişir; tek başına dosyanın özgünlüğünü kanıtlamaz.'],
             ['Gömülü metadata', 'Dosyanın içine kaydedilmiş cihaz, tarih gibi bilgiler. Beyan değildir; dosya etiketidir.'],
@@ -45889,6 +45894,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.835': {
+    title: 'Rapor: iç içe satır sade dille açıklandı',
+    body:
+      'Raporun Deşifre gösterim anahtarı bölümündeki Teknik terimler tablosuna “İç içe satır” satırı eklendi. Zaman aralığı başka bir satırın aralığının içinde kalan satırın, aralığı kapsayan satırda konuşan kişi konuşurken söylenen söz olduğu ve kapsayan satırın bölünmediği sade dille yazılı. Böylece raporu okuyan kişi “bu satır neden ayrı” sorusunu rapordaki sözlükten yanıtlar; B numarası bilmesi gerekmez. Deşifre tablosunun hücreleri, sütunları ve metni değişmedi; HTML, DOCX ve UDF aynı satırı basar. Deşifre, onay, ölçüm ve rapor verisi değişmez.'
+  },
   '2.834': {
     title: 'Eşzamanlı bölüm: zaman sırası ve aralıktan hedef',
     body:

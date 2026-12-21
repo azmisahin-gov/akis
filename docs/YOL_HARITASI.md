@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.834.**
+yazılır. **Güncel sürüm: v2.835.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.835 Rapor: “iç içe satır” sade dille** (2026-12-21):
+> Gösterim anahtarı → “Teknik terimler” tablosuna **İç içe satır** satırı eklendi: zaman aralığı başka bir satırın içinde kalan satırın, kapsayan satırda konuşan kişi konuşurken söylenen söz olduğu ve kapsayan satırın bölünmediği sade dille yazılı. Tablo hücresi, sütun ve metin değişmedi; B numarası gerekmez. HTML/DOCX/UDF aynı satırı basar. Birim 5091, şema 648, akış 457.
 
 > **v2.834 Eşzamanlı bölüm: zaman sırası, aralıktan hedef, kenar toleransı** (2026-12-21):
 > Ana konuşmacı susmadan araya giren karşılıklar artık arka arkaya eklenir: hedef A–B aralığından bulunur, satırı yeniden seçmek gerekmez. Karşılıklar zaman sırasında listelenir; sonra eklenen öne geçmez, bölüm numaraları ve rapor sırası kaymaz. İç içe satırlar girintili ve `↳` rozetli; ana satırda `⇥ N`. Kenara değen aralık kabul edilir; 0,1 sn'ye kadar taşma sınıra çekilir ve söylenir, büyük taşmada `S` önerilir. Ana bölümle aynı aralık reddedilir. `parentId` ile kimlik bağı; bölme/birleştirmede çocuk bağı korunur. Birim 5088, şema 648, akış 457.
