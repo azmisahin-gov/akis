@@ -2485,11 +2485,16 @@ console.log('\n== [42] %100 olmama sebebi görünür');
     { review: 'machine' },
     { review: 'machine' },
     { review: 'pending' },
-    { review: 'ambiguous', reading1: 'a', reading2: 'b' }
+    { review: 'ambiguous' }
   ];
   const wtxt = T.pendingSummaryText(warnSegs);
   eq('özet: makine ayrı sayılır', wtxt.includes('2 çözümlendi (makine)'), true);
-  eq('özet: seçimsiz belirsiz okuma "seçim yok" der', wtxt.includes('1 belirsiz okumada seçim yok'), true);
+  eq('özet: okuması girilmemiş belirsiz okuma eksik', wtxt.includes('1 belirsiz okumada okuma girilmedi'), true);
+  // v2.840 — İKİ OKUMA YAZILMIŞSA karar verilmiştir; seçim zorunlu değil.
+  const ambRead = { review: 'ambiguous', reading1: 'a', reading2: 'b' };
+  eq('iki okuma yazılmışsa eksik değil', T.pendingSummaryText([ambRead]), '');
+  eq('iki okuma yazılmışsa toplam 0', T.pendingBreakdown([ambRead]).total, 0);
+  eq('iki okuma yazılmış, seçim yok: ayrı sayılır', T.pendingBreakdown([ambRead]).ambiguousUnchosen, 1);
   const wmsg = T.unreviewedWarningText(warnSegs, {
     count: 4,
     record: 'KAYIT-1',
@@ -2533,6 +2538,20 @@ console.log('\n== [43] Belirsiz okuma (iki okuma mümkün)');
   eq('seçimli belirsiz okuma ONAY sayılmaz', T.isHumanApprovedReview('ambiguous'), false);
   eq('sayaç: seçimli belirsiz okuma eksik değil', T.pendingBreakdown([ambChosen]).total, 0);
   eq('sayaç: seçimsiz belirsiz okuma eksik', T.pendingBreakdown([{ review: 'ambiguous' }]).total, 1);
+  // v2.840 — seçim zorunlu değil: iki okuma yazıldıysa bölüm denetlenmiştir.
+  eq('iki okuma yazılmışsa denetlenmiş', T.isReviewed({ review: 'ambiguous', reading1: 'a', reading2: 'b' }), true);
+  eq(
+    'rapor: seçimsiz iki okuma ayrı cümleyle yazılır',
+    T.reviewStatusSentences({ segmentCount: 1, review: { approved: 0, inaudible: 0, ambiguousChosen: 0, ambiguousUnchosen: 1 } }).some((x) =>
+      /iki okuma da yazılmış/.test(x)
+    ),
+    true
+  );
+  eq(
+    'kayıt özeti: seçimsiz iki okuma yazılır',
+    /iki okuma da yazılmış/.test(T.recordStatusText({ segments: [{ review: 'ambiguous', reading1: 'a', reading2: 'b' }] })),
+    true
+  );
   eq(
     'rapor: seçimli belirsiz okuma tamam sayar',
     T.reviewStatusSentences({ segmentCount: 1, review: { approved: 0, inaudible: 0, ambiguousChosen: 1 } })[0],
@@ -5197,7 +5216,8 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   ];
   const m = { id: 'mF', segments: segs };
   const c = T.segCounts(m);
-  eq('pending = onay/anlaşılmadı dışı (5)', c.pending, 5);
+  // v2.840 — iki okuması yazılmış belirsiz okuma denetlenmiş sayılır (4).
+  eq('pending = onay/anlaşılmadı dışı (4)', c.pending, 4);
   eq('ambiguous 1', c.ambiguous, 1);
   eq('machine 1', c.machine, 1);
   eq('overlap gözlem 1', c.overlap, 1);
@@ -5281,7 +5301,8 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
   eq('belirsiz 1', w.review.ambiguous, 1);
   eq('makine 1', w.review.machine, 1);
   eq('hiç dokunulmadı = a2,a7,b2 = 3', w.review.pending, 3);
-  eq('kontrol bekleyen TOPLAM 6', w.needsWork, 6);
+  // v2.840 — okuması yazılmış belirsiz okuma iş listesinde değil (5).
+  eq('kontrol bekleyen TOPLAM 5', w.needsWork, 5);
   eq('dağılım toplamı = bölüm (2+1+1+1+1+3=9)', w.review.approved + w.review.inaudible + w.review.relisten + w.review.ambiguous + w.review.machine + w.review.pending, 9);
   eq('onay oranı %33', w.reviewPct, 33);
   eq('elle düzeltilen 1', w.editedSegments, 1);

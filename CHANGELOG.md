@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.839.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.840.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.840 — Belirsiz okumada seçim zorunlu değil
+
+### KULLANICI NE GÖRECEK
+- “Belirsiz okuma” işaretlediğiniz bölümde **iki okumayı yazdıysanız** bölüm
+  **tamam** sayılır: yüzde 100'e ulaşır, “Kontrol tamam” görünür.
+- **“Seçilen” alanını doldurmak zorunlu değil.** Metne hangi okumayı yazdıysanız
+  onu seçin; emin değilseniz boş bırakın — rapor `(seçilen: seçilmedi)` yazar.
+- Hiç okuma yazmazsanız bölüm eksik kalır (“belirsiz okumada okuma girilmedi”).
+- Rapor cümlesi duruma uyar: seçim varsa “seçilen okuma metne yazılmıştır”;
+  seçim yoksa “iki okuma da yazılmış, hangisinin doğru olduğu kayıttan kesin
+  olarak anlaşılamamıştır”.
+
+### NEDEN
+Kullanıcı: “bu belirsiz olanları da seçemedim; tek bir okuma vereceğim, belki
+ikinci bir duyduğum belirsiz bir şey.” v2.837 seçimi koşul yapmıştı; seçemeyen
+uzmanın dosyası kalıcı %99'da kalıyordu. Oysa v2.805 seçimi zorunlu kılmıyordu.
+Artık ölçüt “okuma yazıldı mı”; seçim yalnız metinle durumu eşler.
+
+### TEKNİK
+- `isFinalSegmentReview` / `pendingBreakdown`: `ambiguous` → `reading1/2` veya
+  `chosen` doluysa tamam; seçimsiz olan `ambiguousUnchosen` olarak ayrı sayılır.
+- `narrativeFacts`, `narrativeReviewedCount`, `reviewStatusSentences`,
+  `recordStatusText`, `limitsMeasuredLines`, `limitationsBriefText` aynı ölçütü
+  kullanır; rapor cümlesi seçim durumuna göre değişir.
+- Rapor kapısı: yalnız “okuma girilmedi” eksik sayılır; seçimsiz belirsiz okuma
+  “uzman kontrolü” hatırlatmasıdır, çıktıyı kilitlemez.
+- Birim 5119, şema 648, akış 457.
 
 ## v2.839 — Kilit cümlesi kapıyla aynı şeyi söyler
 

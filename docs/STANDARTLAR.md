@@ -277,9 +277,11 @@ Kurallar:
 - Bu bir **gözlem değil**, ayrı bir **durumdur**. Hızlı etiketlerde "belirsiz"
   yoktur; doğrusu Belirsiz okuma durumudur (klavyeden **4**).
 - Raporda **gizlenmez**: `Belirsiz okuma: "okuma1" / "okuma2" (seçilen: …)`.
-- **Sayaca etkisi (v2.837):** okuma **seçildiğinde** bölüm denetlenmiş sayılır,
-  ilerleme yüzdesine girer ve rapor "Bölümlerin tamamı dinlenerek incelenmiştir"
-  diyebilir. Seçim **yoksa** bölüm eksik kalır; hazırlık listesinde görünür.
+- **Sayaca etkisi (v2.840):** **iki okuma yazıldığında** bölüm denetlenmiş
+  sayılır, ilerleme yüzdesine girer ve rapor "Bölümlerin tamamı dinlenerek
+  incelenmiştir" diyebilir. **Seçim zorunlu değildir** (v2.805): metne hangi
+  okuma yazıldıysa "Seçilen" onu gösterir; emin olunamıyorsa boş bırakılır ve
+  rapor "seçilmedi" yazar. Okuma **hiç** yazılmadıysa bölüm eksiktir.
   Bu bir **onay değildir**: raporda "Onaylandı" değil "Belirsiz okuma" yazar.
 
 ### 12.3 Tek kelime kısmen anlaşılıyor / anlaşılmıyor bölümde tek kelimeler

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.839.**
+yazılır. **Güncel sürüm: v2.840.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.840 Belirsiz okumada seçim zorunlu değil** (2026-12-21):
+> İki okuma yazıldıysa bölüm tamam sayılır (yüzde 100'e ulaşır); “Seçilen” boş bırakılabilir, rapor “seçilmedi” yazar. Rapor cümlesi seçim durumuna göre değişir. Ölçüt: okuma yazıldı mı (`ambiguousUnchosen` ayrı sayılır). Birim 5119, şema 648, akış 457.
 
 > **v2.839 Kilit cümlesi kapıyla aynı şeyi söyler** (2026-12-21):
 > Eksik inceleme uyarısı kilidin gerçek durumunu söyler: kontrol bekleyen/yeniden dinle/makine varsa “kilitli”; yalnız seçimsiz belirsiz okuma kaldıysa “kilitli değil, raporda ‘seçilmedi’ yazılır” (v2.805: seçim zorunlu değil). Birim 5113, şema 648, akış 457.

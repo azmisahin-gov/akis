@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.839';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.839';
-import { openInUdfEditor } from './udf-editor.js?v=2.839';
-import { HELP_HTML } from './help-content.js?v=2.839';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.839';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.839';
-import { createStorage } from './storage/index.js?v=2.839';
-import { createPlatform } from './platform/index.js?v=2.839';
-import { iconSvg } from './icons.js?v=2.839';
+} from './schema.js?v=2.840';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.840';
+import { openInUdfEditor } from './udf-editor.js?v=2.840';
+import { HELP_HTML } from './help-content.js?v=2.840';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.840';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.840';
+import { createStorage } from './storage/index.js?v=2.840';
+import { createPlatform } from './platform/index.js?v=2.840';
+import { iconSvg } from './icons.js?v=2.840';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.839';
+} from './local-assistant.js?v=2.840';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.839';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.839';
+} from './assistant-tasks.js?v=2.840';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.840';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.839';
+const APP_VERSION = '2.840';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -14069,7 +14069,17 @@ function ambiguousSegmentNotes(m, format = null) {
 // Belirsiz okumada seçim yoksa karar açıktır; o da eksik kalır.
 function pendingBreakdown(segments) {
   const segs = Array.isArray(segments) ? segments : [];
-  const out = { total: 0, pending: 0, relisten: 0, machine: 0, ambiguous: 0, ambiguousChosen: 0, approved: 0, inaudible: 0 };
+  const out = {
+    total: 0,
+    pending: 0,
+    relisten: 0,
+    machine: 0,
+    ambiguous: 0,
+    ambiguousChosen: 0,
+    ambiguousUnchosen: 0,
+    approved: 0,
+    inaudible: 0
+  };
   for (const s of segs) {
     const r = segReview(s);
     if (r === 'approved') out.approved++;
@@ -14081,9 +14091,13 @@ function pendingBreakdown(segments) {
       out.machine++;
       out.total++;
     } else if (r === 'ambiguous') {
-      // v2.763 — Seçimi yapılmış belirsiz okuma ÇÖZÜLMÜŞ sayılır; eksik değildir.
-      if (String(s.chosen || '').trim()) out.ambiguousChosen++;
-      else {
+      // v2.840 — OKUMA YAZILMIŞSA karar verilmiştir: iki okuma da rapora yazılır,
+      // seçim ZORUNLU DEĞİLDİR (v2.805). Seçim varsa "seçilen", yoksa "seçilmedi"
+      // yazılır; ikisi de eksik değildir. Okuma hiç girilmemişse eksiktir.
+      if (ambiguousReadings(s).length || String(s.chosen || '').trim()) {
+        if (String(s.chosen || '').trim()) out.ambiguousChosen++;
+        else out.ambiguousUnchosen++;
+      } else {
         out.ambiguous++;
         out.total++;
       }
@@ -14104,7 +14118,7 @@ function pendingSummaryText(segments) {
   if (b.relisten) parts.push(`${b.relisten} yeniden dinlenecek`);
   if (b.machine) parts.push(`${b.machine} çözümlendi (makine)`);
   // v2.838 — "belirsiz okuma" tek başına eksik DEĞİLDİR; eksik olan SEÇİMDİR.
-  if (b.ambiguous) parts.push(`${b.ambiguous} belirsiz okumada seçim yok`);
+  if (b.ambiguous) parts.push(`${b.ambiguous} belirsiz okumada okuma girilmedi`);
   return `${b.total} bölüm eksik: ${parts.join(' · ')}`;
 }
 // v2.838 — Rapor kilidinin gerekçesi TEK CÜMLEDE ve SAYIYLA: kaç bölüm eksik,
@@ -26416,7 +26430,8 @@ function recordStatusText(c, m) {
   if (!segs.length) return '';
   const counts = pendingBreakdown(segs);
   const ambiguousChosen = counts.ambiguousChosen;
-  if (counts.approved + counts.inaudible + ambiguousChosen !== segs.length) return '';
+  const ambiguousUnchosen = counts.ambiguousUnchosen;
+  if (counts.approved + counts.inaudible + ambiguousChosen + ambiguousUnchosen !== segs.length) return '';
   const parts = [
     `Bu kayıtta ${segs.length} bölüm bulunmaktadır.`,
     'Bölümlerin tamamı dinlenerek incelenmiştir.'
@@ -26424,6 +26439,10 @@ function recordStatusText(c, m) {
   if (counts.inaudible) parts.push(`${counts.inaudible} bölüm anlaşılmadı olarak işaretlenmiştir.`);
   if (ambiguousChosen)
     parts.push(`${ambiguousChosen} bölümde iki farklı okuma mümkündür; seçilen okuma metne yazılmıştır.`);
+  if (ambiguousUnchosen)
+    parts.push(
+      `${ambiguousUnchosen} bölümde iki farklı okuma mümkündür; iki okuma da yazılmış, hangisinin doğru olduğu kayıttan kesin olarak anlaşılamamıştır.`
+    );
   return parts.join(' ');
 }
 function materialEmptyFile(m) {
@@ -27157,8 +27176,8 @@ function reportReadiness(c) {
     '',
     'questions'
   );
-  const amb = segs.filter((s) => segReview(s) === 'ambiguous' && !txt(s.chosen)).length;
-  add('ambiguous', 'Belirsiz okumada seçim yok', amb, 'audio', 'Rapora "seçilmedi" olarak girer; belirsizlik gizlenmez.');
+  const amb = segs.filter((s) => segReview(s) === 'ambiguous' && !txt(s.chosen) && ambiguousReadings(s).length).length;
+  add('ambiguous', 'Belirsiz okumada seçim yok', amb, 'audio', 'İki okuma da rapora yazılır; seçim zorunlu değildir, “seçilmedi” olarak da çıkabilir.');
   const inaudible = segs.filter((s) => segReview(s) === 'inaudible').length;
   add(
     'inaudible',
@@ -32075,11 +32094,21 @@ function integrityRows(c) {
 function narrativeFacts(c) {
   const materials = ((c && c.materials) || []).filter((m) => !(m && m.duplicateOf));
   const segs = materials.flatMap((m) => (m && m.segments) || []);
-  const review = { approved: 0, inaudible: 0, relisten: 0, ambiguous: 0, ambiguousChosen: 0, machine: 0, pending: 0 };
+  const review = {
+    approved: 0,
+    inaudible: 0,
+    relisten: 0,
+    ambiguous: 0,
+    ambiguousChosen: 0,
+    ambiguousUnchosen: 0,
+    machine: 0,
+    pending: 0
+  };
   for (const s of segs) {
     const k = segReview(s);
     review[k] = (review[k] || 0) + 1;
     if (k === 'ambiguous' && String(s.chosen || '').trim()) review.ambiguousChosen++;
+    else if (k === 'ambiguous' && ambiguousReadings(s).length) review.ambiguousUnchosen++;
   }
   let totalSec = 0;
   let durationKnown = false;
@@ -32308,7 +32337,10 @@ function methodPartsOrdered(c) {
 function isFinalSegmentReview(s) {
   const r = segReview(s);
   if (r === 'approved' || r === 'inaudible') return true;
-  if (r === 'ambiguous') return !!String(s.chosen || '').trim();
+  // v2.840 — Belirsiz okumada OKUMA YAZILMIŞ olması yeter: uzman dinledi, iki
+  // adayı yazdı. Seçim zorunlu değildir (v2.805); rapor "seçilmedi" yazar.
+  // Okuma hiç yoksa beyan boştur; eksik sayılır.
+  if (r === 'ambiguous') return ambiguousReadings(s).length > 0 || !!String(s.chosen || '').trim();
   return false;
 }
 function firstUnreviewedTarget(c) {
@@ -32339,13 +32371,20 @@ function reviewStatusSentences(f) {
   const approved = Number(r.approved) || 0;
   const inaudible = Number(r.inaudible) || 0;
   const ambiguousChosen = Number(r.ambiguousChosen) || 0;
+  const ambiguousUnchosen = Number(r.ambiguousUnchosen) || 0;
   // Rapor YALNIZ nihai durumu yazar. İncelemesi tamamlanmamış bölüm varsa
   // rapor çıktısı kilitlenir; raporda "bekliyor/yeniden dinlenecek" DENMEZ.
-  if (approved + inaudible + ambiguousChosen !== total) return [];
+  if (approved + inaudible + ambiguousChosen + ambiguousUnchosen !== total) return [];
   const out = ['Bölümlerin tamamı dinlenerek incelenmiştir.'];
   if (inaudible) out.push(`${inaudible} bölüm anlaşılmadı olarak işaretlenmiştir.`);
   if (ambiguousChosen)
     out.push(`${ambiguousChosen} bölümde iki farklı okuma mümkündür; seçilen okuma metne yazılmıştır.`);
+  // v2.840 — Seçim yapılmadıysa "seçilen okuma yazılmıştır" DENMEZ: iki okuma da
+  // yazılmıştır, hangisinin doğru olduğu belirlenememiştir.
+  if (ambiguousUnchosen)
+    out.push(
+      `${ambiguousUnchosen} bölümde iki farklı okuma mümkündür; iki okuma da yazılmış, hangisinin doğru olduğu kayıttan kesin olarak anlaşılamamıştır.`
+    );
   return out;
 }
 function reviewSummaryText(c) {
@@ -32368,6 +32407,10 @@ function limitsMeasuredLines(c) {
   if (r.ambiguousChosen)
     lines.push(
       `${r.ambiguousChosen} bölümde iki farklı okuma mümkündür; hangisinin doğru olduğu kayıttan kesin olarak anlaşılamamış, seçilen okuma metne yazılmıştır.`
+    );
+  if (r.ambiguousUnchosen)
+    lines.push(
+      `${r.ambiguousUnchosen} bölümde iki farklı okuma mümkündür; hangisinin doğru olduğu kayıttan kesin olarak anlaşılamamış, iki okuma da yazılmıştır.`
     );
   if (f.clipped)
     lines.push(
@@ -32430,7 +32473,12 @@ function limitsParagraphs(c) {
 // 'pending/relisten/machine/ambiguous' tamamlanmış dinleme DEĞİLDİR.
 function narrativeReviewedCount(f) {
   const r = (f && f.review) || {};
-  return (Number(r.approved) || 0) + (Number(r.inaudible) || 0) + (Number(r.ambiguousChosen) || 0);
+  return (
+    (Number(r.approved) || 0) +
+    (Number(r.inaudible) || 0) +
+    (Number(r.ambiguousChosen) || 0) +
+    (Number(r.ambiguousUnchosen) || 0)
+  );
 }
 // YÖNTEM TASLAĞI: ölçülen verilerden; olmayan bulguyu yazmaz.
 function methodDraftText(c) {
@@ -32534,6 +32582,7 @@ function limitationsBriefText(c) {
   const bits = [];
   if (r.inaudible) bits.push(`${r.inaudible} bölüm anlaşılamadı`);
   if (r.ambiguousChosen) bits.push(`${r.ambiguousChosen} bölümde iki okuma mümkün`);
+  if (r.ambiguousUnchosen) bits.push(`${r.ambiguousUnchosen} bölümde iki okuma mümkün (seçim yok)`);
   if (f.clipped) bits.push(`${f.clipped} kayıtta kırpılma`);
   if (f.silenceSegments) bits.push(`${f.silenceSegments} bölümde konuşma yok`);
   if (f.overlapObs) bits.push(`${f.overlapObs} bölümde üst üste konuşma gözlemi`);
@@ -45938,6 +45987,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.840': {
+    title: 'Belirsiz okumada seçim zorunlu değil',
+    body:
+      '“Belirsiz okuma” işaretlediğiniz bölümde iki okumayı yazdıysanız bölüm tamam sayılır: yüzde 100’e ulaşır ve “Kontrol tamam” görünür. “Seçilen” alanını doldurmak zorunlu değildir; metne hangi okumayı yazdıysanız onu seçin, emin değilseniz boş bırakın, rapor “(seçilen: seçilmedi)” yazar. Hiç okuma yazmazsanız bölüm eksik kalır. Rapor cümlesi duruma uyar: seçim varsa “seçilen okuma metne yazılmıştır”, yoksa “iki okuma da yazılmış, hangisinin doğru olduğu kesin olarak anlaşılamamıştır”.'
+  },
   '2.839': {
     title: 'Kilit cümlesi kapıyla aynı şeyi söyler',
     body:
