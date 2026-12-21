@@ -1,4 +1,4 @@
-# Özellikler (v2.843 — mevcut durum)
+# Özellikler (v2.844 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -283,6 +283,17 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Arayüz yazısı seçilemez: düğme/etiket çift tıklaması seçim menüsü açmaz.
 - Karar saf fonksiyondadır (`assets/context-menu.js`); testi
   `tools/baglam-menusu-testi.mjs`.
+
+## Tamamlanma tahmini — ölçülen hıza göre (v2.844)
+- Özet → İş yükü panelinde “Tamamlanma tahmini”: ölçülen hız (1 dk ses → kaç dk
+  çalışma), kalan ses/bölüm, tahmini süre, tahmini bitiş ve son teslime göre
+  yetişip yetişmeyeceği.
+- Etkin çalışma süresi yalnız deşifre ekranında, sekme görünürken ve boşta
+  sayılmadan ölçülür; dosyada `work` altında tutulur.
+- Tahmin = kalan ses × ölçülen hız × zorluk oranı; günlük kapasite ölçülen
+  günlerin ortalaması (yoksa 4 saat varsayılan). En az 10 dk çalışma + 10 dk
+  dinlenmiş ses + 20 bölüm gerekir; yoksa tahmin üretilmez.
+- Tahmindir; rapora yazılmaz.
 
 ## Eşzamanlı bölüm — iç içe (v2.789 · sıra/hedef v2.834)
 - Ana konuşmacı susmadan araya giren “hıhı / evet / tamam” gibi karşılıklar

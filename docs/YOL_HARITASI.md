@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.843.**
+yazılır. **Güncel sürüm: v2.844.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.844 Dashboard: ölçülen hıza göre tamamlanma tahmini** (2026-12-21):
+> İş yükü paneline “Tamamlanma tahmini”: ölçülen hız (etkin çalışma / dinlenmiş ses), kalan ses/bölüm, tahmini süre, tahmini bitiş ve son teslime göre yetişme. Etkin süre yalnız deşifre ekranında ve boşta sayılmadan ölçülür (`work`). Zorluk oranı = kalan/dinlenmiş bölüm yoğunluğu (0,7–1,6). Yeterli ölçüm yoksa tahmin üretilmez. Birim 5155, şema 648, akış 457.
 
 > **v2.843 Rapor tarihi bugünü izler; künye temiz** (2026-12-21):
 > Rapor ekranı açılınca rapor tarihi bugüne çekilir (elle sabitlenmiş/UYAP/arşiv hariç); değişince tek bildirim. Künyede parantezli hesap açıklaması kaldırıldı; dayanak dashboard’da. `report.dateManual`, `syncReportDateToday`. Birim 5130, şema 648, akış 457.

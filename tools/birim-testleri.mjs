@@ -127,7 +127,7 @@ const EXPOSE = [
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
-  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
@@ -13780,6 +13780,83 @@ console.log('\n== [98] Eşzamanlı bölüm (iç içe; ana bölüm BÖLÜNMEZ) �
   const plainC = T.getAppState().cases[0];
   plainC.report.columns = { segments: { parentRow: true } };
   eq('iç içe satır yoksa sütun çizilmez', T.segmentReportTable(plainC, plainM).keys.includes('parentRow'), false);
+}
+
+console.log('\n[v2.844] Etkin çalışma süresi ve tamamlanma tahmini');
+{
+  const tc = (sec) => T.timecode(sec);
+  const seg = (o) => T.emptySegmentForTest(o);
+  const mkCase = (reviewedCount, remainingCount, workSec, segSec = 30) => {
+    const c = T.emptyCaseForTest({ id: 'est' });
+    const m = T.emptyMaterialForTest({ id: 'em', fileName: 'a.wav' });
+    const segs = [];
+    for (let i = 0; i < reviewedCount; i++) {
+      segs.push(seg({ start: tc(i * segSec), end: tc((i + 1) * segSec), review: 'approved', text: 'x' }));
+    }
+    for (let i = 0; i < remainingCount; i++) {
+      const base = reviewedCount * segSec + i * segSec;
+      segs.push(seg({ start: tc(base), end: tc(base + segSec), review: 'pending', text: 'y' }));
+    }
+    m.segments = segs;
+    c.materials.push(m);
+    c.work = { activeSec: workSec, days: { '2026-12-21': workSec }, updatedAt: '' };
+    return c;
+  };
+  // 20 bölüm × 30 sn = 600 sn dinlenmiş ses; 1200 sn etkin çalışma → RTF 2.
+  const c = mkCase(20, 10, 1200);
+  const pace = T.workPace(c);
+  eq('hız için yeterli veri', pace.ready, true);
+  eq('dinlenmiş ses 600 sn', pace.reviewedAudioSec, 600);
+  eq('RTF 2', pace.rtf, 2);
+  eq('dinlenmiş bölüm 20', pace.reviewedCount, 20);
+  const rem = T.remainingWork(c);
+  eq('kalan bölüm 10', rem.segments, 10);
+  eq('kalan ses 300 sn', rem.audioSec, 300);
+  const est = T.completionEstimate(c);
+  eq('tahmin hazır', est.ready, true);
+  eq('zorluk oranı 1 (aynı yoğunluk)', est.factor, 1);
+  eq('tahmini süre 600 sn', est.remainingSec, 600);
+  eq('tahmini gün 1', est.days, 1);
+  eq('bitiş tarihi var', /^\d{4}-\d{2}-\d{2}$/.test(est.finishDate), true);
+
+  // Yetersiz veri: tahmin ÜRETİLMEZ.
+  const empty = T.emptyCaseForTest({ id: 'est0' });
+  const e0 = T.completionEstimate(empty);
+  eq('veri yoksa tahmin yok', e0.ready, false);
+  eq('neden: yeterli ölçüm yok', e0.reason, 'notEnough');
+
+  // ZORLUK: kalan bölümler daha kısa (ses dakikasına daha çok bölüm) → oran > 1.
+  const cShort = T.emptyCaseForTest({ id: 'est2' });
+  const mShort = T.emptyMaterialForTest({ id: 'em2', fileName: 'b.wav' });
+  mShort.segments = [
+    ...Array.from({ length: 20 }, (_, i) => seg({ start: tc(i * 30), end: tc((i + 1) * 30), review: 'approved' })),
+    ...Array.from({ length: 10 }, (_, i) => seg({ start: tc(600 + i * 15), end: tc(615 + i * 15), review: 'pending' }))
+  ];
+  cShort.materials.push(mShort);
+  cShort.work = { activeSec: 1200, days: {}, updatedAt: '' };
+  const estShort = T.completionEstimate(cShort);
+  eq('kısa bölümlerde zorluk oranı 1,6 (üst sınır)', estShort.factor, 1.6);
+
+  // Tümü karara bağlanmışsa "tahmin gerekmiyor".
+  const cDone = mkCase(20, 0, 1200);
+  eq('tamamlanınca done', T.completionEstimate(cDone).done, true);
+
+  // Günlük kapasite: ölçülen günlerin ortalaması; yoksa varsayılan 4 saat.
+  eq('günlük kapasite ölçüldü', T.measuredDailyHours(c).measured, true);
+  eq('varsayılan kapasite 4 saat', T.measuredDailyHours(empty).hours, 4);
+  eq('varsayılan ölçüm değil', T.measuredDailyHours(empty).measured, false);
+
+  // Süre metni.
+  eq('süre metni 1 sa 5 dk', T.workDurationText(3900), '1 sa 5 dk');
+  eq('süre metni 0 dk', T.workDurationText(0), '0 dk');
+  eq('süre metni 45 dk', T.workDurationText(2700), '45 dk');
+
+  // Panel: yeterli veri yokken neden yazar; yeterliyken tahmin çipini basar.
+  eq('panel: yetersiz ölçüm açıklanır', /yeterli ölçüm yok/.test(T.workEstimateHtml(empty)), true);
+  const htmlEst = T.workEstimateHtml(c);
+  eq('panel: tahmini süre çipi', /Tahmini süre/.test(htmlEst), true);
+  eq('panel: ölçülen hız çipi', /Ölçülen hız/.test(htmlEst), true);
+  eq('panel: tahmindir uyarısı', /Tahmindir/.test(htmlEst), true);
 }
 
 console.log('\n[v2.832] Yeniden çözümleme onayı yalnız korunacak metinde');

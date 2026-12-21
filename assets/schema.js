@@ -2959,6 +2959,10 @@ export function emptyCase(over = {}) {
     deliveryRecord: emptyDeliveryRecord(),
 
     // Rapor
+    // v2.844 — ETKİN ÇALIŞMA SÜRESİ (ölçüm). Tahmin, uydurma sabit hızla değil
+    // uzmanın kendi hızıyla yapılır: deşifre ekranında geçen, boşta sayılmayan
+    // süre burada birikir. `days` günlük toplamları tutar (günlük kapasite için).
+    work: { activeSec: 0, days: {}, updatedAt: '' },
     report: {
       date: '',
       // v2.843 — Rapor tarihi BUGÜNÜ İZLER: uzman rapor ekranını açtığında tarih
@@ -4609,6 +4613,23 @@ export function normalizeCase(src = {}) {
     disks: (Array.isArray(c.disks) ? c.disks : []).filter(isObj).map((d) => ({ ...d, id: d.id || newId('dk') })),
     // Görsel bağlam: isteğe bağlı; eski dosyada yoksa boş dizi.
     visuals: (Array.isArray(c.visuals) ? c.visuals : []).filter(isObj).map(normalizeVisual),
+    work: (() => {
+      const w = c.work && typeof c.work === 'object' ? c.work : {};
+      const days = {};
+      if (w.days && typeof w.days === 'object') {
+        for (const [k, v] of Object.entries(w.days)) {
+          const n = Math.round(Number(v) || 0);
+          if (/^\d{4}-\d{2}-\d{2}$/.test(k) && n > 0) days[k] = n;
+        }
+      }
+      const keys = Object.keys(days).sort();
+      for (const k of keys.slice(0, Math.max(0, keys.length - 60))) delete days[k];
+      return {
+        activeSec: Math.max(0, Math.round(Number(w.activeSec) || 0)),
+        days,
+        updatedAt: str(w.updatedAt)
+      };
+    })(),
     report: {
       date: str(report.date || c.reportDate),
       dateManual: report.dateManual === true,

@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.843';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.843';
-import { openInUdfEditor } from './udf-editor.js?v=2.843';
-import { HELP_HTML } from './help-content.js?v=2.843';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.843';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.843';
-import { createStorage } from './storage/index.js?v=2.843';
-import { createPlatform } from './platform/index.js?v=2.843';
-import { iconSvg } from './icons.js?v=2.843';
+} from './schema.js?v=2.844';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.844';
+import { openInUdfEditor } from './udf-editor.js?v=2.844';
+import { HELP_HTML } from './help-content.js?v=2.844';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.844';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.844';
+import { createStorage } from './storage/index.js?v=2.844';
+import { createPlatform } from './platform/index.js?v=2.844';
+import { iconSvg } from './icons.js?v=2.844';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.843';
+} from './local-assistant.js?v=2.844';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.843';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.843';
+} from './assistant-tasks.js?v=2.844';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.844';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.843';
+const APP_VERSION = '2.844';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2372,6 +2372,8 @@ function freshCase() {
     assignment: { date: '', dueDate: '', durationDays: '', dueDateManual: false, scope: '', body: '' },
     expert: { name: '', registryNo: '', field: DEFAULT_EXPERT_FIELD },
     team: [],
+    // v2.844 — Etkin çalışma süresi (ölçüm); tahmin bunun üzerinden yapılır.
+    work: { activeSec: 0, days: {}, updatedAt: '' },
     report: {
       // v2.517 — Yeni dosya rapor tarihi/no YAZMAZ; bunlar kullanıcı verisidir
       // ve künye tamamlanınca yazılır. Boş taslak rapor gibi görünmez.
@@ -4609,7 +4611,7 @@ async function jumpToVerificationSegment(materialId, index) {
   setActiveSegment(m, index, { scroll: true });
 }
 
-function workloadSummaryHtml(w) {
+function workloadSummaryHtml(w, c = null) {
   if (!w || !w.hasData) {
     return `<div class="panel-heading"><div><div class="eyebrow">İŞ YÜKÜ</div><h3>İş yükü göstergeleri (ölçülen)</h3></div></div><p class="wl-note">Henüz ölçülecek veri yok. Ses kaydı ekleyip bölümlere ayırdıkça gerçek sayımlar burada görünür.</p>`;
   }
@@ -4670,6 +4672,7 @@ function workloadSummaryHtml(w) {
     kpi('Kapsam', covText, 'Bölümlerin kapladığı ses oranı. Bölümlenmemiş aralık "konuşma yok" demek değildir.') +
     `</div>` +
     `<div class="wl-section"><h4>Kontrol dağılımı</h4><div class="wl-chips">${reviewChips}</div></div>` +
+    `<div class="wl-section"><h4>Tamamlanma tahmini</h4>${workEstimateHtml(c)}</div>` +
     `<div class="wl-section"><h4>Emek göstergeleri</h4><div class="wl-chips">` +
     chip('Onay oranı', `%${w.reviewPct}`, 'Onaylandı + Anlaşılmadı oranı; belirsiz okuma bu orana girmez. Üstteki KONTROL yüzdesi belirsiz okumayı da sayar.') +
     chip('Elle düzeltilen bölüm', `${w.editedSegments} (%${w.editPct})`, 'Metni insan eliyle değiştirilmiş bölümler (textRev>0).') +
@@ -4683,9 +4686,212 @@ function workloadSummaryHtml(w) {
 function renderWorkload(c) {
   const host = $('#workloadPanel');
   if (!host) return;
-  host.innerHTML = workloadSummaryHtml(caseWorkload(c));
+  host.innerHTML = workloadSummaryHtml(caseWorkload(c), c);
 }
 
+// ==== ETKİN ÇALIŞMA SÜRESİ VE TAMAMLANMA TAHMİNİ (v2.844) ==================
+// KURAL: tahmin UYDURULMAZ. Uzmanın KENDİ ölçülen hızı kullanılır:
+//   hız (RTF) = etkin çalışma süresi / dinlenmiş ses süresi
+// Etkin süre yalnız deşifre ekranında, sekme görünürken ve uzman çalışırken
+// birikir: son girdiden 120 sn geçtiyse ve ses çalmıyorsa süre işlemez.
+// Ölçüm dosyada `work` altında tutulur; raporda kullanılmaz.
+const WORK_TICK_MS = 5000;
+const WORK_IDLE_MS = 120000;
+const WORK_FLUSH_MS = 30000;
+const WORK_MIN_ACTIVE_SEC = 600;
+const WORK_MIN_AUDIO_SEC = 600;
+const WORK_MIN_SEGMENTS = 20;
+const WORK_FACTOR_MIN = 0.7;
+const WORK_FACTOR_MAX = 1.6;
+const WORK_DAILY_DEFAULT_H = 4;
+let workTrack = { caseId: '', lastAt: 0, lastInput: 0, pendingSec: 0, lastFlush: 0 };
+function workActivity() {
+  workTrack.lastInput = Date.now();
+}
+function workAudioPlaying() {
+  const card = audioCardEl();
+  const player = card && card.querySelector('audio');
+  return !!(player && !player.paused && !player.ended);
+}
+function flushWorkTime() {
+  const c = currentCase();
+  if (!c || workTrack.pendingSec < 1) return;
+  const sec = Math.round(workTrack.pendingSec);
+  workTrack.pendingSec = 0;
+  workTrack.lastFlush = Date.now();
+  if (sec < 1) return;
+  c.work = c.work && typeof c.work === 'object' ? c.work : { activeSec: 0, days: {}, updatedAt: '' };
+  c.work.activeSec = Math.max(0, Math.round(Number(c.work.activeSec) || 0)) + sec;
+  const day = dateToday();
+  c.work.days = c.work.days && typeof c.work.days === 'object' ? c.work.days : {};
+  c.work.days[day] = Math.max(0, Math.round(Number(c.work.days[day]) || 0)) + sec;
+  const keys = Object.keys(c.work.days).sort();
+  for (const k of keys.slice(0, Math.max(0, keys.length - 60))) delete c.work.days[k];
+  c.work.updatedAt = new Date().toISOString();
+  persist();
+}
+function workTick() {
+  const now = Date.now();
+  const c = currentCase();
+  if (!c || currentViewId !== 'review' || (typeof document !== 'undefined' && document.hidden)) {
+    workTrack.lastAt = now;
+    return;
+  }
+  if (workTrack.caseId !== c.id) {
+    workTrack.caseId = c.id;
+    workTrack.pendingSec = 0;
+    workTrack.lastAt = now;
+  }
+  const active = now - workTrack.lastInput <= WORK_IDLE_MS || workAudioPlaying();
+  if (active && workTrack.lastAt) {
+    // Tick gecikirse (uyku/sekme) en çok 2 tick yazılır; boşluk süre sayılmaz.
+    workTrack.pendingSec += Math.min(WORK_TICK_MS * 2, Math.max(0, now - workTrack.lastAt)) / 1000;
+  }
+  workTrack.lastAt = now;
+  if (workTrack.pendingSec >= 1 && now - workTrack.lastFlush >= WORK_FLUSH_MS) flushWorkTime();
+}
+function initWorkTracking() {
+  if (typeof document === 'undefined') return;
+  for (const ev of ['keydown', 'pointerdown', 'input', 'wheel', 'touchstart', 'scroll']) {
+    document.addEventListener(ev, workActivity, { passive: true, capture: true });
+  }
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) flushWorkTime();
+    else workTrack.lastAt = Date.now();
+  });
+  window.addEventListener('beforeunload', flushWorkTime);
+  setInterval(workTick, WORK_TICK_MS);
+}
+function workCaseSegments(c) {
+  return ((c && c.materials) || [])
+    .filter((m) => m && !m.duplicateOf)
+    .flatMap((m) => m.segments || []);
+}
+// Ölçülen hız. `ready` değilse tahmin ÜRETİLMEZ (yeterli veri yok).
+function workPace(c) {
+  const segs = workCaseSegments(c);
+  const reviewed = segs.filter((s) => isFinalSegmentReview(s));
+  const reviewedAudioSec = reviewed.reduce((n, s) => n + Math.max(0, segDurationSec(s)), 0);
+  const activeSec = Math.max(0, Number(c && c.work && c.work.activeSec) || 0);
+  const ready =
+    activeSec >= WORK_MIN_ACTIVE_SEC && reviewedAudioSec >= WORK_MIN_AUDIO_SEC && reviewed.length >= WORK_MIN_SEGMENTS;
+  return {
+    activeSec,
+    reviewedAudioSec,
+    reviewedCount: reviewed.length,
+    rtf: reviewedAudioSec > 0 ? activeSec / reviewedAudioSec : null,
+    reviewedSegPerMin: reviewedAudioSec > 0 ? reviewed.length / (reviewedAudioSec / 60) : null,
+    ready
+  };
+}
+function remainingWork(c) {
+  const segs = workCaseSegments(c);
+  const rem = segs.filter((s) => !isFinalSegmentReview(s));
+  const audioSec = rem.reduce((n, s) => n + Math.max(0, segDurationSec(s)), 0);
+  return {
+    segments: rem.length,
+    audioSec,
+    segPerMin: audioSec > 0 ? rem.length / (audioSec / 60) : null
+  };
+}
+// Günlük kapasite: ölçülen günlerin ortalaması; yoksa varsayılan (ölçüm değil).
+function measuredDailyHours(c) {
+  const days = (c && c.work && c.work.days) || {};
+  const vals = Object.values(days)
+    .map((v) => Number(v) || 0)
+    .filter((v) => v >= 600);
+  if (!vals.length) return { hours: WORK_DAILY_DEFAULT_H, measured: false };
+  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
+  return { hours: Math.min(10, Math.max(0.5, avg / 3600)), measured: true };
+}
+// TAMAMLANMA TAHMİNİ. Dönüş: { ready, done?, reason?, ... }
+function completionEstimate(c, opts = {}) {
+  const pace = workPace(c);
+  const remaining = remainingWork(c);
+  const daily = opts.dailyHours ? { hours: opts.dailyHours, measured: false } : measuredDailyHours(c);
+  if (!pace.ready) {
+    return { ready: false, reason: 'notEnough', pace, remaining, daily };
+  }
+  if (!remaining.segments) return { ready: true, done: true, pace, remaining, daily };
+  if (!remaining.audioSec || !pace.rtf) {
+    return { ready: false, reason: 'noRemainingAudio', pace, remaining, daily };
+  }
+  // ZORLUK: kalan bölümlerin ses dakikasına düşen bölüm sayısı, dinlenmiş
+  // bölümlerden yüksekse (daha kısa/parçalı bölümler) süre artar. Oran
+  // ölçülür; sabit katsayı uydurulmaz.
+  const factor =
+    pace.reviewedSegPerMin && remaining.segPerMin
+      ? Math.min(WORK_FACTOR_MAX, Math.max(WORK_FACTOR_MIN, remaining.segPerMin / pace.reviewedSegPerMin))
+      : 1;
+  const remainingSec = remaining.audioSec * pace.rtf * factor;
+  const days = Math.max(1, Math.ceil(remainingSec / (daily.hours * 3600)));
+  const finishDate = addDaysToDate(dateToday(), days);
+  const info = deliveryInfo(c);
+  const daysLeft = info.daysLeft;
+  return {
+    ready: true,
+    done: false,
+    pace,
+    remaining,
+    daily,
+    factor,
+    remainingSec,
+    days,
+    finishDate,
+    daysLeft,
+    onTime: daysLeft == null ? null : days <= daysLeft
+  };
+}
+function workDurationText(sec) {
+  const s = Math.max(0, Math.round(Number(sec) || 0));
+  if (!s) return '0 dk';
+  const h = Math.floor(s / 3600);
+  const m = Math.round((s % 3600) / 60);
+  if (h && m) return `${h} sa ${m} dk`;
+  if (h) return `${h} sa`;
+  return `${m} dk`;
+}
+// Panel bölümü: tahmin + dayanak. Ölçüm yoksa neden yok olduğu yazılır.
+function workEstimateHtml(c) {
+  if (!c) return '';
+  const e = completionEstimate(c);
+  const chip = (label, value, hint) =>
+    `<span class="wl-chip"${hint ? ` title="${esc(hint)}"` : ''}>${esc(label)} <b>${esc(value)}</b></span>`;
+  if (!e.ready) {
+    const needActive = Math.max(0, WORK_MIN_ACTIVE_SEC - e.pace.activeSec);
+    const needAudio = Math.max(0, WORK_MIN_AUDIO_SEC - e.pace.reviewedAudioSec);
+    const needSeg = Math.max(0, WORK_MIN_SEGMENTS - e.pace.reviewedCount);
+    const missing = [];
+    if (needActive > 0) missing.push(`${workDurationText(needActive)} daha etkin çalışma`);
+    if (needAudio > 0) missing.push(`${workDurationText(needAudio)} daha dinlenmiş ses`);
+    if (needSeg > 0) missing.push(`${needSeg} bölüm daha`);
+    return (
+      `<div class="wl-chips">${chip('Ölçülen çalışma', workDurationText(e.pace.activeSec), 'Yalnız deşifre ekranında, boşta sayılmayan süre.')}${chip('Dinlenmiş ses', workDurationText(e.pace.reviewedAudioSec), 'Karara bağlanmış bölümlerin ses süresi.')}</div>` +
+      `<p class="wl-note">Tahmin için henüz yeterli ölçüm yok: ${esc(missing.join(' · ') || 'biraz daha çalışma')}. Tahmin, uydurma bir hızla değil <b>sizin ölçülen hızınızla</b> yapılır.</p>`
+    );
+  }
+  if (e.done) return `<p class="wl-note">Karara bağlanmamış bölüm yok; tahmin gerekmiyor.</p>`;
+  const rtfText = `${(e.pace.rtf || 0).toFixed(1).replace('.', ',')} dk`;
+  const dailyText = e.daily.measured
+    ? `günde ortalama ${e.daily.hours.toFixed(1).replace('.', ',')} sa (ölçüldü)`
+    : `günde ${e.daily.hours} sa (varsayılan)`;
+  const due =
+    e.daysLeft == null
+      ? 'Son teslim tarihi girilmedi.'
+      : e.onTime
+        ? `Son teslime ${e.daysLeft} gün var; bu hızla yetişir.`
+        : `Son teslime ${e.daysLeft} gün var; bu hızla <b>yetişmeyebilir</b>.`;
+  return (
+    `<div class="wl-chips">` +
+    chip('Ölçülen hız', `1 dk ses → ${rtfText} çalışma`, 'Etkin çalışma süresi / karara bağlanmış ses süresi.') +
+    chip('Kalan ses', workDurationText(e.remaining.audioSec)) +
+    chip('Kalan bölüm', String(e.remaining.segments)) +
+    chip('Tahmini süre', `≈ ${workDurationText(e.remainingSec)}`, 'Kalan ses × ölçülen hız × zorluk oranı.') +
+    chip('Tahmini bitiş', `${e.days} gün · ${niceDate(e.finishDate)}`, dailyText) +
+    `</div>` +
+    `<p class="wl-note">${due} Dayanak: ${esc(dailyText)}; zorluk oranı ${e.factor.toFixed(2).replace('.', ',')} (kalan bölümlerin ses dakikasına düşen bölüm sayısı). <b>Tahmindir</b>; ölçülen hızınıza dayanır, garanti değildir. Rapora yazılmaz.</p>`
+  );
+}
 // ---- Teslim paneli (v2.312) ---------------------------------------------
 // Dashboard'da "rapor teslimine ne kadar var" sorusunun cevabı. Sayılar
 // ÖLÇÜMDÜR (tarih farkı + hazırlık maddeleri); ücret/süre tahmini değildir.
@@ -46091,6 +46297,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.844': {
+    title: 'Dashboard: ölçülen hıza göre tamamlanma tahmini',
+    body:
+      'Özet → İş yükü paneline “Tamamlanma tahmini” eklendi: ölçülen hız (1 dk ses → kaç dk çalışma), kalan ses ve bölüm, tahmini süre, tahmini bitiş ve son teslime göre yetişip yetişmeyeceği. Tahmin uydurma bir hızla değil sizin ölçülen hızınızla yapılır: etkin çalışma süresi yalnız deşifre ekranında, sekme görünürken ve boşta sayılmadan ölçülür. En az 10 dk çalışma, 10 dk dinlenmiş ses ve 20 bölüm gerekir; yoksa tahmin üretilmez, eksiği yazar. Günlük kapasite ölçülen günlerin ortalamasıdır; ölçüm yoksa 4 saat varsayılır. Bu bir tahmindir, garanti değildir ve rapora yazılmaz.'
+  },
   '2.843': {
     title: 'Rapor tarihi bugünü izler',
     body:
@@ -48554,6 +48765,7 @@ async function init() {
   } catch (e) {}
   setReviewListen(reviewListen);
   initInfoTips();
+  initWorkTracking();
   initServiceWorker();
   initPersistentStorage();
   // v2.825 — Sekme arka plana geçince isteğe bağlı model çıkarma (VRAM).

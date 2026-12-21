@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.843.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.844.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,39 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.844 — Dashboard: ölçülen hıza göre tamamlanma tahmini
+
+### KULLANICI NE GÖRECEK
+- Özet → İş yükü panelinde yeni **Tamamlanma tahmini** bölümü:
+  - **Ölçülen hız:** “1 dk ses → 2,3 dk çalışma”
+  - **Kalan ses** ve **kalan bölüm**
+  - **Tahmini süre:** “≈ 3 sa 17 dk”
+  - **Tahmini bitiş:** “2 gün · 23.12.2026”
+  - **Son teslime göre:** “16 gün var; bu hızla yetişir” veya “yetişmeyebilir”.
+- Tahmin uydurma bir hızla değil **sizin ölçülen hızınızla** yapılır. Etkin
+  çalışma süresi yalnız deşifre ekranında, sekme görünürken ve boşta sayılmadan
+  ölçülür (son girdiden 120 sn geçtiyse ve ses çalmıyorsa işlemez).
+- Yeterli ölçüm yoksa tahmin üretilmez; **eksiği yazar** (ör. “4 dk daha etkin
+  çalışma · 3 dk daha dinlenmiş ses · 5 bölüm daha”).
+- Bu bir **tahmindir**, garanti değildir ve **rapora yazılmaz** (şimdilik yalnız
+  bilirkişi ekranında).
+
+### MATEMATİK
+- `hız (RTF) = etkin çalışma süresi / karara bağlanmış ses süresi`
+- `tahmin = kalan ses × RTF × zorluk oranı`
+- `zorluk oranı = kalan bölüm yoğunluğu / dinlenmiş bölüm yoğunluğu`
+  (ses dakikasına düşen bölüm sayısı; 0,7–1,6 arasında sınırlı)
+- `gün = ceil(tahmin / günlük kapasite)`; günlük kapasite ölçülen günlerin
+  ortalaması, ölçüm yoksa 4 saat varsayılan.
+
+### TEKNİK
+- `work` alanı (şema + normalize): `{ activeSec, days, updatedAt }`.
+- `initWorkTracking`: etkinlik dinleyicileri + 5 sn tick; 120 sn boşta eşiği;
+  ses çalıyorsa etkin sayılır; 30 sn’de bir kaydedilir.
+- `workPace`, `remainingWork`, `measuredDailyHours`, `completionEstimate`,
+  `workDurationText`, `workEstimateHtml` (saf; test edilir).
+- Birim 5155, şema 648, akış 457.
 
 ## v2.843 — Rapor tarihi bugünü izler; künye temiz
 
