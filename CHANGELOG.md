@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.841.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.842.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.842 — Teslim tarihleri: kalan gün ile erken teslim ayrıldı
+
+### KULLANICI NE GÖRECEK
+- Künyedeki **Erken teslim** satırı dayanağını yazar:
+  `28 gün erken (rapor tarihine göre)` veya `… (UYAP gönderimine göre)`.
+- Dashboard'da rapor tarihi eskimişse not çıkar: “Rapor tarihi 09.12.2026
+  (12 gün önce). Künyedeki ‘erken teslim’ bu tarihe göre hesaplanır; raporu
+  bugün teslim edecekseniz rapor tarihini güncelleyin.”
+- Özet kartındaki **ÇÖZÜMLENEN** etiketi **BÖLÜM** oldu: 2470 metin bölümü
+  sayısıdır; “Çözümlendi (makine)” ile karışmıyordu.
+- “Kalan iş”, “Belirsiz” ve “Onay oranı” ipuçları yeni kurala göre yazıldı.
+
+### NEDEN
+Kullanıcı: dashboard “16 gün kaldı” derken künye “28 gün erken” diyordu; ikisi
+çelişiyor gibi görünüyordu. Aslında farklı sorular: kalan gün **bugüne** göre
+canlıdır; erken teslim **rapor tarihine** göre sabittir. Rapor tarihi 09.12'de
+kaldığı için 28 çıkıyordu.
+
+### TEKNİK
+- `deliveryInfo` → `uyapDay` (erken teslimin dayanağı).
+- `deliveryReportDateNote(info)` (saf): rapor tarihi eski + UYAP yoksa açıklama.
+- `reportIdentityParts`: erken teslim değerine dayanak eki.
+- `index.html`: özet kartı “ÇÖZÜMLENEN” → “BÖLÜM”.
+- Birim 5125, şema 648, akış 457.
 
 ## v2.841 — Belirsiz okumalar hizalı mini tablo
 

@@ -127,7 +127,7 @@ const EXPOSE = [
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
-  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
@@ -12438,13 +12438,30 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
     reportDate: '2026-01-22',
     report: { ...c.report, date: '2026-01-22' }
   }).find((p) => p.key === 'earlyDelivery');
-  eq('erken teslim hesaplanır', early && early.value, '10 gün erken');
+  // v2.842 — DAYANAK değerde yazılır: canlı "kalan gün" ile karışmasın.
+  eq('erken teslim hesaplanır', early && early.value, '10 gün erken (rapor tarihine göre)');
   const noDate = T.reportIdentityParts({
     ...c,
     reportDate: '',
     report: { ...c.report, date: '' }
   }).find((p) => p.key === 'earlyDelivery');
   eq('tarih yoksa erken teslim satırı yok', noDate, undefined);
+  // v2.842 — KALAN GÜN (canlı) ile ERKEN TESLİM (sabit dayanak) ayrı sorulardır.
+  const dc = T.emptyCaseForTest({ id: 'dlv' });
+  dc.assignment = { date: '2026-12-07', durationDays: 30, dueDate: '2027-01-06', dueDateManual: true };
+  dc.reportDate = '2026-12-09';
+  const dinfo = T.deliveryInfo(dc, { today: '2026-12-21' });
+  eq('canlı kalan gün 16', dinfo.daysLeft, 16);
+  eq('UYAP günü yok', dinfo.uyapDay, '');
+  eq(
+    'rapor tarihi eskiyse fark açıklanır',
+    /Rapor tarihi .*12 gün önce.*erken teslim.*rapor tarihini güncelleyin/.test(T.deliveryReportDateNote(dinfo)),
+    true
+  );
+  const dinfoToday = T.deliveryInfo({ ...dc, reportDate: '2026-12-21' }, { today: '2026-12-21' });
+  eq('rapor tarihi bugünse not yok', T.deliveryReportDateNote(dinfoToday), '');
+  const dinfoUyap = T.deliveryInfo({ ...dc, uyapReceipt: { at: '2026-12-20T10:00' } }, { today: '2026-12-21' });
+  eq('UYAP tarihi varsa not yok', T.deliveryReportDateNote(dinfoUyap), '');
   // v2.722 — UYAP gönderim tarihi varsa o esas alınır (rapor tarihinden önce).
   const uyapEarly = T.reportIdentityParts({
     ...c,
@@ -12452,7 +12469,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
     reportDate: '2026-01-25',
     report: { ...c.report, date: '2026-01-25' }
   }).find((p) => p.key === 'earlyDelivery');
-  eq('UYAP tarihi öncelikli', uyapEarly && uyapEarly.value, '12 gün erken');
+  eq('UYAP tarihi öncelikli', uyapEarly && uyapEarly.value, '12 gün erken (UYAP gönderimine göre)');
 
   const rev = [
     'expertField', 'registryNo', 'expertTitle', 'expertName', 'reportDate', 'inspectionDate',

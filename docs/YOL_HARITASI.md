@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.841.**
+yazılır. **Güncel sürüm: v2.842.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.842 Teslim tarihleri: kalan gün ile erken teslim ayrıldı** (2026-12-21):
+> Künyede “erken teslim” dayanağını yazar (rapor tarihine / UYAP gönderimine göre); dashboard rapor tarihi eskiyse nedeni söyler. Özet kartı “ÇÖZÜMLENEN” → “BÖLÜM”. `deliveryInfo.uyapDay`, `deliveryReportDateNote`. Birim 5125, şema 648, akış 457.
 
 > **v2.841 Belirsiz okumalar hizalı mini tablo** (2026-12-21):
 > “Belirsiz okumalar” notu tek satır yerine tablo: BÖLÜM · ZAMAN · 1. OKUMA · 2. OKUMA · SEÇİLEN; seçim yoksa “seçilmedi”. `ambiguousTableModel` tek kaynak; HTML/DOCX/UDF aynı tabloyu basar. Birim 5120, şema 648, akış 457.

@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.841';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.841';
-import { openInUdfEditor } from './udf-editor.js?v=2.841';
-import { HELP_HTML } from './help-content.js?v=2.841';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.841';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.841';
-import { createStorage } from './storage/index.js?v=2.841';
-import { createPlatform } from './platform/index.js?v=2.841';
-import { iconSvg } from './icons.js?v=2.841';
+} from './schema.js?v=2.842';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.842';
+import { openInUdfEditor } from './udf-editor.js?v=2.842';
+import { HELP_HTML } from './help-content.js?v=2.842';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.842';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.842';
+import { createStorage } from './storage/index.js?v=2.842';
+import { createPlatform } from './platform/index.js?v=2.842';
+import { iconSvg } from './icons.js?v=2.842';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.841';
+} from './local-assistant.js?v=2.842';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.841';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.841';
+} from './assistant-tasks.js?v=2.842';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.842';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.841';
+const APP_VERSION = '2.842';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1539,6 +1539,10 @@ function deliveryInfo(c, opts = {}) {
   const reportLeft = dueDate && reportDate ? daysRemaining(dueDate, reportDate) : null;
   const createdDay = dateValueToDay(c && c.createdAt);
   const elapsed = createdDay ? calendarDaysBetween(createdDay, today) : null;
+  // v2.842 — ERKEN TESLİM'İN DAYANAĞI: UYAP gönderim tarihi varsa o, yoksa rapor
+  // tarihi. Panel, "kalan gün" (canlı) ile "erken teslim" (sabit dayanak)
+  // arasındaki farkı açıklayabilsin diye dayanak burada taşınır.
+  const uyapDay = dateValueToDay(c && c.uyapReceipt && c.uyapReceipt.at);
   let level = 'none';
   let label = 'Son teslim tarihi girilmedi';
   if (dueDate) {
@@ -1572,7 +1576,8 @@ function deliveryInfo(c, opts = {}) {
     reportLeft,
     reportLate: reportLeft != null && reportLeft < 0,
     createdDay: createdDay || '',
-    elapsedDays: elapsed
+    elapsedDays: elapsed,
+    uyapDay: uyapDay || ''
   };
 }
 function deliverySummaryText(info) {
@@ -4164,7 +4169,13 @@ function reportIdentityParts(c) {
   if (dueDay && basisDay) {
     const n = calendarDaysBetween(basisDay, dueDay);
     if (n != null) {
-      add('earlyDelivery', 'Erken teslim', n > 0 ? `${n} gün erken` : n === 0 ? 'Süresinde' : `${Math.abs(n)} gün gecikmeli`);
+      // v2.842 — DAYANAK YAZILIR: "28 gün erken" tek başına, ekrandaki canlı
+      // "16 gün kaldı" ile çelişiyor gibi görünüyordu. İkisi farklı sorudur:
+      // kalan gün BUGÜNE göre, erken teslim RAPOR TARİHİNE (veya UYAP
+      // gönderimine) göre hesaplanır. Okuyucu dayanağı satırda görür.
+      const basis = uyapDay ? 'UYAP gönderimine göre' : 'rapor tarihine göre';
+      const val = n > 0 ? `${n} gün erken` : n === 0 ? 'Süresinde' : `${Math.abs(n)} gün gecikmeli`;
+      add('earlyDelivery', 'Erken teslim', `${val} (${basis})`);
     }
   }
   add(
@@ -4576,7 +4587,11 @@ function workloadSummaryHtml(w) {
     chip('Onaylandı', r.approved) +
     chip('Anlaşılmadı', r.inaudible) +
     chip('Yeniden dinle', r.relisten) +
-    chip('Belirsiz', r.ambiguous) +
+    chip(
+      'Belirsiz',
+      r.ambiguous,
+      'Belirsiz okuma işaretli bölüm. İki okuma yazıldıysa denetlenmiş sayılır (seçim zorunlu değil); rapora iki okuma da yazılır.'
+    ) +
     chip('Çözümlendi (makine)', r.machine, 'Makine çözümledi; bilirkişi onayı YOK.') +
     chip('Hiç dokunulmadı', r.pending, 'Henüz dinlenmedi (kontrol bekliyor).');
   // "Zorluk" = gerçekten çalışmayı zorlaştıran işaretler. KAPSAM ayrı bölümdedir:
@@ -4611,12 +4626,16 @@ function workloadSummaryHtml(w) {
     kpi('Kayıt', w.materialCount) +
     kpi('Bölüm', w.segmentCount) +
     kpi('Ortalama bölüm', avg, 'Ses süresi / bölüm sayısı. Hedef 1–3 cümle veya 15–30 sn.') +
-    kpi('Kalan iş (bölüm)', w.needsWork, 'Onaylanmamış TOPLAM bölüm (makine + belirsiz + yeniden dahil).') +
+    kpi(
+      'Kalan iş (bölüm)',
+      w.needsWork,
+      'Karara bağlanmamış TOPLAM bölüm: makine çıktısı + yeniden dinle + hiç dokunulmadı + okuması girilmemiş belirsiz okuma.'
+    ) +
     kpi('Kapsam', covText, 'Bölümlerin kapladığı ses oranı. Bölümlenmemiş aralık "konuşma yok" demek değildir.') +
     `</div>` +
     `<div class="wl-section"><h4>Kontrol dağılımı</h4><div class="wl-chips">${reviewChips}</div></div>` +
     `<div class="wl-section"><h4>Emek göstergeleri</h4><div class="wl-chips">` +
-    chip('Onay oranı', `%${w.reviewPct}`, 'Onaylandı + Anlaşılmadı oranı.') +
+    chip('Onay oranı', `%${w.reviewPct}`, 'Onaylandı + Anlaşılmadı oranı; belirsiz okuma bu orana girmez. Üstteki KONTROL yüzdesi belirsiz okumayı da sayar.') +
     chip('Elle düzeltilen bölüm', `${w.editedSegments} (%${w.editPct})`, 'Metni insan eliyle değiştirilmiş bölümler (textRev>0).') +
     chip('Hızlı onaya uygun', w.quick, 'Gözlemlenebilir ölçütü geçen bekleyen bölümler.') +
     `</div></div>` +
@@ -4641,6 +4660,18 @@ function deliveryToneClass(info) {
   if (lvl === 'ok') return 'is-ok';
   return 'is-none';
 }
+// v2.842 — "Erken teslim" rapor tarihine (veya UYAP gönderimine) göre sabittir;
+// ekrandaki "kalan gün" ise bugüne göre canlıdır. Rapor tarihi eskiyse iki sayı
+// farklı çıkar. Bu saf karar, farkı kullanıcıya tek cümleyle söyler.
+function deliveryReportDateNote(info) {
+  const i = info || {};
+  if (i.uyapDay) return '';
+  const reportDay = dateValueToDay(i.reportDate);
+  const todayDay = dateValueToDay(i.today);
+  const age = reportDay && todayDay ? calendarDaysBetween(reportDay, todayDay) : null;
+  if (age == null || age <= 0) return '';
+  return `Rapor tarihi ${niceDate(i.reportDate)} (${age} gün önce). Künyedeki “erken teslim” bu tarihe göre hesaplanır; raporu bugün teslim edecekseniz rapor tarihini güncelleyin.`;
+}
 function deliveryPanelHtml(c) {
   const info = deliveryInfo(c);
   const sum = readinessSummary(reportReadiness(c));
@@ -4653,6 +4684,11 @@ function deliveryPanelHtml(c) {
     notes.push(`Rapor tarihi son teslimden ${Math.abs(info.reportLeft)} gün sonra. Rapor tarihini ya da son teslim tarihini kontrol edin.`);
   if (info.level === 'none')
     notes.push('Son teslim tarihi girilmedi. "Dosya bilgilerini düzenle" ile görevlendirme tarihi ve verilen süreyi girin.');
+  // v2.842 — İKİ FARKLI GÜN: üstteki rozet BUGÜNE göre kalan süreyi söyler;
+  // künyedeki "erken teslim" ise RAPOR TARİHİNE göre hesaplanır. Rapor tarihi
+  // eskidiyse ikisi farklı çıkar; sessiz geçmesin, nedeni yazılsın.
+  const reportNote = deliveryReportDateNote(info);
+  if (reportNote) notes.push(reportNote);
   const created = info.createdDay
     ? `${niceDate(info.createdDay)}${info.elapsedDays != null ? ` · ${info.elapsedDays} gün önce` : ''}`
     : '—';
@@ -46015,6 +46051,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.842': {
+    title: 'Teslim tarihleri: kalan gün ile erken teslim ayrıldı',
+    body:
+      'Künyedeki “Erken teslim” satırı dayanağını yazar: “28 gün erken (rapor tarihine göre)” veya “… (UYAP gönderimine göre)”. Böylece ekrandaki canlı “16 gün kaldı” ile çelişki gibi görünmez: kalan gün bugüne göre, erken teslim rapor tarihine göre hesaplanır. Dashboard’da rapor tarihi eskimişse not çıkar: “Rapor tarihi 09.12.2026 (12 gün önce). Künyedeki erken teslim bu tarihe göre hesaplanır; raporu bugün teslim edecekseniz rapor tarihini güncelleyin.” Özet kartındaki “ÇÖZÜMLENEN” etiketi “BÖLÜM” oldu; 2470 metin bölümü sayısıdır, “çözümlendi (makine)” ile karışmıyordu.'
+  },
   '2.841': {
     title: 'Belirsiz okumalar hizalı mini tablo',
     body:
