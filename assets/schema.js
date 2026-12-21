@@ -113,7 +113,8 @@ export const REVIEW_DEFS = [
     hint:
       'Ses duyuldu ancak BİRDEN FAZLA okuma mümkün (ör. "geldi" / "kaldı"). ' +
       'Bilirkişi onayı sayılmaz. İki okumayı yazın ve hangisini seçtiğinizi belirtin; ' +
-      'rapora belirsizlik AÇIKÇA yazılır.',
+      'rapora belirsizlik AÇIKÇA yazılır. Okumayı seçtiğinizde bölüm kontrol edilmiş ' +
+      'sayılır (ilerleme yüzdesine girer); seçim yoksa eksik kalır.',
     tone: 'warn'
   }
 ];

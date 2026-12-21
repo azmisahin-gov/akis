@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.836.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.837.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.837 — Belirsiz okuma ilerleme yüzdesini düşürmüyor
+
+### KULLANICI NE GÖRECEK
+- **Belirsiz okuma** işaretlediğiniz bölümde **okumayı seçtiyseniz** bölüm
+  **denetlenmiş** sayılır ve ilerleme yüzdesine girer; yüzde **100'e** ulaşabilir.
+- Seçim **yapmadıysanız** bölüm eksik kalır; yüzde düşük görünür ve rapor
+  hazırlık listesinde “Belirsiz okumada seçim yok” olarak çıkar.
+- Rapor yine **“Onaylandı” yazmaz**; `Belirsiz okuma: "…" / "…" (seçilen: …)`
+  yazar. Onay ile kontrol ayrı şeylerdir.
+- Üst bilgi ve ilerleme ipucu yeni tanımı söyler.
+
+### NEDEN
+Kullanıcı: “bunları belirsiz yapınca %99'a düşüyor.” Sayaç yalnız “Onaylandı” ve
+“Anlaşılmadı”yı sayıyordu; oysa seçimi yapılmış belirsiz okuma rapor tarafında
+(v2.763) zaten çözülmüş sayılıyordu. İki yer çelişiyordu: rapor “Bölümlerin
+tamamı dinlenerek incelenmiştir” derken ekran %99'da kalıyordu. Bu, uzmanı
+belirsizliği gizlemeye (Onaylandı demeye) itiyordu.
+
+### TEKNİK
+- `isReviewed`: `approved` · `inaudible` · (`ambiguous` **ve** `chosen` dolu).
+- Ölçüt `pendingBreakdown` (v2.763) ve rapor `reviewStatusSentences` ile aynı.
+- `isHumanApprovedReview` değişmedi: belirsiz okuma onay değildir.
+- Yardım ekranındaki bozuk başlık (`</p>h3>…`) düzeltildi.
+- Birim 5104, şema 648, akış 457.
 
 ## v2.836 — İsteğe bağlı “İÇİNDE OLDUĞU SATIR” sütunu
 

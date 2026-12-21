@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.836';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.836';
-import { openInUdfEditor } from './udf-editor.js?v=2.836';
-import { HELP_HTML } from './help-content.js?v=2.836';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.836';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.836';
-import { createStorage } from './storage/index.js?v=2.836';
-import { createPlatform } from './platform/index.js?v=2.836';
-import { iconSvg } from './icons.js?v=2.836';
+} from './schema.js?v=2.837';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.837';
+import { openInUdfEditor } from './udf-editor.js?v=2.837';
+import { HELP_HTML } from './help-content.js?v=2.837';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.837';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.837';
+import { createStorage } from './storage/index.js?v=2.837';
+import { createPlatform } from './platform/index.js?v=2.837';
+import { iconSvg } from './icons.js?v=2.837';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.836';
+} from './local-assistant.js?v=2.837';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.836';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.836';
+} from './assistant-tasks.js?v=2.837';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.837';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.836';
+const APP_VERSION = '2.837';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7833,7 +7833,7 @@ function materialCardHtml(m) {
           <div class="timeline-resizer" data-timeline-resizer="${esc(m.id)}" role="separator" aria-orientation="horizontal" aria-label="Zaman ekseni yüksekliği" aria-valuemin="${TIMELINE_MIN_H}" aria-valuemax="${TIMELINE_MAX_H}" aria-valuenow="${timelineHeightPref() || TIMELINE_MIN_H}" tabindex="0" title="Sürükleyerek zaman ekseni yüksekliğini ayarlayın. Çift tık: normal boyut."></div>
         </div>
         <div class="transcript-editor">
-          <div class="transcript-head"><b>Deşifre ve kontrol</b><small>${segs.length} bölüm · yalnızca "Onaylandı" ve "Anlaşılmadı" denetlenmiş sayılır</small></div>
+          <div class="transcript-head"><b>Deşifre ve kontrol</b><small>${segs.length} bölüm · "Onaylandı", "Anlaşılmadı" ve okuması seçilmiş "Belirsiz okuma" denetlenmiş sayılır</small></div>
           <div class="segments-root" id="segments-${esc(m.id)}"></div>
           ${m.referenceSegments?.length ? `<details class="reference-box"><summary>Bu test kaydı için referans metni görüntüle</summary><div>${m.referenceSegments.map((x) => `<p><b>${timecode(x.start)}–${timecode(x.end)} · ${esc(x.speaker)}</b><br>${esc(x.text)}</p>`).join('')}</div></details>` : ''}
         </div>
@@ -14062,11 +14062,11 @@ function ambiguousSegmentNotes(m, format = null) {
   });
   return out;
 }
-// "%100 OLMAZ" SORUSUNUN CEVABI (v2.114).
-// Sayaç `isReviewed()` kullanır: yalnız `approved` ve `inaudible` sayılır.
-// `relisten` (yeniden dinlenecek), `machine` (otomatik çözümlendi) ve `pending`
-// KASTEN sayılmaz — bunlar kontrol edilmiş değildir. Kural doğru; eksik olan
-// AÇIKLAMAYDI: kullanıcı hangi bölümlerin eksik olduğunu göremiyordu.
+// "%100 OLMAZ" SORUSUNUN CEVABI (v2.114 · v2.837).
+// Sayaç `isReviewed()` kullanır: `approved`, `inaudible` ve SEÇİMİ YAPILMIŞ
+// `ambiguous` sayılır. `relisten` (yeniden dinlenecek), `machine` (otomatik
+// çözümlendi) ve `pending` KASTEN sayılmaz — bunlar kontrol edilmiş değildir.
+// Belirsiz okumada seçim yoksa karar açıktır; o da eksik kalır.
 function pendingBreakdown(segments) {
   const segs = Array.isArray(segments) ? segments : [];
   const out = { total: 0, pending: 0, relisten: 0, machine: 0, ambiguous: 0, ambiguousChosen: 0, approved: 0, inaudible: 0 };
@@ -17140,7 +17140,7 @@ function renderSegments(m, card) {
   root.innerHTML = `<div class="transcript-toolbar compact-bar">
       <div class="tb-filters">${spkFilterChipHtml(m)}${chips}</div>
       <div class="tb-spacer"></div>
-      <div class="tb-progress" title="Kontrol %${pct} — var olan ${segs.length} bölümden ${reviewed} tanesi dinlenip onaylandı. Boşluklar bu orana girmez."><div class="bar"><span style="width:${pct}%"></span></div><small>%${pct}</small></div>
+      <div class="tb-progress" title="Kontrol %${pct} — var olan ${segs.length} bölümden ${reviewed} tanesi dinlenip karara bağlandı (onay, anlaşılmadı veya okuması seçilmiş belirsiz okuma). Boşluklar bu orana girmez."><div class="bar"><span style="width:${pct}%"></span></div><small>%${pct}</small></div>
       ${coverageButtonHtml(m)}
       <label class="tb-kbmode" title="Klavye modu — hangi tuşların etkin olduğunu belirler"><select data-kb-mode aria-label="Klavye modu">${KB_MODES.map((k) => `<option value="${k}"${kbMode === k ? ' selected' : ''}>${KB_MODE_LABELS[k]}</option>`).join('')}</select></label>
       <div class="group tb-more"><button class="seg-tool" data-seg-density-toggle="1" aria-keyshortcuts="D" title="Liste yoğunluğu: ${SEG_DENSITY_LABELS[density]} — Akış (tam metin) / Dizin (tek satır). Tıkla veya D: değiştir." aria-label="Liste yoğunluğu: ${SEG_DENSITY_LABELS[density]}. Değiştir"><span class="tool-ico" aria-hidden="true">≡</span><span class="tool-lbl">Yoğunluk</span></button><button class="seg-tool" data-jump-prio="1" data-next-work-open="1" title="Sıradaki iş — mevcut işaretlerden üretilen iş listesi. Tıkla: listeyi aç. Sınır önerisi de burada."><span class="tool-ico" aria-hidden="true">⚠</span><span class="tool-lbl">Sıradaki</span></button><button class="seg-tool" data-paragraph="1" title="Paragraf görünümü (salt okunur) — bölümleri değiştirmez" aria-label="Paragraf görünümü (salt okunur)"><span class="tool-ico" aria-hidden="true">¶</span><span class="tool-lbl">Paragraf</span></button><button class="seg-tool" data-terms="1" title="Terim tutarlılığı"><span class="tool-ico" aria-hidden="true">Aa</span><span class="tool-lbl">Terim</span></button></div>
@@ -24827,7 +24827,14 @@ function setSegReview(s, code) {
 }
 function isReviewed(s) {
   const r = segReview(s);
-  return r === 'approved' || r === 'inaudible';
+  if (r === 'approved' || r === 'inaudible') return true;
+  // v2.837 — SEÇİMİ YAPILMIŞ belirsiz okuma DENETLENMİŞ sayılır. Uzman dinledi,
+  // iki okumayı yazdı ve birini seçti; iş bitmiştir (rapor da böyle sayıyor:
+  // `reviewStatusSentences` approved + inaudible + ambiguousChosen = toplam).
+  // Seçim yoksa karar açıktır; eksik kalır. "Onay" değildir: raporda
+  // "Belirsiz okuma" yazar, "Onaylandı" yazmaz.
+  if (r === AMBIGUOUS_REVIEW) return !!String((s && s.chosen) || '').trim();
+  return false;
 }
 // GÖRÜNEN bölüm indeksi (v2.127). `activeSeg` tanımsızsa detay 0. bölümü
 // gösterir; oynatma/onay da aynı bölümü kullanmalıdır.
@@ -45919,6 +45926,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.837': {
+    title: 'Belirsiz okuma ilerleme yüzdesini düşürmüyor',
+    body:
+      '“Belirsiz okuma” işaretlediğiniz bölümde okumayı seçtiyseniz bölüm denetlenmiş sayılır ve ilerleme yüzdesine girer; yüzde 100’e ulaşabilir. Seçim yapmadıysanız bölüm eksik kalır ve rapor hazırlık listesinde “Belirsiz okumada seçim yok” olarak görünür. Rapor yine “Onaylandı” yazmaz; iki okumayı ve seçileni yazar. Böylece belirsizliği gizlemek için “Onaylandı” demek gerekmez. Üst bilgi ve ilerleme ipucu yeni tanımı söyler; yardım ekranındaki bozuk başlık da düzeltildi.'
+  },
   '2.836': {
     title: 'İsteğe bağlı “İÇİNDE OLDUĞU SATIR” sütunu',
     body:

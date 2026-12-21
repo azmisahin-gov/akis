@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.836.**
+yazılır. **Güncel sürüm: v2.837.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.837 Belirsiz okuma ilerleme yüzdesini düşürmüyor** (2026-12-21):
+> Okuması **seçilmiş** belirsiz okuma denetlenmiş sayılır ve yüzdeye girer (100'e ulaşılabilir); seçim yoksa eksik kalır. Ölçüt `pendingBreakdown` ve rapor `reviewStatusSentences` ile aynı: approved + inaudible + ambiguousChosen. Belirsiz okuma “Onaylandı” sayılmaz; rapor iki okumayı ve seçileni yazar. Yardım ekranındaki bozuk başlık düzeltildi. Birim 5104, şema 648, akış 457.
 
 > **v2.836 İsteğe bağlı “İÇİNDE OLDUĞU SATIR” sütunu** (2026-12-21):
 > Bulgular deşifre tablosuna **varsayılan kapalı** yeni sütun: iç içe satırda ana satırın zaman aralığını yazar, serbest satırda `—`. Kod değil aralık yazılır (NO varsayılan kapalı). İç içe satır yoksa sütun çizilmez. Sıra/genişlik ayarlanabilir; HTML/DOCX/UDF aynı sütunu basar. Sütun sırası göçü yeni sütunları tanıyacak şekilde düzeltildi. Birim 5098, şema 648, akış 457.

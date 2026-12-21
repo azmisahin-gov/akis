@@ -2496,6 +2496,19 @@ console.log('\n== [43] Belirsiz okuma (iki okuma mümkün)');
   eq('rengi onaydan farklı', __schemaMod.REVIEW_TONE.ambiguous !== 'good', true);
   eq('normalize ambiguous korur', __schemaMod.normalizeReviewState('ambiguous'), 'ambiguous');
   eq('isReviewed(ambiguous) FALSE (kontrol edilmedi)', T.isReviewed({ review: 'ambiguous' }), false);
+  // v2.837 — SEÇİMİ YAPILMIŞ belirsiz okuma denetlenmiş sayılır; seçim yoksa
+  // eksik kalır. Rapor da böyle sayıyor (approved + inaudible + ambiguousChosen).
+  const ambChosen = { review: 'ambiguous', reading1: 'Annem', reading2: 'Annen', chosen: 'Annen' };
+  eq('seçimli belirsiz okuma denetlenmiş', T.isReviewed(ambChosen), true);
+  eq('boşluk seçim sayılmaz', T.isReviewed({ review: 'ambiguous', chosen: '   ' }), false);
+  eq('seçimli belirsiz okuma ONAY sayılmaz', T.isHumanApprovedReview('ambiguous'), false);
+  eq('sayaç: seçimli belirsiz okuma eksik değil', T.pendingBreakdown([ambChosen]).total, 0);
+  eq('sayaç: seçimsiz belirsiz okuma eksik', T.pendingBreakdown([{ review: 'ambiguous' }]).total, 1);
+  eq(
+    'rapor: seçimli belirsiz okuma tamam sayar',
+    T.reviewStatusSentences({ segmentCount: 1, review: { approved: 0, inaudible: 0, ambiguousChosen: 1 } })[0],
+    'Bölümlerin tamamı dinlenerek incelenmiştir.'
+  );
   eq('isHumanApproved(ambiguous) FALSE', T.isHumanApprovedReview(T.segReview({ review: 'ambiguous' })), false);
   eq('pendingBreakdown ambiguous sayar', T.pendingBreakdown([{ review: 'ambiguous' }]).ambiguous, 1);
   eq('ambiguous toplamda eksik sayılır', T.pendingBreakdown([{ review: 'ambiguous' }]).total, 1);
