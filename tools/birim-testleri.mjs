@@ -127,7 +127,7 @@ const EXPOSE = [
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
-  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
@@ -14414,6 +14414,51 @@ console.log('\n[v2.862] Son teslim yokken "yetişiyor" denmez');
 
   // Bugün teslim + iş var: "Yetişmeyebilir" (geçmiş değil, tarih bugün).
   eq('bugün teslimde yetişmeyebilir', vToday.label, 'Yetişmeyebilir');
+}
+
+
+console.log('\n[v2.863] Gün kovası yerel saatle; gün başı boş durumu');
+{
+  const tc = (sec) => T.timecode(sec);
+  const today = T.dateToday();
+
+  // Yerel gece 00:30 → yerel gün bugün (UTC damgası dün olabilir).
+  const gece = new Date();
+  gece.setHours(0, 30, 0, 0);
+  eq('gece 00:30 yerel güne yazılır', T.localDayKey(gece.toISOString()), today);
+  const dunGece = new Date();
+  dunGece.setDate(dunGece.getDate() - 1);
+  dunGece.setHours(23, 30, 0, 0);
+  eq('dün 23:30 düne yazılır', T.localDayKey(dunGece.toISOString()), T.addDaysToDate(today, -1));
+  eq('tarih anahtarı aynen döner', T.localDayKey('2026-12-21'), '2026-12-21');
+  eq('boş damga boş döner', T.localDayKey(''), '');
+  eq('bozuk damga boş döner', T.localDayKey('abc'), '');
+
+  // Bugün 00:30'da onaylanan bölüm "bugün" sayılır.
+  const c = T.emptyCaseForTest({ id: 'gece' });
+  const m = T.emptyMaterialForTest({ id: 'gm2', fileName: 'a.wav', durationSec: 300 });
+  m.duration = 300;
+  m.segments = [
+    T.emptySegmentForTest({ start: tc(0), end: tc(30), review: 'approved', reviewedAt: gece.toISOString() }),
+    ...Array.from({ length: 9 }, (_, i) =>
+      T.emptySegmentForTest({ start: tc(30 + i * 30), end: tc(60 + i * 30), review: 'pending' })
+    )
+  ];
+  c.materials.push(m);
+  c.work = { activeSec: 600, days: { [today]: 600 }, updatedAt: '' };
+  const t = T.todayPlan(c);
+  eq('gece yarısı kararı bugüne sayılır', t.todayCount, 1);
+  eq('gün başı etkin çalışma', t.todayWorkSec, 600);
+
+  // Gün başı: iş yoksa "ölçülmedi" değil "henüz çalışılmadı".
+  const bos = T.emptyCaseForTest({ id: 'bos' });
+  const bm = T.emptyMaterialForTest({ id: 'bm', fileName: 'b.wav', durationSec: 300 });
+  bm.duration = 300;
+  bm.segments = [T.emptySegmentForTest({ start: tc(0), end: tc(30), review: 'pending' })];
+  bos.materials.push(bm);
+  const h = T.todayPlanHtml(bos);
+  eq('gün başı: henüz çalışılmadı', /Bugün henüz çalışılmadı/.test(h), true);
+  eq('gün başı: sıfır ses yazılmaz', /Karara bağlanan ses 0 dk/.test(h), false);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

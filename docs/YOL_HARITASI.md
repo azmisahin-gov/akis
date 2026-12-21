@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.862.**
+yazılır. **Güncel sürüm: v2.863.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.863 Gün sınırı yerel saate göre; gün başı boş durumu** (2026-12-22):
+> `reviewedAt` UTC yazılırken gün kovası yerel gündü; 00:00–03:00 (TR) arası kararlar düne düşüyordu. `localDayKey` ile pencere, günlük hedef ve “bugün” sayımı yerel güne bağlandı. Gün başında “Bugün henüz çalışılmadı”. Birim 5299, şema 648, akış 458.
 
 > **v2.862 Son teslim durumu doğru yazılır** (2026-12-21):
 > Tarih yoksa “Tarih girilmedi” (yetişiyor denmez), geçmişse “Süre geçti / Son teslim 3 gün önce geçti”, bugünse “Son teslim bugün”. Birim 5290, şema 648, akış 458.

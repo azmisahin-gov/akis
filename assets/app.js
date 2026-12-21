@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.862';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.862';
-import { openInUdfEditor } from './udf-editor.js?v=2.862';
-import { HELP_HTML } from './help-content.js?v=2.862';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.862';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.862';
-import { createStorage } from './storage/index.js?v=2.862';
-import { createPlatform } from './platform/index.js?v=2.862';
-import { iconSvg } from './icons.js?v=2.862';
+} from './schema.js?v=2.863';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.863';
+import { openInUdfEditor } from './udf-editor.js?v=2.863';
+import { HELP_HTML } from './help-content.js?v=2.863';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.863';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.863';
+import { createStorage } from './storage/index.js?v=2.863';
+import { createPlatform } from './platform/index.js?v=2.863';
+import { iconSvg } from './icons.js?v=2.863';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.862';
+} from './local-assistant.js?v=2.863';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.862';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.862';
+} from './assistant-tasks.js?v=2.863';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.863';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.862';
+const APP_VERSION = '2.863';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1464,6 +1464,18 @@ function fmtSize(n) {
 }
 function dateToday() {
   const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
+}
+// ISO damgayı YEREL güne çevirir. `reviewedAt` UTC yazılır (toISOString);
+// gün kovası da yerel olmazsa gece 00:00–03:00 (TR) arası kararlar DÜNE yazılır
+// ve "bugün karara bağlanan" yanlış sayar (v2.863).
+function localDayKey(iso) {
+  const s = String(iso || '');
+  if (!s) return '';
+  if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+  const d = new Date(s);
+  if (!Number.isFinite(d.getTime())) return '';
   const p = (n) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`;
 }
@@ -4978,8 +4990,8 @@ function workWindowStart(c) {
   return keys.length ? keys[0] : '';
 }
 function inWorkWindow(seg, from) {
-  const at = String((seg && seg.reviewedAt) || '').slice(0, 10);
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(at)) return false;
+  const at = localDayKey(seg && seg.reviewedAt);
+  if (!at) return false;
   return !from || at >= from;
 }
 // Gün bazında karar sayısı: tahmin ARALIĞI buradan üretilir (uydurma yok).
@@ -4988,7 +5000,7 @@ function workDayStats(c, from) {
   const counts = new Map();
   for (const s of workCaseSegments(c)) {
     if (!isFinalSegmentReview(s) || !inWorkWindow(s, from)) continue;
-    const d = String(s.reviewedAt).slice(0, 10);
+    const d = localDayKey(s.reviewedAt);
     const cur = counts.get(d) || { count: 0, audioSec: 0 };
     cur.count += 1;
     cur.audioSec += Math.max(0, segDurationSec(s));
@@ -5012,7 +5024,7 @@ function workPace(c) {
   // Karar tarihi HİÇ yoksa (v2.122 öncesi dosya) pencere kurulamaz: hız tüm
   // onaylara göre hesaplanır ve bu durum `undated` ile bildirilir. Tarih varsa
   // pencere kesindir; tarihi olmayan eski onaylar paydaya girmez.
-  const dated = allReviewed.some((s) => /^\d{4}-\d{2}-\d{2}$/.test(String((s && s.reviewedAt) || '').slice(0, 10)));
+  const dated = allReviewed.some((s) => !!localDayKey(s && s.reviewedAt));
   const reviewed = dated ? allReviewed.filter((s) => inWorkWindow(s, from)) : allReviewed;
   const reviewedAudioSec = reviewed.reduce((n, s) => n + Math.max(0, segDurationSec(s)), 0);
   const activeSec = Math.max(0, Number(c && c.work && c.work.activeSec) || 0);
@@ -5213,7 +5225,7 @@ function todayPlan(c) {
   let todaySec = 0;
   for (const s of segs) {
     if (!isFinalSegmentReview(s)) continue;
-    if (String(s.reviewedAt || '').slice(0, 10) !== today) continue;
+    if (localDayKey(s.reviewedAt) !== today) continue;
     todayCount++;
     todaySec += Math.max(0, segDurationSec(s));
   }
@@ -5262,15 +5274,15 @@ function todayPlanHtml(c) {
     : `<div class="wl-today-head"><span class="wl-today-label">Bugün karara bağlanan</span><b>${t.todayCount} bölüm</b><span class="wl-today-pct">Günlük hedef için son teslim tarihi gerekir</span></div>`;
   const work = t.todayWorkSec
     ? `Bugün etkin çalışma ${workDurationText(t.todayWorkSec)}`
-    : 'Bugün etkin çalışma ölçülmedi';
+    : 'Bugün henüz çalışılmadı';
   const left = t.target ? (t.leftToday > 0 ? `Hedefe kalan ${t.leftToday} bölüm` : 'Hedef tamam') : '';
   return (
     `<div class="wl-today">` +
     head +
     bar +
-    `<div class="wl-today-meta"><span>${esc(work)}</span><span>Karara bağlanan ses ${workDurationText(t.todaySec)}</span>${
-      left ? `<span>${esc(left)}</span>` : ''
-    }</div>` +
+    `<div class="wl-today-meta"><span>${esc(work)}</span>${
+      t.todaySec > 0 ? `<span>Karara bağlanan ses ${workDurationText(t.todaySec)}</span>` : ''
+    }${left ? `<span>${esc(left)}</span>` : ''}</div>` +
     `<p class="dash-note">Bugün karara bağlanan: ${t.todayCount} bölüm${
       t.target ? ` · Günlük hedef: ${t.target} bölüm` : ''
     }. Bugünkü hedef son teslim tarihinden otomatik hesaplanır; elle ayar yoktur. Hedef tutmuyorsa günde daha çok çalışmanız ya da süre/tarih bilgisini düzeltmeniz gerekir.</p>` +
@@ -46819,6 +46831,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.863': {
+    title: 'Gün sınırı yerel saate göre; gün başı boş durumu',
+    body:
+      'Karar zamanı dosyada UTC yazılır, gün kovası ise yerel gündü. Türkiye saatinde gece 00:00–03:00 arasında onaylanan bölümler “dün” sayılıyordu; artık yerel güne yazılıyor. Böylece “bugün karara bağlanan”, günlük hedef ve ölçüm penceresi gece yarısından sonra da doğru. Ayrıca gün başında “Bugün etkin çalışma ölçülmedi” yerine “Bugün henüz çalışılmadı” yazıyor ve sıfır ses satırı gösterilmiyor.'
+  },
   '2.862': {
     title: 'Son teslim durumu doğru yazılır: tarih yoksa “yetişiyor” denmez',
     body:

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.862.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.863.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,24 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.863 — Gün sınırı yerel saate göre; gün başı boş durumu
+
+### KULLANICI NE GÖRECEK
+- **Gece yarısından sonra yapılan onaylar “bugün” sayılır.** Karar zamanı
+  dosyada UTC yazılıyor, gün kovası yerel gündü; Türkiye saatinde 00:00–03:00
+  arası kararlar “dün”e düşüyordu. Artık yerel güne yazılıyor.
+- **Gün başı:** “Bugün etkin çalışma ölçülmedi” yerine **“Bugün henüz
+  çalışılmadı”**; sıfır ses satırı (“Karara bağlanan ses 0 dk”) gösterilmiyor.
+- Yeni güne geçişte gördüğünüz sayılar doğru: gün 15’e indi, hedef 101’e
+  düştü, bitiş 27.12’ye kaydı, kapasite “gün sürüyor”dan “ölçüldü”ye geçti.
+
+### TEKNİK
+- `localDayKey(iso)`: UTC damgayı yerel `YYYY-MM-DD`ye çevirir; `dateToday()`
+  ile aynı takvimi kullanır.
+- `inWorkWindow`, `workDayStats`, `workPace.dated`, `todayPlan` bu anahtarı
+  kullanır (önce `slice(0,10)` UTC gününü alıyordu).
+- Testler: birim 5299 (9 yeni), şema 648.
 
 ## v2.862 — Son teslim durumu doğru yazılır
 
