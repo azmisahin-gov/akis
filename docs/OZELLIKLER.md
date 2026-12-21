@@ -1,4 +1,4 @@
-# Özellikler (v2.850 — mevcut durum)
+# Özellikler (v2.851 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -283,6 +283,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Arayüz yazısı seçilemez: düğme/etiket çift tıklaması seçim menüsü açmaz.
 - Karar saf fonksiyondadır (`assets/context-menu.js`); testi
   `tools/baglam-menusu-testi.mjs`.
+
+## İş yükü sayfası (v2.851)
+- Ayrı görünüm: ölçülen iş yükü, tamamlanma tahmini, Bugün, kontrol dağılımı,
+  emek/zorluk/kapsam (katlanır). Özet'te yalnız dört sayılık mini özet ve
+  “İş yükü →” bağlantısı vardır.
 
 ## Özet sayfası — bilgi mimarisi (v2.847)
 - Özet yalnız “neredeyim, sırada ne var” sorusunu yanıtlar: teslim paneli, dört

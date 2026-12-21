@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.850.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.851.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.851 — İş yükü ayrı sayfa; Özet'te mini özet
+
+### KULLANICI NE GÖRECEK
+- Sol raya **İş yükü** sayfası eklendi: ölçülen iş yükü, tamamlanma tahmini,
+  **Bugün**, kontrol dağılımı ve katlanır ayrıntılar bir arada.
+- **Özet** kısaldı: yalnız dört sayılık **İş yükü özeti** (kontrol, kalan bölüm,
+  tahmini süre, bugün) ve **İş yükü →** bağlantısı kalır.
+- Tahmin yine yalnız bilirkişi ekranındadır; rapora yazılmaz.
+
+### NEDEN
+İş yükü paneli Özet'i uzatıyordu; ölçüm/tahmin ayrı bir çalışma alanı hak
+ediyor, Özet ise "neredeyim, sırada ne var" sorusuna odaklanmalı.
+
+### TEKNİK
+- `views.js`: `workload` görünümü (rota `is-yuku`, sıra 45, ikon `clock`).
+- `commands.js`: `view.workload` komutu (kısayol yok; Alt+6 Süreç'te kalır).
+- `index.html`: yeni `#view-workload` bölümü + rayda düğme; `#workloadPanel`
+  Özet'ten taşındı; `#workloadMini` eklendi.
+- `renderWorkloadPage`, `workloadMiniHtml`, `renderWorkloadMini`.
+- `OVERVIEW_DASHBOARD_SELECTORS`: `#workloadPanel` → `#workloadMini`.
+- Birim 5195, şema 648, akış 457.
 
 ## v2.850 — Kontrol paneli katmanlı; Özet'e amaç satırı
 

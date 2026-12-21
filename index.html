@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.850'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.851'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.850">
-  <link rel="stylesheet" href="assets/app.css?v=2.850">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.851">
+  <link rel="stylesheet" href="assets/app.css?v=2.851">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.850">
+  <link rel="stylesheet" href="assets/shell.css?v=2.851">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.850">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.850">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.851">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.851">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.850"></script>
+  <script type="module" src="assets/app.js?v=2.851"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -144,6 +144,7 @@
           <button class="nav-item" id="navCase" data-view="case" data-command="view.case" title="Dosya bilgileri ve görevlendirme" aria-label="Dosya bilgileri" type="button"><span class="nav-icon">▤</span><span class="rail-label">Dosya</span></button>
           <button class="nav-item" data-view="evidence" data-command="view.evidence" title="Delil kaynakları ve envanter" aria-label="Delil kaynakları ve envanter" type="button"><span class="nav-icon">◖</span><span class="rail-label">Deliller</span><span class="nav-count" id="audioCount">0</span></button>
           <button class="nav-item" data-view="review" data-command="view.review" title="İnceleme ve deşifre" aria-label="İnceleme ve deşifre" type="button"><span class="nav-icon">☷</span><span class="rail-label">İnceleme</span></button>
+          <button class="nav-item" data-view="workload" data-command="view.workload" title="İş yükü ve tamamlanma tahmini" aria-label="İş yükü" type="button"><span class="nav-icon">◫</span><span class="rail-label">İş yükü</span></button>
           <button class="nav-item" data-view="report" data-command="view.report" title="Rapor oluştur" aria-label="Rapor oluştur" type="button"><span class="nav-icon">▧</span><span class="rail-label">Rapor</span></button>
         </div>
         <div class="rail-sep" role="separator" aria-hidden="true"></div>
@@ -199,6 +200,7 @@
           <div class="stat-card"><span>BÖLÜM</span><strong id="statSegments">0</strong><small>Metin bölümü</small></div>
           <div class="stat-card"><span>KONTROL</span><strong id="statChecked">0%</strong><small>Denetlenen metin</small></div>
         </div>
+        <div class="panel workload-mini" id="workloadMini" aria-label="İş yükü özeti"></div>
         <div class="content-grid">
           <div class="panel workflow-panel" id="workflowPanel"><div class="panel-heading"><div><div class="eyebrow">DURUM</div><h3>Sıradaki adım</h3></div><span class="panel-head-actions"><span class="subtle-pill" id="flowProgress">0/8 tamam</span><button type="button" class="mini-button" data-goto="process" title="Sekiz adımın tamamı, çıktıları ve karar kapıları">Süreç haritası →</button></span></div><div class="flow-progress" id="flowProgressWrap" role="progressbar" aria-label="Dosya akışı ilerlemesi" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="flowProgressBar"></span></div>
             <div class="flow-next" id="flowNext">
@@ -217,7 +219,6 @@
           </div>
         </div>
         <div class="panel recent-panel"><div class="panel-heading"><div><div class="eyebrow">DOSYA DURUMU</div><h3>Mevcut inceleme</h3></div><button class="text-button" id="overviewEditBtn" type="button">Bilgileri düzenle →</button></div><div id="overviewCase" class="overview-case"></div></div>
-        <div class="panel workload-panel" id="workloadPanel" aria-label="İş yükü göstergeleri (ölçülen)"></div>
       </section>
 
       <section class="view" id="view-process">
@@ -331,6 +332,18 @@
           </div>
           <div class="segment-panel-body" id="segmentPanelBody"></div>
         </div>
+      </section>
+
+      <section class="view" id="view-workload">
+        <div class="section-intro">
+          <div>
+            <div class="eyebrow">İŞ YÜKÜ</div>
+            <h2>İş yükü ve tamamlanma tahmini</h2>
+            <p>Ölçülen iş yükü, bugünkü hedef ve tamamlanma tahmini. Sayılar veriden hesaplanır; tahmin sizin ölçülen hızınıza dayanır ve rapora yazılmaz.</p>
+          </div>
+          <span class="subtle-pill">ölçüm · tahmin</span>
+        </div>
+        <div class="panel workload-panel" id="workloadPanel" aria-label="İş yükü göstergeleri (ölçülen)"></div>
       </section>
 
       <section class="view" id="view-report">

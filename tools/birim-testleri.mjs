@@ -127,7 +127,7 @@ const EXPOSE = [
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
-  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
@@ -13974,6 +13974,28 @@ console.log('\n[v2.849] Bugün: günlük hedef ve bugünkü ilerleme');
   const t2 = T.todayPlan(noDue);
   eq('son teslim yoksa hedef yok', t2.target, null);
   eq('panel: hedef yok açıklanır', /Günlük hedef için son teslim tarihi gerekir/.test(T.todayPlanHtml(noDue)), true);
+}
+
+console.log('\n[v2.851] İş yükü ayrı sayfa; Özet mini özeti');
+{
+  const tc = (sec) => T.timecode(sec);
+  const seg = (o) => T.emptySegmentForTest(o);
+  const c = T.emptyCaseForTest({ id: 'mini' });
+  const m = T.emptyMaterialForTest({ id: 'mm', fileName: 'a.wav' });
+  m.segments = [
+    ...Array.from({ length: 20 }, (_, i) => seg({ start: tc(i * 30), end: tc((i + 1) * 30), review: 'approved' })),
+    ...Array.from({ length: 10 }, (_, i) => seg({ start: tc(600 + i * 30), end: tc(630 + i * 30), review: 'pending' }))
+  ];
+  c.materials.push(m);
+  c.work = { activeSec: 1200, days: {}, updatedAt: '' };
+  T.setAppState({ cases: [c], activeCaseId: 'mini' });
+  const html = T.workloadMiniHtml(c);
+  eq('mini özet başlığı', /İŞ YÜKÜ ÖZETİ/.test(html), true);
+  eq('mini özet kalan bölüm çipi', /Kalan bölüm/.test(html), true);
+  eq('mini özet tahmin çipi', /Tahmini süre/.test(html), true);
+  eq('mini özet bugün çipi', /Bugün/.test(html), true);
+  eq('mini özet sayfaya bağlanır', /data-goto-workload/.test(html), true);
+  eq('veri yoksa mini özet yok', T.workloadMiniHtml(T.emptyCaseForTest({ id: 'empty' })), '');
 }
 
 console.log('\n[v2.832] Yeniden çözümleme onayı yalnız korunacak metinde');

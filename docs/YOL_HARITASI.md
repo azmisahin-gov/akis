@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.850.**
+yazılır. **Güncel sürüm: v2.851.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.851 İş yükü ayrı sayfa; Özet’te mini özet** (2026-12-21):
+> Yeni “İş yükü” görünümü (rota is-yuku): iş yükü, tahmin, Bugün, dağılım ve katlanır ayrıntılar. Özet’te dört sayılık mini özet + “İş yükü →”. `view.workload`, `renderWorkloadPage`, `workloadMiniHtml`. Birim 5195, şema 648, akış 457.
 
 > **v2.850 Kontrol paneli katmanlı; Özet’e amaç satırı** (2026-12-21):
 > Rapor Kontrol panelinde yalnız “Engelleyen eksikler” açık; uzman/öneri grupları katlanır. Özet başlığına sabit amaç satırı. Birim 5189, şema 648, akış 457.

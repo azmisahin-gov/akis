@@ -67,6 +67,19 @@ export const VIEWS = Object.freeze([
     render: 'renderReviewPage'
   }),
   Object.freeze({
+    // v2.851 — İş yükü AYRI SAYFA: Özet kısa kalır, ölçüm/tahmin kendi
+    // sayfasında derinleşir. Özet'te yalnız dört sayılık mini özet ve bağlantı var.
+    id: 'workload',
+    route: 'is-yuku',
+    label: 'İş yükü',
+    title: 'İş yükü ve tamamlanma tahmini',
+    eyebrow: 'İŞ YÜKÜ / AKİS',
+    icon: 'clock',
+    group: 'work',
+    order: 45,
+    render: 'renderWorkloadPage'
+  }),
+  Object.freeze({
     id: 'report',
     route: 'rapor',
     label: 'Rapor',

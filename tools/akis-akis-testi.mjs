@@ -1297,7 +1297,12 @@ async function run() {
     await waitFor("document.body.dataset.view==='case'", 5000, 'ikon: Dosya');
     await click('[data-case-section="case-sec-7"]');
     await waitFor("!document.querySelector('[data-case-sec=\"case-sec-7\"]')?.hidden", 5000, 'ikon: Kapsam');
-    check('ray ikonları SVG', await ev("document.querySelectorAll('#railNav .nav-item .nav-icon svg').length === 6"));
+    check(
+      'ray ikonları SVG',
+      await ev(
+        "document.querySelectorAll('#railNav .nav-item .nav-icon svg').length === document.querySelectorAll('#railNav .nav-item').length"
+      )
+    );
     check('ray ikonlarında metin glif yok', await ev("[...document.querySelectorAll('#railNav .nav-icon')].every((e) => !e.textContent.trim())"));
     check('ray araç ikonları SVG', await ev("document.querySelectorAll('.rail-bottom .rail-btn svg').length === 3"));
     const infoSel = '#view-case .info-i[data-tip]';

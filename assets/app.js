@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.850';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.850';
-import { openInUdfEditor } from './udf-editor.js?v=2.850';
-import { HELP_HTML } from './help-content.js?v=2.850';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.850';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.850';
-import { createStorage } from './storage/index.js?v=2.850';
-import { createPlatform } from './platform/index.js?v=2.850';
-import { iconSvg } from './icons.js?v=2.850';
+} from './schema.js?v=2.851';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.851';
+import { openInUdfEditor } from './udf-editor.js?v=2.851';
+import { HELP_HTML } from './help-content.js?v=2.851';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.851';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.851';
+import { createStorage } from './storage/index.js?v=2.851';
+import { createPlatform } from './platform/index.js?v=2.851';
+import { iconSvg } from './icons.js?v=2.851';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.850';
+} from './local-assistant.js?v=2.851';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.850';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.850';
+} from './assistant-tasks.js?v=2.851';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.851';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.850';
+const APP_VERSION = '2.851';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3428,6 +3428,7 @@ function switchView(name, opts = {}) {
   $('#topEyebrow').textContent = view ? view.eyebrow : 'ÇALIŞMA ALANI';
   // Her açılışta yeniden çiz: önceki dosyanın durumu ekranda kalmaz (v2.487).
   if (name === 'process') renderProcess(processCase(), true);
+  if (name === 'workload') renderWorkload(currentCase());
   if (name === 'case') {
     renderCasePage(currentCase());
     // Form yeni yerleştirildiyse alanları dosyadan doldur; her görünüm
@@ -4693,6 +4694,39 @@ function renderWorkload(c) {
   if (!host) return;
   host.innerHTML = workloadSummaryHtml(caseWorkload(c), c);
 }
+function renderWorkloadPage(c) {
+  renderWorkload(c || currentCase());
+}
+// v2.851 — ÖZET'te dört sayılık mini özet; ayrıntı İş yükü sayfasında.
+function workloadMiniHtml(c) {
+  const w = caseWorkload(c);
+  if (!w || !w.hasData) return '';
+  const est = completionEstimate(c);
+  const t = todayPlan(c);
+  const chip = (label, value, hint) =>
+    `<span class="wl-chip"${hint ? ` title="${esc(hint)}"` : ''}>${esc(label)} <b>${esc(value)}</b></span>`;
+  const reviewed = Math.max(0, w.segmentCount - w.needsWork);
+  const pct = w.segmentCount ? Math.round((reviewed / w.segmentCount) * 100) : 0;
+  const estText = est.done ? 'bitti' : est.ready ? `≈ ${workDurationText(est.remainingSec)}` : 'ölçülüyor';
+  const todayText = t.target ? `${t.todayCount}/${t.target}` : String(t.todayCount);
+  return (
+    `<div class="panel-heading"><div><div class="eyebrow">İŞ YÜKÜ ÖZETİ</div><h3>Kalan iş ve tahmin</h3></div>` +
+    `<button type="button" class="mini-button" data-goto-workload="1">İş yükü →</button></div>` +
+    `<div class="wl-chips">` +
+    chip('Kontrol', `%${pct}`, 'Karara bağlanmış bölüm oranı.') +
+    chip('Kalan bölüm', String(w.needsWork)) +
+    chip('Tahmini süre', estText, 'Ölçülen hıza göre; yeterli ölçüm yoksa “ölçülüyor”.') +
+    chip('Bugün', todayText, 'Bugün karara bağlanan / günlük hedef.') +
+    `</div>`
+  );
+}
+function renderWorkloadMini(c) {
+  const host = $('#workloadMini');
+  if (!host) return;
+  host.innerHTML = workloadMiniHtml(c);
+  host.hidden = !host.innerHTML;
+  host.querySelector('[data-goto-workload]')?.addEventListener('click', () => switchView('workload'));
+}
 
 // ==== ETKİN ÇALIŞMA SÜRESİ VE TAMAMLANMA TAHMİNİ (v2.844) ==================
 // KURAL: tahmin UYDURULMAZ. Uzmanın KENDİ ölçülen hızı kullanılır:
@@ -4736,7 +4770,8 @@ function flushWorkTime() {
   persist();
   // v2.845 — Tahmin kendiliğinden tazelensin: Özet görünümü açıkken süre
   // kaydedildikçe iş yükü paneli yeniden çizilir (30 sn'de bir).
-  if (currentViewId === 'overview') renderWorkload(c);
+  if (currentViewId === 'workload') renderWorkload(c);
+  else if (currentViewId === 'overview') renderWorkloadMini(c);
 }
 function workTick() {
   const now = Date.now();
@@ -6761,7 +6796,7 @@ function renderFlowSteps(c) {
 // v2.517 — Özet üç moddan birini gösterir: karşılama (dosya yok), taslak
 // (künye eksik) ve pano (dosya verisi var). Dosya kapsamlı paneller yalnız
 // panoda çizilir; S0'da sayaç/teslim/rapor no görünmez.
-const OVERVIEW_DASHBOARD_SELECTORS = ['.welcome-row', '#deliveryPanel', '.stat-grid', '.content-grid', '.recent-panel', '#workloadPanel'];
+const OVERVIEW_DASHBOARD_SELECTORS = ['.welcome-row', '#deliveryPanel', '.stat-grid', '#workloadMini', '.content-grid', '.recent-panel'];
 // `hidden` özniteliği bazı bileşenlerde display kuralıyla eziliyor (ör.
 // .welcome-row { display:flex }). Görünürlüğü KESİN yapmak için satır içi
 // display de yazılır; kaldırırken boşaltılır (CSS yeniden devralır).
@@ -6913,7 +6948,8 @@ function renderOverview() {
   ]
     .map((x) => `<div class="overview-item"><small>${x[1].toUpperCase()}</small><b>${esc(x[2] || '—')}</b></div>`)
     .join('');
-  renderWorkload(c);
+  renderWorkloadMini(c);
+  if (currentViewId === 'workload') renderWorkload(c);
   renderDeliveryPanel(c);
   renderStatusBar();
   refreshNotebookBadge();
@@ -46444,6 +46480,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.851': {
+    title: 'İş yükü ayrı sayfa; Özet’te mini özet',
+    body:
+      'İş yükü artık kendi sayfasında: soldaki “İş yükü” görünümünde ölçülen iş yükü, tamamlanma tahmini, bugünkü hedef, kontrol dağılımı ve katlanır ayrıntılar bir arada. Özet sayfasında yalnız dört sayılık mini özet kalır (kontrol, kalan bölüm, tahmini süre, bugün) ve “İş yükü →” bağlantısı vardır. Böylece Özet kısa kalır, ayrıntı kendi sayfasında derinleşir. Tahmin yine yalnız bilirkişi ekranındadır; rapora yazılmaz.'
+  },
   '2.850': {
     title: 'Kontrol paneli katmanlı; Özet’e amaç satırı',
     body:
