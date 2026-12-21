@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.852';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.852';
-import { openInUdfEditor } from './udf-editor.js?v=2.852';
-import { HELP_HTML } from './help-content.js?v=2.852';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.852';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.852';
-import { createStorage } from './storage/index.js?v=2.852';
-import { createPlatform } from './platform/index.js?v=2.852';
-import { iconSvg } from './icons.js?v=2.852';
+} from './schema.js?v=2.853';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.853';
+import { openInUdfEditor } from './udf-editor.js?v=2.853';
+import { HELP_HTML } from './help-content.js?v=2.853';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.853';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.853';
+import { createStorage } from './storage/index.js?v=2.853';
+import { createPlatform } from './platform/index.js?v=2.853';
+import { iconSvg } from './icons.js?v=2.853';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.852';
+} from './local-assistant.js?v=2.853';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.852';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.852';
+} from './assistant-tasks.js?v=2.853';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.853';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.852';
+const APP_VERSION = '2.853';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4663,7 +4663,9 @@ function workloadSummaryHtml(w, c = null) {
   return (
     `<div class="panel-heading"><div><div class="eyebrow">İŞ YÜKÜ</div><h3>İş yükü göstergeleri (ölçülen)</h3></div><span class="subtle-pill">tahmin değil · gerçek sayım</span></div>` +
     `<p class="dash-note">${esc(headline)}</p>` +
-    `<div class="dash-metrics">` +
+    `<div class="dash-section"><div class="dash-section-head"><h4>Tamamlanma tahmini</h4><span>ölçülen hıza göre</span></div>${workEstimateHtml(c)}</div>` +
+    `<div class="dash-section"><div class="dash-section-head"><h4>Bugün</h4><span>günlük hedef</span></div>${todayPlanHtml(c)}</div>` +
+    `<div class="dash-section"><div class="dash-section-head"><h4>Ölçülen iş yükü</h4><span>gerçek sayım</span></div><div class="dash-metrics">` +
     metric('Toplam ses', dur, 'Kayıtların çözülmüş süresi; yoksa bölüm zamanlarından toplanır.') +
     metric('Kayıt', w.materialCount) +
     metric('Bölüm', w.segmentCount) +
@@ -4679,9 +4681,7 @@ function workloadSummaryHtml(w, c = null) {
       'Bölümlerin kapladığı ses oranı. Bölümlenmemiş aralık "konuşma yok" demek değildir.',
       w.coveragePct != null ? 'bölümlerin kapladığı ses oranı' : 'kayıt süresi bilinmiyor'
     ) +
-    `</div>` +
-    `<div class="dash-section"><div class="dash-section-head"><h4>Tamamlanma tahmini</h4><span>ölçülen hıza göre</span></div>${workEstimateHtml(c)}</div>` +
-    `<div class="dash-section"><div class="dash-section-head"><h4>Bugün</h4><span>günlük hedef</span></div>${todayPlanHtml(c)}</div>` +
+    `</div></div>` +
     `<div class="dash-section"><div class="dash-section-head"><h4>Kontrol dağılımı</h4><span>${w.segmentCount} bölüm</span></div><div class="wl-chips">${reviewChips}</div></div>` +
     `<details class="wl-details"><summary><b>Ayrıntılı iş yükü</b> · emek, zorluk, kapsam</summary>` +
     `<div class="dash-section"><h4>Emek göstergeleri</h4><div class="wl-chips">` +
@@ -46507,6 +46507,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.853': {
+    title: 'İş yükü sayfası kayar; bölüm sırası önem sırasına girdi',
+    body:
+      'İş yükü sayfası artık kendi içinde kayıyor; önceden uzun içerik kesiliyordu (kaydırma kuralı yalnız Özet’de vardı). Böylece “Kontrol dağılımı” ve “Ayrıntılı iş yükü” bölümlerine de erişilir. Bölüm sırası önem sırasına göre: Tamamlanma tahmini → Bugün → Ölçülen iş yükü → Kontrol dağılımı → Ayrıntılı iş yükü. Özet, Dosya, Deliller ve Süreç aynı kaydırma kuralını kullanır; İnceleme bölünmüş çalışma alanı olarak kendi panelleriyle kayar.'
+  },
   '2.852': {
     title: 'Özet ve İş yükü: tek büyük cevap + metrik kartları',
     body:

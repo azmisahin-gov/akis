@@ -1406,6 +1406,16 @@ input::placeholder, textarea::placeholder {
   .topbar { flex: 0 0 auto; margin-bottom: 8px; }
   .statusbar { flex: 0 0 auto; height: auto; min-height: 24px; margin-top: 4px; }
   .main-area > .view.active { flex: 1 1 auto; min-height: 0; overflow: hidden; }
+  /* v2.853 — BELGE SAYFALARI KAYAR: Özet, Dosya, Deliller, İş yükü, Süreç.
+     İnceleme (bölünmüş çalışma alanı) ve Rapor (kendi iç kaydırması) hariç.
+     NEDEN: yalnız Özet'te kural vardı; İş yükü uzayınca alt kısmı görünmüyordu. */
+  /* Kanıt (Deliller) kendi kuralını taşır (aşağıda); burada yalnız İş yükü. */
+  #view-workload.active {
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
 
   /* v2.504 — İnceleme: başlık + sekmeler (1–2. satır), kayıt listesi (sol)
      ve deşifre çalışma alanı (sağ) 3. satırda. Deliller ise yalnız kaynak

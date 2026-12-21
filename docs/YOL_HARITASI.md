@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.852.**
+yazılır. **Güncel sürüm: v2.853.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.853 İş yükü sayfası kayar; bölüm sırası** (2026-12-21):
+> İş yükü sayfasına kaydırma kuralı eklendi (alt bölümler erişilebilir). Sıra: tahmin → Bugün → ölçülen iş yükü → kontrol dağılımı → ayrıntı. Akış testi gerçek Chromium’da `overflowY === 'auto'` doğrular. Birim 5195, şema 648, akış 458.
 
 > **v2.852 Özet ve İş yükü: tek büyük cevap + metrik kartları** (2026-12-21):
 > Pano dili: hero (tek büyük cevap) → metrik kartları (etiket + değer + bağlam) → bölümler → katlanır ayrıntı. Sayılar çip olmaktan çıktı; çipler yalnız durum/dağılım. Teslim, tahmin, Bugün ve iş yükü özeti yeniden yazıldı. Birim 5195, şema 648, akış 457.

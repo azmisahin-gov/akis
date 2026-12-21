@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.852.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.853.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.853 — İş yükü sayfası kayar; bölüm sırası önem sırasına girdi
+
+### KULLANICI NE GÖRECEK
+- **İş yükü sayfası artık kayıyor.** Önceden uzun içerik kesiliyordu (kaydırma
+  kuralı yalnız Özet'te vardı). “Kontrol dağılımı” ve “Ayrıntılı iş yükü” de
+  erişilebilir.
+- **Bölüm sırası önem sırasına göre:** Tamamlanma tahmini → Bugün → Ölçülen
+  iş yükü → Kontrol dağılımı → Ayrıntılı iş yükü.
+- Özet, Dosya, Deliller ve Süreç aynı kaydırma kuralını kullanır; **İnceleme**
+  bölünmüş çalışma alanı olarak kendi panelleriyle kayar.
+
+### NEDEN
+Kullanıcı: “dashboard scroll yapılabiliyor ama iş yükü yapılmıyor; hangisi
+doğru?” Tek kural: **belge sayfaları kayar, çalışma alanı iç panelleriyle
+kayar.** İş yükü'nde kural eksikti.
+
+### TEKNİK
+- `#view-workload.active { overflow-y:auto; overflow-x:hidden;
+  overscroll-behavior:contain; scrollbar-gutter:stable }`.
+- `workloadSummaryHtml`: tahmin ve Bugün metriklerden ÖNCE; ölçümler “Ölçülen
+  iş yükü” başlığı altında.
+- Testler: tasarım (kaydırma kuralı) + akış (gerçek Chromium'da
+  `overflowY === 'auto'`).
+- Birim 5195, şema 648, akış 458.
 
 ## v2.852 — Özet ve İş yükü: tek büyük cevap + metrik kartları
 

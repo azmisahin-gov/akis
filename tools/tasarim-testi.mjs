@@ -722,6 +722,11 @@ console.log('\n[2x] Kozmetik düzen: boş alan yok, hiyerarşi var (v2.160)');
   check('istatistik kartında ikon yuvası var', /#view-overview \.stat-card::before\s*\{/.test(rl));
   check('sayı hiyerarşisi (30 px token)', /#view-overview \.stat-card > strong\s*\{[^}]*font-size:\s*var\(--fs-3xl\)/.test(rl));
   check('sıradaki adım açıklaması görünür', /\.flow-next-main small\s*\{[^}]*font-size/.test(rl));
+  // v2.853 — Belge sayfaları kayar; İş yükü de dâhil (alt kısmı görünmeli).
+  check(
+    'iş yükü sayfası kayar',
+    /#view-workload\.active[\s\S]{0,200}overflow-y:\s*auto/.test(rl) && /#view-overview\s*\{\s*overflow-y:\s*auto/.test(read('assets/app.css'))
+  );
   check('sorular metni ölçülü ve ortalı', /#view-audio \.split-body textarea\s*\{[^}]*margin-inline:\s*auto/.test(rl));
   check('yeni bölümde ham hex yok', !/v2\.160[\s\S]*?#[0-9a-fA-F]{3,6}/.test(rl));
 }

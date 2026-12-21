@@ -1305,6 +1305,15 @@ async function run() {
     );
     check('ray ikonlarında metin glif yok', await ev("[...document.querySelectorAll('#railNav .nav-icon')].every((e) => !e.textContent.trim())"));
     check('ray araç ikonları SVG', await ev("document.querySelectorAll('.rail-bottom .rail-btn svg').length === 3"));
+    // v2.853 — İş yükü sayfası kendi içinde KAYAR (alt kısmı erişilebilir).
+    await click('[data-view="workload"]');
+    await waitFor("document.body.dataset.view==='workload'", 5000, 'iş yükü görünümü');
+    check(
+      'iş yükü sayfası kaydırılabilir',
+      await ev("getComputedStyle(document.querySelector('#view-workload')).overflowY === 'auto'")
+    );
+    await click('[data-view="case"]');
+    await waitFor("document.body.dataset.view==='case'", 5000, 'dosya görünümüne dön');
     const infoSel = '#view-case .info-i[data-tip]';
     check('bilgi ipucu görünür', await ev(`(() => { const e = [...document.querySelectorAll('${infoSel}')].find((x) => x.getBoundingClientRect().width > 0); return !!e; })()`));
     await ev(`[...document.querySelectorAll('${infoSel}')].find((x) => x.getBoundingClientRect().width > 0)?.click()`);
