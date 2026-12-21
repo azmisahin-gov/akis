@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.847** (`assets/app.js` → `APP_VERSION`); canlıda |
-| Testler | `bash tools/test.sh` → **5165 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **457/457**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
+| Sürüm | **v2.848** (`assets/app.js` → `APP_VERSION`); canlıda |
+| Testler | `bash tools/test.sh` → **5170 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **457/457**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.847` (v2.773–v2.847 main'de); **v2/2.847** = `404fd6c` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.847** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-21) |
-| Açık konu | **v2.847:** Özet sadeleşti (Sıradaki adım kartı); sekiz adım yalnız Süreç sayfasında. **Sıradaki:** v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası; yerel yardımcı isteğinden önce otomatik ASR çıkarma; dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma. |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.848** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-21) |
+| Açık konu | **v2.848:** Kayıt kartlarında kalan iş tahmini; iş yükü ayrıntısı katlanır. **Sıradaki:** v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası; yerel yardımcı isteğinden önce otomatik ASR çıkarma; dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.847.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.848.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

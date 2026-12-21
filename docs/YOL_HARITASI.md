@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.847.**
+yazılır. **Güncel sürüm: v2.848.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.848 Kayıt kartında kalan süre; iş yükü ayrıntısı katlanır** (2026-12-21):
+> Her kayıt kartında “≈ 35 dk” kalan iş tahmini (aynı ölçülen hız; yeterli ölçüm yoksa çip yok). İş yükünde tahmin + kontrol dağılımı açık, emek/zorluk/kapsam “Ayrıntılı iş yükü” altında katlanır. Birim 5170, şema 648, akış 457.
 
 > **v2.847 Bilgi mimarisi: Özet sadeleşti, Süreç tek harita** (2026-12-21):
 > Özet’teki sekiz satırlık akış listesi kaldırıldı; yerine “Sıradaki adım” kartı (tek adım + ilerleme + Aç). Tam harita Süreç’te. Hızlı erişim: Delil ekle · İncelemeye git · Rapora git. Kullanılmayan `.workflow-step` CSS’i silindi. Birim 5165, şema 648, akış 457.

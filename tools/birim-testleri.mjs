@@ -127,7 +127,7 @@ const EXPOSE = [
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
-  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
@@ -13893,6 +13893,30 @@ console.log('\n[v2.844] Etkin çalışma süresi ve tamamlanma tahmini');
   eq('kayıt bazında iki satır', byMat.length, 2);
   eq('uzun kalan önce', byMat[0].estimateSec > byMat[1].estimateSec, true);
   eq('kayıt tahmini = ses × hız', Math.round(byMat[0].estimateSec), 1200);
+}
+
+console.log('\n[v2.848] Kayıt kartında kalan süre + katlanır iş yükü ayrıntısı');
+{
+  const tc = (sec) => T.timecode(sec);
+  const seg = (o) => T.emptySegmentForTest(o);
+  const c = T.emptyCaseForTest({ id: 'card' });
+  const m = T.emptyMaterialForTest({ id: 'cm', fileName: 'a.wav' });
+  m.segments = [
+    ...Array.from({ length: 20 }, (_, i) => seg({ start: tc(i * 30), end: tc((i + 1) * 30), review: 'approved' })),
+    ...Array.from({ length: 10 }, (_, i) => seg({ start: tc(600 + i * 30), end: tc(630 + i * 30), review: 'pending' }))
+  ];
+  c.materials.push(m);
+  c.work = { activeSec: 1200, days: {}, updatedAt: '' };
+  T.setAppState({ cases: [c], activeCaseId: 'card' });
+  const html = T.audioStatusZoneHtml(m);
+  eq('kartta kalan süre çipi var', /head-est/.test(html), true);
+  eq('kartta tahmin ≈ 10 dk', /≈ 10 dk/.test(html), true);
+  c.work = { activeSec: 0, days: {}, updatedAt: '' };
+  eq('ölçüm yoksa çip yok', /head-est/.test(T.audioStatusZoneHtml(m)), false);
+  c.work = { activeSec: 1200, days: {}, updatedAt: '' };
+  const wl = T.workloadSummaryHtml(T.caseWorkload(c), c);
+  eq('iş yükü ayrıntısı katlanır', /<details class="wl-details"/.test(wl), true);
+  eq('ayrıntı başlığı yazar', /Ayrıntılı iş yükü/.test(wl), true);
 }
 
 console.log('\n[v2.832] Yeniden çözümleme onayı yalnız korunacak metinde');

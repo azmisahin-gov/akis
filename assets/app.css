@@ -807,6 +807,7 @@ body.ws-mode .statusbar{height:26px;font-size:12px}
 .head-state.good{background:var(--green-soft);}
 .head-state.bad{background:#fdeeee;}
 .head-check{font:700 12px 'Segoe UI';color:var(--accent);white-space:nowrap;flex:none}
+.head-est{font:600 11px 'Segoe UI';color:var(--ink-3);white-space:nowrap;flex:none;border:1px solid var(--line);border-radius:20px;padding:2px 7px}
 .head-model{font:600 12px 'Segoe UI';color:#2c6b4f;white-space:nowrap;flex:none;margin-left:auto}
 #view-audio .audio-actions{flex:none}
 #view-audio .head-model+.audio-actions{margin-left:6px}

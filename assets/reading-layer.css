@@ -247,7 +247,7 @@ input::placeholder, textarea::placeholder {
 .audio-card-top { border-bottom: 1px solid var(--line); }
 .audio-file-main b { font-size: var(--fs-sm); color: var(--ink); }
 .audio-file-main small { font-size: var(--fs-2xs); color: var(--ink-3); }
-.head-state, .head-check, .head-model { font-size: var(--fs-2xs); }
+.head-state, .head-check, .head-model, .head-est { font-size: var(--fs-2xs); }
 .head-state.good { color: var(--green); }
 .head-state.bad { color: var(--red); }
 
@@ -2085,6 +2085,21 @@ input::placeholder, textarea::placeholder {
 @media (prefers-reduced-motion: reduce) {
   #view-overview .flow-progress > span { transition: none; }
 }
+
+/* v2.848 — İş yükü ayrıntısı katlanır: karar sayıları açık, ayrıntı tıkla. */
+#view-overview .wl-details {
+  margin: 12px 0 0;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+#view-overview .wl-details > summary {
+  cursor: pointer;
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+  padding: 4px 0;
+}
+#view-overview .wl-details > summary:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+#view-overview .wl-details[open] > summary { margin-bottom: 6px; }
 
 /* 2c) Hızlı erişim: çerçeveli kartlar, ikon rozetli. */
 #view-overview .quick-panel { display: flex; flex-direction: column; gap: 8px; }

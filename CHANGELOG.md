@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.847.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.848.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,23 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.848 — Kayıt kartında kalan süre; iş yükü ayrıntısı katlanır
+
+### KULLANICI NE GÖRECEK
+- Her ses kaydının kartında, kontrol oranının yanında **≈ 35 dk** gibi kalan iş
+  tahmini. Aynı ölçülen hızdan hesaplanır; yeterli ölçüm yoksa çip çıkmaz.
+- Özet → İş yükü panelinde **karar sayıları açık** kalır (tahmin + kontrol
+  dağılımı); emek, zorluk ve kapsam **“Ayrıntılı iş yükü”** başlığı altında
+  katlanır. Tek tıkla açılır.
+- Böylece Özet kısalır; önemli sayılar ilk bakışta görünür.
+
+### TEKNİK
+- `audioStatusZoneHtml`: kalan ses × RTF → `head-est` çipi.
+- `workloadSummaryHtml`: emek/zorluk/kapsam `<details class="wl-details">`
+  içinde; tahmin ve kontrol dağılımı açık.
+- CSS: `.head-est`, `.wl-details` (token tabanlı; CSS borcu 0).
+- Birim 5170, şema 648, akış 457.
 
 ## v2.847 — Bilgi mimarisi: Özet sadeleşti, Süreç tek harita
 

@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.847';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.847';
-import { openInUdfEditor } from './udf-editor.js?v=2.847';
-import { HELP_HTML } from './help-content.js?v=2.847';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.847';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.847';
-import { createStorage } from './storage/index.js?v=2.847';
-import { createPlatform } from './platform/index.js?v=2.847';
-import { iconSvg } from './icons.js?v=2.847';
+} from './schema.js?v=2.848';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.848';
+import { openInUdfEditor } from './udf-editor.js?v=2.848';
+import { HELP_HTML } from './help-content.js?v=2.848';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.848';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.848';
+import { createStorage } from './storage/index.js?v=2.848';
+import { createPlatform } from './platform/index.js?v=2.848';
+import { iconSvg } from './icons.js?v=2.848';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.847';
+} from './local-assistant.js?v=2.848';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.847';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.847';
+} from './assistant-tasks.js?v=2.848';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.848';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.847';
+const APP_VERSION = '2.848';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4673,6 +4673,9 @@ function workloadSummaryHtml(w, c = null) {
     `</div>` +
     `<div class="wl-section"><h4>Kontrol dağılımı</h4><div class="wl-chips">${reviewChips}</div></div>` +
     `<div class="wl-section"><h4>Tamamlanma tahmini</h4>${workEstimateHtml(c)}</div>` +
+    // v2.848 — AYRINTI KATLANIR: Özet'te önce karar için gereken sayılar
+    // (tahmin + kontrol dağılımı) görünür; emek/zorluk/kapsam bir tıkla açılır.
+    `<details class="wl-details"><summary><b>Ayrıntılı iş yükü</b> · emek, zorluk, kapsam</summary>` +
     `<div class="wl-section"><h4>Emek göstergeleri</h4><div class="wl-chips">` +
     chip('Onay oranı', `%${w.reviewPct}`, 'Onaylandı + Anlaşılmadı oranı; belirsiz okuma bu orana girmez. Üstteki KONTROL yüzdesi belirsiz okumayı da sayar.') +
     chip('Elle düzeltilen bölüm', `${w.editedSegments} (%${w.editPct})`, 'Metni insan eliyle değiştirilmiş bölümler (textRev>0).') +
@@ -4680,6 +4683,7 @@ function workloadSummaryHtml(w, c = null) {
     `</div></div>` +
     `<div class="wl-section"><h4>Zorluk işaretleri</h4><div class="wl-chips">${flagChips}</div></div>` +
     `<div class="wl-section"><h4>Kapsam</h4><div class="wl-chips">${covChips}</div><p class="wl-note">Bölümlenmemiş aralık = bölümlerin arasında kalan süre (çoğu zaman sessizlik); <b>&#34;konuşma yok&#34; demek değildir.</b> Otomatik düzeltilmez.</p></div>` +
+    `</details>` +
     `<p class="wl-note">Bu sayılar <b>ölçümdür</b>: gerçek ses süresi, bölüm sayısı, onay/düzeltme sayısı ve gözlem işaretleri. <b>Süre veya ücret tahmini değildir;</b> iş yükünün göstergesidir. Karar bilirkişinindir.</p>`
   );
 }
@@ -7209,7 +7213,17 @@ function audioStatusZoneHtml(m) {
   if (m.lastVerify && m.lastVerify.state === 'unavailable') warnings.push('Son SHA-256 doğrulaması YAPILAMADI: bu tarayıcıda özet hesaplanamıyor (güvenli bağlantı gerekir). Dosya doğrulanmış sayılmaz.');
   if (m.hallucinationWarning) warnings.push(esc(m.hallucinationWarning));
   if (m.languageWarning) warnings.push(esc(m.languageWarning));
-  return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(uiRecordName(m))}">${esc(uiRecordName(m))}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))} · Kaynak: ${esc(materialSourceInfo(currentCase(), m).label)}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button inspector-open-btn" data-inspector-toggle="${esc(m.id)}" aria-keyshortcuts="I" aria-expanded="false" aria-controls="inspector-${esc(m.id)}" title="Konuşmacılar, ölçümler, görsel bağlam ve kayıt bilgileri (I)">${iconSvg('list')} Inspector</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${warnStackHtml(warnings)}${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}`;
+  // v2.848 — KAYIT KARTINDA KALAN İŞ TAHMİNİ: aynı ölçülen hız (RTF) kullanılır;
+  // yeterli ölçüm yoksa çip çizilmez. Ek ayar yok.
+  const remAudioSec = segs
+    .filter((s) => !isFinalSegmentReview(s))
+    .reduce((n, s) => n + Math.max(0, segDurationSec(s)), 0);
+  const cardPace = workPace(currentCase());
+  const estSec = cardPace.ready && cardPace.rtf && remAudioSec > 0 ? remAudioSec * cardPace.rtf : null;
+  const estChip = estSec
+    ? `<span class="head-est" title="Bu kayıtta kalan iş tahmini: ${esc(workDurationText(estSec))}. Ölçülen hızınıza dayanır; garanti değildir.">≈ ${esc(workDurationText(estSec))}</span>`
+    : '';
+  return `<div class="audio-card-top"><div class="audio-file-icon">♫</div><div class="audio-file-main"><b title="${esc(uiRecordName(m))}">${esc(uiRecordName(m))}</b><small>${esc(m.type || 'Ses dosyası')} · ${fmtSize(matSize(m))} · ${fmtShort(matDuration(m))} · Kaynak: ${esc(materialSourceInfo(currentCase(), m).label)}</small></div><span class="head-state ${stCls}">${esc(status)}</span><span class="head-check" title="${esc(pendingSummaryText(segs) || 'Tüm bölümler kontrol edildi.')}">${checked}/${segs.length}</span>${estChip}${m.transcribedWithModel ? `<span class="head-model">${esc(modelShortName(m.transcribedWithModel))}</span>` : ''}${m.transcribedWithProfile ? `<span class="head-profile" title="Bu kayıt bu çözümleme profiliyle çözümlendi. Profil yalnız dil ipucu/bağlam istemini değiştirir; rapora yazılmaz. Yeni çözümleme, Ayarlar'daki GÜNCEL profili kullanır.">${esc(profileRunLabel(m.transcribedWithProfile))}</span>` : ''}<div class="audio-actions">${materialStatus(m) === 'transcribing' ? `<button class="mini-button danger" data-cancel="${esc(m.id)}">İptal</button>` : `<button class="mini-button primary" data-transcribe="${esc(m.id)}">${segs.length ? 'Yeniden çözümle' : 'Çözümle'}</button>`}<button class="mini-button" data-manual="${esc(m.id)}">＋ Bölüm</button><button class="mini-button inspector-open-btn" data-inspector-toggle="${esc(m.id)}" aria-keyshortcuts="I" aria-expanded="false" aria-controls="inspector-${esc(m.id)}" title="Konuşmacılar, ölçümler, görsel bağlam ve kayıt bilgileri (I)">${iconSvg('list')} Inspector</button><button class="mini-button" data-remove-audio="${esc(m.id)}">Kaldır</button></div></div>${warnStackHtml(warnings)}${m.synthetic ? '<div class="synthetic-flag">Kurgusal sentetik kayıt</div>' : ''}${typeof m.progress === 'number' ? `<div class="progress-wrap"><div class="progress-bar"><span style="width:${m.progress}%"></span></div><small>Çözümleme ilerlemesi: %${m.progress}</small></div>` : ''}`;
 }
 // Yalnızca durum bölgesini tazeler; oynatıcı, dalga formu ve deşifre korunur.
 function refreshAudioStatusZone(m) {
@@ -46364,6 +46378,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.848': {
+    title: 'Kayıt kartında kalan süre; iş yükü ayrıntısı katlanır',
+    body:
+      'Her ses kaydının kartında, kontrol oranının yanında “≈ 35 dk” gibi kalan iş tahmini görünür; aynı ölçülen hızdan hesaplanır, yeterli ölçüm yoksa çip çizilmez. Özet → İş yükü panelinde karar için gereken sayılar (tahmin ve kontrol dağılımı) açık kalır; emek, zorluk ve kapsam “Ayrıntılı iş yükü” başlığı altında katlanır ve tek tıkla açılır. Böylece sayfa kısalır, önemli sayılar ilk bakışta görünür.'
+  },
   '2.847': {
     title: 'Özet sadeleşti: sıradaki adım; tam harita Süreç’te',
     body:
