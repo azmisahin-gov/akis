@@ -14352,5 +14352,21 @@ console.log('\n[v2.860] Karar cümlesi ve birim yazımı');
   eq('bölümlenmemiş aralık birimi yazar', /Bölümlenmemiş aralık \(adet\)/.test(page), true);
 }
 
+
+console.log('\n[v2.861] Bilgi ikonları: erişilebilir ad ve kopyalanmayan işaret');
+{
+  const icons = (code.match(/class="info-i"/g) || []).length;
+  const labeled = (code.match(/class="info-i"[^>]*aria-label=/g) || []).length;
+  eq('app.js: her bilgi ikonu erişilebilir ad taşır', labeled, icons);
+  eq('app.js: bilgi ikonu sayısı sabit', icons > 10, true);
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const hIcons = (html.match(/class="info-i"/g) || []).length;
+  const hLabeled = (html.match(/class="info-i"[^>]*aria-label=/g) || []).length;
+  eq('index.html: her bilgi ikonu erişilebilir ad taşır', hLabeled, hIcons);
+  const css = fs.readFileSync(path.join(ROOT, 'assets/app.css'), 'utf8');
+  eq('bilgi ikonu seçim dışı (kopyalanmaz)', /\.info-i\{[^}]*-webkit-user-select:\s*none[^}]*user-select:\s*none/.test(css), true);
+  eq('bilgi ikonu düğme rolünde', /class="info-i"[^>]*role="button"/.test(code), true);
+}
+
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

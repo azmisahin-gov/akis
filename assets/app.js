@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.860';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.860';
-import { openInUdfEditor } from './udf-editor.js?v=2.860';
-import { HELP_HTML } from './help-content.js?v=2.860';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.860';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.860';
-import { createStorage } from './storage/index.js?v=2.860';
-import { createPlatform } from './platform/index.js?v=2.860';
-import { iconSvg } from './icons.js?v=2.860';
+} from './schema.js?v=2.861';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.861';
+import { openInUdfEditor } from './udf-editor.js?v=2.861';
+import { HELP_HTML } from './help-content.js?v=2.861';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.861';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.861';
+import { createStorage } from './storage/index.js?v=2.861';
+import { createPlatform } from './platform/index.js?v=2.861';
+import { iconSvg } from './icons.js?v=2.861';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.860';
+} from './local-assistant.js?v=2.861';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.860';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.860';
+} from './assistant-tasks.js?v=2.861';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.861';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.860';
+const APP_VERSION = '2.861';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -8630,19 +8630,19 @@ function materialCardHtml(m) {
         </div>
         <div class="inspector-body">
       <div class="card-pane ${tab === 'speakers' ? 'on' : ''}" data-pane="speakers" role="tabpanel">
-        <div class="pane-section"><div class="pane-title">Konuşmacılar ve ses özellikleri<span class="info-i" tabindex="0" data-tip="Etiketleri uzman girer; uygulama kimlik tespiti yapmaz. Perde ölçümü otokorelasyonla hesaplanan bir tahmindir, kayıt koşullarına bağlıdır.">i</span></div><div id="spk-panel-${esc(m.id)}"></div><div class="evidence-actions"><button class="mini-button" data-measure-pitch="${esc(m.id)}" title="Her konuşmacı için ortanca perde (f0) tahmini. Kimlik tespiti değildir.">Konuşmacı perdesini ölç</button><button class="mini-button" data-voice-check="${esc(m.id)}" title="Bölüm bazında perde ölçüp atandığı konuşmacının profiliyle karşılaştırır. 'Bu bölüm başka konuşmacıya ait olabilir' ve 'burada konuşmacı değişmiş olabilir' işaretleri üretir. Karar sizindir; hiçbir atama otomatik değiştirilmez.">Ses tutarlılığını ölç</button></div></div>
-        <div class="pane-section"><div class="pane-title">Bölüm ↔ konuşmacı<span class="info-i" tabindex="0" data-tip="Her bölümün konuşmacısını tek listede gözden geçirip düzeltin. ≈ = otomatik ön-atama (anonim ses benzerliği; kimlik tespiti değildir). Değişiklik Deşifre sekmesine de yansır.">i</span></div>
+        <div class="pane-section"><div class="pane-title">Konuşmacılar ve ses özellikleri<span class="info-i" tabindex="0" data-tip="Etiketleri uzman girer; uygulama kimlik tespiti yapmaz. Perde ölçümü otokorelasyonla hesaplanan bir tahmindir, kayıt koşullarına bağlıdır." role="button" aria-label="Etiketleri uzman girer; uygulama kimlik tespiti yapmaz.">i</span></div><div id="spk-panel-${esc(m.id)}"></div><div class="evidence-actions"><button class="mini-button" data-measure-pitch="${esc(m.id)}" title="Her konuşmacı için ortanca perde (f0) tahmini. Kimlik tespiti değildir.">Konuşmacı perdesini ölç</button><button class="mini-button" data-voice-check="${esc(m.id)}" title="Bölüm bazında perde ölçüp atandığı konuşmacının profiliyle karşılaştırır. 'Bu bölüm başka konuşmacıya ait olabilir' ve 'burada konuşmacı değişmiş olabilir' işaretleri üretir. Karar sizindir; hiçbir atama otomatik değiştirilmez.">Ses tutarlılığını ölç</button></div></div>
+        <div class="pane-section"><div class="pane-title">Bölüm ↔ konuşmacı<span class="info-i" tabindex="0" data-tip="Her bölümün konuşmacısını tek listede gözden geçirip düzeltin. ≈ = otomatik ön-atama (anonim ses benzerliği; kimlik tespiti değildir). Değişiklik Deşifre sekmesine de yansır." role="button" aria-label="Her bölümün konuşmacısını tek listede gözden geçirip düzeltin.">i</span></div>
           <div class="spk-seg-tools"><label class="ms-note">Göster: <select data-spk-seg-filter="${esc(m.id)}"><option value="all"${(m.__spkSegFilter || 'all') === 'all' ? ' selected' : ''}>Tümü</option><option value="empty"${m.__spkSegFilter === 'empty' ? ' selected' : ''}>Atanmamış</option><option value="auto"${m.__spkSegFilter === 'auto' ? ' selected' : ''}>Otomatik</option></select></label><span class="ms-note" id="spk-seg-note-${esc(m.id)}"></span></div>
           <div id="spk-seg-table-${esc(m.id)}"></div>
         </div>
       </div>
       <div class="card-pane ${tab === 'listen' ? 'on' : ''}" data-pane="listen" role="tabpanel">
         <div id="measure-panel-${esc(m.id)}">${measurementPanelHtml(m)}</div>
-        <div class="pane-section"><div class="pane-title">Seviye ölçümü<span class="info-i" tabindex="0" data-tip="Tepe ve RMS düzeyi, tepe kırpılma oranı, gürültü tabanı ve sinyal/gürültü oranı kaydın örneklerinden hesaplanır. Ölçüm yapılmadan rapora yazılmaz.">i</span></div><div id="level-panel-${esc(m.id)}">${levelPanelHtml(m)}</div><div class="evidence-actions"><button class="mini-button" data-measure-levels="${esc(m.id)}">Seviye ölçümü yap</button></div></div>
+        <div class="pane-section"><div class="pane-title">Seviye ölçümü<span class="info-i" tabindex="0" data-tip="Tepe ve RMS düzeyi, tepe kırpılma oranı, gürültü tabanı ve sinyal/gürültü oranı kaydın örneklerinden hesaplanır. Ölçüm yapılmadan rapora yazılmaz." role="button" aria-label="Tepe ve RMS düzeyi, tepe kırpılma oranı, gürültü tabanı ve sinyal/gürültü oranı kaydın…">i</span></div><div id="level-panel-${esc(m.id)}">${levelPanelHtml(m)}</div><div class="evidence-actions"><button class="mini-button" data-measure-levels="${esc(m.id)}">Seviye ölçümü yap</button></div></div>
       </div>
       <div class="card-pane ${tab === 'visual' ? 'on' : ''}" data-pane="visual" role="tabpanel">
         <div class="pane-section">
-          <div class="pane-title">Görsel bağlam<span class="info-i" tabindex="0" data-tip="Delil paketinden alınan resimler ve video kareleri yalnızca konuşma ortamının bağlamını göstermek içindir. Görüntü içeriği 56.12 kapsamında incelenmez; kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmaz. Rapora girmesi için ayrıca “Rapora ekle”yi açın.">i</span></div>
+          <div class="pane-title">Görsel bağlam<span class="info-i" tabindex="0" data-tip="Delil paketinden alınan resimler ve video kareleri yalnızca konuşma ortamının bağlamını göstermek içindir. Görüntü içeriği 56.12 kapsamında incelenmez; kişi, nesne, olay, kimlik veya montaj değerlendirmesi yapılmaz. Rapora girmesi için ayrıca “Rapora ekle”yi açın." role="button" aria-label="Delil paketinden alınan resimler ve video kareleri yalnızca konuşma ortamının bağlamını…">i</span></div>
           <p class="drawer-note">Delil paketindeki resimleri bu kayda bağlayın; video kaynağından kare alın. Kaynak dosya, zaman/sayfa ve SHA-256 kaydedilir. Raporda görünmesi için “Rapora ekle”yi açın. Yüz, plaka veya belge varsa maskeleme gerekebilir.</p>
           <div class="visual-layout">
             <div class="visual-stage-col">
@@ -8659,8 +8659,8 @@ function materialCardHtml(m) {
       </div>
       <div class="card-pane ${tab === 'record' ? 'on' : ''}" data-pane="record" role="tabpanel">
         <div class="pane-section"><div class="pane-title">Kayıt bilgileri</div><div id="record-panel-${esc(m.id)}">${recordPanelHtml(m)}</div></div>
-        <div class="pane-section"><div class="pane-title">Kayıt kökeni ve teslim zinciri (beyan)<span class="info-i" tabindex="0" data-tip="Kaydın hangi ortamdan geldiğini ve nasıl teslim edildiğini belgeler. Uzman beyanına dayanır; uygulama ortamı kendiliğinden tespit etmez. Bu alanlar bir ölçüm değildir.">i</span></div><div id="origin-panel-${esc(m.id)}">${originPanelHtml(m)}</div></div>
-        <div class="pane-section"><div class="pane-title">Delil edinme (paket beyanı)<span class="info-i" tabindex="0" data-tip="Delil paketinden (delil.json/disk.json) okunan edinme bilgisidir: kaynak ortam, kopya türü, araç, operatör, alınma zamanı, paket doğrulaması ve gözlenen dosya zamanları. Cihaz bu ortamda okunmaz; beyandır.">i</span></div><div id="acq-panel-${esc(m.id)}">${acquisitionPanelHtml(m)}</div></div>
+        <div class="pane-section"><div class="pane-title">Kayıt kökeni ve teslim zinciri (beyan)<span class="info-i" tabindex="0" data-tip="Kaydın hangi ortamdan geldiğini ve nasıl teslim edildiğini belgeler. Uzman beyanına dayanır; uygulama ortamı kendiliğinden tespit etmez. Bu alanlar bir ölçüm değildir." role="button" aria-label="Kaydın hangi ortamdan geldiğini ve nasıl teslim edildiğini belgeler.">i</span></div><div id="origin-panel-${esc(m.id)}">${originPanelHtml(m)}</div></div>
+        <div class="pane-section"><div class="pane-title">Delil edinme (paket beyanı)<span class="info-i" tabindex="0" data-tip="Delil paketinden (delil.json/disk.json) okunan edinme bilgisidir: kaynak ortam, kopya türü, araç, operatör, alınma zamanı, paket doğrulaması ve gözlenen dosya zamanları. Cihaz bu ortamda okunmaz; beyandır." role="button" aria-label="Delil paketinden (delil.json/disk.json) okunan edinme bilgisidir: kaynak ortam, kopya t…">i</span></div><div id="acq-panel-${esc(m.id)}">${acquisitionPanelHtml(m)}</div></div>
       </div>
         </div>
       </aside>
@@ -13361,7 +13361,7 @@ function measurementPanelHtml(m) {
             : `Otomatik hazırlık başarısız: ${esc(ap.error || 'bilinmeyen hata')}`
       }</p>`
     : '';
-  return `<div class="pane-section measure-block"><div class="pane-title">Ölçümler<span class="info-i" tabindex="0" data-tip="Tepe/RMS, kırpılma, gürültü tabanı, konuşmacı perdesi ve ses tutarlılığı ses dosyasından hesaplanır. Ölçülmeyen değer rapora yazılmaz. Spektrogram incelemesi bir uzman beyanıdır; toplu ölçüme dâhil değildir.">i</span></div><div class="ms-chips">${chips}</div>${apNote}<div class="evidence-actions"><button class="mini-button primary" data-measure-all="${esc(m.id)}" title="Seviye/kırpılma + konuşmacı perdesi + ses tutarlılığını sırayla yeniden ölçer. Uzun kayıtta birkaç dakika sürebilir; ilerleme bildirilir.">Tüm ölçümleri yap</button><span class="ms-note">Sırayla: seviye → konuşmacı perdesi → ses tutarlılığı. Spektrogram incelemesi elle işaretlenir.</span></div></div>`;
+  return `<div class="pane-section measure-block"><div class="pane-title">Ölçümler<span class="info-i" tabindex="0" data-tip="Tepe/RMS, kırpılma, gürültü tabanı, konuşmacı perdesi ve ses tutarlılığı ses dosyasından hesaplanır. Ölçülmeyen değer rapora yazılmaz. Spektrogram incelemesi bir uzman beyanıdır; toplu ölçüme dâhil değildir." role="button" aria-label="Tepe/RMS, kırpılma, gürültü tabanı, konuşmacı perdesi ve ses tutarlılığı ses dosyasında…">i</span></div><div class="ms-chips">${chips}</div>${apNote}<div class="evidence-actions"><button class="mini-button primary" data-measure-all="${esc(m.id)}" title="Seviye/kırpılma + konuşmacı perdesi + ses tutarlılığını sırayla yeniden ölçer. Uzun kayıtta birkaç dakika sürebilir; ilerleme bildirilir.">Tüm ölçümleri yap</button><span class="ms-note">Sırayla: seviye → konuşmacı perdesi → ses tutarlılığı. Spektrogram incelemesi elle işaretlenir.</span></div></div>`;
 }
 function refreshMeasurementPanel(m) {
   const host = document.getElementById(`measure-panel-${m.id}`);
@@ -13755,7 +13755,7 @@ function speakersPanelHtml(m) {
   const codeNote = `<p class="spk-code-note"><b>S1, S2…</b> yalnız <b>BU kayıt</b> içinde geçerlidir; her kayıtta S1'den başlar. Aynı kişi birden çok kayıtta konuşuyorsa <b>K</b> koduyla (dosyalar arası kişi) bağlayın.</p>`;
   const wizardBar = `<div class="spk-toolbar"><span>Etiketleme sihirbazı: sesleri A/B/C olarak eşleştirin; emin değilseniz “Belirsiz” deyin.</span><button class="mini-button primary" data-spk-wizard="${esc(m.id)}" title="Konuşmacıları dosya geneli A/B/C kişilerine bağlar; eşleşme güveni ve rol etiketi sorar. Kimlik tespiti değildir.">Etiketleme sihirbazı</button><button class="mini-button" data-reading-screen="${esc(m.id)}" title="Okuma metnini mahkeme okuması (A/B/C) veya resmî transcript (S1/S2) olarak gösterir. Rapor çıktısını değiştirmez.">Okuma metni</button></div>`;
   const personBlock = `<div class="person-panel">
-    <div class="pane-title">Dosyalar arası kişiler (K)<span class="info-i" tabindex="0" data-tip="Aynı kişi birden çok kayıtta görünüyorsa burada TEK kayıt olarak tutulur. Eşleştirme elle yapılır; uygulama kimlik tespiti yapmaz. Kayıt içi S1/S2 kodları ayrı kalır.">i</span></div>
+    <div class="pane-title">Dosyalar arası kişiler (K)<span class="info-i" tabindex="0" data-tip="Aynı kişi birden çok kayıtta görünüyorsa burada TEK kayıt olarak tutulur. Eşleştirme elle yapılır; uygulama kimlik tespiti yapmaz. Kayıt içi S1/S2 kodları ayrı kalır." role="button" aria-label="Aynı kişi birden çok kayıtta görünüyorsa burada TEK kayıt olarak tutulur.">i</span></div>
     <p class="spk-person-note">Aynı kişi birden çok kayıtta görünüyorsa aşağıdaki kişiye bağlayın. Bu bir <b>elle eşleştirmedir</b>; otomatik kimlik tespiti değildir.</p>
     ${personCards || '<div class="seg-empty-note">Henüz dosya geneli kişi yok. Bir konuşmacıyı “＋ Yeni kişi” ile bağlayın.</div>'}
     <button class="mini-button" data-add-person="${esc(m.id)}" title="Boş bir dosya geneli kişi oluştur; sonra konuşmacıları bağlayın.">＋ Kişi ekle</button>
@@ -20211,7 +20211,7 @@ function behaviorPanelHtml() {
   const on = nextPendingPref();
   return `<div class="panel behavior-panel">
     <div class="panel-heading"><div><div class="eyebrow">ONAY DAVRANIŞI</div>
-      <h3>Onaydan sonra ne olsun?<span class="info-i" tabindex="0" data-tip="Açıkken, bir bölümü onayladığınızda uygulama sıradaki KONTROL EDİLMEMİŞ bölüme geçer. Bekleyen bölüm yoksa bulunduğunuz yerde kalır. Yalnız bu tarayıcıda saklanır; kayda ve rapora yazılmaz.">i</span></h3></div></div>
+      <h3>Onaydan sonra ne olsun?<span class="info-i" tabindex="0" data-tip="Açıkken, bir bölümü onayladığınızda uygulama sıradaki KONTROL EDİLMEMİŞ bölüme geçer. Bekleyen bölüm yoksa bulunduğunuz yerde kalır. Yalnız bu tarayıcıda saklanır; kayda ve rapora yazılmaz." role="button" aria-label="Açıkken, bir bölümü onayladığınızda uygulama sıradaki KONTROL EDİLMEMİŞ bölüme geçer.">i</span></h3></div></div>
     <button class="behavior-toggle ${on ? 'on' : ''}" id="nextPendingToggle" aria-pressed="${on}" title="Açıkken onay sonrası sıradaki kontrol edilmemiş bölüme geçilir. Varsayılan: kapalı.">
       <span class="behavior-state">${on ? 'AÇIK' : 'KAPALI'}</span>
       <span class="behavior-text"><b>Sonraki bekleyene geç</b><small>${on ? 'Onaydan sonra sıradaki kontrol edilmemiş bölüme geçilir.' : 'Onaydan sonra bir sonraki bölümde kalınır.'}</small></span>
@@ -20228,7 +20228,7 @@ function contextPanelHtml() {
   const on = contextMenuPref();
   return `<div class="panel behavior-panel">
     <div class="panel-heading"><div><div class="eyebrow">MENÜ VE SEÇİM</div>
-      <h3>Sağ tık menüsü<span class="info-i" tabindex="0" data-tip="Tarayıcının sağ tık menüsü seçili metni tek tıkla buluta gönderebilir (Explain / Ask Copilot / Gemini). Açıkken okuma yüzeylerinde sağ tık AKİS menüsünü açar. Yazı alanlarında ve Shift+sağ tıkta tarayıcı menüsü korunur; yapıştırma ve yazım önerisi oradan gelir. Yalnız bu tarayıcıda saklanır; kayda ve rapora yazılmaz.">i</span></h3></div></div>
+      <h3>Sağ tık menüsü<span class="info-i" tabindex="0" data-tip="Tarayıcının sağ tık menüsü seçili metni tek tıkla buluta gönderebilir (Explain / Ask Copilot / Gemini). Açıkken okuma yüzeylerinde sağ tık AKİS menüsünü açar. Yazı alanlarında ve Shift+sağ tıkta tarayıcı menüsü korunur; yapıştırma ve yazım önerisi oradan gelir. Yalnız bu tarayıcıda saklanır; kayda ve rapora yazılmaz." role="button" aria-label="Tarayıcının sağ tık menüsü seçili metni tek tıkla buluta gönderebilir (Explain / Ask Co…">i</span></h3></div></div>
     <button class="behavior-toggle ${on ? 'on' : ''}" id="contextMenuToggle" aria-pressed="${on}" title="Açıkken okuma yüzeylerinde sağ tık AKİS menüsünü açar; kapalıyken tarayıcı menüsü görünür. Yazı alanlarında tarayıcı menüsü her durumda korunur.">
       <span class="behavior-state">${on ? 'AKİS' : 'TARAYICI'}</span>
       <span class="behavior-text"><b>Sağ tıkta AKİS menüsü</b><small>${on ? 'Kopyala ve seçim eylemleri AKİS menüsünde; buluta gönderen öğe yok.' : 'Tarayıcı menüsü açılır; yapay zekâ öğeleri de görünür.'}</small></span>
@@ -20277,7 +20277,7 @@ function defaultsPanelHtml() {
   const rest = TEXT_DEFAULT_ITEMS.filter((x) => !first.includes(x));
   return `<div class="panel defaults-panel">
     <div class="panel-heading"><div><div class="eyebrow">RAPOR METİNLERİ</div>
-      <h3>Kendi varsayılan metinlerim<span class="info-i" tabindex="0" data-tip="Buraya yazdığınız metin rapora basılır; dosyaya YAZILMAZ. Yalnız bu tarayıcıda saklanır (pakete girmez). Buradaki metinler bölümü AÇIK olan TÜM raporlarda kullanılır; eski dosyalar da yeni metinle basılır. Tarafsızlık beyanı burada yoktur: kişisel beyandır, kendiliğinden dolmaz.">i</span></h3></div></div>
+      <h3>Kendi varsayılan metinlerim<span class="info-i" tabindex="0" data-tip="Buraya yazdığınız metin rapora basılır; dosyaya YAZILMAZ. Yalnız bu tarayıcıda saklanır (pakete girmez). Buradaki metinler bölümü AÇIK olan TÜM raporlarda kullanılır; eski dosyalar da yeni metinle basılır. Tarafsızlık beyanı burada yoktur: kişisel beyandır, kendiliğinden dolmaz." role="button" aria-label="Buraya yazdığınız metin rapora basılır; dosyaya YAZILMAZ.">i</span></h3></div></div>
     <p class="queue-copy"><b>Buradaki metinler bölümü açık olan tüm raporlarda kullanılır.</b> Dosyaya yazılmaz; yalnız bu tarayıcıda saklanır. Boş bıraktığınız alan uygulamanın metnini kullanır.</p>
     <label class="dflt-search"><input type="search" id="defaultsSearch" placeholder="Metin ara (ör. yöntem, gizlilik, seviye)" aria-label="Varsayılan metinlerde ara"><span id="defaultsCount">${TEXT_DEFAULT_ITEMS.length}</span></label>
     ${first.map(item).join('')}
@@ -46749,7 +46749,7 @@ function appearancePanelHtml() {
        <b>${esc(label)}</b><small>${esc(hint)}</small></button>`;
   return `<div class="panel appearance-panel">
     <div class="panel-heading"><div><div class="eyebrow">GÖRÜNÜM</div>
-      <h3>Okuma konforu<span class="info-i" tabindex="0" data-tip="Bu ekranda saatlerce çalışacaksınız. Tema, yoğunluk ve yazı boyutu yalnız sizin tarayıcınızda saklanır; rapora ve belgelere yansımaz.">i</span></h3></div>
+      <h3>Okuma konforu<span class="info-i" tabindex="0" data-tip="Bu ekranda saatlerce çalışacaksınız. Tema, yoğunluk ve yazı boyutu yalnız sizin tarayıcınızda saklanır; rapora ve belgelere yansımaz." role="button" aria-label="Bu ekranda saatlerce çalışacaksınız.">i</span></h3></div>
       <span class="subtle-pill">${esc((THEMES.find((t) => t[0] === theme) || THEMES[0])[1])}</span></div>
     <div class="appearance-group" role="radiogroup" aria-label="Tema">
       <div class="appearance-lbl">Tema</div>
@@ -46805,6 +46805,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.861': {
+    title: 'Bilgi ikonları: etikete yapışmıyor, ekran okuyucu adı var',
+    body:
+      'Başlıklardaki ⓘ işareti metne yapışıyordu: kopyalayınca “Okuma konforui”, “Yerel konuşma modelii” çıkıyordu. İkon artık seçim dışı; kopyalanan metin “Okuma konforu” oluyor. Her ikonun erişilebilir adı var (ipucunun ilk cümlesi) ve düğme rolünde: ekran okuyucu “i” demiyor, ne olduğunu söylüyor. Görünüm değişmedi.'
+  },
   '2.860': {
     title: 'Yazım birliği: “Yetişiyor — …” ve %39',
     body:

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.860.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.861.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,21 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.861 — Bilgi ikonları: etikete yapışmıyor, ekran okuyucu adı var
+
+### KULLANICI NE GÖRECEK
+- Başlıklardaki ⓘ işareti artık metne yapışmıyor. Kopyalayınca
+  “Okuma konforu**i**” değil, **“Okuma konforu”** çıkıyor.
+- Her ⓘ ikonunun ekran okuyucu adı var (ipucunun ilk cümlesi) ve düğme
+  rolünde. Ekran okuyucu “i” demiyor, ne olduğunu söylüyor.
+- Görünüm ve ipuçları değişmedi.
+
+### TEKNİK
+- 22 `.info-i` (14 `app.js` + 8 `index.html`): eksik `role="button"` ve
+  `aria-label` eklendi; ad ipucunun ilk cümlesinden üretildi.
+- `.info-i` → `user-select:none` (kopyalama metne katmaz).
+- Testler: birim 5279 (5 yeni), şema 648.
 
 ## v2.860 — Yazım birliği: “Yetişiyor — …” ve %39
 

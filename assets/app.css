@@ -419,7 +419,10 @@ body.focus-mode .main-area{padding:0 22px}
    ============================================================================ */
 .info-i{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;
   border:1px solid #c3d2e0;background:var(--surface-2);font:700 11px/1 'Segoe UI';
-  cursor:help;vertical-align:middle;margin-left:4px;position:relative;flex:none}
+  cursor:help;vertical-align:middle;margin-left:4px;position:relative;flex:none;
+  /* v2.861 — İKON METNİ KOPYALANMAZ: ⓘ işareti etikete yapışıyordu
+     ("Okuma konforui"). Seçim dışı bırakılır; adı aria-label'dan gelir. */
+  -webkit-user-select:none;user-select:none}
 .info-i:hover{background:#e6eff8;border-color:#9fbcd8;color:var(--navy)}
 .info-i:focus-visible{outline:2px solid #7292b4;outline-offset:1px}
 /* İpucu balonu: :hover ve :focus ile açılır; JS gerekmez. */

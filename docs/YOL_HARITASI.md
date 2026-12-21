@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.860.**
+yazılır. **Güncel sürüm: v2.861.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.861 Bilgi ikonları: kopyalanmayan işaret, erişilebilir ad** (2026-12-21):
+> ⓘ işareti etikete yapışıyordu (“Okuma konforui”); artık seçim dışı ve her ikonun `aria-label`ı var (ipucunun ilk cümlesi). Görünüm değişmedi. Birim 5279, şema 648, akış 458.
 
 > **v2.860 Yazım birliği: “Yetişiyor — …” ve %39** (2026-12-21):
 > Karar cümlesinde tire çevresine boşluk; yüzde işareti sayıdan önce (%39); “Bölümlenmemiş aralık (adet)”. Sayıların anlamı değişmedi. Birim 5274, şema 648, akış 458.
