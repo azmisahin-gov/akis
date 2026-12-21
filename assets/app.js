@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.864';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.864';
-import { openInUdfEditor } from './udf-editor.js?v=2.864';
-import { HELP_HTML } from './help-content.js?v=2.864';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.864';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.864';
-import { createStorage } from './storage/index.js?v=2.864';
-import { createPlatform } from './platform/index.js?v=2.864';
-import { iconSvg } from './icons.js?v=2.864';
+} from './schema.js?v=2.865';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.865';
+import { openInUdfEditor } from './udf-editor.js?v=2.865';
+import { HELP_HTML } from './help-content.js?v=2.865';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.865';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.865';
+import { createStorage } from './storage/index.js?v=2.865';
+import { createPlatform } from './platform/index.js?v=2.865';
+import { iconSvg } from './icons.js?v=2.865';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.864';
+} from './local-assistant.js?v=2.865';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.864';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.864';
+} from './assistant-tasks.js?v=2.865';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.865';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.864';
+const APP_VERSION = '2.865';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4735,6 +4735,13 @@ function remainingListHtml(c, e) {
   );
 }
 // Karar cümlesi TEK kaynaktan: tahmin hazır mı, yetişiyor mu, bitti mi?
+// Ölçüm öncesi kararların tarih aralığı; tarih yoksa "tarihi yok" (boş kalmasın).
+function beforeWhen(pace) {
+  const p = pace || {};
+  if (!p.beforeFrom) return 'tarihi yok';
+  if (p.beforeTo && p.beforeTo !== p.beforeFrom) return `${niceDate(p.beforeFrom)} – ${niceDate(p.beforeTo)}`;
+  return niceDate(p.beforeFrom);
+}
 function workVerdict(c, e) {
   if (!e || !e.ready) {
     return {
@@ -5391,12 +5398,7 @@ function workEstimateHtml(c) {
     fact('Aralık', rangeText) +
     fact('Günlük kapasite', dailyText) +
     (e.pace.beforeCount
-      ? fact(
-          'Ölçüm öncesi',
-          `${e.pace.beforeCount} bölüm · ${niceDate(e.pace.beforeFrom)}${
-            e.pace.beforeTo && e.pace.beforeTo !== e.pace.beforeFrom ? ` – ${niceDate(e.pace.beforeTo)}` : ''
-          } · süresi ölçülmedi`
-        )
+      ? fact('Ölçüm öncesi', `${e.pace.beforeCount} bölüm · ${beforeWhen(e.pace)} · süresi ölçülmedi`)
       : '') +
     (e.remaining.gapSec > 0
       ? fact('Bölümlenmemiş ses', `${formatWorkloadDuration(e.remaining.gapSec)} · dinleme (1×)`)
@@ -46868,6 +46870,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.865': {
+    title: 'Ölçüm öncesi satırı tarihsiz kararlarda boş kalmaz',
+    body:
+      'Bu sistemden önce yapılan onayların tarihi yoksa “Nasıl hesaplandı?” bölümündeki satır artık “647 bölüm · tarihi yok · süresi ölçülmedi” yazıyor. Önce tarih alanı boş kalıp “647 bölüm ·  · süresi ölçülmedi” görünüyordu. Tarih varsa tek gün (“18.12.2026”) ya da aralık (“17.12.2026 – 18.12.2026”) yazar.'
+  },
   '2.864': {
     title: 'Kalan iş çubukları ilerlemeyi gösterir; ölçüm öncesi görünür',
     body:

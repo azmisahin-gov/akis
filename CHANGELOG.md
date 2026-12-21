@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.864.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.865.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,18 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.865 — Ölçüm öncesi satırı tarihsiz kararlarda boş kalmaz
+
+### KULLANICI NE GÖRECEK
+- “Nasıl hesaplandı?” içindeki **Ölçüm öncesi** satırı, eski onayların tarihi
+  yoksa “647 bölüm · **tarihi yok** · süresi ölçülmedi” yazar. Tarih varsa tek
+  gün (“18.12.2026”) veya aralık (“17.12.2026 – 18.12.2026”).
+- Önce tarih alanı boş kalıyordu: “647 bölüm ·  · süresi ölçülmedi”.
+
+### TEKNİK
+- `beforeWhen(pace)`: tarih yok → “tarihi yok”; tek gün/aralık biçimi.
+- Testler: birim 5323 (3 yeni), şema 648.
 
 ## v2.864 — Kalan iş çubukları ilerlemeyi gösterir; ölçüm öncesi görünür
 
