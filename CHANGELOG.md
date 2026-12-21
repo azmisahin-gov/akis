@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.849.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.850.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,25 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.850 — Kontrol paneli katmanlı; Özet'e amaç satırı
+
+### KULLANICI NE GÖRECEK
+- Rapor ekranındaki Kontrol panelinde yalnız **Engelleyen eksikler** açık
+  gelir; **Uzman kontrolü gerekli** ve **İyileştirme önerileri** başlık + sayı
+  olarak katlanır (chevron). Tıklayınca açılır.
+- Özet başlığının altında sabit amaç satırı: “Dosya, teslim, ilerleme ve iş
+  yükü tek bakışta; ayrıntılar kendi sayfalarında.”
+
+### NEDEN
+Kontrol paneli uzundu; çıktıyı durduran maddeler öne çıkmalı, diğerleri
+gürültü yapmamalı.
+
+### TEKNİK
+- `readinessRowsHtml`: engelleyen grup açık `div`; uzman/öneri `<details>`.
+- CSS: katlanır başlık, chevron, odak halkası.
+- `.welcome-purpose` (Özet amaç satırı).
+- Birim 5189, şema 648, akış 457.
 
 ## v2.849 — Bugün: günlük hedef ve bugünkü ilerleme
 

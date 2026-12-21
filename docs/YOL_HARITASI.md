@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.849.**
+yazılır. **Güncel sürüm: v2.850.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.850 Kontrol paneli katmanlı; Özet’e amaç satırı** (2026-12-21):
+> Rapor Kontrol panelinde yalnız “Engelleyen eksikler” açık; uzman/öneri grupları katlanır. Özet başlığına sabit amaç satırı. Birim 5189, şema 648, akış 457.
 
 > **v2.849 Bugün: günlük hedef ve bugünkü ilerleme** (2026-12-21):
 > İş yüküne “Bugün” bölümü: bugün karara bağlanan, bugünkü etkin çalışma, son teslimden otomatik günlük hedef, ilerleme % ve hedefe kalan. Hedef gün içinde kaymaz. Birim 5182, şema 648, akış 457.

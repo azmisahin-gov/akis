@@ -3296,6 +3296,22 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
     // v2.663 — 'pending' artık engelleyici: rapor teslimi durur.
     eq('gruplu gösterim başlığı', some.includes('Engelleyen eksikler'), true);
     eq('grup sınıfı taşınır', some.includes('ready-group ready-blocking'), true);
+    // v2.850 — Yalnız engelleyen grup açık; uzman/öneri katlanır.
+    const grouped = T.readinessRowsHtml({
+      ok: false,
+      items: [
+        { key: 'fileNo', label: 'Dosya numarası boş', count: 1, target: 'case' },
+        { key: 'ambiguous', label: 'Belirsiz okumada seçim yok', count: 2, target: 'audio' },
+        { key: 'questions', label: 'Cevapsız soru', count: 3, target: 'questions' }
+      ]
+    });
+    eq('engelleyen grup div olarak açık', /<div class="ready-group ready-blocking">/.test(grouped), true);
+    eq('engelleyen grup details değil', /<details class="ready-group ready-blocking">/.test(grouped), false);
+    eq('uzman grubu katlanır', /<details class="ready-group ready-expert">/.test(grouped), true);
+    eq('öneri grubu katlanır', /<details class="ready-group ready-advisory">/.test(grouped), true);
+    eq('katlanır grupta başlık görünür', /Uzman kontrolü gerekli/.test(grouped), true);
+    eq('katlanır grupta grup sayısı görünür', /<summary class="ready-group-head"><b>Uzman kontrolü gerekli<\/b><span>1<\/span>/.test(grouped), true);
+    eq('katlanır grupta madde sayısı korunur', /data-ready-goto="audio"[^>]*><span class="ready-n">2<\/span>/.test(grouped), true);
   }
 }
 

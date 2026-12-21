@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.849';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.849';
-import { openInUdfEditor } from './udf-editor.js?v=2.849';
-import { HELP_HTML } from './help-content.js?v=2.849';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.849';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.849';
-import { createStorage } from './storage/index.js?v=2.849';
-import { createPlatform } from './platform/index.js?v=2.849';
-import { iconSvg } from './icons.js?v=2.849';
+} from './schema.js?v=2.850';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.850';
+import { openInUdfEditor } from './udf-editor.js?v=2.850';
+import { HELP_HTML } from './help-content.js?v=2.850';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.850';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.850';
+import { createStorage } from './storage/index.js?v=2.850';
+import { createPlatform } from './platform/index.js?v=2.850';
+import { iconSvg } from './icons.js?v=2.850';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.849';
+} from './local-assistant.js?v=2.850';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.849';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.849';
+} from './assistant-tasks.js?v=2.850';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.850';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.849';
+const APP_VERSION = '2.850';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -28072,6 +28072,9 @@ function readinessRowHtml(it) {
 }
 // v2.228 — Kontrol maddeleri ÖNEM SIRASINA göre gruplanır. Böylece "zorunlu
 // alan boş" ile "597 konuşmacı atanmamış" aynı ağırlıkta görünmez.
+// v2.850 — KONTROL PANELİ KATMANLI: yalnız "engelleyen" grup açık gelir;
+// "uzman" ve "öneri" grupları başlık + sayı olarak katlanır. Böylece çıktıyı
+// durduran maddeler ilk bakışta görünür, gürültü bir tıkla açılır.
 function readinessRowsHtml(r) {
   const items = (r && r.items) || [];
   if (!items.length)
@@ -28079,12 +28082,23 @@ function readinessRowsHtml(r) {
   return READINESS_GROUPS.map(([sev, title, hint]) => {
     const list = items.filter((it) => readinessSeverity(it.key) === sev);
     if (!list.length) return '';
+    const head = `<b>${esc(title)}</b><span>${list.length}</span>`;
+    const rows = list.map(readinessRowHtml).join('');
+    if (sev === 'blocking') {
+      return (
+        `<div class="ready-group ready-${sev}">` +
+        `<div class="ready-group-head">${head}</div>` +
+        `<p class="ready-group-hint">${esc(hint)}</p>` +
+        rows +
+        `</div>`
+      );
+    }
     return (
-      `<div class="ready-group ready-${sev}">` +
-      `<div class="ready-group-head"><b>${esc(title)}</b><span>${list.length}</span></div>` +
+      `<details class="ready-group ready-${sev}">` +
+      `<summary class="ready-group-head">${head}</summary>` +
       `<p class="ready-group-hint">${esc(hint)}</p>` +
-      list.map(readinessRowHtml).join('') +
-      `</div>`
+      rows +
+      `</details>`
     );
   }).join('');
 }
@@ -46430,6 +46444,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.850': {
+    title: 'Kontrol paneli katmanlı; Özet’e amaç satırı',
+    body:
+      'Rapor ekranındaki Kontrol panelinde yalnız “Engelleyen eksikler” açık gelir; “Uzman kontrolü gerekli” ve “İyileştirme önerileri” başlık ve sayı olarak katlanır, tıklayınca açılır. Böylece çıktıyı durduran maddeler ilk bakışta görünür, diğerleri gürültü yapmaz. Özet başlığının altına sabit amaç satırı eklendi: “Dosya, teslim, ilerleme ve iş yükü tek bakışta; ayrıntılar kendi sayfalarında.”'
+  },
   '2.849': {
     title: 'Bugün: günlük hedef ve bugünkü ilerleme',
     body:

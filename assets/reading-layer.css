@@ -3735,6 +3735,8 @@ input::placeholder, textarea::placeholder {
 /* Düzenle modu: kontrol paneli kapalı; iki sütun (iskelet + belge). */
 /* Kontrol maddeleri önem grupları (v2.228) */
 .ready-group { margin: 0 0 10px; }
+/* v2.850 — Özet başlığının altında sabit amaç satırı (dosya bilgisinden ayrı). */
+.welcome-purpose { margin: 6px 0 0; font-size: var(--fs-2xs); color: var(--ink-3); }
 .ready-group-head {
   display: flex;
   align-items: baseline;
@@ -3744,6 +3746,22 @@ input::placeholder, textarea::placeholder {
   color: var(--ink);
 }
 .ready-group-head span { color: var(--ink-3); font-variant-numeric: tabular-nums; }
+/* v2.850 — Katlanır gruplar: başlık tıklanır, sayı sağda kalır. */
+details.ready-group > summary.ready-group-head {
+  cursor: pointer;
+  list-style: none;
+  padding: 4px 0;
+  border-radius: var(--r-sm);
+}
+details.ready-group > summary.ready-group-head::-webkit-details-marker { display: none; }
+details.ready-group > summary.ready-group-head::after {
+  content: "›";
+  color: var(--ink-3);
+  margin-left: 6px;
+  transition: transform .15s ease;
+}
+details.ready-group[open] > summary.ready-group-head::after { transform: rotate(90deg); }
+details.ready-group > summary.ready-group-head:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 .ready-group-hint { margin: 2px 0 4px; font-size: var(--fs-2xs); color: var(--ink-3); line-height: 1.4; }
 .ready-blocking .ready-group-head b,
 .ready-blocking .ready-n { color: var(--gold); }

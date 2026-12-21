@@ -1,4 +1,4 @@
-# Özellikler (v2.849 — mevcut durum)
+# Özellikler (v2.850 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -295,6 +295,8 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
   iş yükü” altında katlanır. Kayıt kartlarında kalan iş tahmini (≈ 35 dk).
 - **Bugün** bölümü: bugün karara bağlanan, bugünkü etkin çalışma, son teslimden
   otomatik günlük hedef, ilerleme % ve hedefe kalan.
+- Özet başlığının altında sabit amaç satırı. Rapor Kontrol panelinde yalnız
+  engelleyen grup açık; uzman/öneri grupları katlanır.
 
 ## Tamamlanma tahmini — ölçülen hıza göre (v2.844)
 - Özet → İş yükü panelinde “Tamamlanma tahmini”: ölçülen hız (1 dk ses → kaç dk
