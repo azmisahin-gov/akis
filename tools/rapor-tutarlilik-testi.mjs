@@ -2319,21 +2319,24 @@ console.log('\n[Senaryo 61] okuma metni durumu + kısa kayıt adı (v2.383)');
 }
 
 
-// Senaryo 62 (v2.384): kanıt tablosunda KISA durum; iki okuma tablo altındaki
-// notta. Belirsizlik raporda GİZLENMEZ, yalnız yer değiştirir.
-console.log('\n[Senaryo 62] belirsiz okuma: kısa hücre + tablo altı not (v2.384)');
+// Senaryo 62 (v2.384 → v2.841): kanıt tablosunda KISA durum; iki okuma tablo
+// altındaki HİZALI MİNİ TABLODA (bölüm no, zaman, 1. okuma, 2. okuma, seçilen).
+// Belirsizlik raporda GİZLENMEZ, yalnız yer değiştirir.
+console.log('\n[Senaryo 62] belirsiz okuma: kısa hücre + hizalı mini tablo (v2.841)');
 {
   const c = withMaterial();
   c.materials[0].segments = [
     { id: 'g1', start: '00:00:00.000', end: '00:00:05.000', speaker: 'K', text: 'merhaba', review: 'approved' },
-    { id: 'g2', start: '00:00:05.000', end: '00:00:10.000', speaker: 'K', text: 'hesabı göndereceğim', review: 'ambiguous', reading1: 'göndereceğim', reading2: 'göndermeyeceğim', chosen: 'göndereceğim' }
+    { id: 'g2', start: '00:00:05.000', end: '00:00:10.000', speaker: 'K', text: 'hesabı göndereceğim', review: 'ambiguous', reading1: 'göndereceğim', reading2: 'göndermeyeceğim', chosen: 'göndereceğim' },
+    { id: 'g3', start: '00:00:10.000', end: '00:00:15.000', speaker: 'K', text: 'babamda', review: 'ambiguous', reading1: 'babamda', reading2: 'babanda' }
   ];
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  checkShared('belirsiz okuma notu var', REPORT_TEXT.ambiguousNotePrefix, H, U, D);
-  checkShared('not iki okumayı taşır', '"göndereceğim" / "göndermeyeceğim"', H, U, D);
-  checkShared('not seçimi taşır', '(seçilen: göndereceğim)', H, U, D);
-  checkShared('not bölüm no taşır', 'B002', H, U, D);
-  checkShared('not zaman aralığı taşır', '00:05.000 – 00:10.000', H, U, D);
+  checkShared('belirsiz okuma tablosu var', REPORT_TEXT.ambiguousNotePrefix, H, U, D);
+  checkShared('tablo başlığı SEÇİLEN', 'SEÇİLEN', H, U, D);
+  checkShared('tablo iki okumayı ayrı sütunda taşır', 'göndermeyeceğim', H, U, D);
+  checkShared('tablo seçimsizde "seçilmedi" yazar', 'seçilmedi', H, U, D);
+  checkShared('tablo bölüm no taşır', 'B002', H, U, D);
+  checkShared('tablo zaman aralığı taşır', '00:05.000 – 00:10.000', H, U, D);
 }
 
 

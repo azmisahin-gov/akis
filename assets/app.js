@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.840';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.840';
-import { openInUdfEditor } from './udf-editor.js?v=2.840';
-import { HELP_HTML } from './help-content.js?v=2.840';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.840';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.840';
-import { createStorage } from './storage/index.js?v=2.840';
-import { createPlatform } from './platform/index.js?v=2.840';
-import { iconSvg } from './icons.js?v=2.840';
+} from './schema.js?v=2.841';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.841';
+import { openInUdfEditor } from './udf-editor.js?v=2.841';
+import { HELP_HTML } from './help-content.js?v=2.841';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.841';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.841';
+import { createStorage } from './storage/index.js?v=2.841';
+import { createPlatform } from './platform/index.js?v=2.841';
+import { iconSvg } from './icons.js?v=2.841';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.840';
+} from './local-assistant.js?v=2.841';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.840';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.840';
+} from './assistant-tasks.js?v=2.841';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.841';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.840';
+const APP_VERSION = '2.841';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -753,6 +753,7 @@ Object.assign(REPORT_TEXT, {
   // v2.383 — raporda KAYIT sütunu kısa etiket taşır; tam ad bu satırda yazılır.
   speakerRecordLegendPrefix: 'KAYIT NUMARALARI',
   ambiguousNotePrefix: 'Belirsiz okumalar',
+  ambiguousChosenNone: 'seçilmedi',
   speakerMethodNote:
     'Konuşmacı etiketlerinin ilk taslağında yazılım desteğinden yararlanıldıysa bu yalnızca ön gruplama içindir; nihai konuşmacı etiketleri tarafımca yapılan değerlendirmenin ürünüdür. Bu yöntem konuşmacı kimlik tespiti değildir.',
   speakerCodeConflict:
@@ -14050,23 +14051,39 @@ function segmentStatusNotes(m) {
 function reviewTableText(s) {
   return segReview(s) === AMBIGUOUS_REVIEW ? REVIEW_LABEL.ambiguous : reviewCellText(s);
 }
-function ambiguousSegmentNotes(m, format = null) {
-  // v2.805 — SEÇİMSİZ belirsiz okuma da yazılır ("seçilmedi"); seçim zorunlu
-  // değildir. Belirsizlik gizlenmez, uydurma seçim istenmez.
-  // v2.766 — Not, deşifre tablosundaki BÖLÜM NO ile eşleşsin diye B001
-  // biçiminde bölüm numarası da taşır.
-  const out = [];
-  ((m && m.segments) || []).forEach((s, si) => {
+// v2.841 — BELİRSİZ OKUMALAR MİNİ TABLO. Önce tek satırda "·" ile zincirlenen
+// bir not vardı; uzun okumalarda okunmuyordu. Artık sütunlu tablo: bölüm no,
+// zaman, 1. okuma, 2. okuma, seçilen. Üç çıktı (HTML/DOCX/UDF) AYNI modeli
+// basar; değerler değişmez, yalnız hizalanır. Seçim yoksa "seçilmedi" yazılır
+// (v2.805: seçim zorunlu değil; belirsizlik gizlenmez).
+function ambiguousTableModel(m, format = null) {
+  const segs = (m && m.segments) || [];
+  const rows = [];
+  segs.forEach((s, si) => {
     if (segReview(s) !== AMBIGUOUS_REVIEW) return;
-    out.push(`${segmentNoLabel(si + 1)} · ${tcRange(s.start, s.end, format)} — ${ambiguousReportText(s)}`);
+    const readings = ambiguousReadings(s);
+    const chosen = String((s && s.chosen) || '').trim();
+    rows.push([
+      segmentNoLabel(si + 1),
+      tcRange(s.start, s.end, format),
+      readings[0] || REPORT_TEXT.originEmpty,
+      readings[1] || REPORT_TEXT.originEmpty,
+      chosen || REPORT_TEXT.ambiguousChosenNone
+    ]);
   });
-  return out;
+  if (!rows.length) return null;
+  return {
+    headers: ['BÖLÜM', 'ZAMAN', '1. OKUMA', '2. OKUMA', 'SEÇİLEN'],
+    rows,
+    widths: [90, 230, 290, 290, 100],
+    timeCols: [1]
+  };
 }
-// "%100 OLMAZ" SORUSUNUN CEVABI (v2.114 · v2.837).
-// Sayaç `isReviewed()` kullanır: `approved`, `inaudible` ve SEÇİMİ YAPILMIŞ
-// `ambiguous` sayılır. `relisten` (yeniden dinlenecek), `machine` (otomatik
-// çözümlendi) ve `pending` KASTEN sayılmaz — bunlar kontrol edilmiş değildir.
-// Belirsiz okumada seçim yoksa karar açıktır; o da eksik kalır.
+// "%100 OLMAZ" SORUSUNUN CEVABI (v2.114 · v2.840).
+// Sayaç `isReviewed()` kullanır: `approved`, `inaudible` ve OKUMASI YAZILMIŞ
+// `ambiguous` sayılır (seçim zorunlu değil). `relisten` (yeniden dinlenecek),
+// `machine` (otomatik çözümlendi) ve `pending` KASTEN sayılmaz — bunlar kontrol
+// edilmiş değildir. Belirsiz okumada hiç okuma yoksa beyan boştur; eksik kalır.
 function pendingBreakdown(segments) {
   const segs = Array.isArray(segments) ? segments : [];
   const out = {
@@ -35127,7 +35144,7 @@ function renderReport() {
               } else if (cd.key === 'transcript') {
                 const reportWarn = reportMaterialWarning(m);
                 if (m.segments?.length) {
-                  const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
+                  const ambT = ambiguousTableModel(m, findingsTimeFormat(c));
                   const st = segmentReportTable(c, m);
                   if (title) recOut += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
                   recOut += paperTable(st, fdCompact ? { cls: 'paper-table is-compact' } : {});
@@ -35141,8 +35158,10 @@ function renderReport() {
                     if (stNotes.length)
                       recOut += `<p class="paper-muted"><b>Durum notları:</b></p>` + stNotes.map((n) => `<p class="paper-muted">${esc(n)}</p>`).join('');
                   }
-                  if (amb.length && P('ambiguousNotes', m.id))
-                    recOut += `<p class="paper-muted">${esc(REPORT_TEXT.ambiguousNotePrefix)}: ${esc(amb.join(' · '))}</p>`;
+                  if (ambT && P('ambiguousNotes', m.id))
+                    recOut +=
+                      `<p class="paper-muted"><b>${esc(REPORT_TEXT.ambiguousNotePrefix)}</b></p>` +
+                      paperTable(ambT, fdCompact ? { cls: 'paper-table is-compact' } : {});
                 } else if (!materialEmptyFile(m) && !reportWarn) {
                   if (title) recOut += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
                   const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
@@ -36149,10 +36168,10 @@ function docxXml(c) {
               } else if (cd.key === 'transcript') {
                 const reportWarn = reportMaterialWarning(m);
                 if (m.segments?.length) {
-                  const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
+                  const ambT = ambiguousTableModel(m, findingsTimeFormat(c));
                   const st = segmentReportTable(c, m);
                   recOut += titleXml;
-                  recOut += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: amb.length > 0, density: findingsDensity(c), bands: st.bands });
+                  recOut += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: !!ambT, density: findingsDensity(c), bands: st.bands });
                   if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'obs')) {
                     const obsNotes = segmentObsNotes(m);
                     if (obsNotes.length)
@@ -36165,8 +36184,15 @@ function docxXml(c) {
                       recOut += wP('Durum notları:', { bold: true, color: '6F8295', size: 17, keepLines: true }) +
                         stNotes.map((n) => wP(n, { color: '74869A', size: 17, keepLines: true })).join('');
                   }
-                  if (amb.length && P('ambiguousNotes', m.id))
-                    recOut += wP(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { color: '74869A', size: 17, italic: true, keepLines: true });
+                  if (ambT && P('ambiguousNotes', m.id))
+                    recOut +=
+                      wP(REPORT_TEXT.ambiguousNotePrefix, { bold: true, color: '6F8295', size: 17, keepLines: true }) +
+                      wTable([[...ambT.headers], ...ambT.rows], {
+                        widths: ambT.widths,
+                        header: true,
+                        keepLast: true,
+                        density: findingsDensity(c)
+                      });
                 } else if (!materialEmptyFile(m) && !reportWarn) {
                   const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
                   recOut += titleXml + wP(noT);
@@ -37366,7 +37392,7 @@ async function udfDocument(opts = {}) {
               } else if (cd.key === 'transcript') {
                 const reportWarn = reportMaterialWarning(m);
                 if (m.segments?.length) {
-                  const amb = ambiguousSegmentNotes(m, findingsTimeFormat(c));
+                  const ambT = ambiguousTableModel(m, findingsTimeFormat(c));
                   const st = segmentReportTable(c, m);
                   if (titleP) recEl.push(titleP);
                   recEl.push(table([[...st.headers], ...st.rows], st.widths, { header: true, density: findingsDensity(c), bands: st.bands }));
@@ -37384,8 +37410,10 @@ async function udfDocument(opts = {}) {
                       for (const n of stNotes) recEl.push(paragraph(n, { size: 9, color: 'muted', after: 3 }));
                     }
                   }
-                  if (amb.length && P('ambiguousNotes', m.id))
-                    recEl.push(paragraph(`${REPORT_TEXT.ambiguousNotePrefix}: ${amb.join(' · ')}`, { size: 9, italic: true, color: 'muted', after: 4 }));
+                  if (ambT && P('ambiguousNotes', m.id)) {
+                    recEl.push(paragraph(REPORT_TEXT.ambiguousNotePrefix, { size: 9, bold: true, color: 'mid', after: 3 }));
+                    recEl.push(table([[...ambT.headers], ...ambT.rows], ambT.widths, { header: true, density: findingsDensity(c) }));
+                  }
                 } else if (!materialEmptyFile(m) && !reportWarn) {
                   if (titleP) recEl.push(titleP);
                   const noT = m.status === 'error' || m.status === 'empty' ? REPORT_TEXT.noTranscriptFailed : REPORT_TEXT.noTranscript;
@@ -45987,6 +46015,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.841': {
+    title: 'Belirsiz okumalar hizalı mini tablo',
+    body:
+      'Deşifre tablosunun altındaki “Belirsiz okumalar” notu artık tek satırda “·” ile zincirlenmiyor; hizalı mini tablo olarak basılıyor: BÖLÜM · ZAMAN · 1. OKUMA · 2. OKUMA · SEÇİLEN. Her satır bir bölüm, iki okuma yan yana, seçim yoksa “seçilmedi”. Tablo yalnız belirsiz okuma varsa çıkar; HTML, DOCX ve UDF aynı tabloyu basar. Değerler değişmedi, yalnız hizalandı.'
+  },
   '2.840': {
     title: 'Belirsiz okumada seçim zorunlu değil',
     body:

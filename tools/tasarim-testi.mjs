@@ -3601,7 +3601,7 @@ console.log('\n[2em] Belge akışı: kısa bölümler akar, tablo notu tabloyla 
   check('paragraf bölünmez (keepLines)', /keepLines = false/.test(app) && /<w:keepLines\/>/.test(app));
   check('tablo son satırı nota bağlanır (keepLast)', /keepLast = false/.test(app) && /keep: keepLast && !isHead/.test(app));
   check('envanter notu tabloya bağlı', /recordBlockXml\(c, 'fileInventory', \{ noteAfter: true \}\)/.test(app));
-  check('kanıt tablosu kısa durum + not', /function reviewTableText\(s\)/.test(app) && /function ambiguousSegmentNotes\(m, format = null\)/.test(app));
+  check('kanıt tablosu kısa durum + not', /function reviewTableText\(s\)/.test(app) && /function ambiguousTableModel\(m, format = null\)/.test(app));
   // v2.393: genişlikler tek ağırlık modelinden; metin sütunu en ağır.
   const schemaW = read('assets/schema.js');
   check(

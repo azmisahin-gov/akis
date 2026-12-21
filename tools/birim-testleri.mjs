@@ -125,7 +125,7 @@ const EXPOSE = [
   'profileRunLabel', 'asrProfile', 'PROFILE_LOCK',
   'speakerSegments', 'removeSpeaker', 'clearSpeakerAssignments', 'unusedSpeakers', 'speakerRows', 'speakerNotes', 'speakerRoleText',
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
-  'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
+  'reviewTableText', 'ambiguousTableModel', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
@@ -9076,17 +9076,19 @@ console.log('\n== [188] Kanıt tablosu: kısa durum + belirsiz okuma notu (v2.38
   eq('tablo hücresi okumaları taşımaz', /geldi|kaldı/.test(T.reviewTableText(amb)), false);
   eq('tablo hücresi onaylıda Onaylandı', T.reviewTableText(app), 'Onaylandı');
   eq('tablo hücresi anlaşılmadıda Anlaşılmadı', T.reviewTableText(ina), 'Anlaşılmadı');
-  const notes = T.ambiguousSegmentNotes({ segments: [amb, app, ina] });
-  eq('yalnız belirsiz için not', notes.length, 1);
-  eq('not bölüm no taşır', /^B001 · /.test(notes[0]), true);
-  eq('not zaman aralığını taşır', notes[0].includes('00:00:20.000 – 00:00:27.000'), true);
-  eq('not iki okumayı taşır', notes[0].includes('geldi') && notes[0].includes('kaldı'), true);
-  eq('not seçimi taşır', /seçilen: geldi/.test(notes[0]), true);
-  eq('belirsiz yoksa not yok', T.ambiguousSegmentNotes({ segments: [app] }).length, 0);
+  // v2.841 — Not artık HİZALI MİNİ TABLO: bölüm no, zaman, iki okuma, seçilen.
+  const ambT = T.ambiguousTableModel({ segments: [amb, app, ina] });
+  eq('belirsiz tablo başlıkları', ambT.headers.join('|'), 'BÖLÜM|ZAMAN|1. OKUMA|2. OKUMA|SEÇİLEN');
+  eq('yalnız belirsiz satırı', ambT.rows.length, 1);
+  eq('tablo bölüm no taşır', ambT.rows[0][0], 'B001');
+  eq('tablo zaman aralığını taşır', ambT.rows[0][1].includes('00:00:20.000'), true);
+  eq('tablo iki okumayı ayrı sütunda taşır', [ambT.rows[0][2], ambT.rows[0][3]], ['geldi', 'kaldı']);
+  eq('tablo seçimi taşır', ambT.rows[0][4], 'geldi');
+  eq('belirsiz yoksa tablo yok', T.ambiguousTableModel({ segments: [app] }), null);
   // v2.805 — seçim zorunlu değil: seçimsiz belirsiz okuma da rapora yazılır.
-  const noChoice = T.ambiguousSegmentNotes({ segments: [{ review: 'ambiguous', reading1: 'a', reading2: 'b' }] });
-  eq('seçimsiz belirsiz raporda not var', noChoice.length, 1);
-  eq('seçimsiz not "seçilmedi" der', /seçilmedi/.test(noChoice[0]), true);
+  const noChoice = T.ambiguousTableModel({ segments: [{ review: 'ambiguous', reading1: 'a', reading2: 'b' }] });
+  eq('seçimsiz belirsiz raporda satır var', noChoice.rows.length, 1);
+  eq('seçimsiz satır "seçilmedi" der', noChoice.rows[0][4], 'seçilmedi');
 }
 
 console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.385)');

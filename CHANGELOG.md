@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.840.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.841.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.841 — Belirsiz okumalar hizalı mini tablo
+
+### KULLANICI NE GÖRECEK
+- Deşifre tablosunun altındaki “Belirsiz okumalar” notu artık tek satırda “·” ile
+  zincirlenmiyor; **hizalı mini tablo** olarak basılıyor:
+  `BÖLÜM · ZAMAN · 1. OKUMA · 2. OKUMA · SEÇİLEN`
+- Her satır bir bölüm; iki okuma yan yana; seçim yoksa `seçilmedi`.
+- Tablo yalnız belirsiz okuma varsa çıkar. HTML/DOCX/UDF aynı tabloyu basar.
+- Değerler değişmedi; yalnız hizalandı.
+
+### NEDEN
+Kullanıcı: uzun okumalarda tek satırlık not okunmuyordu
+(`… · … — … · …`). Belirsizlik gizlenmiyordu ama gözle karşılaştırmak zordu.
+
+### TEKNİK
+- `ambiguousSegmentNotes` → `ambiguousTableModel(m, format)`:
+  `headers`, `rows`, `widths`, `timeCols`. Üç yazıcı aynı modeli kullanır.
+- `REPORT_TEXT.ambiguousChosenNone = 'seçilmedi'`.
+- Testler: birim testleri ve üç çıktı tutarlılığı (Senaryo 62) güncellendi.
+- Birim 5120, şema 648, akış 457.
 
 ## v2.840 — Belirsiz okumada seçim zorunlu değil
 
