@@ -14219,7 +14219,7 @@ console.log('\n[v2.858] İş yükü sayfası: tek karar, çubuklar, katlanır da
   eq('karar tonu olumlu', T.workVerdict(c, e).tone, 'is-ok');
 
   const late = build('ui2', -3);
-  eq('karar: gecikmede yetişmeyebilir', T.workVerdict(late, T.completionEstimate(late)).label, 'Yetişmeyebilir');
+  eq('karar: geçmiş tarihte "Süre geçti"', T.workVerdict(late, T.completionEstimate(late)).label, 'Süre geçti');
   eq('karar tonu risk', T.workVerdict(late, T.completionEstimate(late)).tone, 'is-risk');
 
   const empty = T.emptyCaseForTest({ id: 'ui0' });
@@ -14366,6 +14366,54 @@ console.log('\n[v2.861] Bilgi ikonları: erişilebilir ad ve kopyalanmayan işar
   const css = fs.readFileSync(path.join(ROOT, 'assets/app.css'), 'utf8');
   eq('bilgi ikonu seçim dışı (kopyalanmaz)', /\.info-i\{[^}]*-webkit-user-select:\s*none[^}]*user-select:\s*none/.test(css), true);
   eq('bilgi ikonu düğme rolünde', /class="info-i"[^>]*role="button"/.test(code), true);
+}
+
+
+console.log('\n[v2.862] Son teslim yokken "yetişiyor" denmez');
+{
+  const tc = (sec) => T.timecode(sec);
+  const today = T.dateToday();
+  const c = T.emptyCaseForTest({ id: 'nodue' });
+  const m = T.emptyMaterialForTest({ id: 'ndm', fileName: 'a.wav', durationSec: 1200 });
+  m.duration = 1200;
+  m.segments = [
+    ...Array.from({ length: 20 }, (_, i) =>
+      T.emptySegmentForTest({ start: tc(i * 30), end: tc(i * 30 + 30), review: 'approved', reviewedAt: `${today}T10:00:00.000Z` })
+    ),
+    ...Array.from({ length: 10 }, (_, i) =>
+      T.emptySegmentForTest({ start: tc(600 + i * 30), end: tc(630 + i * 30), review: 'pending' })
+    )
+  ];
+  c.materials.push(m);
+  c.work = { activeSec: 1200, days: { [today]: 1200 }, updatedAt: '' };
+  // Son teslim tarihi YOK.
+  c.assignment = { date: '', durationDays: '', dueDate: '', dueDateManual: false };
+  const e = T.completionEstimate(c);
+  eq('son teslim yok', e.daysLeft, null);
+  const v = T.workVerdict(c, e);
+  eq('karar: tarih girilmedi', v.label, 'Tarih girilmedi');
+  eq('karar tonu nötr', v.tone, 'is-none');
+  eq('karar: süre yine yazılır', /iş kaldı/.test(v.main), true);
+  eq('karar: nedeni yazar', /yetişiyor mu” hesaplanamaz/.test(v.sub), true);
+
+  // Tarih girilince aynı dosya "Yetişiyor" der.
+  c.assignment = { date: '', durationDays: '', dueDate: T.addDaysToDate(today, 10), dueDateManual: true };
+  eq('tarih girilince yetişiyor', T.workVerdict(c, T.completionEstimate(c)).label, 'Yetişiyor');
+
+  // Geçmiş tarih: "Son teslime -3 gün var" DENMEZ.
+  c.assignment = { date: '', durationDays: '', dueDate: T.addDaysToDate(today, -3), dueDateManual: true };
+  const vLate = T.workVerdict(c, T.completionEstimate(c));
+  eq('geçmiş tarihte karar "Süre geçti"', vLate.label, 'Süre geçti');
+  eq('geçmiş tarih eksi gün yazmaz', /-\d/.test(vLate.sub), false);
+  eq('geçmiş tarih düzgün yazılır', /Son teslim 3 gün önce geçti/.test(vLate.sub), true);
+
+  // Bugün teslim: "0 gün var" yerine "Son teslim bugün".
+  c.assignment = { date: '', durationDays: '', dueDate: today, dueDateManual: true };
+  const vToday = T.workVerdict(c, T.completionEstimate(c));
+  eq('bugün teslim', /Son teslim bugün/.test(vToday.sub), true);
+
+  // Bugün teslim + iş var: "Yetişmeyebilir" (geçmiş değil, tarih bugün).
+  eq('bugün teslimde yetişmeyebilir', vToday.label, 'Yetişmeyebilir');
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

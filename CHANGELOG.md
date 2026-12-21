@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.861.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.862.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,21 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.862 — Son teslim durumu doğru yazılır
+
+### KULLANICI NE GÖRECEK
+- **Tarih girilmemişse “Yetişiyor” denmez:** “Tarih girilmedi — ≈ 26 sa iş
+  kaldı” yazar ve nedeni söyler. Tarih yokken yetişip yetişmediği hesaplanamaz.
+- **Geçmiş tarih:** “Süre geçti” ve “Son teslim 3 gün önce geçti”. Önce
+  “Son teslime -3 gün var” gibi eksi gün görünüyordu.
+- **Teslim bugünse:** “Son teslim bugün”.
+- Sayılar değişmedi; yalnız karar cümlesinin sözü düzeldi.
+
+### TEKNİK
+- `workVerdict`: `daysLeft == null` → nötr ton + “Tarih girilmedi”;
+  `daysLeft < 0` → “Süre geçti”; `dueText()` eksi/ sıfır günü düzgün yazar.
+- Testler: birim 5290 (8 yeni), şema 648.
 
 ## v2.861 — Bilgi ikonları: etikete yapışmıyor, ekran okuyucu adı var
 

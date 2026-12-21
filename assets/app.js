@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.861';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.861';
-import { openInUdfEditor } from './udf-editor.js?v=2.861';
-import { HELP_HTML } from './help-content.js?v=2.861';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.861';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.861';
-import { createStorage } from './storage/index.js?v=2.861';
-import { createPlatform } from './platform/index.js?v=2.861';
-import { iconSvg } from './icons.js?v=2.861';
+} from './schema.js?v=2.862';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.862';
+import { openInUdfEditor } from './udf-editor.js?v=2.862';
+import { HELP_HTML } from './help-content.js?v=2.862';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.862';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.862';
+import { createStorage } from './storage/index.js?v=2.862';
+import { createPlatform } from './platform/index.js?v=2.862';
+import { iconSvg } from './icons.js?v=2.862';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.861';
+} from './local-assistant.js?v=2.862';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.861';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.861';
+} from './assistant-tasks.js?v=2.862';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.862';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.861';
+const APP_VERSION = '2.862';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4727,16 +4727,30 @@ function workVerdict(c, e) {
   const range = e.rangeSec
     ? ` (${workDurationText(e.rangeSec[0])} – ${workDurationText(e.rangeSec[1])})`
     : '';
+  // Son teslim durumu tek yardımcıdan: geçmiş/bitmiş tarih "-3 gün var" demez.
+  const dueText = (d) =>
+    d == null ? '' : d > 0 ? `Son teslime ${d} gün var` : d === 0 ? 'Son teslim bugün' : `Son teslim ${Math.abs(d)} gün önce geçti`;
   const parts = [];
-  if (e.daysLeft != null) parts.push(`Son teslime ${e.daysLeft} gün var`);
+  if (e.daysLeft != null) parts.push(dueText(e.daysLeft));
   parts.push(`bu hızla ${e.days} günde biter`);
   if (e.daysLeft != null && e.daysLeft > 0) parts.push(`günde ≈ ${workDurationText(e.requiredDailySec)} yeter`);
   if (e.remaining && e.remaining.unsegmentedCount) {
     parts.push(`${e.remaining.unsegmentedCount} kayıt bölümlenmedi (süre dışı)`);
   }
+  // v2.862 — SON TESLİM YOKSA "YETİŞİYOR" DENMEZ: tarih yokken yetişip
+  // yetişmediği hesaplanamaz. Cümle yalnız ölçülen süreyi söyler.
+  if (e.daysLeft == null) {
+    return {
+      tone: 'is-none',
+      label: 'Tarih girilmedi',
+      main: `≈ ${workDurationText(e.remainingSec)}${range} iş kaldı`,
+      sub: `${parts.join(' · ')}. Son teslim tarihi girilmediği için “yetişiyor mu” hesaplanamaz.`
+    };
+  }
+  const overdue = e.daysLeft != null && e.daysLeft < 0;
   return {
-    tone: e.onTime === false ? 'is-risk' : 'is-ok',
-    label: e.onTime === false ? 'Yetişmeyebilir' : 'Yetişiyor',
+    tone: overdue || e.onTime === false ? 'is-risk' : 'is-ok',
+    label: overdue ? 'Süre geçti' : e.onTime === false ? 'Yetişmeyebilir' : 'Yetişiyor',
     main: `≈ ${workDurationText(e.remainingSec)}${range} iş kaldı`,
     sub: parts.join(' · ')
   };
@@ -46805,6 +46819,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.862': {
+    title: 'Son teslim durumu doğru yazılır: tarih yoksa “yetişiyor” denmez',
+    body:
+      'İş yükü karar cümlesi son teslim tarihine göre konuşuyor. Tarih girilmemişse artık “Yetişiyor” demiyor: “Tarih girilmedi — ≈ 26 sa iş kaldı” yazıyor ve nedeni söylüyor (tarih yokken yetişip yetişmediği hesaplanamaz). Tarih geçmişse “Süre geçti” ve “Son teslim 3 gün önce geçti” yazıyor; önce “Son teslime -3 gün var” gibi eksi gün görünüyordu. Teslim bugünse “Son teslim bugün” yazıyor. Sayılar değişmedi.'
+  },
   '2.861': {
     title: 'Bilgi ikonları: etikete yapışmıyor, ekran okuyucu adı var',
     body:
