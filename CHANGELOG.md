@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.838.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.839.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.839 — Kilit cümlesi kapıyla aynı şeyi söyler
+
+### KULLANICI NE GÖRECEK
+- Eksik inceleme uyarısı artık **kilidin gerçek durumunu** söyler:
+  - Kontrol bekleyen / yeniden dinlenecek / makine çıktısı varsa:
+    “Rapor çıktısı kilitli.”
+  - Yalnız **seçimsiz belirsiz okuma** kaldıysa: “Rapor çıktısı kilitli değil;
+    bu bölümler raporda ‘seçilmedi’ olarak yazılır.”
+- Böylece “kilitli” denip çıktı alınabilen ya da tersi durumlar olmaz.
+
+### NEDEN
+v2.838'de kilit cümlesi bütün eksiklerde aynıydı. Oysa seçimsiz belirsiz okuma
+**uzman kontrolü** sayılır ve çıktıyı **kilitlemez** (v2.805: seçim zorunlu
+değildir; rapora “seçilmedi” yazılır). Kilidi kuran: kontrol bekleyen, yeniden
+dinlenecek, makine çıktısı ve zaman çakışması.
+
+### TEKNİK
+- `unreviewedWarningText(allSegs, target, { locked })`; çağıran
+  `readinessSummary(reportReadiness(c)).blocking > 0` değerini verir.
+- Testler: kilitli ve kilit yok cümleleri ayrı ayrı sınanır.
+- Birim 5113, şema 648, akış 457.
 
 ## v2.838 — Rapor kilidi: kaç bölüm, hangi durumdan
 

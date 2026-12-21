@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.838';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.838';
-import { openInUdfEditor } from './udf-editor.js?v=2.838';
-import { HELP_HTML } from './help-content.js?v=2.838';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.838';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.838';
-import { createStorage } from './storage/index.js?v=2.838';
-import { createPlatform } from './platform/index.js?v=2.838';
-import { iconSvg } from './icons.js?v=2.838';
+} from './schema.js?v=2.839';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.839';
+import { openInUdfEditor } from './udf-editor.js?v=2.839';
+import { HELP_HTML } from './help-content.js?v=2.839';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.839';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.839';
+import { createStorage } from './storage/index.js?v=2.839';
+import { createPlatform } from './platform/index.js?v=2.839';
+import { iconSvg } from './icons.js?v=2.839';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.838';
+} from './local-assistant.js?v=2.839';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.838';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.838';
+} from './assistant-tasks.js?v=2.839';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.839';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.838';
+const APP_VERSION = '2.839';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -14111,10 +14111,18 @@ function pendingSummaryText(segments) {
 // hangi durumdan, ilk eksik hangisi. Önceki metin yalnız ilk bölümü yazdığı
 // için "1689 bölüm" ile tek bir belirsiz okuma yan yana gelince kullanıcı
 // kilidin o tek bölümden olduğunu sanıyordu.
-function unreviewedWarningText(allSegs, target) {
+function unreviewedWarningText(allSegs, target, opts = {}) {
   if (!target) return '';
   const summary = pendingSummaryText(allSegs) || `${target.count} bölümün incelemesi tamamlanmadı`;
-  return `${summary}. İlk eksik: ${target.record} ${target.range} · ${target.status}. Rapor çıktısı kilitli.`;
+  // KİLİT HER EKSİKTE DEĞİL: seçimsiz belirsiz okuma "uzman kontrolü" sayılır ve
+  // rapor çıktısını KİLİTLEMEZ (v2.805: seçim zorunlu değil); rapora "seçilmedi"
+  // olarak yazılır. Kilidi kuran: kontrol bekleyen / yeniden dinlenecek / makine
+  // çıktısı ve zaman çakışması. Cümle kapının gerçek yanıtını söyler.
+  const tail =
+    opts.locked === false
+      ? 'Rapor çıktısı kilitli değil; bu bölümler raporda “seçilmedi” olarak yazılır.'
+      : 'Rapor çıktısı kilitli.';
+  return `${summary}. İlk eksik: ${target.record} ${target.range} · ${target.status}. ${tail}`;
 }
 // Gözlem işareti / uzun bölüm — FİLTRE ve SAYAÇ aynı kaynağı kullanır (v2.240).
 function segmentHasObs(s, key) {
@@ -34641,7 +34649,8 @@ function renderReport() {
   // v2.763 — Eksik inceleme tek satırda ve GİDİLEBİLİR: hangi kayıt/bölüm
   // olduğu yazılır; raporda ara durum metni basılmaz, çıktı kilitlenir.
   const unreviewed = firstUnreviewedTarget(c);
-  if (unreviewed) warnings.push(unreviewedWarningText(allSegs, unreviewed));
+  if (unreviewed)
+    warnings.push(unreviewedWarningText(allSegs, unreviewed, { locked: readinessSummary(reportReadiness(c)).blocking > 0 }));
   const anlasilmadi = allSegs.filter((s) => segReview(s) === 'inaudible').length;
   if (anlasilmadi)
     warnings.push(`${anlasilmadi} bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir.`);
@@ -45929,6 +45938,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.839': {
+    title: 'Kilit cümlesi kapıyla aynı şeyi söyler',
+    body:
+      'Eksik inceleme uyarısı artık kilidin gerçek durumunu söyler. Kontrol bekleyen, yeniden dinlenecek veya makine çıktısı kalmışsa “Rapor çıktısı kilitli.” yazar. Yalnız seçimsiz belirsiz okuma kaldıysa “Rapor çıktısı kilitli değil; bu bölümler raporda ‘seçilmedi’ olarak yazılır.” der; çünkü seçim zorunlu değildir ve bu bölümler çıktıyı kilitlemez. Böylece kilitli denip çıktı alınabilen ya da tersi durumlar olmaz.'
+  },
   '2.838': {
     title: 'Rapor kilidi: kaç bölüm, hangi durumdan',
     body:

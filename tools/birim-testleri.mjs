@@ -2500,6 +2500,13 @@ console.log('\n== [42] %100 olmama sebebi görünür');
   eq('kilit cümlesi kilitli der', wmsg.includes('Rapor çıktısı kilitli'), true);
   eq('kilit cümlesi tüm eksikleri sayar', wmsg.includes('4 bölüm eksik'), true);
   eq('hedef yoksa kilit cümlesi yok', T.unreviewedWarningText(warnSegs, null), '');
+  // KİLİT HER EKSİKTE DEĞİL: yalnız seçimsiz belirsiz okuma kaldıysa çıktı
+  // kilitlenmez (v2.805); cümle bunu doğru söylemeli.
+  const ambOnly = [{ review: 'ambiguous', reading1: 'a', reading2: 'b' }];
+  const ambMsg = T.unreviewedWarningText(ambOnly, { count: 1, record: 'KAYIT-1', range: '00:00:01.000 – 00:00:02.000', status: 'Belirsiz okuma (seçim yok)' }, { locked: false });
+  eq('kilit yoksa "kilitli değil" der', ambMsg.includes('kilitli değil'), true);
+  eq('kilit yoksa rapora seçilmedi yazılacağını söyler', ambMsg.includes('seçilmedi'), true);
+  eq('kilit yoksa "Rapor çıktısı kilitli." demez', ambMsg.includes('Rapor çıktısı kilitli.'), false);
 }
 
 // --- 43. Belirsiz okuma: ses duyuldu ama iki okuma mümkün (v2.115) --------

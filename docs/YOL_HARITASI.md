@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.838.**
+yazılır. **Güncel sürüm: v2.839.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.839 Kilit cümlesi kapıyla aynı şeyi söyler** (2026-12-21):
+> Eksik inceleme uyarısı kilidin gerçek durumunu söyler: kontrol bekleyen/yeniden dinle/makine varsa “kilitli”; yalnız seçimsiz belirsiz okuma kaldıysa “kilitli değil, raporda ‘seçilmedi’ yazılır” (v2.805: seçim zorunlu değil). Birim 5113, şema 648, akış 457.
 
 > **v2.838 Rapor kilidi: kaç bölüm, hangi durumdan** (2026-12-21):
 > “Rapor öncesi kontrol” eksiği türlere ayırır: çözümlendi (makine) · kontrol bekliyor · yeniden dinlenecek · belirsiz okumada seçim yok; ardından “İlk eksik: kayıt, aralık, durum”. İnceleme kuralı tek kaynağa indi (`isReviewed` = `isFinalSegmentReview`). Birim 5110, şema 648, akış 457.
