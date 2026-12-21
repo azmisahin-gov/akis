@@ -127,7 +127,7 @@ const EXPOSE = [
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
-  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
@@ -14582,6 +14582,133 @@ console.log('\n[v2.866] Kayıt satırı tıklanabilir; günlük hedef kayıtlara
   eq('ilk kalan bölüm indeksi', T.firstRemainingIndex(c.materials[0]), 10);
   eq('kalan yoksa -1', T.firstRemainingIndex({ segments: [seg({ review: 'approved' })] }), -1);
   eq('uzun ad kısalır', T.shortRecordName('video_2026-04-27_08-46-59.mp4').length <= 18, true);
+}
+
+
+console.log('\n[v2.867] İki sütun ve son 7 gün grafiği');
+{
+  const tc = (sec) => T.timecode(sec);
+  const today = T.dateToday();
+  const c = T.emptyCaseForTest({ id: 'week' });
+  const m = T.emptyMaterialForTest({ id: 'wm', fileName: 'a.wav', durationSec: 600 });
+  m.duration = 600;
+  const d1 = T.addDaysToDate(today, -1);
+  const d2 = T.addDaysToDate(today, -3);
+  m.segments = [
+    ...Array.from({ length: 3 }, (_, i) =>
+      T.emptySegmentForTest({ start: tc(i * 10), end: tc(i * 10 + 10), review: 'approved', reviewedAt: `${today}T10:00:00.000Z` })
+    ),
+    ...Array.from({ length: 2 }, (_, i) =>
+      T.emptySegmentForTest({ start: tc(100 + i * 10), end: tc(110 + i * 10), review: 'approved', reviewedAt: `${d1}T10:00:00.000Z` })
+    ),
+    ...Array.from({ length: 4 }, (_, i) =>
+      T.emptySegmentForTest({ start: tc(200 + i * 10), end: tc(210 + i * 10), review: 'approved', reviewedAt: `${d2}T10:00:00.000Z` })
+    ),
+    T.emptySegmentForTest({ start: tc(400), end: tc(410), review: 'pending' })
+  ];
+  c.materials.push(m);
+  c.work = { activeSec: 1200, days: { [today]: 1200, [d1]: 600 }, updatedAt: '' };
+
+  const days = T.weeklyPace(c);
+  eq('haftalık 7 gün', days.length, 7);
+  eq('son gün bugün', days[6].date, today);
+  eq('bugünkü karar 3', days[6].decisions, 3);
+  eq('dünkü karar 2', days[5].decisions, 2);
+  eq('üç gün önce 4 karar', days[3].decisions, 4);
+  eq('dünkü süre 600 sn', days[5].activeSec, 600);
+  eq('üç gün önce süre ölçülmedi', days[3].activeSec, 0);
+
+  const h = T.weeklyPaceHtml(c);
+  eq('grafik çubukları', (h.match(/wl-week-col/g) || []).length >= 7, true);
+  eq('grafik toplam karar', /9 karar/.test(h), true);
+  eq('ölçülmeyen gün ipucu', /süre ölçülmedi/.test(h), true);
+  eq('bugün işaretli', /is-today/.test(h), true);
+  // Karar yoksa bölüm kaybolmaz, nedenini söyler.
+  const cEmpty = T.emptyCaseForTest({ id: 'week0' });
+  eq('boş hafta nedeni yazar', /Son 7 günde karara bağlanmış bölüm yok/.test(T.weeklyPaceHtml(cEmpty)), true);
+
+  // İki sütun iskeleti: karar solda, kalan iş sağda.
+  const w = T.caseWorkload(c);
+  const page = T.workloadSummaryHtml(w, c);
+  eq('sol sütun var', /class="wl-main"/.test(page), true);
+  eq('sağ sütun var', /class="wl-side"/.test(page), true);
+  eq('karar solda', page.indexOf('wl-main') < page.indexOf('wl-decision'), true);
+  eq('kalan iş sağda', page.indexOf('wl-side') < page.indexOf('Kalan iş (kayıt)'), true);
+  eq('haftalık grafik sağda', page.indexOf('wl-side') < page.indexOf('Son 7 gün'), true);
+}
+
+
+console.log('\n[v2.867] En uzun bölümler, özet metni, kısayol, geriye dönük tahmin');
+{
+  const tc = (sec) => T.timecode(sec);
+  const today = T.dateToday();
+  const c = T.emptyCaseForTest({ id: 'full' });
+  const m = T.emptyMaterialForTest({ id: 'fm', fileName: 'a.wav', durationSec: 600 });
+  m.duration = 600;
+  m.segments = [
+    ...Array.from({ length: 20 }, (_, i) =>
+      T.emptySegmentForTest({ start: tc(i * 30), end: tc(i * 30 + 30), review: 'approved', reviewedAt: `${today}T10:00:00.000Z` })
+    ),
+    T.emptySegmentForTest({ start: tc(600), end: tc(640), review: 'pending' }),
+    T.emptySegmentForTest({ start: tc(640), end: tc(645), review: 'pending' }),
+    T.emptySegmentForTest({ start: tc(645), end: tc(675), review: 'relisten' })
+  ];
+  c.materials.push(m);
+  c.work = { activeSec: 1200, days: { [today]: 1200 }, updatedAt: '' };
+  c.assignment = { date: '', durationDays: '', dueDate: T.addDaysToDate(today, 10), dueDateManual: true };
+
+  const long = T.longestRemaining(c, 10);
+  eq('en uzun üç bölüm', long.length, 3);
+  eq('en uzun önce (40 sn)', Math.round(long[0].dur), 40);
+  eq('ikinci 30 sn', Math.round(long[1].dur), 30);
+  eq('üçüncü 5 sn', Math.round(long[2].dur), 5);
+  const lh = T.longestRemainingHtml(c);
+  eq('satır bölüme götürür', /data-open-segment="fm:20"/.test(lh), true);
+  eq('bölüm aralığı yazar', /00:10:00\.000/.test(lh), true);
+
+  // Özet metni: ana sayılar aynı kaynaklardan.
+  const txt = T.workloadSummaryText(c);
+  eq('özet başlığı', /İŞ YÜKÜ ÖZETİ/.test(txt), true);
+  eq('özet kalan iş', /Kalan iş: ≈/.test(txt), true);
+  eq('özet kalan bölüm', /Kalan bölüm: 3 \/ 23/.test(txt), true);
+  eq('özet bugün', /Bugün: 20 \/ \d+ bölüm/.test(txt), true);
+  eq('özet tahmin uyarısı', /rapora yazılmaz/.test(txt), true);
+
+  // Kısayol kararı (saf).
+  eq('I incelemeye', T.workloadShortcut('i', 'workload', false), 'review');
+  eq('I büyük harf', T.workloadShortcut('I', 'workload', false), 'review');
+  eq('K kalan işe', T.workloadShortcut('k', 'workload', false), 'focus-remaining');
+  eq('başka görünümde susar', T.workloadShortcut('i', 'overview', false), '');
+  eq('metin alanında susar', T.workloadShortcut('i', 'workload', true), '');
+  eq('ilgisiz tuş', T.workloadShortcut('x', 'workload', false), '');
+
+  // Geriye dönük tahmin: ölçüm öncesi ses × bugünkü hız.
+  const m2 = T.emptyMaterialForTest({ id: 'old', fileName: 'old.wav', durationSec: 300 });
+  m2.duration = 300;
+  m2.segments = [
+    T.emptySegmentForTest({ start: tc(0), end: tc(30), review: 'approved', reviewedAt: '2026-01-01T10:00:00.000Z' }),
+    ...Array.from({ length: 20 }, (_, i) =>
+      T.emptySegmentForTest({ start: tc(i * 10), end: tc(i * 10 + 10), review: 'approved', reviewedAt: `${today}T10:00:00.000Z` })
+    )
+  ];
+  c.materials.push(m2);
+  const facts = T.workEstimateHtml(c);
+  eq('geriye dönük tahmin yazar', /bugünkü hızla ≈/.test(facts), true);
+  eq('tahmin etiketi', /\(tahmin\)/.test(facts), true);
+
+  // Karar kartında kopyala/yazdır düğmeleri.
+  const d = T.workDecisionHtml(c, T.caseWorkload(c));
+  eq('özeti kopyala düğmesi', /data-copy-workload="1"/.test(d), true);
+  eq('yazdır düğmesi', /data-print-workload="1"/.test(d), true);
+
+  // Yazdırma belgesi: tek sayfa, kaçışlı, ana sayılar.
+  const ph = T.workloadPrintHtml(c);
+  eq('yazdırma belgesi doctype', /^<!doctype html>/.test(ph), true);
+  eq('yazdırma tablosu', /<table>/.test(ph) && /Kalan bölüm/.test(ph), true);
+  eq('yazdırma uyarısı', /Rapora yazılmaz/.test(ph), true);
+  const cX = T.emptyCaseForTest({ id: 'xss' });
+  cX.court = '<script>alert(1)</script>';
+  eq('yazdırma kaçış yapar', /<script>/.test(T.workloadPrintHtml(cX)), false);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

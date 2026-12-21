@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.866.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.867.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.867 — İş yükü ekranı: iki sütun, haftalık hız, en uzun bölümler, özet/yazdır
+
+### KULLANICI NE GÖRECEK
+- **İki sütun (≥1200 px):** solda karar + bugün + ölçüm + dayanak; sağda son 7
+  gün, kalan iş, en uzun bölümler, dağılım. Dar ekranda tek sütun.
+- **Son 7 gün grafiği:** günlük karar sayısı; süre yalnız ölçülen günlerde.
+  Karar yoksa bölüm kaybolmaz, nedenini söyler.
+- **En uzun kalan bölümler (ilk 10):** satıra basınca o bölüme gider.
+- **Kısayol:** `I` inceleme, `K` kalan iş listesi.
+- **Özeti kopyala:** panoya metin özeti (kalan iş, teslim, bugün, dağıtım).
+- **Yazdır:** tek sayfalık özet belgesi (kayıt tablosu dâhil); uygulama kabuğu
+  yazdırılmaz, açılır pencere engellenirse neden söylenir.
+- **Geriye dönük tahmin:** “Ölçüm öncesi … · bugünkü hızla ≈ 12 sa (tahmin)”.
+
+### TEKNİK
+- `weeklyPace`/`weeklyPaceHtml`, `longestRemaining`/`longestRemainingHtml`,
+  `workloadSummaryText`, `workloadShortcut`, `workloadPrintHtml`, `printWorkload`,
+  `openSegmentTarget`; iki sütun `wl-main`/`wl-side`.
+- Yazdırma ayrı belge: `@media print` bütçesi zorlanmadı; XSS kaçışı testte.
+- Testler: birim 5375 (41 yeni), şema 648.
 
 ## v2.866 — Kayıt satırından işe gir; günlük hedef kayıtlara bölündü
 

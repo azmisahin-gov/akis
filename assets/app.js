@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.866';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.866';
-import { openInUdfEditor } from './udf-editor.js?v=2.866';
-import { HELP_HTML } from './help-content.js?v=2.866';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.866';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.866';
-import { createStorage } from './storage/index.js?v=2.866';
-import { createPlatform } from './platform/index.js?v=2.866';
-import { iconSvg } from './icons.js?v=2.866';
+} from './schema.js?v=2.867';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.867';
+import { openInUdfEditor } from './udf-editor.js?v=2.867';
+import { HELP_HTML } from './help-content.js?v=2.867';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.867';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.867';
+import { createStorage } from './storage/index.js?v=2.867';
+import { createPlatform } from './platform/index.js?v=2.867';
+import { iconSvg } from './icons.js?v=2.867';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.866';
+} from './local-assistant.js?v=2.867';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.866';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.866';
+} from './assistant-tasks.js?v=2.867';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.867';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.866';
+const APP_VERSION = '2.867';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4743,6 +4743,66 @@ function remainingListHtml(c, e) {
     `</ul><p class="dash-note">Çubuk: karara bağlanmış bölüm oranı (dolu kısım); boş kısım kalan bölümlerdir. Sağdaki süre kalan iş tahminidir.</p></div>`
   );
 }
+// v2.868 — EN UZUN KALAN BÖLÜMLER: plan için ilk 10. Her satır bölüme götürür.
+function longestRemaining(c, n = 10) {
+  const mats = ((c && c.materials) || []).filter((m) => m && !m.duplicateOf);
+  const out = [];
+  for (const m of mats) {
+    (m.segments || []).forEach((seg, index) => {
+      if (isFinalSegmentReview(seg)) return;
+      const dur = Math.max(0, segDurationSec(seg));
+      if (dur <= 0) return;
+      out.push({ materialId: m.id, name: uiRecordName(m), index, start: seg.start, dur });
+    });
+  }
+  return out.sort((a, b) => b.dur - a.dur || a.index - b.index).slice(0, n);
+}
+function longestRemainingHtml(c) {
+  const rows = longestRemaining(c, 10);
+  if (!rows.length) return '';
+  return (
+    `<div class="dash-section"><div class="dash-section-head"><h4>En uzun kalan bölümler</h4><span>ilk ${rows.length}</span></div><ul class="wl-long">` +
+    rows
+      .map(
+        (x) =>
+          `<li><button type="button" class="wl-long-row" data-open-segment="${esc(x.materialId)}:${x.index}" title="Bu bölüme git"><span class="wl-long-name">${esc(
+            x.name
+          )}</span><span class="wl-long-range">${esc(x.start)}</span><b>${formatWorkloadDuration(x.dur)}</b><span class="wl-rem-go" aria-hidden="true">›</span></button></li>`
+      )
+      .join('') +
+    `</ul></div>`
+  );
+}
+// v2.868 — ÖZET METNİ: panoya kopyalanır; sayılar aynı kaynaklardan gelir.
+function workloadSummaryText(c) {
+  const w = caseWorkload(c);
+  const e = completionEstimate(c);
+  const t = todayPlan(c);
+  const lines = [`İŞ YÜKÜ ÖZETİ — ${niceDate(dateToday())}`];
+  if (e.ready && e.done) lines.push('Kalan iş: bitti (karara bağlanmamış bölüm ve bölümlenmemiş ses yok).');
+  else if (e.ready) {
+    lines.push(`Kalan iş: ≈ ${workDurationText(e.remainingSec)}${e.rangeSec ? ` (${workDurationText(e.rangeSec[0])} – ${workDurationText(e.rangeSec[1])})` : ''}`);
+    if (e.daysLeft != null) {
+      lines.push(`Son teslim: ${e.daysLeft} gün var · bu hızla ${e.days} günde biter · günde ≈ ${workDurationText(e.requiredDailySec)} yeter`);
+    }
+  } else lines.push('Kalan iş: süre tahmini için ölçüm yeterli değil.');
+  lines.push(`Kalan bölüm: ${w.needsWork} / ${w.segmentCount} · onay %${w.reviewPct} · kapsam ${w.coveragePct != null ? '%' + w.coveragePct : 'hesaplanamadı'}`);
+  if (t.target) {
+    lines.push(`Bugün: ${t.todayCount} / ${t.target} bölüm (%${t.pct})`);
+    const split = todaySplit(c, t);
+    if (split.length > 1) lines.push(`Bugün dağıtımı: ${split.map((x) => `${x.name} ${x.n}`).join(' · ')}`);
+  }
+  lines.push('Tahmindir; ölçülen hıza dayanır, rapora yazılmaz.');
+  return lines.join('\n');
+}
+// v2.868 — KISAYOL KARARI (saf): hangi tuş ne yapar.
+function workloadShortcut(key, viewId, inField) {
+  if (viewId !== 'workload' || inField) return '';
+  const k = String(key || '').toLowerCase();
+  if (k === 'i') return 'review';
+  if (k === 'k') return 'focus-remaining';
+  return '';
+}
 // Karar cümlesi TEK kaynaktan: tahmin hazır mı, yetişiyor mu, bitti mi?
 // Ölçüm öncesi kararların tarih aralığı; tarih yoksa "tarihi yok" (boş kalmasın).
 function beforeWhen(pace) {
@@ -4803,7 +4863,11 @@ function workDecisionHtml(c, w) {
     `<p class="wl-verdict"><b>${esc(v.label)}</b> <span class="wl-verdict-dash">—</span> ${esc(v.main)}</p>` +
     (v.sub ? `<p class="wl-verdict-sub">${esc(v.sub)}</p>` : '') +
     todayPlanHtml(c) +
-    `<div class="wl-decision-actions"><button type="button" class="button button-primary button-small" data-next-view="review">İncelemeye git →</button></div>` +
+    `<div class="wl-decision-actions">` +
+    `<button type="button" class="button button-primary button-small" data-next-view="review">İncelemeye git →</button>` +
+    `<button type="button" class="button button-light button-small" data-copy-workload="1">Özeti kopyala</button>` +
+    `<button type="button" class="button button-light button-small" data-print-workload="1">Yazdır</button>` +
+    `</div>` +
     `</div>`
   );
 }
@@ -4855,6 +4919,7 @@ function workloadSummaryHtml(w, c = null) {
     (w.flags.coverageUnknown ? chip('Kapsam hesaplanamayan kayıt', w.flags.coverageUnknown) : '');
   const e = completionEstimate(c);
   return (
+    `<div class="wl-main">` +
     workDecisionHtml(c, w) +
     `<div class="dash-metrics wl-strip">` +
     metric('Toplam ses', dur, 'Kayıtların çözülmüş süresi; yoksa bölüm zamanlarından toplanır.') +
@@ -4871,7 +4936,11 @@ function workloadSummaryHtml(w, c = null) {
     `<details class="wl-how"><summary><b>Nasıl hesaplandı?</b> · hız, örneklem, varsayımlar</summary>` +
     workEstimateHtml(c) +
     `</details>` +
+    `</div>` +
+    `<div class="wl-side">` +
+    weeklyPaceHtml(c) +
     remainingListHtml(c, e) +
+    longestRemainingHtml(c) +
     controlDistributionHtml(w) +
     `<details class="wl-details"><summary><b>Ayrıntılı iş yükü</b> · emek, zorluk, kapsam</summary>` +
     `<div class="dash-section"><h4>Emek göstergeleri</h4><div class="wl-chips">` +
@@ -4882,7 +4951,9 @@ function workloadSummaryHtml(w, c = null) {
     `<div class="dash-section"><h4>Zorluk işaretleri</h4><div class="wl-chips">${flagChips}</div></div>` +
     `<div class="dash-section"><h4>Kapsam</h4><div class="wl-chips">${covChips}</div><p class="dash-note">Bölümlenmemiş aralık = bölümlerin arasında kalan süre (çoğu zaman sessizlik); <b>&#34;konuşma yok&#34; demek değildir.</b> Otomatik düzeltilmez.</p></div>` +
     `</details>` +
-    `<p class="dash-note">Bu sayılar <b>ölçümdür</b>: gerçek ses süresi, bölüm sayısı, onay/düzeltme sayısı ve gözlem işaretleri. <b>Süre veya ücret tahmini değildir;</b> iş yükünün göstergesidir. Karar bilirkişinindir.</p>`
+    `<p class="dash-note">Bu sayılar <b>ölçümdür</b>: gerçek ses süresi, bölüm sayısı, onay/düzeltme sayısı ve gözlem işaretleri. <b>Süre veya ücret tahmini değildir;</b> iş yükünün göstergesidir. Karar bilirkişinindir.</p>` +
+    `<p class="dash-note">Kısayol: <b>I</b> inceleme · <b>K</b> kalan iş listesi.</p>` +
+    `</div>`
   );
 }
 function renderWorkload(c) {
@@ -5062,6 +5133,7 @@ function workPace(c) {
   // ölçülmedi (v2.844 öncesi); yalnız sayı ve tarih gösterilir.
   const before = dated ? allReviewed.filter((s) => !inWorkWindow(s, from)) : [];
   const beforeDays = before.map((s) => localDayKey(s.reviewedAt)).filter(Boolean).sort();
+  const beforeAudioSec = before.reduce((n, s) => n + Math.max(0, segDurationSec(s)), 0);
   return {
     activeSec,
     reviewedAudioSec,
@@ -5072,6 +5144,7 @@ function workPace(c) {
     days: workDayStats(c, from),
     from,
     beforeCount: before.length,
+    beforeAudioSec,
     beforeFrom: beforeDays[0] || '',
     beforeTo: beforeDays[beforeDays.length - 1] || '',
     undated: !dated,
@@ -5299,6 +5372,66 @@ function todayPlan(c) {
     barPct: pct == null ? null : Math.min(100, pct)
   };
 }
+// v2.867 — SON 7 GÜN: karar sayısı (tüm dosya) + ölçülen süre (varsa).
+// Ölçüm öncesi günler karar gösterir, süre göstermez; grafik bunu saklamaz.
+function weeklyPace(c) {
+  const today = dateToday();
+  const byDay = new Map();
+  for (const s of workCaseSegments(c)) {
+    if (!isFinalSegmentReview(s)) continue;
+    const d = localDayKey(s.reviewedAt);
+    if (!d) continue;
+    byDay.set(d, (byDay.get(d) || 0) + 1);
+  }
+  const workDays = (c && c.work && c.work.days) || {};
+  const out = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = addDaysToDate(today, -i);
+    out.push({
+      date: d,
+      decisions: byDay.get(d) || 0,
+      activeSec: Math.max(0, Number(workDays[d]) || 0)
+    });
+  }
+  return out;
+}
+const WL_WEEKDAYS = ['Paz', 'Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt'];
+function weeklyPaceHtml(c) {
+  const days = weeklyPace(c);
+  const max = Math.max(...days.map((d) => d.decisions), 0);
+  // Boş durumda bölüm KAYBOLMAZ: yer tutar, nedenini söyler (düzen zıplamaz).
+  if (!max) {
+    return (
+      `<div class="dash-section"><div class="dash-section-head"><h4>Son 7 gün</h4><span>karar yok</span></div>` +
+      `<p class="dash-note">Son 7 günde karara bağlanmış bölüm yok. İncelemede çalıştıkça burada günlük karar sayısı görünür.</p></div>`
+    );
+  }
+  const today = dateToday();
+  const totalDecisions = days.reduce((n, d) => n + d.decisions, 0);
+  const totalActive = days.reduce((n, d) => n + d.activeSec, 0);
+  const bars = days
+    .map((d) => {
+      const wd = WL_WEEKDAYS[new Date(`${d.date}T12:00:00`).getDay()];
+      const h = Math.round((d.decisions / max) * 100);
+      const when = d.activeSec ? workDurationText(d.activeSec) : 'süre ölçülmedi';
+      const label = `${niceDate(d.date)}: ${d.decisions} karar · ${when}`;
+      return (
+        `<span class="wl-week-col${d.date === today ? ' is-today' : ''}" title="${esc(label)}">` +
+        `<span class="wl-week-bar" style="height:${h}%"></span>` +
+        `<small>${esc(wd)}</small></span>`
+      );
+    })
+    .join('');
+  return (
+    `<div class="dash-section"><div class="dash-section-head"><h4>Son 7 gün</h4><span>${totalDecisions} karar · ${
+      totalActive ? workDurationText(totalActive) : 'süre ölçülmedi'
+    }</span></div>` +
+    `<div class="wl-week" role="img" aria-label="${esc(
+      days.map((d) => `${niceDate(d.date)} ${d.decisions} karar`).join(', ')
+    )}">${bars}</div>` +
+    `<p class="dash-note">Süre yalnız ölçülen günlerde doludur; ölçüm öncesi günler karar sayısını gösterir.</p></div>`
+  );
+}
 // v2.866 — GÜNLÜK HEDEFİ KAYITLARA BÖL: en büyük kalan yöntemiyle tam sayı.
 // Hedef bölüm sayısıdır; kayıtların kalan bölüm sayısına oranlanır.
 function todaySplit(c, t) {
@@ -5442,7 +5575,14 @@ function workEstimateHtml(c) {
     fact('Aralık', rangeText) +
     fact('Günlük kapasite', dailyText) +
     (e.pace.beforeCount
-      ? fact('Ölçüm öncesi', `${e.pace.beforeCount} bölüm · ${beforeWhen(e.pace)} · süresi ölçülmedi`)
+      ? fact(
+          'Ölçüm öncesi',
+          `${e.pace.beforeCount} bölüm · ${beforeWhen(e.pace)} · süresi ölçülmedi${
+            e.pace.rtf && e.pace.beforeAudioSec > 0
+              ? ` · bugünkü hızla ≈ ${workDurationText(e.pace.beforeAudioSec * e.pace.rtf)} (tahmin)`
+              : ''
+          }`
+        )
       : '') +
     (e.remaining.gapSec > 0
       ? fact('Bölümlenmemiş ses', `${formatWorkloadDuration(e.remaining.gapSec)} · dinleme (1×)`)
@@ -19193,6 +19333,100 @@ function focusTimeConflictWhenReady(m, index, tries = 40) {
 function firstRemainingIndex(m) {
   const segs = (m && m.segments) || [];
   return segs.findIndex((s) => !isFinalSegmentReview(s));
+}
+function openSegmentTarget(materialId, index) {
+  const c = currentCase();
+  if (!c) return;
+  const m = (c.materials || []).find((x) => x && x.id === materialId);
+  const i = Number(index);
+  if (!m || !Number.isInteger(i) || i < 0 || i >= (m.segments || []).length) {
+    showToast('Bölüm bulunamadı; kayıt değişmiş olabilir.', true);
+    return;
+  }
+  c.activeMaterialId = m.id;
+  persist();
+  switchView('audio');
+  goToSegmentWhenReady(m, i);
+}
+async function copyWorkloadSummary() {
+  const c = currentCase();
+  if (!c) return;
+  const text = workloadSummaryText(c);
+  try {
+    if (!(navigator.clipboard && navigator.clipboard.writeText)) throw new Error('pano yok');
+    await navigator.clipboard.writeText(text);
+    showToast('Özet panoya kopyalandı.');
+  } catch (err) {
+    // Sessiz hata yok: neden ve ne yapılacağı söylenir.
+    showToast('Özet kopyalanamadı; tarayıcı pano iznini kontrol edin.', true);
+  }
+}
+// v2.867 — YAZDIRMA: uygulama sayfasını değil, TEK SAYFALIK özet belgesini
+// yazdırır. Böylece kabuk/katlanmış bölüm CSS'iyle uğraşılmaz.
+function workloadPrintHtml(c) {
+  const w = caseWorkload(c);
+  const e = completionEstimate(c);
+  const t = todayPlan(c);
+  const v = workVerdict(c, e);
+  const split = t.target ? todaySplit(c, t) : [];
+  const byMat = remainingByMaterial(c, e.pace ? e.pace.rtf : null, e.factor);
+  const rows = byMat
+    .map(
+      (x) =>
+        `<tr><td>${esc(x.name)}</td><td>${x.unsegmented ? '—' : `%${x.donePct}`}</td><td>${x.segments}</td><td>${
+          x.unsegmented ? 'süre dışı' : `≈ ${workDurationText(x.estimateSec)}`
+        }</td></tr>`
+    )
+    .join('');
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>İş yükü özeti</title>
+<style>
+@page { margin: 14mm; }
+body { font: 12px/1.5 'Segoe UI', Arial, sans-serif; color: #000; }
+h1 { font-size: 18px; margin: 0 0 2px; }
+.meta { color: #444; margin: 0 0 10px; }
+.verdict { font-size: 16px; font-weight: 700; margin: 8px 0 2px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+th, td { text-align: left; padding: 4px 6px; border-bottom: 1px solid #999; }
+th { font-size: 11px; text-transform: uppercase; letter-spacing: .02em; }
+td:nth-child(2), td:nth-child(3) { text-align: right; }
+.note { color: #444; font-size: 11px; margin-top: 8px; }
+</style></head><body>
+<h1>İş yükü özeti</h1>
+<p class="meta">${esc(c.court || '')}${c.fileNo ? ' · ' + esc(c.fileNo) : ''} · ${niceDate(dateToday())}</p>
+<p class="verdict">${esc(v.label)} — ${esc(v.main)}</p>
+<p>${esc(v.sub)}</p>
+<p>Kalan bölüm: ${w.needsWork} / ${w.segmentCount} · onay %${w.reviewPct} · kapsam ${
+    w.coveragePct != null ? `%${w.coveragePct}` : 'hesaplanamadı'
+  }</p>
+${t.target ? `<p>Bugün: ${t.todayCount} / ${t.target} bölüm (%${t.pct})${split.length > 1 ? ' · ' + split.map((x) => `${esc(x.name)} ${x.n}`).join(' · ') : ''}</p>` : ''}
+<table><thead><tr><th scope="col">Kayıt</th><th scope="col">Tamam</th><th scope="col">Kalan bölüm</th><th scope="col">Tahmin</th></tr></thead><tbody>${rows}</tbody></table>
+<p class="note">Tahmindir; ölçülen hıza dayanır, garanti değildir. Rapora yazılmaz.</p>
+</body></html>`;
+}
+function printWorkload() {
+  const c = currentCase();
+  if (!c) return;
+  let win = null;
+  try {
+    win = window.open('', '_blank');
+  } catch (err) {
+    win = null;
+  }
+  if (!win || !win.document) {
+    showToast('Yazdırma penceresi açılamadı; açılır pencereyi engellemeyin.', true);
+    return;
+  }
+  win.document.open();
+  win.document.write(workloadPrintHtml(c));
+  win.document.close();
+  setTimeout(() => {
+    try {
+      win.focus();
+      win.print();
+    } catch (err) {
+      showToast('Yazdırma başlatılamadı; tarayıcı iznini kontrol edin.', true);
+    }
+  }, 150);
 }
 function openRemainingTarget(materialId) {
   const c = currentCase();
@@ -41540,6 +41774,42 @@ function setupEvents() {
     e.preventDefault();
     openRemainingTarget(b.dataset.openRemaining);
   });
+  // v2.868 — En uzun bölüm satırı, özet kopyala, yazdır.
+  document.addEventListener('click', (e) => {
+    if (!e.target || !e.target.closest) return;
+    const seg = e.target.closest('[data-open-segment]');
+    if (seg) {
+      e.preventDefault();
+      const parts = String(seg.dataset.openSegment || '').split(':');
+      openSegmentTarget(parts[0], parts[1]);
+      return;
+    }
+    if (e.target.closest('[data-copy-workload]')) {
+      e.preventDefault();
+      copyWorkloadSummary();
+      return;
+    }
+    if (e.target.closest('[data-print-workload]')) {
+      e.preventDefault();
+      printWorkload();
+    }
+  });
+  // v2.868 — İş yükü kısayolları: I inceleme, K kalan iş listesi.
+  document.addEventListener('keydown', (e) => {
+    const t = e.target;
+    const inField = !!(
+      t &&
+      (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)
+    );
+    const act = workloadShortcut(e.key, currentViewId, inField);
+    if (!act || e.ctrlKey || e.metaKey || e.altKey) return;
+    e.preventDefault();
+    if (act === 'review') switchView('review');
+    else if (act === 'focus-remaining') {
+      const b = $('#view-workload .wl-rem-row');
+      if (b) b.focus();
+    }
+  });
   // v2.528 — Bakanlık yazıları diyaloğu (Dosya → Kapsam kartından açılır).
   document.addEventListener('click', (e) => {
     const b = e.target && e.target.closest ? e.target.closest('[data-compliance-open]') : null;
@@ -46946,6 +47216,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.867': {
+    title: 'İş yükü ekranı: iki sütun, haftalık hız, en uzun bölümler, özet/yazdır',
+    body:
+      'İş yükü ekranı tam kullanım için yenilendi. Geniş ekranda iki sütun: solda karar, bugünün hedefi, ölçüm ve dayanak; sağda son 7 gün grafiği, kalan iş, en uzun kalan bölümler ve kontrol dağılımı. “Son 7 gün” günlük karar sayısını gösterir; süre yalnız ölçülen günlerde doludur. “En uzun kalan bölümler” ilk 10’u listeler, satıra basınca o bölüme gider. Kayıt satırları tıklanabilir: ilk kalan bölüme götürür. “Bugün dağıtımı” günlük hedefi kayıtlara böler. Kısayol: I inceleme, K kalan iş listesi. “Özeti kopyala” panoya metin özeti verir; “Yazdır” tek sayfalık özet belgesi açar. “Nasıl hesaplandı?” içinde ölçüm öncesi kararların sayısı, tarihi ve bugünkü hızla geriye dönük tahmini yazar (tahmin olduğu açıkça belirtilir).'
+  },
   '2.866': {
     title: 'Kayıt satırından işe gir; günlük hedef kayıtlara bölündü',
     body:

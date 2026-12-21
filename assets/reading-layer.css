@@ -6965,6 +6965,43 @@ body.auto-follow #view-audio .seg-item.is-active { background: var(--surface-2);
   gap: var(--sp-4);
   overflow: visible;
 }
+/* v2.867 — İKİ SÜTUN (≥1200 px): sol karar + ölçüm + dayanak, sağ haftalık hız
+   + kalan iş + dağılım. Dar ekranda tek sütun; DOM sırası değişmez. */
+#view-workload .wl-main,
+#view-workload .wl-side { display: grid; gap: var(--sp-4); align-content: start; min-width: 0; }
+@media (min-width: 1200px) {
+  #view-workload .workload-panel {
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    align-items: start;
+  }
+}
+/* Haftalık hız çubukları (saf CSS; sabit yükseklik yok). */
+#view-workload .wl-week {
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  height: 72px;
+  padding-top: 4px;
+}
+#view-workload .wl-week-col {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 4px;
+}
+#view-workload .wl-week-bar {
+  display: block;
+  width: 100%;
+  min-height: 2px;
+  border-radius: 3px 3px 0 0;
+  background: var(--accent);
+}
+#view-workload .wl-week-col.is-today .wl-week-bar { background: var(--gold); }
+#view-workload .wl-week-col small { font-size: var(--fs-2xs); color: var(--ink-3); }
 
 /* 1) Karar kartı: tek cümlelik yanıt + bugünün hedefi. */
 #view-workload .wl-decision {
@@ -7183,6 +7220,28 @@ body.auto-follow #view-audio .seg-item.is-active { background: var(--surface-2);
 #view-workload .wl-decision-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 #view-workload .wl-rem-meta { font-size: var(--fs-2xs); color: var(--ink-3); }
 #view-workload .wl-rem-go { color: var(--ink-3); font-weight: 700; flex: none; }
+/* v2.867 — En uzun kalan bölümler: satır düğme, bölüme götürür. */
+#view-workload .wl-long { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+#view-workload .wl-long-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  padding: 6px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#view-workload .wl-long-row:hover,
+#view-workload .wl-long-row:focus-visible { border-color: var(--line-2); background: var(--surface-2); }
+#view-workload .wl-long-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+#view-workload .wl-long-name { flex: 1 1 auto; min-width: 0; font-size: var(--fs-xs); overflow-wrap: anywhere; }
+#view-workload .wl-long-range { color: var(--ink-3); font-size: var(--fs-2xs); font-variant-numeric: tabular-nums; }
+#view-workload .wl-long-row b { color: var(--ink); font-variant-numeric: tabular-nums; white-space: nowrap; }
 
 /* 6) Kontrol dağılımı: tek %100 çubuk + efsane. Renk tek başına anlam taşımaz;
       her parçanın title'ı ve efsanede sayı/yüzde vardır. */
