@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.844.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.845.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.845 — Tahmin tamamen otomatik: günlük gereken süre ve kayıt bazında iş
+
+### KULLANICI NE GÖRECEK
+- **“Yetişmek için günde ≈ X yeter”** satırı: kalan iş, son teslime kalan güne
+  bölünür ve ölçülen günlük kapasitenizle karşılaştırılır. Elle ayar yok.
+- **“Kalan iş (kayıt)”** satırı: hangi ses kaydının ne kadar süreceği, uzun olan
+  önce olacak şekilde yazılır (en çok 8 kayıt + “… +N kayıt”).
+- Özet ekranı açıkken süre ölçümü kaydedildikçe **panel kendiliğinden tazelenir**
+  (30 sn'de bir); sayfa yenilemek gerekmez.
+- Tahmin yine yalnız bilirkişi ekranındadır; rapora yazılmaz.
+
+### MATEMATİK (eklenen)
+- `gereken günlük süre = kalan iş süresi / son teslime kalan gün`
+  (son teslim bugünse kalan işin tamamı; geçmişse “gecikti”).
+- `kayıt tahmini = kayıt kalan sesi × RTF × zorluk oranı`.
+
+### TEKNİK
+- `completionEstimate` → `requiredDailySec`.
+- `remainingByMaterial(c, rtf, factor)`: kayıt bazında kalan iş, tahmini süreye
+  göre azalan sıralı.
+- `flushWorkTime`: Özet görünümü açıksa `renderWorkload(c)` çağırır.
+- Birim 5162, şema 648, akış 457.
 
 ## v2.844 — Dashboard: ölçülen hıza göre tamamlanma tahmini
 

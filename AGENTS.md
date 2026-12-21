@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.844** (`assets/app.js` → `APP_VERSION`); canlıda |
-| Testler | `bash tools/test.sh` → **5155 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **457/457**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
+| Sürüm | **v2.845** (`assets/app.js` → `APP_VERSION`); canlıda |
+| Testler | `bash tools/test.sh` → **5162 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **457/457**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.844` (v2.773–v2.844 main'de); **v2/2.844** = `ce50c19` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.844** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-21) |
-| Açık konu | **v2.844:** İş yükü panelinde ölçülen hıza göre tamamlanma tahmini (etkin süre + RTF + zorluk oranı + günlük kapasite). **Sıradaki:** v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası; yerel yardımcı isteğinden önce otomatik ASR çıkarma; dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma. |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.845** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-21) |
+| Açık konu | **v2.845:** Tahmin tamamen otomatik (günlük gereken süre + kayıt bazında iş + 30 sn’de bir tazeleme); elle ayar yok, rapora yazılmıyor. **Sıradaki:** v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası; yerel yardımcı isteğinden önce otomatik ASR çıkarma; dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.844.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.845.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

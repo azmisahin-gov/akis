@@ -1,4 +1,4 @@
-# Özellikler (v2.844 — mevcut durum)
+# Özellikler (v2.845 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -293,6 +293,8 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Tahmin = kalan ses × ölçülen hız × zorluk oranı; günlük kapasite ölçülen
   günlerin ortalaması (yoksa 4 saat varsayılan). En az 10 dk çalışma + 10 dk
   dinlenmiş ses + 20 bölüm gerekir; yoksa tahmin üretilmez.
+- Yetişmek için gereken günlük süre otomatik hesaplanır (kalan iş / kalan gün);
+  kayıt bazında kalan iş ve tahmini süre yazılır. Elle ayar yoktur.
 - Tahmindir; rapora yazılmaz.
 
 ## Eşzamanlı bölüm — iç içe (v2.789 · sıra/hedef v2.834)

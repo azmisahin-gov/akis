@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.844';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.844';
-import { openInUdfEditor } from './udf-editor.js?v=2.844';
-import { HELP_HTML } from './help-content.js?v=2.844';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.844';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.844';
-import { createStorage } from './storage/index.js?v=2.844';
-import { createPlatform } from './platform/index.js?v=2.844';
-import { iconSvg } from './icons.js?v=2.844';
+} from './schema.js?v=2.845';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.845';
+import { openInUdfEditor } from './udf-editor.js?v=2.845';
+import { HELP_HTML } from './help-content.js?v=2.845';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.845';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.845';
+import { createStorage } from './storage/index.js?v=2.845';
+import { createPlatform } from './platform/index.js?v=2.845';
+import { iconSvg } from './icons.js?v=2.845';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.844';
+} from './local-assistant.js?v=2.845';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.844';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.844';
+} from './assistant-tasks.js?v=2.845';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.845';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.844';
+const APP_VERSION = '2.845';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4729,6 +4729,9 @@ function flushWorkTime() {
   for (const k of keys.slice(0, Math.max(0, keys.length - 60))) delete c.work.days[k];
   c.work.updatedAt = new Date().toISOString();
   persist();
+  // v2.845 — Tahmin kendiliğinden tazelensin: Özet görünümü açıkken süre
+  // kaydedildikçe iş yükü paneli yeniden çizilir (30 sn'de bir).
+  if (currentViewId === 'overview') renderWorkload(c);
 }
 function workTick() {
   const now = Date.now();
@@ -4828,6 +4831,9 @@ function completionEstimate(c, opts = {}) {
   const finishDate = addDaysToDate(dateToday(), days);
   const info = deliveryInfo(c);
   const daysLeft = info.daysLeft;
+  // v2.845 — YETİŞMEK İÇİN GEREKEN GÜNLÜK SÜRE (elle ayar yok): kalan iş /
+  // son teslime kalan gün. Ölçülen günlük kapasiteyle karşılaştırılır.
+  const requiredDailySec = daysLeft == null ? null : daysLeft > 0 ? remainingSec / daysLeft : remainingSec;
   return {
     ready: true,
     done: false,
@@ -4836,6 +4842,7 @@ function completionEstimate(c, opts = {}) {
     daily,
     factor,
     remainingSec,
+    requiredDailySec,
     days,
     finishDate,
     daysLeft,
@@ -4850,6 +4857,25 @@ function workDurationText(sec) {
   if (h && m) return `${h} sa ${m} dk`;
   if (h) return `${h} sa`;
   return `${m} dk`;
+}
+// v2.845 — KALAN İŞ KAYIT BAZINDA: hangi kayıt ne kadar sürer? Aynı ölçülen
+// hız ve zorluk oranı kullanılır; ek ayar yok. Uzun kalan önce gelir.
+function remainingByMaterial(c, rtf, factor) {
+  const mats = ((c && c.materials) || []).filter((m) => m && !m.duplicateOf);
+  const out = [];
+  for (const m of mats) {
+    const rem = (m.segments || []).filter((s) => !isFinalSegmentReview(s));
+    if (!rem.length) continue;
+    const audioSec = rem.reduce((n, s) => n + Math.max(0, segDurationSec(s)), 0);
+    out.push({
+      id: m.id,
+      name: uiRecordName(m),
+      segments: rem.length,
+      audioSec,
+      estimateSec: rtf ? audioSec * rtf * factor : null
+    });
+  }
+  return out.sort((a, b) => (b.estimateSec || 0) - (a.estimateSec || 0));
 }
 // Panel bölümü: tahmin + dayanak. Ölçüm yoksa neden yok olduğu yazılır.
 function workEstimateHtml(c) {
@@ -4875,12 +4901,28 @@ function workEstimateHtml(c) {
   const dailyText = e.daily.measured
     ? `günde ortalama ${e.daily.hours.toFixed(1).replace('.', ',')} sa (ölçüldü)`
     : `günde ${e.daily.hours} sa (varsayılan)`;
+  const req =
+    e.daysLeft == null
+      ? ''
+      : e.daysLeft > 0
+        ? ` Yetişmek için günde ≈ ${workDurationText(e.requiredDailySec)} yeter.`
+        : e.daysLeft === 0
+          ? ` Bugün bitmesi gerekiyor: ≈ ${workDurationText(e.remainingSec)}.`
+          : ` Son teslim ${Math.abs(e.daysLeft)} gün önce geçti.`;
   const due =
     e.daysLeft == null
       ? 'Son teslim tarihi girilmedi.'
       : e.onTime
-        ? `Son teslime ${e.daysLeft} gün var; bu hızla yetişir.`
-        : `Son teslime ${e.daysLeft} gün var; bu hızla <b>yetişmeyebilir</b>.`;
+        ? `Son teslime ${e.daysLeft} gün var; bu hızla ${e.days} günde biter.${req}`
+        : `Son teslime ${e.daysLeft} gün var; bu hızla <b>yetişmeyebilir</b>.${req}`;
+  // v2.845 — Kayıt bazında kalan iş (uzun önce). En çok 8 kayıt yazılır.
+  const byMat = remainingByMaterial(c, e.pace.rtf, e.factor);
+  const matLine = byMat.length
+    ? `<p class="wl-note">Kalan iş (kayıt): ${byMat
+        .slice(0, 8)
+        .map((x) => `${esc(x.name)} ≈ ${workDurationText(x.estimateSec)}`)
+        .join(' · ')}${byMat.length > 8 ? ` · +${byMat.length - 8} kayıt` : ''}</p>`
+    : '';
   return (
     `<div class="wl-chips">` +
     chip('Ölçülen hız', `1 dk ses → ${rtfText} çalışma`, 'Etkin çalışma süresi / karara bağlanmış ses süresi.') +
@@ -4889,7 +4931,8 @@ function workEstimateHtml(c) {
     chip('Tahmini süre', `≈ ${workDurationText(e.remainingSec)}`, 'Kalan ses × ölçülen hız × zorluk oranı.') +
     chip('Tahmini bitiş', `${e.days} gün · ${niceDate(e.finishDate)}`, dailyText) +
     `</div>` +
-    `<p class="wl-note">${due} Dayanak: ${esc(dailyText)}; zorluk oranı ${e.factor.toFixed(2).replace('.', ',')} (kalan bölümlerin ses dakikasına düşen bölüm sayısı). <b>Tahmindir</b>; ölçülen hızınıza dayanır, garanti değildir. Rapora yazılmaz.</p>`
+    `<p class="wl-note">${due} Dayanak: ${esc(dailyText)}; zorluk oranı ${e.factor.toFixed(2).replace('.', ',')} (kalan bölümlerin ses dakikasına düşen bölüm sayısı). <b>Tahmindir</b>; ölçülen hızınıza dayanır, garanti değildir. Rapora yazılmaz.</p>` +
+    matLine
   );
 }
 // ---- Teslim paneli (v2.312) ---------------------------------------------
@@ -46297,6 +46340,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.845': {
+    title: 'Tahmin tamamen otomatik: günlük gereken süre ve kayıt bazında iş',
+    body:
+      'Tamamlanma tahminine iki otomatik bilgi eklendi; elle ayar yok. “Yetişmek için günde ≈ X yeter” satırı kalan işi son teslime kalan güne böler ve ölçülen günlük kapasitenizle karşılaştırır. “Kalan iş (kayıt)” satırı hangi ses kaydının ne kadar süreceğini uzun olan önce olacak şekilde yazar. Özet ekranı açıkken süre ölçümü kaydedildikçe panel kendiliğinden tazelenir. Tahmindir; rapora yazılmaz.'
+  },
   '2.844': {
     title: 'Dashboard: ölçülen hıza göre tamamlanma tahmini',
     body:

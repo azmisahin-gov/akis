@@ -127,7 +127,7 @@ const EXPOSE = [
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
-  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
@@ -13857,6 +13857,28 @@ console.log('\n[v2.844] Etkin çalışma süresi ve tamamlanma tahmini');
   eq('panel: tahmini süre çipi', /Tahmini süre/.test(htmlEst), true);
   eq('panel: ölçülen hız çipi', /Ölçülen hız/.test(htmlEst), true);
   eq('panel: tahmindir uyarısı', /Tahmindir/.test(htmlEst), true);
+
+  // v2.845 — ELLE AYAR YOK: yetişmek için gereken günlük süre otomatik.
+  const cDue = mkCase(20, 10, 1200);
+  cDue.assignment = { date: '', durationDays: '', dueDate: T.addDaysToDate(T.dateToday(), 10), dueDateManual: true };
+  const eDue = T.completionEstimate(cDue);
+  eq('gereken günlük süre = kalan/10 gün', Math.round(eDue.requiredDailySec), 60);
+  eq('yetişir (10 gün var, 1 günlük iş)', eDue.onTime, true);
+  const htmlDue = T.workEstimateHtml(cDue);
+  eq('panel: yetişmek için günlük süre yazar', /Yetişmek için günde/.test(htmlDue), true);
+  eq('panel: kalan iş kayıt bazında yazar', /Kalan iş \(kayıt\)/.test(htmlDue), true);
+
+  // Kayıt bazında kalan iş: uzun kalan önce gelir.
+  const cMulti = mkCase(20, 10, 1200);
+  const m2 = T.emptyMaterialForTest({ id: 'em3', fileName: 'b.wav' });
+  m2.segments = Array.from({ length: 20 }, (_, i) =>
+    seg({ start: tc(1000 + i * 30), end: tc(1030 + i * 30), review: 'pending' })
+  );
+  cMulti.materials.push(m2);
+  const byMat = T.remainingByMaterial(cMulti, 2, 1);
+  eq('kayıt bazında iki satır', byMat.length, 2);
+  eq('uzun kalan önce', byMat[0].estimateSec > byMat[1].estimateSec, true);
+  eq('kayıt tahmini = ses × hız', Math.round(byMat[0].estimateSec), 1200);
 }
 
 console.log('\n[v2.832] Yeniden çözümleme onayı yalnız korunacak metinde');
