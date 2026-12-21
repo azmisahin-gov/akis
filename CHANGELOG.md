@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.857.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.858.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,45 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.858 — İş yükü sayfası: tek karar, tek başlık, çubuklar
+
+### KULLANICI NE GÖRECEK
+- **Sayfa tek soruyla açılıyor: “Yetişiyor musun?”** Yanıt tek cümle:
+  *“Yetişiyor — ≈ 26 sa 55 dk iş kaldı”*. Altında son teslim, kaç günde
+  biteceği ve günde ne kadar gerektiği yazıyor.
+- **Bugünün hedefi aynı kartta.** Çubuk hedefi aşınca taşmıyor; hedef işareti
+  geride kalıyor ve “%277 · hedefin 2,8 katı” görünüyor. “Bugün etkin çalışma”
+  ile “Karara bağlanan ses” ayrı iki sayı olarak duruyor.
+- **Ölçüm şeridi:** toplam ses, kayıt, bölüm, onay, kalan bölüm, kapsam —
+  her biri kendi kartında.
+- **“Nasıl hesaplandı?” katlanır bölümü:** hız, örneklem, aralık, günlük
+  kapasite ve bölümlenmemiş ses. Üç uzun dipnot artık rakamların arasında
+  değil; sayfa ilk bakışta okunuyor.
+- **Kalan iş kayıt bazında oransal çubuklarla:** hangi kayıt ne kadar yer
+  kaplıyor, altında bölüm sayısı ve ses süresi.
+- **Kontrol dağılımı tek %100 çubuk + efsane:** %38 onay, %57 hiç dokunulmadı
+  bir bakışta. Küçük paylar “%0” değil “<%1” yazıyor.
+- **Sayfa başlığı üç kez yazılmıyor.** Her genişlikte tek görünür başlık var
+  (dar ekranda sayfa başlığı, geniş ekranda üst şerit başlığı).
+- **Durum çubuğu hiçbir genişlikte kesmiyor.** 1440 px’te 6/6 öğe kırpılıyordu
+  (`sbCheck` 717→681 px); artık sığmayan öğe alt satıra iner. Çok dar ekranda
+  yalnız vazgeçilebilir öğeler gizlenir; eksik dökümü kısa yazılır, tamamı
+  ipucunda ve listede.
+- **Model boyutları Türkçe ondalıkla:** “17,0 MB”, “1,51 GB”.
+
+### TEKNİK
+- `workDecisionHtml` / `workVerdict` / `controlDistributionHtml` /
+  `remainingListHtml` eklendi; `todayPlanHtml` hedef işaretli çubuk yazar
+  (`barPct` + `scale`).
+- `workloadSummaryHtml`: yinelenen panel başlığı kaldırıldı; sıra karar →
+  ölçüm → dayanak → kalan iş → dağılım → ayrıntı.
+- “Bitti” kararı ölçüm yeterliliği beklemez (tamamlanmış dosya “ölçüm
+  sürüyor” demiyordu).
+- Durum çubuğu: `.statusbar` her genişlikte sarar; `.sb-item` artık
+  `normal/visible/clip`; `≤640` px’te ses/bölüm/geri al/dosya adı gizlenir.
+- CSS borcu 0 (ölçüm: `tools/css-borcu.mjs`); UI denetimi yeni bulgu 0.
+- Testler: birim 5258 (22 yeni), şema 648, akış 458.
 
 ## v2.857 — İş yükü tahmini ölçüm penceresine bağlandı; boşluk sesi kalan işe girdi
 

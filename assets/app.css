@@ -319,10 +319,13 @@ body.focus-mode .seg-detail textarea{min-height:180px;font-size:15px}
 .main-area>.view.active{overflow:visible}
 
 /* --- Alt durum çubuğu --- */
-.statusbar{bottom:0;display:flex;align-items:center;gap:12px;
-  height:var(--status-h);padding:0 4px;
+/* v2.858 — DURUM ÇUBUĞU KESMEZ: sığmayan öğe alt satıra iner. ÖLÇÜM (1440×900):
+   6/6 öğe kırpılıyordu (sbCheck 717→681 px, sbNextWork 218→195 px). Eski kural
+   yalnız ≤1200'de sarıyordu; artık her genişlikte sarar. */
+.statusbar{bottom:0;display:flex;align-items:center;flex-wrap:wrap;row-gap:2px;gap:12px;
+  height:auto;min-height:var(--status-h);padding:4px;
   z-index:15}
-.sb-item{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sb-item{white-space:normal;overflow:visible;text-overflow:clip;min-width:0}
 .sb-item b{color:var(--navy);font-weight:700}
 .sb-sep{width:1px;height:14px;background:#dbe3ec}
 .sb-spacer{flex:1}
@@ -733,8 +736,18 @@ body.ws-mode #view-audio .seg-workspace{height:calc(100vh - 210px);min-height:36
 body.ws-mode #view-audio .card-pane[data-pane="listen"] .wave-canvas{height:120px}
 body.ws-mode #view-audio .card-pane[data-pane="listen"] .audio-player{height:44px}
 
+/* v2.858 — ÇOK DAR EKRAN: durum çubuğu TEK SATIR kalsın diye yalnız
+   vazgeçilebilir öğeler gizlenir. Aynı sayılar Özet ve İş yükü sayfalarındadır;
+   kesilen (ellipsis) metin göstermektense öğeyi gizlemek dürüsttür. */
+@media(max-width:640px){
+  #sbAudioWrap,#sbSegmentsWrap,#sbUndoWrap{display:none}
+  /* Dosya adı üst şeritteki seçicide zaten görünür; yine de sığmazsa
+     "denetim" ve "teslim" kalır (asıl karar sayıları). */
+  #sbCase,.sb-sep{display:none}
+}
+
 /* Durum çubuğu çalışma modunda ince kalır (model/denetim görünür kalsın). */
-body.ws-mode .statusbar{height:26px;font-size:12px}
+body.ws-mode .statusbar{height:auto;min-height:26px;font-size:12px}
 
 /* Kısayol: W çalışma modunu açar/kapatır (metin alanında değilken). */
 @media(max-width:760px){

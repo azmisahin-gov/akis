@@ -965,15 +965,15 @@ console.log('\n[2k] Görünüm kutusu içerikle büyür (v2.131)');
 // kalabilir ama tam ad `title` ipucunda bulunmalıdır.
 console.log('\n[2l] Durum çubuğu kesmez (v2.133)');
 {
-  const rl = read('assets/reading-layer.css');
+  const appCss = read('assets/app.css');
   const appJs = read('assets/app.js');
-  const i = rl.indexOf('@media (max-width: 1200px)');
-  const window1200 = i >= 0 ? rl.slice(i, i + 1200) : '';
-  check('dar ekranda durum çubuğu sarar (flex-wrap)', /\.statusbar\s*\{[^}]*flex-wrap:\s*wrap/.test(window1200));
-  check('durum çubuğu yüksekliği içerikle büyür', /\.statusbar\s*\{[^}]*height:\s*auto/.test(window1200));
+  // v2.858 — Kural artık HER genişlikte geçerli (1440'ta da 6/6 öğe
+  // kırpılıyordu); medya bloğunda değil temel kuralda aranır.
+  check('durum çubuğu her genişlikte sarar (flex-wrap)', /\.statusbar\{[^}]*flex-wrap:\s*wrap/.test(appCss));
+  check('durum çubuğu yüksekliği içerikle büyür', /\.statusbar\{[^}]*height:\s*auto/.test(appCss));
   check(
     'durum çubuğu öğeleri kesilmez (normal + visible + clip)',
-    /\.statusbar \.sb-item\s*\{[^}]*white-space:\s*normal[^}]*overflow:\s*visible[^}]*text-overflow:\s*clip/.test(window1200)
+    /\.sb-item\{[^}]*white-space:\s*normal[^}]*overflow:\s*visible[^}]*text-overflow:\s*clip/.test(appCss)
   );
 }
 
@@ -2731,7 +2731,7 @@ console.log('\n[2ct] Teslim tarihi paneli (v2.312)');
   check('rapor ekranı teslim çipi var', /id="reportDueChip"/.test(html));
   check('rapor teslim çipi her iki modda görünür (araç çubuğu)', /\.report-due-chip\s*\{/.test(layer));
   // Durum çubuğu kesmez: mevcut kural sarar; teslim öğesi de aynı davranışta.
-  check('durum çubuğu teslimi kesmez (sarma kuralı)', /\.statusbar \.sb-item\s*\{[^}]*white-space:\s*normal/.test(layer));
+  check('durum çubuğu teslimi kesmez (sarma kuralı)', /\.sb-item\{[^}]*white-space:\s*normal/.test(read('assets/app.css')));
   check('gecikme rengi token (ham hex değil)', /\.statusbar \.sb-item\.is-late\s*\{[^}]*color:\s*var\(--red\)/.test(layer));
   // Teslim paneli metni kesmez; uzun değer sarar.
   check('teslim değeri sarar (overflow-wrap)', /\.dl-item b\s*\{[^}]*overflow-wrap:\s*anywhere/.test(layer));

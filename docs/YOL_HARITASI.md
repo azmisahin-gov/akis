@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.857.**
+yazılır. **Güncel sürüm: v2.858.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.858 İş yükü sayfası: tek karar, tek başlık, çubuklar** (2026-12-21):
+> Sayfa “Yetişiyor musun?” sorusuyla açılır; yanıt tek cümle, altında bugünün hedefi hedef işaretli çubukla. Ölçüm şeridi altı metrik kartı; dayanak “Nasıl hesaplandı?” bölümünde katlanır. Kalan iş kayıt bazında oransal çubuk, kontrol dağılımı tek %100 çubuk + efsane. Sayfa başlığı her genişlikte tek kez görünür; durum çubuğu hiçbir genişlikte kesmez. Birim 5258, şema 648, akış 458; UI denetimi yeni bulgu 0, CSS ölü 0.
 
 > **v2.857 İş yükü tahmini ölçüm penceresine bağlandı; boşluk sesi kalan işe girdi** (2026-12-21):
 > Hız yalnız etkin sürenin ölçüldüğü günlerdeki kararlardan hesaplanır (pencere dışı onaylar paydaya girmez). Kalan iş bölümlenmemiş sesi de içerir; hiç bölümlenmemiş kayıt “bitti” sayılmaz. “Bugün etkin çalışma” gerçek süredir; ilerleme %100’de kesilmez; iki günden sonra tahmin aralık olarak verilir. Birim 5236, şema 648, akış 458.

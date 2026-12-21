@@ -127,7 +127,7 @@ const EXPOSE = [
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
-  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
@@ -997,8 +997,8 @@ console.log('\n[14] Rapor zaman aralığı biçimi');
 console.log('\n[16] Depolama gösterimi');
 {
   eq('KB biçimi', T.fmtBytesShort(5 * 1024), '5 KB');
-  eq('MB biçimi', T.fmtBytesShort(17 * 1024 * 1024), '17.0 MB');
-  eq('GB biçimi', T.fmtBytesShort(10 * 1024 * 1024 * 1024), '10.00 GB');
+  eq('MB biçimi (Türkçe ondalık)', T.fmtBytesShort(17 * 1024 * 1024), '17,0 MB');
+  eq('GB biçimi (Türkçe ondalık)', T.fmtBytesShort(10 * 1024 * 1024 * 1024), '10,00 GB');
   eq('sıfır', T.fmtBytesShort(0), '0 B');
   eq('negatif sıfır sayılır', T.fmtBytesShort(-5), '0 B');
 }
@@ -13904,7 +13904,7 @@ console.log('\n[v2.844] Etkin çalışma süresi ve tamamlanma tahmini');
   eq('yetişir (10 gün var, 1 günlük iş)', eDue.onTime, true);
   const htmlDue = T.workEstimateHtml(cDue);
   eq('panel: yetişmek için günlük süre yazar', /Yetişmek için günde/.test(htmlDue), true);
-  eq('panel: kalan iş kayıt bazında yazar', /Kalan iş \(kayıt\)/.test(htmlDue), true);
+  eq('panel: kalan iş kayıt bazında yazar', /Kalan iş \(kayıt\)/.test(T.remainingListHtml(cDue, T.completionEstimate(cDue))), true);
 
   // Kayıt bazında kalan iş: uzun kalan önce gelir.
   const cMulti = mkCase(20, 10, 1200);
@@ -14176,8 +14176,89 @@ console.log('\n[v2.857] İş yükü hızı ölçüm penceresiyle sınırlı; bo�
 
   // Panel: örneklem ve boşluk sesi görünür.
   const eHtml = T.workEstimateHtml(c);
-  eq('panel: örneklem yazar', /Örneklem: 20 bölüm/.test(eHtml), true);
+  eq('panel: örneklem yazar', /Örneklem/.test(eHtml) && /20 bölüm/.test(eHtml), true);
   eq('panel: bölümlenmemiş ses yazar', /Bölümlenmemiş 5 dk/.test(eHtml), true);
+}
+
+
+console.log('\n[v2.858] İş yükü sayfası: tek karar, çubuklar, katlanır dayanak');
+{
+  const tc = (sec) => T.timecode(sec);
+  const today = T.dateToday();
+  const mk = (id) => T.emptyCaseForTest({ id });
+  const seg = (o) => T.emptySegmentForTest(o);
+  const mat = (id, dur) => {
+    const m = T.emptyMaterialForTest({ id, fileName: id + '.wav', durationSec: dur });
+    m.duration = dur;
+    return m;
+  };
+  const build = (id, dueOffset) => {
+    const c = mk(id);
+    const m = mat(id + 'm', 900);
+    m.segments = [
+      ...Array.from({ length: 20 }, (_, i) =>
+        seg({ start: tc(i * 30), end: tc(i * 30 + 30), review: 'approved', reviewedAt: `${today}T10:00:00.000Z` })
+      ),
+      ...Array.from({ length: 10 }, (_, i) => seg({ start: tc(600 + i * 30), end: tc(630 + i * 30), review: 'pending' }))
+    ];
+    c.materials.push(m);
+    c.work = { activeSec: 1200, days: { [today]: 1200 }, updatedAt: '' };
+    c.assignment = {
+      date: '',
+      durationDays: '',
+      dueDate: T.addDaysToDate(today, dueOffset),
+      dueDateManual: true
+    };
+    return c;
+  };
+
+  const c = build('ui1', 10);
+  const e = T.completionEstimate(c);
+  eq('karar: yetişiyor', T.workVerdict(c, e).label, 'Yetişiyor');
+  eq('karar tonu olumlu', T.workVerdict(c, e).tone, 'is-ok');
+
+  const late = build('ui2', -3);
+  eq('karar: gecikmede yetişmeyebilir', T.workVerdict(late, T.completionEstimate(late)).label, 'Yetişmeyebilir');
+  eq('karar tonu risk', T.workVerdict(late, T.completionEstimate(late)).tone, 'is-risk');
+
+  const empty = T.emptyCaseForTest({ id: 'ui0' });
+  eq('karar: ölçüm yok', T.workVerdict(empty, T.completionEstimate(empty)).label, 'Ölçüm sürüyor');
+
+  // Bitti: bütün ses bölümlenmiş ve karara bağlanmış.
+  const doneCase = mk('ui3');
+  const dm = mat('ui3m', 300);
+  dm.segments = Array.from({ length: 10 }, (_, i) =>
+    seg({ start: tc(i * 30), end: tc(i * 30 + 30), review: 'approved', reviewedAt: `${today}T10:00:00.000Z` })
+  );
+  doneCase.materials.push(dm);
+  doneCase.work = { activeSec: 1200, days: { [today]: 1200 }, updatedAt: '' };
+  eq('karar: bitti', T.workVerdict(doneCase, T.completionEstimate(doneCase)).label, 'Bitti');
+
+  const d = T.workDecisionHtml(c, T.caseWorkload(c));
+  eq('karar kartı soruyu sorar', /YETİŞİYOR MUSUN\?/.test(d), true);
+  eq('karar kartı tahmin uyarısı yazar', /rapora yazılmaz/.test(d), true);
+  // Hedef 3, yapılan 20 → dolgu %100, hedef işareti %15'te (taşma yok).
+  eq('bugün çubuğu taşmaz', /wl-bar-fill" style="width:100\.00%/.test(d), true);
+  eq('hedef işareti geride kalır', /wl-bar-target" style="left:15\.00%/.test(d), true);
+
+  const w = T.caseWorkload(c);
+  const dist = T.controlDistributionHtml(w);
+  eq('dağılım tek çubuk', /class="wl-dist"/.test(dist), true);
+  eq('dağılım parçaları', /wl-dist-seg is-approved/.test(dist), true);
+  eq('dağılım efsanesi sayı yazar', /Onaylandı<\/span><b>20<\/b>/.test(dist), true);
+  eq('dağılım erişilebilir ad taşır', /role="img" aria-label="Onaylandı 20/.test(dist), true);
+
+  const rl = T.remainingListHtml(c, e);
+  eq('kalan iş başlığı', /Kalan iş \(kayıt\)/.test(rl), true);
+  eq('kalan iş çubuğu', /wl-rem-bar/.test(rl), true);
+  eq('kalan iş bölüm sayısı yazar', /10 bölüm/.test(rl), true);
+
+  const page = T.workloadSummaryHtml(w, c);
+  eq('sayfa: yinelenen panel başlığı yok', /panel-heading/.test(page), false);
+  eq('sayfa: karar kartı en üstte', page.indexOf('wl-decision') < page.indexOf('wl-strip'), true);
+  eq('sayfa: dayanak katlanır', /<details class="wl-how"/.test(page), true);
+  eq('sayfa: ayrıntı katlanır', /<details class="wl-details"/.test(page), true);
+  eq('sayfa: kalan iş ve dağılım var', /Kalan iş \(kayıt\)/.test(page) && /Kontrol dağılımı/.test(page), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

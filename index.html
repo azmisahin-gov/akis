@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.857'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.858'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.857">
-  <link rel="stylesheet" href="assets/app.css?v=2.857">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.858">
+  <link rel="stylesheet" href="assets/app.css?v=2.858">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.857">
+  <link rel="stylesheet" href="assets/shell.css?v=2.858">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.857">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.857">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.858">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.858">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.857"></script>
+  <script type="module" src="assets/app.js?v=2.858"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -335,15 +335,17 @@
       </section>
 
       <section class="view" id="view-workload">
-        <div class="section-intro">
+        <!-- v2.858 — TEK BAŞLIK: sayfa başlığı üst şeritte (h1). Burada aynı
+             başlık ikinci kez yazılmaz; yalnız tek satır amaç kalır. -->
+        <div class="section-intro wl-intro">
           <div>
-            <div class="eyebrow">İŞ YÜKÜ</div>
-            <h2>İş yükü ve tamamlanma tahmini</h2>
-            <p>Ölçülen iş yükü, bugünkü hedef ve tamamlanma tahmini. Sayılar veriden hesaplanır; tahmin sizin ölçülen hızınıza dayanır ve rapora yazılmaz.</p>
+            <div class="eyebrow wl-eyebrow">İŞ YÜKÜ</div>
+            <h2 class="wl-title">İş yükü ve tamamlanma tahmini</h2>
+            <p class="wl-lead">Ölçülen iş yükü, bugünkü hedef ve tamamlanma tahmini. Sayılar veriden hesaplanır; tahmin sizin ölçülen hızınıza dayanır ve rapora yazılmaz.</p>
           </div>
           <span class="subtle-pill">ölçüm · tahmin</span>
         </div>
-        <div class="panel workload-panel" id="workloadPanel" aria-label="İş yükü göstergeleri (ölçülen)"></div>
+        <div class="panel workload-panel" id="workloadPanel" aria-label="İş yükü: karar, ölçüm ve dağılım"></div>
       </section>
 
       <section class="view" id="view-report">

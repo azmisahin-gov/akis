@@ -1292,23 +1292,8 @@ input::placeholder, textarea::placeholder {
 @media (max-width: 1200px) {
   #view-audio .seg-badges { grid-column: 3; justify-content: flex-end; }
 
-  /* v2.133 — DURUM ÇUBUĞU KESMEZ: sığmayan öğe alt satıra iner.
-     ÖLÇÜM (v2.132): 1100 px'te 6/6 öğe kırpılıyordu. v2.514'te 12 px punto
-     ile 1440'ta da sığmadı; not gizlendi, çubuk yalnız ≤1200'de sarar. */
-  .statusbar {
-    height: auto;
-    min-height: var(--status-h);
-    flex-wrap: wrap;
-    row-gap: 2px;
-    padding-top: 4px;
-    padding-bottom: 4px;
-  }
-  .statusbar .sb-item {
-    white-space: normal;
-    overflow: visible;
-    text-overflow: clip;
-  }
-  /* 12 px punto ile çubuk sığsın: bekleyen iş ayrıntısı Rapor → Kontrol'de. */
+  /* v2.858 — Durum çubuğu artık HER genişlikte sarar (kural app.css'te);
+     burada yalnız dar ekranda ayrıntı gizlenir. */
   #sbPending { display: none; }
 }
 
@@ -6950,3 +6935,231 @@ body.auto-follow #view-audio .seg-item.is-active { background: var(--surface-2);
 @media (prefers-reduced-motion: reduce) {
   .narrow-progress > span { transition: none; }
 }
+/* ============================================================================
+   v2.858 — İŞ YÜKÜ SAYFASI: TEK KARAR + ÖLÇÜM ŞERİDİ + ÇUBUKLAR
+   ----------------------------------------------------------------------------
+   NEDEN: sayfa üç kez "İş yükü" başlığı taşıyordu; iki ayrı büyük kart vardı;
+   590 karakterlik üç dipnot rakamların arasına seriliyordu. Yeni düzen tek
+   soruyu yanıtlar ("yetişiyor muyum?"), kanıtı katlar, dağılımı tek çubukta
+   gösterir. Sabit yükseklik YOKTUR: taşma gerçek içerikle ölçülür.
+   ============================================================================ */
+/* Başlık: üst şerit başlığı ≤480'de gizlendiği için (app.css) sayfa başlığı
+   ORADA görünür; daha geniş ekranda üst şerit aynı başlığı taşıdığı için
+   ikinci kez yazılmaz. Her genişlikte TEK görünür başlık olur. */
+#view-workload .wl-title,
+#view-workload .wl-eyebrow { display: none; }
+@media (max-width: 480px) {
+  #view-workload .wl-title { display: block; }
+  #view-workload .wl-eyebrow { display: block; }
+}
+#view-workload .wl-intro { align-items: flex-start; }
+#view-workload .wl-lead {
+  margin: 0;
+  max-width: 78ch;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
+#view-workload .workload-panel {
+  display: grid;
+  gap: var(--sp-4);
+  overflow: visible;
+}
+
+/* 1) Karar kartı: tek cümlelik yanıt + bugünün hedefi. */
+#view-workload .wl-decision {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--ink-3);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+#view-workload .wl-decision.is-ok { border-left-color: var(--green); }
+#view-workload .wl-decision.is-risk { border-left-color: var(--red); }
+#view-workload .wl-decision-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+#view-workload .wl-kicker {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: .08em;
+  color: var(--ink-3);
+}
+#view-workload .wl-verdict {
+  margin: 0;
+  font: 800 var(--fs-2xl) Manrope;
+  color: var(--ink);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+#view-workload .wl-verdict b { color: var(--green); }
+#view-workload .wl-decision.is-risk .wl-verdict b { color: var(--red); }
+#view-workload .wl-decision.is-none .wl-verdict b { color: var(--ink-2); }
+#view-workload .wl-verdict-dash { color: var(--ink-3); font-weight: 400; margin: 0 2px; }
+/* Durum çubuğu düğmeleri de sarar: <button> varsayılanı metni kesiyordu. */
+.statusbar .sb-item button,
+.statusbar .sb-pending {
+  white-space: normal;
+  overflow: visible;
+  text-overflow: clip;
+  max-width: 100%;
+  text-align: left;
+}
+#view-workload .wl-verdict-sub { margin: 0; color: var(--ink-2); font-size: var(--fs-sm); }
+
+/* 2) Bugün: hedef işaretli çubuk. Hedef aşılırsa çubuk taşmaz, işaret geride kalır. */
+#view-workload .wl-today {
+  display: grid;
+  gap: 6px;
+  padding-top: var(--sp-3);
+  border-top: 1px dashed var(--line);
+}
+#view-workload .wl-today-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; }
+#view-workload .wl-today-label {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+#view-workload .wl-today-head b {
+  font: 700 var(--fs-md) Manrope;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+}
+#view-workload .wl-today-pct { color: var(--ink-3); font-size: var(--fs-2xs); }
+#view-workload .wl-bar {
+  position: relative;
+  height: 10px;
+  border-radius: var(--r-pill);
+  background: var(--surface-3);
+}
+#view-workload .wl-bar-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--accent);
+}
+#view-workload .wl-decision.is-ok .wl-bar-fill { background: var(--green); }
+#view-workload .wl-decision.is-risk .wl-bar-fill { background: var(--red); }
+#view-workload .wl-bar-target {
+  position: absolute;
+  top: -3px;
+  bottom: -3px;
+  width: 2px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: var(--ink);
+}
+#view-workload .wl-today-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+}
+
+/* 3) Ölçüm şeridi: her sayı kendi kartında. */
+#view-workload .wl-strip { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
+
+/* 4) Katlanır dayanak: etiket–değer satırları. */
+#view-workload .wl-how,
+#view-workload .wl-details {
+  padding: 10px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+#view-workload .wl-how > summary,
+#view-workload .wl-details > summary {
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  color: var(--ink-2);
+}
+#view-workload .wl-how[open] > summary,
+#view-workload .wl-details[open] > summary { margin-bottom: 10px; }
+#view-workload .wl-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 8px 14px;
+  margin: 0 0 10px;
+}
+#view-workload .wl-fact {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface-2);
+  min-width: 0;
+}
+#view-workload .wl-fact span {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+#view-workload .wl-fact b {
+  font: 700 var(--fs-sm) Manrope;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+#view-workload .wl-due { margin: 0 0 6px; font-size: var(--fs-sm); color: var(--ink-2); }
+
+/* 5) Kalan iş: kayıt başına oransal çubuk (sıralama sütunu değil, karşılaştırma). */
+#view-workload .wl-rem { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+#view-workload .wl-rem li { display: grid; gap: 4px; min-width: 0; }
+#view-workload .wl-rem-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+}
+#view-workload .wl-rem-name { font-size: var(--fs-xs); color: var(--ink); overflow-wrap: anywhere; }
+#view-workload .wl-rem-top b {
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  white-space: nowrap;
+}
+#view-workload .wl-rem-bar { height: 6px; border-radius: var(--r-pill); background: var(--surface-3); }
+#view-workload .wl-rem-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+#view-workload .wl-rem-meta { font-size: var(--fs-2xs); color: var(--ink-3); }
+
+/* 6) Kontrol dağılımı: tek %100 çubuk + efsane. Renk tek başına anlam taşımaz;
+      her parçanın title'ı ve efsanede sayı/yüzde vardır. */
+#view-workload .wl-dist {
+  display: flex;
+  height: 12px;
+  border-radius: var(--r-pill);
+  overflow: hidden;
+  background: var(--surface-3);
+}
+#view-workload .wl-dist-seg { display: block; height: 100%; }
+#view-workload .is-approved { background: var(--green); }
+#view-workload .is-inaudible { background: var(--gold); }
+#view-workload .is-relisten { background: var(--accent); }
+#view-workload .is-ambiguous { background: var(--ink-2); }
+#view-workload .is-machine { background: var(--ink-3); }
+#view-workload .is-pending {
+  background: repeating-linear-gradient(45deg, var(--surface-3) 0 4px, var(--line-2) 4px 8px);
+}
+#view-workload .wl-legend {
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 4px 16px;
+}
+#view-workload .wl-legend li { display: flex; align-items: center; gap: 8px; font-size: var(--fs-xs); color: var(--ink-2); }
+#view-workload .wl-legend-label { flex: 1 1 auto; min-width: 0; }
+#view-workload .wl-legend b { font-variant-numeric: tabular-nums; color: var(--ink); }
+#view-workload .wl-legend-pct { width: 3.6em; text-align: right; color: var(--ink-3); font-size: var(--fs-2xs); }
+#view-workload .wl-dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }

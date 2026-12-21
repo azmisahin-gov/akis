@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.857** (`assets/app.js` → `APP_VERSION`); canlıda |
-| Testler | `bash tools/test.sh` → **5207 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **458/458**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.856` (v2.773–v2.856 main'de); **v2/2.856** = güncel `main` başı (`v2/2.855` = `acfd92c`) |
+| Sürüm | **v2.858** (`assets/app.js` → `APP_VERSION`); canlıda |
+| Testler | `bash tools/test.sh` → **5258 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **458/458**; `ui-denetim --kati` ölçüm hücreleri 0 (v2.858: 360 px durum çubuğu bulgusu da kapandı); CSS ölü 0 |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.858` (v2.773–v2.858 main'de); **v2/2.858** = güncel `main` başı (`v2/2.857` = `6eb99da`) |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.856** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-21) |
-| Açık konu | **v2.856:** İş yükü boş durumuna sıradaki adım düğmesi eklendi (`nextStep` tek kaynak); UI denetiminin boş-durum taraması pasif/gizli ray düğmelerini atlıyor (yanlış pozitif kalktı). **Sıradaki:** v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası; yerel yardımcı isteğinden önce otomatik ASR çıkarma; dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma. |
+| Açık konu | **v2.857:** İş yükü hızı ölçüm penceresine bağlandı (`workWindowStart` + `reviewedAt`); bölümlenmemiş ses kalan işe girdi (`gapSec`/`listenSec`); “Bugün etkin çalışma” gerçek süre; ilerleme %100’de kesilmiyor; iki günden sonra aralık. **v2.858:** İş yükü sayfası tek karar kartı + ölçüm şeridi + katlanır dayanak + çubuklar; durum çubuğu hiçbir genişlikte kesmiyor; Türkçe ondalık. **Sıradaki:** v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası; yerel yardımcı isteğinden önce otomatik ASR çıkarma; dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma; `.info-i` düğmelerinde `role`/`aria-label` birliği. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.857.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.858.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,
