@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.846';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.846';
-import { openInUdfEditor } from './udf-editor.js?v=2.846';
-import { HELP_HTML } from './help-content.js?v=2.846';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.846';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.846';
-import { createStorage } from './storage/index.js?v=2.846';
-import { createPlatform } from './platform/index.js?v=2.846';
-import { iconSvg } from './icons.js?v=2.846';
+} from './schema.js?v=2.847';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.847';
+import { openInUdfEditor } from './udf-editor.js?v=2.847';
+import { HELP_HTML } from './help-content.js?v=2.847';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.847';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.847';
+import { createStorage } from './storage/index.js?v=2.847';
+import { createPlatform } from './platform/index.js?v=2.847';
+import { iconSvg } from './icons.js?v=2.847';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.846';
+} from './local-assistant.js?v=2.847';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.846';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.846';
+} from './assistant-tasks.js?v=2.847';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.847';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.846';
+const APP_VERSION = '2.847';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6664,24 +6664,36 @@ function flowSteps(c) {
     { n: 8, status: archived ? 'Arşivde' : 'Açık', done: archived, target: 'archive' }
   ];
 }
+// v2.847 — ÖZET'te artık sekiz satırlık akış listesi YOK: yalnız SIRADAKİ adım
+// gösterilir, tam harita Süreç sayfasındadır. Böylece aynı bilgi iki yerde
+// tekrarlanmaz; özet "neredeyim, sırada ne var" sorusunu yanıtlar.
 function renderFlowSteps(c) {
   if (!c) return;
   const steps = flowSteps(c);
   const done = steps.filter((st) => st.done).length;
   const current = steps.find((st) => !st.done);
-  for (const st of steps) {
-    const el = $(`#flowStep${st.n}`);
-    if (!el) continue;
-    el.textContent = st.status;
-    const btn = el.closest ? el.closest('.workflow-step') : null;
-    if (btn) {
-      btn.classList.toggle('is-done', !!st.done);
-      btn.classList.toggle('is-current', st === current);
-      btn.classList.toggle('is-blocked', /^(Gerekli|Hazırlık)/.test(String(st.status || '')));
-      btn.setAttribute('data-flow-target', st.target);
-      if (st === current) btn.setAttribute('aria-current', 'step');
-      else btn.removeAttribute('aria-current');
-    }
+  const meta = current ? PROCESS_STAGE_META.find((m) => m.n === current.n) : null;
+  const setText = (id, val) => {
+    const el = $(`#${id}`);
+    if (el) el.textContent = val;
+  };
+  const next = $('#flowNext');
+  if (next) next.classList.toggle('is-blocked', !!current && /^(Gerekli|Hazırlık)/.test(String(current.status || '')));
+  if (current) {
+    setText('flowNextNum', String(current.n).padStart(2, '0'));
+    setText('flowNextTitle', meta ? meta.title : '');
+    setText('flowNextDetail', meta ? meta.lead : '');
+    setText('flowNextState', current.status);
+  } else {
+    setText('flowNextNum', '✓');
+    setText('flowNextTitle', 'Tüm adımlar tamam');
+    setText('flowNextDetail', 'Raporu teslim edip dosyayı arşivleyebilirsiniz.');
+    setText('flowNextState', 'Tamam');
+  }
+  const btn = $('#flowNextBtn');
+  if (btn) {
+    btn.dataset.flowTarget = current ? current.target : 'archive';
+    btn.textContent = current ? 'Aç →' : 'Arşiv →';
   }
   const progress = $('#flowProgress');
   if (progress) progress.textContent = `${done}/8 tamam`;
@@ -46352,6 +46364,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.847': {
+    title: 'Özet sadeleşti: sıradaki adım; tam harita Süreç’te',
+    body:
+      'Özet ekranı artık yalnız “neredeyim, sırada ne var” sorusunu yanıtlar: teslim, dört sayaç, Sıradaki adım kartı (tek adım + ilerleme), iş yükü ve tahmin, dosya özeti. Sekiz satırlık akış listesi Özet’ten kaldırıldı; adımların tamamı, çıktıları ve karar kapıları Süreç sayfasında. Böylece aynı bilgi iki yerde tekrarlanmaz. Hızlı erişim gerçek kısayollar oldu: Delil ekle, İncelemeye git, Rapora git. Sıradaki adım engelliyse kart altın çerçeveyle işaretlenir ve düğme ilgili ekranı açar.'
+  },
   '2.846': {
     title: 'Tahmin: gün sürerken kapasite şişmiyor',
     body:

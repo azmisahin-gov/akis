@@ -721,7 +721,7 @@ console.log('\n[2x] Kozmetik düzen: boş alan yok, hiyerarşi var (v2.160)');
   check('kart alanı kısalmaz (üst üste binmez)', /#view-overview \.content-grid\s*\{[^}]*flex-shrink:\s*0/.test(rl));
   check('istatistik kartında ikon yuvası var', /#view-overview \.stat-card::before\s*\{/.test(rl));
   check('sayı hiyerarşisi (30 px token)', /#view-overview \.stat-card > strong\s*\{[^}]*font-size:\s*var\(--fs-3xl\)/.test(rl));
-  check('adım açıklamaları geniş ekranda görünür', /@media \(min-width: 901px\)[\s\S]{0,200}workflow-step small\s*\{\s*display:\s*block/.test(rl));
+  check('sıradaki adım açıklaması görünür', /\.flow-next-main small\s*\{[^}]*font-size/.test(rl));
   check('sorular metni ölçülü ve ortalı', /#view-audio \.split-body textarea\s*\{[^}]*margin-inline:\s*auto/.test(rl));
   check('yeni bölümde ham hex yok', !/v2\.160[\s\S]*?#[0-9a-fA-F]{3,6}/.test(rl));
 }
@@ -2019,7 +2019,7 @@ console.log('\n[2bg-2] Deliller kaynakları ve paket bağı (v2.468)');
   check('kaynak paneli Deliller sayfasında', /id="view-evidence"[\s\S]*id="sourcesPanel"/.test(html));
   check('eski kaynak diyaloğu kaldırıldı', !/id="sourcesDialog"/.test(html) && !/id="closeSources"/.test(html));
   check('kayıt kaynağı etiketi', /Kaynak: \$\{esc\(materialSourceInfo/.test(appJs));
-  check('iş akışı 2. adım UYAP', /Fizikî teslim \/ UYAP/.test(html));
+  check('iş akışı 2. adım UYAP', /Fizikî teslim \/ UYAP/.test(appJs));
 }
 
 console.log('\n[2bh] Delil teslim zinciri ve alet deneyimi (v2.212)');
@@ -2069,12 +2069,18 @@ console.log('\n[2bi] Delil raporu sütunları ve Edinim aracı (v2.213)');
   check('açma/kapatma bölümü var', /packagingRecord/.test(read('assets/schema.js')) && /function packagingRootRows/.test(appJs));
   check('materyal disk bağı var', /diskId/.test(appJs) && /function linkedRecordNames/.test(appJs));
   check('materyal kapatma alanları var', /data-pf-item-key="closedAt"/.test(appJs) && /data-pf-item-key="newSeal"/.test(appJs) && /field\('Yeni mühür/.test(appJs));
-  check('8 adımlı dosya akışı', /id="flowStep1"/.test(html) && /id="flowStep8"/.test(html) && /function flowSteps/.test(appJs));
+  check(
+    'sıradaki adım kartı + sekiz adımlı süreç',
+    /id="flowNextTitle"/.test(html) && /id="flowNextBtn"/.test(html) && /function flowSteps/.test(appJs) && /PROCESS_STAGE_META/.test(appJs)
+  );
   check('akış adımları veriden hesaplanır', /function renderFlowSteps/.test(appJs) && /data-flow-target/.test(appJs));
   check('hazırlık uyarıları: teknik/0 bayt/UYAP', /techEnv/.test(appJs) && /emptyFiles/.test(appJs) && /uyapReceipt/.test(appJs));
   check('akış ilerleme çubuğu', /id="flowProgress"/.test(html) && /id="flowProgressBar"/.test(html));
-  check('akış zaman çizgisi ve durum sınıfları', /\.flow-progress/.test(layer) && /\.workflow-step\.is-done/.test(layer) && /\.workflow-step\.is-current/.test(layer));
-  check('akış renkleri token kullanır', /\.flow-progress[\s\S]{0,400}var\(--green\)/.test(layer) && !/\.flow-progress[^{]*\{[^}]*#[0-9a-fA-F]{3,8}/.test(layer));
+  check('akış ilerlemesi ve durum sınıfları', /\.flow-progress/.test(layer) && /\.flow-next\.is-blocked/.test(layer) && /\.pm-stage\.is-current/.test(layer));
+  check(
+    'akış renkleri token kullanır',
+    /\.flow-progress\s*\{[^}]*var\(--/.test(layer) && !/\.flow-progress[^{]*\{[^}]*#[0-9a-fA-F]{3,8}/.test(layer)
+  );
   check('akış erişilebilir ilerleme', /aria-valuenow/.test(html) && /aria-current/.test(appJs));
   // v2.486 — Bilirkişi süreç haritası: ayrı görünüm, 8 aşama, karar kapıları.
   check('süreç haritası ray girişi', /data-view="process"/.test(html) && /rail-label">Süreç</.test(html));

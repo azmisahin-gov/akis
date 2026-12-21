@@ -510,8 +510,6 @@ html,body{height:100%;overflow:hidden}
 
 
 #view-overview .panel-heading h3{font-size:13px}
-#view-overview .workflow-step{gap:10px}
-#view-overview .workflow-step small{display:none}
 
 #view-overview .notice-box{padding:8px 10px}
 #view-overview .recent-panel{flex:0 0 auto;margin-top:0}

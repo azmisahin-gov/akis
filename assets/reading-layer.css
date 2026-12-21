@@ -38,7 +38,7 @@ h3, .panel-heading h3, .model-copy h3, .upload-zone h3, .form-section-title h3,
 h4 { font-size: var(--fs-sm); font-weight: 700; }
 
 /* İkincil metin: 11px taban. 8-10px kademeleri kaldırıldı. */
-small, .paper-muted, .stat-card small, .workflow-step small, .quick-action small,
+small, .paper-muted, .stat-card small, .quick-action small,
 .form-section-title p, .form-save-note, .upload-zone small, .model-copy p,
 .model-status, .loaded-model-badge, .queue-copy, .storage-note, .empty-state span,
 .transcript-head small, .spk-card small, .split-item small, .term-head small,
@@ -100,7 +100,7 @@ input::placeholder, textarea::placeholder {
 /* --- D. Düğmeler ---------------------------------------------------------- */
 .button, .mini-button, .seg-tool, .quick-tag, .obs-btn, .nudge-btn,
 .filter-chip, .icon-button, .rail-btn, .text-button, .split-item,
-.workflow-step, .quick-action, .appearance-opt {
+.quick-action, .appearance-opt {
   font-family: var(--font-ui);
   font-size: var(--fs-xs);
   border-radius: var(--r-md);
@@ -382,7 +382,7 @@ input::placeholder, textarea::placeholder {
 /* --- O. Odak görünürlüğü (klavye kullanımı) ------------------------------ */
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .button:focus-visible, .mini-button:focus-visible, .seg-tool:focus-visible,
-.nav-item:focus-visible, .card-tab:focus-visible, .workflow-step:focus-visible,
+.nav-item:focus-visible, .card-tab:focus-visible,
 .quick-action:focus-visible { outline: none; box-shadow: var(--focus-ring); }
 
 /* --- P. Yazdırma: tema ne olursa olsun kâğıt beyaz ---------------------- */
@@ -1983,10 +1983,6 @@ input::placeholder, textarea::placeholder {
    `flex-shrink:0`: sabit yükseklikli flex alanında kartlar kısaltılıp ALTTAKİ
    kartın üstüne binmesin (900×700'de ölçüldü); görünüm kendi içinde kayar. */
 #view-overview .content-grid { align-items: start; flex-shrink: 0; flex-grow: 0; }
-/* Adım açıklamaları geniş ekranda geri gelir (dar ekranda gizli kalır). */
-@media (min-width: 901px) {
-  #view-overview .workflow-step small { display: block; }
-}
 #view-overview .panel { padding: var(--sp-4); }
 #view-overview .panel-heading { margin-bottom: var(--sp-3); }
 
@@ -2035,48 +2031,7 @@ input::placeholder, textarea::placeholder {
 #view-overview .stat-card > small { font-size: var(--fs-2xs); color: var(--ink-3); }
 
 /* 2b) İş akışı: her adım bir satır-kart; numara yuvarlak, durum rozet. */
-#view-overview .workflow-list { display: flex; flex-direction: column; gap: 6px; }
-#view-overview .workflow-step {
-  border: 1px solid transparent;
-  border-radius: var(--r-md);
-  padding: 9px 10px;
-  background: transparent;
-  transition: background .15s ease, border-color .15s ease;
-}
-#view-overview .workflow-step:hover,
-#view-overview .workflow-step:focus-visible {
-  background: var(--surface-2);
-  border-color: var(--line);
-}
-#view-overview .workflow-step .step-number {
-  width: 32px;
-  height: 32px;
-  border-radius: var(--r-pill);
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-size: var(--fs-2xs);
-  font-weight: 700;
-}
-#view-overview .workflow-step > span:nth-child(2) {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  flex: 1 1 auto;
-  min-width: 0;
-}
-#view-overview .workflow-step b { font-size: var(--fs-sm); color: var(--ink); }
-#view-overview .workflow-step small { font-size: var(--fs-2xs); color: var(--ink-3); }
-#view-overview .step-state {
-  font-size: var(--fs-2xs);
-  color: var(--ink-3);
-  border: 1px solid var(--line-2);
-  border-radius: var(--r-pill);
-  padding: 3px 9px;
-  background: var(--surface);
-}
-
-/* 2b-2) Dosya akışı: dikey zaman çizgisi, ilerleme ve durum renkleri.
-   Renk yalnız DEKOR değildir; her durumun metni de yazılır (erişilebilirlik). */
+/* 2b-2) Dosya akışı: ilerleme çubuğu (renk yalnız dekor değil; metin de var). */
 #view-overview .workflow-panel { overflow: visible; }
 #view-overview .flow-progress {
   height: 6px;
@@ -2093,75 +2048,40 @@ input::placeholder, textarea::placeholder {
   background: linear-gradient(90deg, var(--accent), var(--green));
   transition: width .25s ease;
 }
-#view-overview .workflow-list { position: relative; }
-#view-overview .workflow-step { position: relative; }
-#view-overview .workflow-step .step-number { position: relative; z-index: 1; }
-#view-overview .workflow-step:not(:last-child)::before {
-  content: "";
-  position: absolute;
-  left: 25px;
-  top: 43px;
-  bottom: -7px;
-  width: 2px;
-  border-radius: 2px;
-  background: var(--line);
-  z-index: 0;
+
+/* --- v2.847 — ÖZET: SIRADAKİ ADIM ---------------------------------------
+   Sekiz satırlık akış listesi Özet'ten KALDIRILDI; tam harita Süreç
+   sayfasındadır. Özet tek soruyu yanıtlar: "neredeyim, sırada ne var?"
+   Böylece aynı bilgi iki sayfada tekrarlanmaz. */
+#view-overview .flow-next {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
 }
-#view-overview .workflow-step.is-done:not(:last-child)::before { background: var(--green); }
-#view-overview .workflow-step.is-done .step-number {
-  background: var(--green-soft);
-  color: var(--green);
+#view-overview .flow-next.is-blocked { border-color: var(--gold); }
+#view-overview .flow-next-num {
+  font: 800 var(--fs-lg) Manrope;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-3);
+  min-width: 2ch;
 }
-#view-overview .workflow-step.is-done .step-number::after {
-  content: "✓";
-  position: absolute;
-  top: -4px;
-  right: -4px;
-  width: 16px;
-  height: 16px;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  background: var(--green);
-  color: var(--surface);
-  font-size: var(--fs-2xs);
-  line-height: 1;
+#view-overview .flow-next-main {
+  flex: 1 1 220px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
 }
-#view-overview .workflow-step.is-done .step-state {
-  color: var(--green);
-  border-color: var(--green);
-  background: var(--green-soft);
-}
-#view-overview .workflow-step.is-current {
-  background: var(--accent-soft);
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-#view-overview .workflow-step.is-current .step-number {
-  background: var(--accent);
-  color: var(--accent-ink);
-  box-shadow: 0 0 0 4px var(--accent-soft);
-}
-#view-overview .workflow-step.is-current .step-state {
-  color: var(--accent);
-  border-color: var(--accent);
-  background: var(--surface);
-  font-weight: 700;
-}
-#view-overview .workflow-step.is-blocked .step-number {
-  background: var(--gold-soft);
-  color: var(--gold);
-}
-#view-overview .workflow-step.is-blocked .step-state {
-  color: var(--gold);
-  border-color: var(--gold);
-  background: var(--gold-soft);
-}
-#view-overview .workflow-step.is-current.is-blocked .step-state {
-  background: var(--gold-soft);
-  border-color: var(--gold);
-  color: var(--gold);
-}
+#view-overview .flow-next-main b { font-size: var(--fs-sm); color: var(--ink); }
+#view-overview .flow-next-main small { font-size: var(--fs-xs); color: var(--ink-2); }
+#view-overview .flow-next-state { font-size: var(--fs-2xs); font-weight: 700; color: var(--ink-2); }
+#view-overview .flow-next-note { margin: 8px 0 0; font-size: var(--fs-2xs); color: var(--ink-3); }
 @media (prefers-reduced-motion: reduce) {
   #view-overview .flow-progress > span { transition: none; }
 }
@@ -6244,11 +6164,6 @@ input[type="radio"] {
   /* Taşan kartlar: sütun daralır; metin ve rozet sarar. */
   .content-grid > *,
   .process-grid > * { min-width: 0; }
-  .workflow-step { flex-wrap: wrap; }
-  .workflow-step > span:nth-child(2) { flex: 1 1 auto; min-width: 0; }
-  .workflow-step b,
-  .workflow-step small { overflow-wrap: anywhere; }
-  .workflow-step .step-state { white-space: normal; }
   .pm-sum { flex-wrap: wrap; }
   .pm-state { white-space: normal; }
 

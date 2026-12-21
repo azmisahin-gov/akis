@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.846.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.847.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.847 — Bilgi mimarisi: Özet sadeleşti, Süreç tek harita
+
+### KULLANICI NE GÖRECEK
+- **Özet** artık yalnız “neredeyim, sırada ne var” sorusunu yanıtlar: teslim,
+  dört sayaç, **Sıradaki adım** kartı (tek adım + ilerleme), iş yükü/tahmin,
+  dosya özeti.
+- Sekiz satırlık akış listesi **Özet'ten kaldırıldı**; tam harita (ne yapılır,
+  çıktı, karar kapısı) **Süreç** sayfasında. Aynı bilgi iki yerde tekrarlanmıyor.
+- **Hızlı erişim** gerçek kısayollar: Delil ekle · İncelemeye git · Rapora git.
+  (Dosya düzenleme zaten sayfa başlığında var.)
+- Sıradaki adım engelliyse kart **altın çerçeve** ile işaretlenir; **Aç →**
+  düğmesi ilgili ekranı açar.
+
+### NEDEN
+Kullanıcı: “Süreç diye de bir sayfamız mı var, özet kısmında da var; hangisi
+nerede görünmeli?” Aynı sekiz adım hem Özet'te hem Süreç'te vardı.
+
+### TEKNİK
+- `index.html`: `workflow-list` yerine `flowNext` kartı; hızlı erişim üç eylem.
+- `renderFlowSteps`: yalnız sıradaki adımı doldurur (`PROCESS_STAGE_META`
+  başlığı/açıklaması); tamamlanınca “Tüm adımlar tamam”.
+- Kullanılmayan `.workflow-step` stilleri kaldırıldı; `.flow-progress` korundu;
+  `.flow-next` eklendi. CSS borcu 0.
+- Testler yeni yapıya göre güncellendi.
+- Birim 5165, şema 648, akış 457.
 
 ## v2.846 — Tahmin: gün sürerken kapasite şişmiyor
 

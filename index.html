@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.846'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.847'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.846">
-  <link rel="stylesheet" href="assets/app.css?v=2.846">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.847">
+  <link rel="stylesheet" href="assets/app.css?v=2.847">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.846">
+  <link rel="stylesheet" href="assets/shell.css?v=2.847">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.846">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.846">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.847">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.847">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.846"></script>
+  <script type="module" src="assets/app.js?v=2.847"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -200,21 +200,19 @@
           <div class="stat-card"><span>KONTROL</span><strong id="statChecked">0%</strong><small>Denetlenen metin</small></div>
         </div>
         <div class="content-grid">
-          <div class="panel workflow-panel" id="workflowPanel"><div class="panel-heading"><div><div class="eyebrow">SÜREÇ</div><h3>Dosya akışı</h3></div><span class="panel-head-actions"><span class="subtle-pill" id="flowProgress">0/8 tamam</span><button type="button" class="mini-button" data-goto="process" title="Bilirkişi süreç haritasını aç — aşamalar, karar kapıları ve çıktı belgeleri">Harita →</button></span></div><div class="flow-progress" id="flowProgressWrap" role="progressbar" aria-label="Dosya akışı ilerlemesi" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="flowProgressBar"></span></div>
-            <div class="workflow-list">
-              <button class="workflow-step" data-flow-target="case" type="button"><span class="step-number">01</span><span><b>Künye ve görev</b><small>Mahkeme, dosya no, taraflar, bilirkişi</small></span><span class="step-state" id="flowStep1">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="physical" type="button"><span class="step-number">02</span><span><b>Fizikî teslim / UYAP</b><small>Fizikî dosya veya elektronik erişim</small></span><span class="step-state" id="flowStep2">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="opening" type="button"><span class="step-number">03</span><span><b>Açma ve materyal sayımı</b><small>Zarf/ambalaj, mühür, USB/CD/DVD</small></span><span class="step-state" id="flowStep3">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="evidence" type="button"><span class="step-number">04</span><span><b>Delil edinme</b><small>Edinim paketi ve dijital ortam</small></span><span class="step-state" id="flowStep4">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="review" type="button"><span class="step-number">05</span><span><b>Çözümleme ve kontrol</b><small>Deşifre, onay, ölçüm</small></span><span class="step-state" id="flowStep5">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="report" type="button"><span class="step-number">06</span><span><b>Rapor</b><small>Bölümler, UDF/DOCX</small></span><span class="step-state" id="flowStep6">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="letter" type="button"><span class="step-number">07</span><span><b>Üst yazı ve teslim</b><small>Üst yazı, UYAP alındısı</small></span><span class="step-state" id="flowStep7">Bekliyor</span></button>
-              <button class="workflow-step" data-flow-target="archive" type="button"><span class="step-number">08</span><span><b>Arşiv</b><small>Dosyayı kapat, arşive al</small></span><span class="step-state" id="flowStep8">Açık</span></button>
+          <div class="panel workflow-panel" id="workflowPanel"><div class="panel-heading"><div><div class="eyebrow">DURUM</div><h3>Sıradaki adım</h3></div><span class="panel-head-actions"><span class="subtle-pill" id="flowProgress">0/8 tamam</span><button type="button" class="mini-button" data-goto="process" title="Sekiz adımın tamamı, çıktıları ve karar kapıları">Süreç haritası →</button></span></div><div class="flow-progress" id="flowProgressWrap" role="progressbar" aria-label="Dosya akışı ilerlemesi" aria-valuemin="0" aria-valuemax="8" aria-valuenow="0"><span id="flowProgressBar"></span></div>
+            <div class="flow-next" id="flowNext">
+              <span class="flow-next-num" id="flowNextNum">01</span>
+              <span class="flow-next-main"><b id="flowNextTitle">Künye ve görev</b><small id="flowNextDetail">Mahkeme, dosya no, taraflar, bilirkişi</small></span>
+              <span class="flow-next-state" id="flowNextState">Bekliyor</span>
+              <button type="button" class="button button-primary button-small" id="flowNextBtn" data-flow-target="case">Aç →</button>
             </div>
+            <p class="flow-next-note">Bu kart yalnız <b>sıradaki</b> adımı gösterir. Adımların tamamı, çıktıları ve karar kapıları <b>Süreç</b> sayfasındadır.</p>
           </div>
           <div class="panel quick-panel"><div class="panel-heading"><div><div class="eyebrow">HIZLI ERİŞİM</div><h3>Başlangıç</h3></div></div>
             <button class="quick-action" data-goto="evidence" type="button"><span class="quick-icon">＋</span><span><b>Delil / kayıt ekle</b><small>Fizikî paket, UYAP veya elle</small></span><span>›</span></button>
-            <button class="quick-action" id="quickCaseBtn" type="button"><span class="quick-icon">✎</span><span><b>Dosya bilgilerini düzenle</b><small>Mahkeme ve bilirkişi</small></span><span>›</span></button>
+            <button class="quick-action" data-goto="review" type="button"><span class="quick-icon">▶</span><span><b>İncelemeye git</b><small>Deşifre, dinleme ve kontrol</small></span><span>›</span></button>
+            <button class="quick-action" data-goto="report" type="button"><span class="quick-icon">📄</span><span><b>Rapora git</b><small>Bölümler, çıktı ve teslim</small></span><span>›</span></button>
             <div class="notice-box"><b>Önemli</b><p>Otomatik çözüm bir taslaktır; uzman kaydı dinleyerek doğrulamalıdır.</p></div>
           </div>
         </div>
