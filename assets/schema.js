@@ -1132,7 +1132,11 @@ export const REPORT_COLUMN_TABLES = {
   // ve ayrı açıp kapatmasını engelliyordu.
   // v2.760 — Bölüm no ilk sütun; başlık "NO", değer B001.
   // v2.771 — Kişi kodu ve kişi etiketi AYRI sütun: kayıt içi S1/S2 korunur.
-  segments: ['segmentNo', 'time', 'speakerCode', 'speakerLabel', 'personCode', 'personLabel', 'text', 'review', 'obs'],
+  // v2.836 — İÇİNDE OLDUĞU SATIR: iç içe (eşzamanlı) satırın ana satırının
+  // zaman aralığı. VARSAYILAN KAPALI; istenirse açılır, açılmadıkça mevcut
+  // tabloların genişliği değişmez. Kod (B012) yerine ARALIK yazılır: NO sütunu
+  // varsayılan kapalı olduğu için koda başvurmak okuyucuyu yanıltırdı.
+  segments: ['segmentNo', 'time', 'parentRow', 'speakerCode', 'speakerLabel', 'personCode', 'personLabel', 'text', 'review', 'obs'],
   // v2.793 — DOSYA GENELİ KİŞİLER (A/B/C). Kayıt içi konuşmacılar ayrı tabloda.
   speakers: ['code', 'label', 'material', 'role', 'basis', 'gender', 'age', 'pitch', 'parts'],
   // v2.793 — KAYIT KONUŞMACILARI (S1/S2): her kayıtta yeniden başlar; kişi bağı sütunu.
@@ -1228,6 +1232,7 @@ export const REPORT_COLUMN_LABELS = {
     // v2.760 — NO ilk sütun; değer B001.
     segmentNo: 'NO',
     time: 'ZAMAN',
+    parentRow: 'İÇİNDE OLDUĞU SATIR',
     // v2.640 — Kısa başlıklar: "KONUŞMACI" üç sütunda yineleniyordu ve dar
     // sütunda ortadan kırılıyordu. Anlam aynı; kullanıcı panelden değiştirebilir.
     speakerCode: 'KOD',
@@ -1348,7 +1353,7 @@ export const REPORT_COLUMN_WEIGHTS = {
   acquisition: { name: 10, device: 9, label: 8, serial: 8, method: 8, tool: 8, operator: 10, acquiredAt: 8, hashState: 10 },
   levels: { name: 14, peak: 8, rms: 8, clipped: 9, noiseFloor: 10, snr: 10, extra: 14 },
   // v2.647 — Zaman sütunu içerik kadar; ETİKET sütununa daha fazla pay.
-  segments: { segmentNo: 6, time: 10, speakerCode: 6, speakerLabel: 12, personCode: 6, personLabel: 10, text: 30, review: 9, obs: 8 },
+  segments: { segmentNo: 6, time: 10, parentRow: 14, speakerCode: 6, speakerLabel: 12, personCode: 6, personLabel: 10, text: 30, review: 9, obs: 8 },
   speakers: { code: 7, label: 12, material: 11, role: 9, basis: 12, gender: 8, age: 8, pitch: 10, parts: 16 },
   recordSpeakers: { code: 8, label: 16, material: 13, personCode: 8, role: 12, basis: 14, chapters: 8 },
   speakerDurations: { code: 7, label: 13, material: 11, chapters: 9, duration: 14, span: 20 },
@@ -1487,9 +1492,14 @@ export function migrateReportColumnOrder(src, schema) {
   if (Number(schema) >= REPORT_COLUMN_ORDER_SCHEMA) return order;
   const seg = Array.isArray(order.segments) ? order.segments : [];
   const segLegacy = seg.filter((k) => !['speakerPerson', 'personCode', 'personLabel'].includes(k));
+  // v2.836 — YENİ SÜTUN SONA EKLENİR (normalizeReportColumnOrder). Eski
+  // varsayılan sıra, sonuna yeni sütun eklenmiş hâliyle de tanınmalı; aksi
+  // hâlde sürüm yükseltmesinde kayıtlı dosya "özel sıra" sanılıp NO başa
+  // çekilmiyordu (birim testi yakaladı).
   const legacyDefault =
-    segLegacy.length === LEGACY_SEGMENT_COLUMN_ORDER.length &&
-    segLegacy.every((k, i) => k === LEGACY_SEGMENT_COLUMN_ORDER[i]);
+    segLegacy.length >= LEGACY_SEGMENT_COLUMN_ORDER.length &&
+    LEGACY_SEGMENT_COLUMN_ORDER.every((k, i) => segLegacy[i] === k) &&
+    segLegacy.slice(LEGACY_SEGMENT_COLUMN_ORDER.length).every((k) => !LEGACY_SEGMENT_COLUMN_ORDER.includes(k));
   if (legacyDefault) {
     order.segments = [...REPORT_COLUMN_TABLES.segments];
   } else {
@@ -1545,7 +1555,8 @@ export const REPORT_COLUMN_DEFAULT_OFF = {
   inventory: ['createdAt', 'modifiedAt'],
   tree: ['legend', 'duration', 'created', 'modified'],
   // v2.757 — Bölüm numarası izleme için isteğe bağlı; varsayılan kapalı.
-  segments: ['segmentNo']
+  // v2.836 — İç içe satırın ana satırı da isteğe bağlı; varsayılan kapalı.
+  segments: ['segmentNo', 'parentRow']
 };
 export function reportColumnDefaultOn(table, key) {
   return !(REPORT_COLUMN_DEFAULT_OFF[table] || []).includes(key);

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.835.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.836.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,39 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.836 — İsteğe bağlı “İÇİNDE OLDUĞU SATIR” sütunu
+
+### KULLANICI NE GÖRECEK
+- Rapor alanları → **Bulgular deşifre tablosu** sütunlarında yeni bir sütun:
+  **İÇİNDE OLDUĞU SATIR**. **Varsayılan kapalı**; açmadıkça raporun görünümü
+  ve genişliği değişmez.
+- Açıldığında iç içe satırda ana satırın **zaman aralığını** yazar
+  (ör. `00:00:10.000 – 00:00:20.000`), serbest satırda `—` koyar.
+- **Kod (B012) değil aralık** yazılır: NO sütunu varsayılan kapalı olduğu için
+  koda başvurmak okuyucuyu yanıltırdı.
+- Kayıtta hiç iç içe satır yoksa sütun **açık olsa bile çizilmez**; boş sütun
+  tabloyu daraltmaz.
+- Sütunun sırası “Sütun sırası” panelinden değiştirilebilir, genişliği elle
+  ayarlanabilir. Üç çıktı (HTML/DOCX/UDF) aynı sütunu basar.
+
+### NEDEN
+Ek rapor isteyen merciler “hangi satırın içinde” bilgisini satır bazında
+görmek isteyebilir. Açıklama gösterim anahtarında var (v2.835); bu sütun
+isteyene kanıtı satırında verir. Varsayılan kapalı olduğu için mevcut
+raporların görünümü değişmez.
+
+### TEKNİK
+- Şema: `REPORT_COLUMN_TABLES.segments` → `parentRow` (ZAMAN’dan sonra);
+  `REPORT_COLUMN_LABELS.segments.parentRow` = “İÇİNDE OLDUĞU SATIR”; ağırlık 14;
+  `REPORT_COLUMN_DEFAULT_OFF.segments` = `['segmentNo', 'parentRow']`.
+- `segmentReportTable` satırı 10 hücreye çıktı; `parentRow` hücresi ana satırın
+  `tcRange` değeridir. `segmentHeadersObs` yedek başlık listesi güncellendi.
+- `segmentHiddenColumns`: iç içe satır yoksa sütun gizlenir (kullanıcı ayarına
+  dokunulmaz; satır eklenince kendiliğinden gelir).
+- Sütun sırası göçü: yeni sütun listenin sonuna eklendiği için eski varsayılan
+  sıra “özel sıra” sanılıyordu; göç artık sona eklenen yeni sütunları tanıyor.
+- Birim 5098, şema 648, akış 457.
 
 ## v2.835 — Rapor: “iç içe satır” gösterim anahtarında sade dille
 

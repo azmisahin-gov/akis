@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.835';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.835';
-import { openInUdfEditor } from './udf-editor.js?v=2.835';
-import { HELP_HTML } from './help-content.js?v=2.835';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.835';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.835';
-import { createStorage } from './storage/index.js?v=2.835';
-import { createPlatform } from './platform/index.js?v=2.835';
-import { iconSvg } from './icons.js?v=2.835';
+} from './schema.js?v=2.836';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.836';
+import { openInUdfEditor } from './udf-editor.js?v=2.836';
+import { HELP_HTML } from './help-content.js?v=2.836';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.836';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.836';
+import { createStorage } from './storage/index.js?v=2.836';
+import { createPlatform } from './platform/index.js?v=2.836';
+import { iconSvg } from './icons.js?v=2.836';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.835';
+} from './local-assistant.js?v=2.836';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.835';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.835';
+} from './assistant-tasks.js?v=2.836';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.836';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.835';
+const APP_VERSION = '2.836';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -593,7 +593,7 @@ const REPORT_TEXT = {
   // TEK KAYNAK (v2.203): etiketler schema.js `OBS_DEFS`ten türetilir.
   obsLabels: OBS_LABEL,
   // v2.640 — Kısa başlıklar (REPORT_COLUMN_LABELS ile AYNI olmalı).
-  segmentHeadersObs: ['NO', 'ZAMAN', 'KOD', 'ETİKET', 'KİŞİ KODU', 'KİŞİ ETİKETİ', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
+  segmentHeadersObs: ['NO', 'ZAMAN', 'İÇİNDE OLDUĞU SATIR', 'KOD', 'ETİKET', 'KİŞİ KODU', 'KİŞİ ETİKETİ', 'ÇÖZÜMLENEN KONUŞMA', 'DURUM', 'GÖZLEM'],
   levelIntro:
     'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS dBFS (0 dBFS = tam ölçek) cinsindendir; gürültü tabanı ve sinyal/gürültü oranı kısa pencerelerin RMS dağılımından okunur. Değerler yalnız düzey ve kırpılma durumunu gösterir; kaydın içeriğini veya güvenilirliğini tek başına kanıtlamaz. Bu ölçümler deşifreye destek verisidir; ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti değildir. Bu tablodaki terimlerin sade açıklaması “Deşifre gösterim anahtarı” bölümündeki “Teknik terimler” tablosundadır.',
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
@@ -14003,6 +14003,10 @@ function segmentHiddenColumns(segs) {
   if (!hasObs) out.push('obs');
   const hasExc = list.some((s) => segReview(s) !== 'approved');
   if (!hasExc) out.push('review');
+  // v2.836 — İç içe satır yoksa "İÇİNDE OLDUĞU SATIR" sütunu çizilmez: boş
+  // sütun tabloyu daraltır. Kullanıcı ayarına dokunulmaz; satır eklenince gelir.
+  const hasNested = nestedSegMap(list).parent.some((p) => p >= 0);
+  if (!hasNested) out.push('parentRow');
   return out;
 }
 // v2.807 — SÜTUN KAPALIYSA BİLGİ KAYBOLMAZ, ama LİSTE ŞİŞMEZ:
@@ -26823,12 +26827,33 @@ function applySpeakerSpans(st, m, segs) {
 }
 // TEK KAYNAK: deşifre tablosunun sütunları ve satırları. HTML/DOCX/UDF aynı
 // modeli çizer; satır üretimi üç yerde kopyalanmaz.
+// v2.836 — İÇİNDE OLDUĞU SATIR (isteğe bağlı sütun). İç içe satırın ana
+// satırının ZAMAN ARALIĞI yazılır; kod (B012) yazılmaz, çünkü NO sütunu
+// varsayılan kapalıdır ve okuyucu koda başvuramaz. Serbest satırda "—".
+function segmentParentRowText(c, m, segs, nest, i, fmt) {
+  const pi = nest && nest.parent ? nest.parent[i] : -1;
+  const parent = pi >= 0 ? segs[pi] : null;
+  if (!parent) return REPORT_TEXT.originEmpty;
+  return tcRange(parent.start, parent.end, fmt);
+}
 function segmentReportTable(c, m) {
   const segs = (m && m.segments) || [];
   const fmt = findingsTimeFormat(c);
+  const nest = nestedSegMap(segs);
   const rows = segs.map((s, si) => {
     const sp = segSpeakerCells(c, m, s);
-    return [segmentNoLabel(si + 1), tcRange(s.start, s.end, fmt), sp.code, sp.label, sp.personCode, sp.personLabel, String(s.text || '').trim() || '—', reviewTableText(s), segObsText(s)];
+    return [
+      segmentNoLabel(si + 1),
+      tcRange(s.start, s.end, fmt),
+      segmentParentRowText(c, m, segs, nest, si, fmt),
+      sp.code,
+      sp.label,
+      sp.personCode,
+      sp.personLabel,
+      String(s.text || '').trim() || '—',
+      reviewTableText(s),
+      segObsText(s)
+    ];
   });
   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, rows, undefined, undefined, segmentHiddenColumns(segs));
   if (reportSpeakerSpan(c)) applySpeakerSpans(st, m, segs);
@@ -45894,6 +45919,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.836': {
+    title: 'İsteğe bağlı “İÇİNDE OLDUĞU SATIR” sütunu',
+    body:
+      'Rapor alanları → Bulgular deşifre tablosu sütunlarında yeni bir sütun var: “İÇİNDE OLDUĞU SATIR”. Varsayılan kapalı; açmadıkça raporun görünümü ve genişliği değişmez. Açıldığında iç içe satırda ana satırın zaman aralığını yazar, serbest satırda “—” koyar. Kod (B012) yerine aralık yazılır, çünkü NO sütunu varsayılan kapalı. Kayıtta hiç iç içe satır yoksa sütun açık olsa da çizilmez. Sütunun sırası ve genişliği diğerleri gibi ayarlanabilir; HTML, DOCX ve UDF aynı sütunu basar. Deşifre metni, onay ve ölçüm değişmez.'
+  },
   '2.835': {
     title: 'Rapor: iç içe satır sade dille açıklandı',
     body:

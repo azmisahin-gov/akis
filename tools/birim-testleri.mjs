@@ -6418,7 +6418,7 @@ console.log('[108e] Ses profili ve spektral benzerlik (v2.787)');
 {
   console.log('[124] Konuşmacı kodu/etiketi ayrı sütunlar (v2.281)');
   const S = __schemaMod;
-  eq('kanıt sütunları kod+etiket+kişi ayrı', S.REPORT_COLUMN_TABLES.segments.join(','), 'segmentNo,time,speakerCode,speakerLabel,personCode,personLabel,text,review,obs');
+  eq('kanıt sütunları kod+etiket+kişi ayrı', S.REPORT_COLUMN_TABLES.segments.join(','), 'segmentNo,time,parentRow,speakerCode,speakerLabel,personCode,personLabel,text,review,obs');
   eq('bulgular tablo etiketi', S.REPORT_COLUMN_TABLE_LABELS.segments, 'Bulgular deşifre tablosu');
   eq('eski birleşik sütun etiketi yok', 'speaker' in S.REPORT_COLUMN_LABELS.segments, false);
   eq('konuşmacı tablosu sütunları', S.REPORT_COLUMN_TABLES.speakers.join(','), 'code,label,material,role,basis,gender,age,pitch,parts');
@@ -11639,10 +11639,11 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
     eq('giriş cümlesi varsayılan çıktıda', gDefault.includes(T.REPORT_TEXT.speakerGraphLead), true);
     eq('kapsam notu varsayılan çıktıda', gDefault.includes(T.REPORT_TEXT.speakerGraphScope), true);
     // v2.805 — içerik yoksa DURUM/GÖZLEM sütunu çizilmez.
-    eq('onaylı+gözlemsiz: iki sütun gizli', T.segmentHiddenColumns([{ review: 'approved' }]), ['obs', 'review']);
-    eq('gözlem varsa gözlem kalır', T.segmentHiddenColumns([{ review: 'approved', obs: { overlap: true } }]), ['review']);
-    eq('istisna varsa durum kalır', T.segmentHiddenColumns([{ review: 'ambiguous' }]), ['obs']);
-    eq('gözlem+istisna: gizli yok', T.segmentHiddenColumns([{ review: 'inaudible', obs: { noise: true } }]), []);
+    // v2.836 — iç içe satır yoksa İÇİNDE OLDUĞU SATIR sütunu da çizilmez.
+    eq('onaylı+gözlemsiz: üç sütun gizli', T.segmentHiddenColumns([{ review: 'approved' }]), ['obs', 'review', 'parentRow']);
+    eq('gözlem varsa gözlem kalır', T.segmentHiddenColumns([{ review: 'approved', obs: { overlap: true } }]), ['review', 'parentRow']);
+    eq('istisna varsa durum kalır', T.segmentHiddenColumns([{ review: 'ambiguous' }]), ['obs', 'parentRow']);
+    eq('gözlem+istisna: yalnız içinde gizli', T.segmentHiddenColumns([{ review: 'inaudible', obs: { noise: true } }]), ['parentRow']);
     // v2.806 — sütun kapalıyken bilgi not olarak yazılır.
     const om = { segments: [{ id: 's1', start: '00:00:00', end: '00:00:05', text: 'a', review: 'approved', obs: { overlap: true } }] };
     eq('gözlem notu tür bazında', T.segmentObsNotes(om), ['eşzamanlı konuşma: B001']);
@@ -11740,8 +11741,9 @@ console.log('\n[248] Konuşmacı zaman matrisi (v2.797)');
 console.log('\n[249] Zaman sütunu içerik uyarlaması (v2.638–v2.639)');
 {
   const S = __schemaMod;
-  // v2.760 — NO sütunu isteğe bağlı; zaman sütunu ölçümü onu dışarıda tutar.
-  const keys = S.REPORT_COLUMN_TABLES.segments.filter((k) => k !== 'segmentNo');
+  // v2.760/v2.836 — NO ve İÇİNDE OLDUĞU SATIR isteğe bağlı; zaman sütunu
+  // ölçümü varsayılan KAPALI sütunları dışarıda tutar (gerçek model de öyle).
+  const keys = S.REPORT_COLUMN_TABLES.segments.filter((k) => S.reportColumnDefaultOn('segments', k));
   const ti = keys.indexOf('time');
   const row = (t) => [t, 'S1', 'Kiracı', 'Metin', 'Onaylı', '—'];
 
@@ -13660,6 +13662,27 @@ console.log('\n== [98] Eşzamanlı bölüm (iç içe; ana bölüm BÖLÜNMEZ) �
   eq('gösterim anahtarında iç içe satır tanımlı', !!nestedRow, true);
   eq('iç içe satır tanımı sade dille', /kapsayan satırda konuşan kişi konuşurken/i.test(nestedRow[1]), true);
   eq('tanım bölünmediğini söyler', /bölünmemiş/i.test(nestedRow[1]), true);
+
+  // (x) v2.836 — İÇİNDE OLDUĞU SATIR sütunu: VARSAYILAN KAPALI; açılınca iç içe
+  // satırda ana satırın zaman aralığını yazar, serbest satırda "—".
+  m = mkMat([parentSeg({ id: 'p23', review: 'pending' })]);
+  T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 }, text: 'Hıhı' });
+  const pc = T.getAppState().cases[0];
+  eq('içinde sütunu varsayılan kapalı', __schemaMod.reportColumnDefaultOn('segments', 'parentRow'), false);
+  eq('içinde sütunu etiketi', __schemaMod.REPORT_COLUMN_LABELS.segments.parentRow, 'İÇİNDE OLDUĞU SATIR');
+  const offT = T.segmentReportTable(pc, m);
+  eq('kapalıyken tabloda yok', offT.keys.includes('parentRow'), false);
+  pc.report.columns = { segments: { parentRow: true } };
+  const onT = T.segmentReportTable(pc, m);
+  eq('açılınca tabloda var', onT.keys.includes('parentRow'), true);
+  const ci = onT.keys.indexOf('parentRow');
+  eq('serbest satırda içinde boş', onT.rows[0][ci], '—');
+  eq('iç içe satırda ana satırın aralığı', onT.rows[1][ci], T.tcRange('00:00:10.000', '00:00:15.000', 'short'));
+  // İç içe satır YOKSA sütun açık olsa da çizilmez (boş sütun tabloyu daraltmaz).
+  const plainM = mkMat([parentSeg({ id: 'p24', review: 'pending' })]);
+  const plainC = T.getAppState().cases[0];
+  plainC.report.columns = { segments: { parentRow: true } };
+  eq('iç içe satır yoksa sütun çizilmez', T.segmentReportTable(plainC, plainM).keys.includes('parentRow'), false);
 }
 
 console.log('\n[v2.832] Yeniden çözümleme onayı yalnız korunacak metinde');

@@ -1,4 +1,4 @@
-# Özellikler (v2.835 — mevcut durum)
+# Özellikler (v2.836 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -302,6 +302,10 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
   **aynı aralık** reddedilir.
 - Çakışma bilinçli üst üste sayılır: rapor çıktısını kilitlemez. Girişler:
   Sınır panelindeki “⇥ Eşzamanlı bölüm (A–B)”, ⋮ menüsü, `E` tuşu.
+- **Rapor (v2.835–v2.836):** “İç içe satır” gösterim anahtarında sade dille
+  tanımlı. İsteğe bağlı **İÇİNDE OLDUĞU SATIR** sütunu (varsayılan kapalı)
+  ana satırın zaman aralığını yazar; iç içe satır yoksa çizilmez. NO sütunu
+  varsayılan kapalı olduğu için kod değil aralık yazılır.
 ## Ses profili karşılaştırma (v2.787)
 - Bölümde “Ses profili”: iki bölümün F0, RMS/tepe, spektral bant, SNR,
   kırpılma ve ortalama spektrumu yan yana. A/B dinletme.

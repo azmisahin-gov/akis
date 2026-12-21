@@ -2538,7 +2538,7 @@ console.log('\n[2cg] Kanıt tablosu sütunları (v2.236)');
 {
   const js = read('assets/app.js');
   const schema = read('assets/schema.js');
-  check('segments sütun tanımı (no ilk, kod+etiket ayrı)', /segments: \['segmentNo', 'time', 'speakerCode', 'speakerLabel', 'personCode', 'personLabel', 'text', 'review', 'obs'\]/.test(schema));
+  check('segments sütun tanımı (no ilk, kod+etiket ayrı)', /segments: \['segmentNo', 'time', 'parentRow', 'speakerCode', 'speakerLabel', 'personCode', 'personLabel', 'text', 'review', 'obs'\]/.test(schema));
   check('zaman+metin kilitli', /REPORT_COLUMN_LOCKED = \{ segments: \['time', 'text'\], duplicates: \['sha256'\] \}/.test(schema));
   check('kilit fonksiyonu', /function reportColumnLocked\(/.test(js));
   check('panel kilitli kutu ipucu', /Kanıt için zorunlu/.test(js));
@@ -3606,7 +3606,7 @@ console.log('\n[2em] Belge akışı: kısa bölümler akar, tablo notu tabloyla 
   const schemaW = read('assets/schema.js');
   check(
     'kanıt tablosu sütunları dengeli (metin en ağır)',
-    /segments: \{ segmentNo: \d+, time: \d+, speakerCode: \d+, speakerLabel: \d+, personCode: \d+, personLabel: \d+, text: 30,/.test(schemaW) && /reportTableColumns\(c, 'segments'/.test(app)
+    /segments: \{ segmentNo: \d+, time: \d+, parentRow: \d+, speakerCode: \d+, speakerLabel: \d+, personCode: \d+, personLabel: \d+, text: 30,/.test(schemaW) && /reportTableColumns\(c, 'segments'/.test(app)
   );
 }
 
@@ -3719,7 +3719,7 @@ console.log('\n[2ep] Sütun genişliği tek model (v2.393)');
   check('her tablonun ağırlığı var', /speakers: \{ code:/.test(schema) && /integrity: \{ name:/.test(schema) && /custodyLog: \{/.test(schema));
   check('app: tek modelden türetir', /REPORT_COLUMN_WEIGHTS\[table\]\s*\? reportColumnWidthsFor\(table, modelKeys, modelRows, 1000, fontKey\)/.test(app));
   check('app: zaman sütunu içeriğe oturur', /fit-time/.test(app) && /nowrap/.test(app));
-  check('bölüm no varsayılan kapalı sütun', /segments: \['segmentNo'\]/.test(schema) && /segmentNo: 'NO'/.test(schema) && /function segmentNoLabel\(/.test(schema));
+  check('bölüm no varsayılan kapalı sütun', /segments: \['segmentNo', 'parentRow'\]/.test(schema) && /segmentNo: 'NO'/.test(schema) && /function segmentNoLabel\(/.test(schema));
   // v2.762 — Sütun sırası/başlığı paneli ve Bulgular kısayolu görünür.
   check('sütun sırası sıfırlama var', /data-rcol-order-reset/.test(js) && /data-rcol-all-reset/.test(js));
   check('Bulgular ayarı kısayolu var', /data-open-findings-settings/.test(js) && /data-open-findings-settings/.test(read('index.html')));

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.835.**
+yazılır. **Güncel sürüm: v2.836.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.836 İsteğe bağlı “İÇİNDE OLDUĞU SATIR” sütunu** (2026-12-21):
+> Bulgular deşifre tablosuna **varsayılan kapalı** yeni sütun: iç içe satırda ana satırın zaman aralığını yazar, serbest satırda `—`. Kod değil aralık yazılır (NO varsayılan kapalı). İç içe satır yoksa sütun çizilmez. Sıra/genişlik ayarlanabilir; HTML/DOCX/UDF aynı sütunu basar. Sütun sırası göçü yeni sütunları tanıyacak şekilde düzeltildi. Birim 5098, şema 648, akış 457.
 
 > **v2.835 Rapor: “iç içe satır” sade dille** (2026-12-21):
 > Gösterim anahtarı → “Teknik terimler” tablosuna **İç içe satır** satırı eklendi: zaman aralığı başka bir satırın içinde kalan satırın, kapsayan satırda konuşan kişi konuşurken söylenen söz olduğu ve kapsayan satırın bölünmediği sade dille yazılı. Tablo hücresi, sütun ve metin değişmedi; B numarası gerekmez. HTML/DOCX/UDF aynı satırı basar. Birim 5091, şema 648, akış 457.
