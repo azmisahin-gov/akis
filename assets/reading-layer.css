@@ -2031,6 +2031,142 @@ input::placeholder, textarea::placeholder {
 #view-overview .stat-card > small { font-size: var(--fs-2xs); color: var(--ink-3); }
 
 /* 2b) İş akışı: her adım bir satır-kart; numara yuvarlak, durum rozet. */
+/* --- v2.852 — ÖZET ve İŞ YÜKÜ: ortak pano dili -------------------------
+   KURAL: sayılar çip olmaz. Her sayı bir METRİK KARTINDA (etiket + büyük
+   değer + bağlam) ya da bir HERO'da (tek büyük cevap) durur. Çipler yalnız
+   durum/dağılım etiketi olarak kalır. Böylece "neye bakacağım" sorusu
+   kaybolmaz: önce hero, sonra metrikler, sonra ayrıntı. */
+#view-overview .dash-hero,
+#view-workload .dash-hero {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+}
+#view-overview .dash-hero.is-soon,
+#view-workload .dash-hero.is-soon { border-color: var(--gold); }
+#view-overview .dash-hero.is-late,
+#view-workload .dash-hero.is-late { border-color: var(--red); }
+#view-overview .dash-hero-label,
+#view-workload .dash-hero-label {
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+#view-overview .dash-hero-main,
+#view-workload .dash-hero-main { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+#view-overview .dash-hero-value,
+#view-workload .dash-hero-value {
+  font: 800 var(--fs-3xl) Manrope;
+  color: var(--navy);
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+#view-overview .dash-hero.is-late .dash-hero-value,
+#view-workload .dash-hero.is-late .dash-hero-value { color: var(--red); }
+#view-overview .dash-hero-unit,
+#view-workload .dash-hero-unit { font-size: var(--fs-sm); font-weight: 700; color: var(--ink-2); }
+#view-overview .dash-hero-sub,
+#view-workload .dash-hero-sub { margin: 0; color: var(--ink-2); font-size: var(--fs-sm); }
+#view-overview .dash-hero-meta,
+#view-workload .dash-hero-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+}
+#view-overview .dash-metrics,
+#view-workload .dash-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(128px, 1fr));
+  gap: 10px;
+}
+#view-overview .dash-metric,
+#view-workload .dash-metric {
+  display: grid;
+  gap: 3px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  min-width: 0;
+}
+/* Uzun metin değerler (ör. "1 sa 46 dk") kartta taşmasın: biraz küçük punto. */
+#view-overview .stat-card.is-text > strong,
+#view-workload .stat-card.is-text > strong { font-size: var(--fs-2xl); }
+#view-overview .dash-metric small,
+#view-workload .dash-metric small {
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+}
+#view-overview .dash-metric b,
+#view-workload .dash-metric b {
+  font: 700 var(--fs-xl) Manrope;
+  color: var(--navy);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+#view-overview .dash-metric span,
+#view-workload .dash-metric span { color: var(--ink-3); font-size: var(--fs-2xs); }
+#view-overview .dash-bar,
+#view-workload .dash-bar { display: grid; gap: 6px; }
+#view-overview .dash-bar-label,
+#view-workload .dash-bar-label {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: var(--fs-2xs);
+  color: var(--ink-2);
+}
+#view-overview .dash-bar-track,
+#view-workload .dash-bar-track { height: 8px; border-radius: var(--r-pill); background: var(--surface-3); overflow: hidden; }
+#view-overview .dash-bar-track > span,
+#view-workload .dash-bar-track > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--accent);
+}
+#view-overview .dash-section,
+#view-workload .dash-section { display: grid; gap: 8px; }
+#view-overview .dash-section-head,
+#view-workload .dash-section-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+#view-overview .dash-section-head h4,
+#view-workload .dash-section-head h4 { margin: 0; font: 700 var(--fs-md) Manrope; color: var(--navy); }
+#view-overview .dash-section-head span,
+#view-workload .dash-section-head span { color: var(--ink-3); font-size: var(--fs-2xs); }
+#view-overview .dash-list,
+#view-workload .dash-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+#view-overview .dash-list li,
+#view-workload .dash-list li {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--line);
+  font-size: var(--fs-xs);
+  color: var(--ink-2);
+}
+#view-overview .dash-list li:last-child,
+#view-workload .dash-list li:last-child { border-bottom: 0; }
+#view-overview .dash-list li b,
+#view-workload .dash-list li b { color: var(--ink); font-variant-numeric: tabular-nums; }
+#view-overview .dash-note,
+#view-workload .dash-note { margin: 0; color: var(--ink-3); font-size: var(--fs-2xs); line-height: 1.5; }
+
 /* 2b-2) Dosya akışı: ilerleme çubuğu (renk yalnız dekor değil; metin de var). */
 #view-overview .workflow-panel { overflow: visible; }
 #view-overview .flow-progress {

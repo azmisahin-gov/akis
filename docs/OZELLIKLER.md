@@ -1,4 +1,4 @@
-# Özellikler (v2.851 — mevcut durum)
+# Özellikler (v2.852 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -283,6 +283,14 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Arayüz yazısı seçilemez: düğme/etiket çift tıklaması seçim menüsü açmaz.
 - Karar saf fonksiyondadır (`assets/context-menu.js`); testi
   `tools/baglam-menusu-testi.mjs`.
+
+## Pano dili — Özet ve İş yükü (v2.852)
+- Sıra: **hero** (tek büyük cevap) → **metrik kartları** (etiket + büyük değer +
+  bağlam) → **bölümler** → **katlanır ayrıntı**. Sayılar çip değildir; çipler
+  yalnız durum/dağılım etiketidir.
+- Teslim: “16 gün kaldı” hero + son teslim; tarihler tek satırda.
+- Tahmin: “≈ 3 sa 17 dk” hero + bitiş/hız/kapasite; kayıt bazında kalan iş liste.
+- Bugün: hedef/değer hero + ilerleme çubuğu.
 
 ## İş yükü sayfası (v2.851)
 - Ayrı görünüm: ölçülen iş yükü, tamamlanma tahmini, Bugün, kontrol dağılımı,

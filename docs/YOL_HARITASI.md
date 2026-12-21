@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.851.**
+yazılır. **Güncel sürüm: v2.852.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.852 Özet ve İş yükü: tek büyük cevap + metrik kartları** (2026-12-21):
+> Pano dili: hero (tek büyük cevap) → metrik kartları (etiket + değer + bağlam) → bölümler → katlanır ayrıntı. Sayılar çip olmaktan çıktı; çipler yalnız durum/dağılım. Teslim, tahmin, Bugün ve iş yükü özeti yeniden yazıldı. Birim 5195, şema 648, akış 457.
 
 > **v2.851 İş yükü ayrı sayfa; Özet’te mini özet** (2026-12-21):
 > Yeni “İş yükü” görünümü (rota is-yuku): iş yükü, tahmin, Bugün, dağılım ve katlanır ayrıntılar. Özet’te dört sayılık mini özet + “İş yükü →”. `view.workload`, `renderWorkloadPage`, `workloadMiniHtml`. Birim 5195, şema 648, akış 457.

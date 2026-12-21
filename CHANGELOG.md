@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.851.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.852.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,36 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.852 — Özet ve İş yükü: tek büyük cevap + metrik kartları
+
+### KULLANICI NE GÖRECEK
+- **Özet:** Teslim paneli artık bir **hero**: “16 gün kaldı” büyük yazı,
+  yanında son teslim tarihi; tarihler tek satırda; kontrol sayaçları altta.
+- Dört sayaç kartı **bağlam** verir: “1687 kaldı”, “772 bölüm karara bağlandı”.
+- **İş yükü özeti** çip yığını değil, dört **metrik kartı**: Kontrol, Kalan
+  bölüm, Tahmini süre, Bugün; her birinin altında bağlam satırı.
+- **İş yükü sayfası:** “Tahmini süre ≈ 3 sa 17 dk” büyük hero; yanında tahmini
+  bitiş, ölçülen hız ve günlük kapasite; altında **Kalan iş (kayıt)** liste
+  olarak. **Bugün** hero + ilerleme çubuğu.
+- Sayılar artık çip değil: çipler yalnız durum/dağılım etiketi (Onaylandı,
+  Anlaşılmadı, Belirsiz…).
+
+### NEDEN
+Kullanıcı: “neye bakacağımı şaşırıyorum; ne ne kadar önemli belli değil”.
+Her sayı aynı görsel ağırlıktaydı. Artık sıra: **hero → metrikler → bölümler →
+ayrıntı**.
+
+### TEKNİK
+- Yeni pano dili (yalnız Özet/İş yükü kapsamında): `.dash-hero`,
+  `.dash-metric`, `.dash-metrics`, `.dash-bar`, `.dash-section`, `.dash-list`,
+  `.dash-note`.
+- `deliveryPanelHtml`, `workEstimateHtml`, `todayPlanHtml`, `workloadMiniHtml`,
+  `workloadSummaryHtml` yeniden yazıldı.
+- Stat kartlarına bağlam satırı (`#statSegmentsSub`, `#statCheckedSub`);
+  “TOPLAM SÜRE” uzun değeri için `is-text` punto.
+- Ölçülemeyen kapsam metrikte “—”, nedeni ipucunda.
+- Birim 5195, şema 648, akış 457.
 
 ## v2.851 — İş yükü ayrı sayfa; Özet'te mini özet
 

@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.851';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.851';
-import { openInUdfEditor } from './udf-editor.js?v=2.851';
-import { HELP_HTML } from './help-content.js?v=2.851';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.851';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.851';
-import { createStorage } from './storage/index.js?v=2.851';
-import { createPlatform } from './platform/index.js?v=2.851';
-import { iconSvg } from './icons.js?v=2.851';
+} from './schema.js?v=2.852';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.852';
+import { openInUdfEditor } from './udf-editor.js?v=2.852';
+import { HELP_HTML } from './help-content.js?v=2.852';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.852';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.852';
+import { createStorage } from './storage/index.js?v=2.852';
+import { createPlatform } from './platform/index.js?v=2.852';
+import { iconSvg } from './icons.js?v=2.852';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.851';
+} from './local-assistant.js?v=2.852';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.851';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.851';
+} from './assistant-tasks.js?v=2.852';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.852';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.851';
+const APP_VERSION = '2.852';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4614,10 +4614,15 @@ async function jumpToVerificationSegment(materialId, index) {
 
 function workloadSummaryHtml(w, c = null) {
   if (!w || !w.hasData) {
-    return `<div class="panel-heading"><div><div class="eyebrow">İŞ YÜKÜ</div><h3>İş yükü göstergeleri (ölçülen)</h3></div></div><p class="wl-note">Henüz ölçülecek veri yok. Ses kaydı ekleyip bölümlere ayırdıkça gerçek sayımlar burada görünür.</p>`;
+    return (
+      `<div class="panel-heading"><div><div class="eyebrow">İŞ YÜKÜ</div><h3>İş yükü göstergeleri (ölçülen)</h3></div></div>` +
+      `<p class="dash-note">Henüz ölçülecek veri yok. Ses kaydı ekleyip bölümlere ayırdıkça gerçek sayımlar burada görünür.</p>`
+    );
   }
-  const kpi = (label, value, hint) =>
-    `<div class="wl-kpi"${hint ? ` title="${esc(hint)}"` : ''}><small>${esc(label)}</small><b>${esc(value)}</b></div>`;
+  const metric = (label, value, hint, context) =>
+    `<div class="dash-metric"${hint ? ` title="${esc(hint)}"` : ''}><small>${esc(label)}</small><b>${esc(value)}</b>${
+      context ? `<span>${esc(context)}</span>` : ''
+    }</div>`;
   const chip = (label, n, hint, tone) =>
     `<span class="wl-chip${tone ? ' ' + tone : ''}"${hint ? ` title="${esc(hint)}"` : ''}>${esc(label)} <b>${n}</b></span>`;
   const dur = w.durKnown ? formatWorkloadDuration(w.audioSeconds) : 'bilinmiyor';
@@ -4633,8 +4638,6 @@ function workloadSummaryHtml(w, c = null) {
     ) +
     chip('Çözümlendi (makine)', r.machine, 'Makine çözümledi; bilirkişi onayı YOK.') +
     chip('Hiç dokunulmadı', r.pending, 'Henüz dinlenmedi (kontrol bekliyor).');
-  // "Zorluk" = gerçekten çalışmayı zorlaştıran işaretler. KAPSAM ayrı bölümdedir:
-  // bölümler arası küçük boşluklar normaldir; "300 boşluk" 300 sorun değildir.
   const flagItems = [
     ['Üst üste gözlem', w.flags.overlap],
     ['Anlaşılmayan gözlem', w.flags.inaudibleObs],
@@ -4648,45 +4651,48 @@ function workloadSummaryHtml(w, c = null) {
   ].filter((x) => x[1] > 0);
   const flagChips = flagItems.length
     ? flagItems.map(([label, n]) => chip(label, n)).join('')
-    : `<span class="wl-note">Zorluk işareti yok.</span>`;
+    : `<span class="dash-note">Zorluk işareti yok.</span>`;
   const avg = formatWorkloadDuration(w.avgSegmentSec);
-  const covText = w.coveragePct != null ? `%${w.coveragePct}` : 'hesaplanamadı';
-  const kalanText = w.needsWork === 0 ? 'kalan yok' : `kalan ${w.needsWork} bölüm`;
-  const headline = `${dur} ses · ${w.materialCount} kayıt · ${w.segmentCount} bölüm · %${w.reviewPct} kontrol edildi · ${kalanText}`;
+  // Ölçülemeyen kapsam METRİKTE "—" olur; neden ipucunda yazar (uydurma yok).
+  const covText = w.coveragePct != null ? `%${w.coveragePct}` : '—';
+  const headline = `${dur} ses · ${w.materialCount} kayıt · ${w.segmentCount} bölüm · %${w.reviewPct} onay · ${w.needsWork ? `${w.needsWork} kaldı` : 'kalan yok'}`;
   const covChips =
     (w.coveragePct != null ? chip('Kapsam', `%${w.coveragePct}`) : chip('Kapsam', 'hesaplanamadı')) +
     (w.flags.coverageGaps ? chip('Bölümlenmemiş aralık', w.flags.coverageGaps) : '') +
     (w.flags.coverageUnknown ? chip('Kapsam hesaplanamayan kayıt', w.flags.coverageUnknown) : '');
   return (
     `<div class="panel-heading"><div><div class="eyebrow">İŞ YÜKÜ</div><h3>İş yükü göstergeleri (ölçülen)</h3></div><span class="subtle-pill">tahmin değil · gerçek sayım</span></div>` +
-    `<p class="wl-headline">${esc(headline)}</p>` +
-    `<div class="wl-grid">` +
-    kpi('Toplam ses süresi', dur, 'Kayıtların çözülmüş süresi; yoksa bölüm zamanlarından toplanır.') +
-    kpi('Kayıt', w.materialCount) +
-    kpi('Bölüm', w.segmentCount) +
-    kpi('Ortalama bölüm', avg, 'Ses süresi / bölüm sayısı. Hedef 1–3 cümle veya 15–30 sn.') +
-    kpi(
-      'Kalan iş (bölüm)',
+    `<p class="dash-note">${esc(headline)}</p>` +
+    `<div class="dash-metrics">` +
+    metric('Toplam ses', dur, 'Kayıtların çözülmüş süresi; yoksa bölüm zamanlarından toplanır.') +
+    metric('Kayıt', w.materialCount) +
+    metric('Bölüm', w.segmentCount) +
+    metric('Ortalama bölüm', avg, 'Ses süresi / bölüm sayısı. Hedef 1–3 cümle veya 15–30 sn.') +
+    metric(
+      'Kalan bölüm',
       w.needsWork,
       'Karara bağlanmamış TOPLAM bölüm: makine çıktısı + yeniden dinle + hiç dokunulmadı + okuması girilmemiş belirsiz okuma.'
     ) +
-    kpi('Kapsam', covText, 'Bölümlerin kapladığı ses oranı. Bölümlenmemiş aralık "konuşma yok" demek değildir.') +
+    metric(
+      'Kapsam',
+      covText,
+      'Bölümlerin kapladığı ses oranı. Bölümlenmemiş aralık "konuşma yok" demek değildir.',
+      w.coveragePct != null ? 'bölümlerin kapladığı ses oranı' : 'kayıt süresi bilinmiyor'
+    ) +
     `</div>` +
-    `<div class="wl-section"><h4>Kontrol dağılımı</h4><div class="wl-chips">${reviewChips}</div></div>` +
-    `<div class="wl-section"><h4>Tamamlanma tahmini</h4>${workEstimateHtml(c)}</div>` +
-    `<div class="wl-section"><h4>Bugün</h4>${todayPlanHtml(c)}</div>` +
-    // v2.848 — AYRINTI KATLANIR: Özet'te önce karar için gereken sayılar
-    // (tahmin + kontrol dağılımı) görünür; emek/zorluk/kapsam bir tıkla açılır.
+    `<div class="dash-section"><div class="dash-section-head"><h4>Tamamlanma tahmini</h4><span>ölçülen hıza göre</span></div>${workEstimateHtml(c)}</div>` +
+    `<div class="dash-section"><div class="dash-section-head"><h4>Bugün</h4><span>günlük hedef</span></div>${todayPlanHtml(c)}</div>` +
+    `<div class="dash-section"><div class="dash-section-head"><h4>Kontrol dağılımı</h4><span>${w.segmentCount} bölüm</span></div><div class="wl-chips">${reviewChips}</div></div>` +
     `<details class="wl-details"><summary><b>Ayrıntılı iş yükü</b> · emek, zorluk, kapsam</summary>` +
-    `<div class="wl-section"><h4>Emek göstergeleri</h4><div class="wl-chips">` +
+    `<div class="dash-section"><h4>Emek göstergeleri</h4><div class="wl-chips">` +
     chip('Onay oranı', `%${w.reviewPct}`, 'Onaylandı + Anlaşılmadı oranı; belirsiz okuma bu orana girmez. Üstteki KONTROL yüzdesi belirsiz okumayı da sayar.') +
     chip('Elle düzeltilen bölüm', `${w.editedSegments} (%${w.editPct})`, 'Metni insan eliyle değiştirilmiş bölümler (textRev>0).') +
     chip('Hızlı onaya uygun', w.quick, 'Gözlemlenebilir ölçütü geçen bekleyen bölümler.') +
     `</div></div>` +
-    `<div class="wl-section"><h4>Zorluk işaretleri</h4><div class="wl-chips">${flagChips}</div></div>` +
-    `<div class="wl-section"><h4>Kapsam</h4><div class="wl-chips">${covChips}</div><p class="wl-note">Bölümlenmemiş aralık = bölümlerin arasında kalan süre (çoğu zaman sessizlik); <b>&#34;konuşma yok&#34; demek değildir.</b> Otomatik düzeltilmez.</p></div>` +
+    `<div class="dash-section"><h4>Zorluk işaretleri</h4><div class="wl-chips">${flagChips}</div></div>` +
+    `<div class="dash-section"><h4>Kapsam</h4><div class="wl-chips">${covChips}</div><p class="dash-note">Bölümlenmemiş aralık = bölümlerin arasında kalan süre (çoğu zaman sessizlik); <b>&#34;konuşma yok&#34; demek değildir.</b> Otomatik düzeltilmez.</p></div>` +
     `</details>` +
-    `<p class="wl-note">Bu sayılar <b>ölçümdür</b>: gerçek ses süresi, bölüm sayısı, onay/düzeltme sayısı ve gözlem işaretleri. <b>Süre veya ücret tahmini değildir;</b> iş yükünün göstergesidir. Karar bilirkişinindir.</p>`
+    `<p class="dash-note">Bu sayılar <b>ölçümdür</b>: gerçek ses süresi, bölüm sayısı, onay/düzeltme sayısı ve gözlem işaretleri. <b>Süre veya ücret tahmini değildir;</b> iş yükünün göstergesidir. Karar bilirkişinindir.</p>`
   );
 }
 function renderWorkload(c) {
@@ -4703,20 +4709,23 @@ function workloadMiniHtml(c) {
   if (!w || !w.hasData) return '';
   const est = completionEstimate(c);
   const t = todayPlan(c);
-  const chip = (label, value, hint) =>
-    `<span class="wl-chip"${hint ? ` title="${esc(hint)}"` : ''}>${esc(label)} <b>${esc(value)}</b></span>`;
+  const rem = remainingWork(c);
+  const metric = (label, value, context) =>
+    `<div class="dash-metric"><small>${esc(label)}</small><b>${esc(value)}</b><span>${esc(context || '')}</span></div>`;
   const reviewed = Math.max(0, w.segmentCount - w.needsWork);
   const pct = w.segmentCount ? Math.round((reviewed / w.segmentCount) * 100) : 0;
   const estText = est.done ? 'bitti' : est.ready ? `≈ ${workDurationText(est.remainingSec)}` : 'ölçülüyor';
+  const estCtx = est.done ? 'karara bağlanmamış bölüm yok' : est.ready ? `${est.days} günde biter` : 'ölçüm sürüyor';
   const todayText = t.target ? `${t.todayCount}/${t.target}` : String(t.todayCount);
+  const todayCtx = t.target ? (t.leftToday > 0 ? `%${t.pct} · hedefe ${t.leftToday}` : `%${t.pct} · hedef tamam`) : 'bugün karara bağlandı';
   return (
     `<div class="panel-heading"><div><div class="eyebrow">İŞ YÜKÜ ÖZETİ</div><h3>Kalan iş ve tahmin</h3></div>` +
     `<button type="button" class="mini-button" data-goto-workload="1">İş yükü →</button></div>` +
-    `<div class="wl-chips">` +
-    chip('Kontrol', `%${pct}`, 'Karara bağlanmış bölüm oranı.') +
-    chip('Kalan bölüm', String(w.needsWork)) +
-    chip('Tahmini süre', estText, 'Ölçülen hıza göre; yeterli ölçüm yoksa “ölçülüyor”.') +
-    chip('Bugün', todayText, 'Bugün karara bağlanan / günlük hedef.') +
+    `<div class="dash-metrics">` +
+    metric('Kontrol', `%${pct}`, `${reviewed} bölüm karara bağlandı`) +
+    metric('Kalan bölüm', String(w.needsWork), `${workDurationText(rem.audioSec)} ses`) +
+    metric('Tahmini süre', estText, estCtx) +
+    metric('Bugün', todayText, todayCtx) +
     `</div>`
   );
 }
@@ -4960,30 +4969,32 @@ function todayPlan(c) {
 function todayPlanHtml(c) {
   if (!c) return '';
   const t = todayPlan(c);
-  const chip = (label, value, hint) =>
-    `<span class="wl-chip"${hint ? ` title="${esc(hint)}"` : ''}>${esc(label)} <b>${esc(value)}</b></span>`;
-  const parts = [];
-  parts.push(chip('Bugün karara bağlanan', `${t.todayCount} bölüm`, 'Bugün onaylanan, anlaşılmadı işaretlenen veya iki okuması yazılan bölümler.'));
-  parts.push(chip('Bugün etkin çalışma', workDurationText(t.todaySec), 'Deşifre ekranında, boşta sayılmayan süre.'));
-  if (t.target == null) {
-    parts.push(chip('Günlük hedef', '—', 'Günlük hedef için son teslim tarihi gerekir.'));
-  } else {
-    parts.push(chip('Günlük hedef', `${t.target} bölüm`, 'Son teslime yetişmek için bugün bitirilmesi gereken bölüm (kalan + bugün bitirilen) / kalan gün.'));
-    parts.push(chip('Bugünkü ilerleme', `%${t.pct}`, 'Bugün karara bağlanan / günlük hedef.'));
-    if (t.leftToday > 0) parts.push(chip('Hedefe kalan', `${t.leftToday} bölüm`));
-    else parts.push(chip('Hedefe kalan', 'tamam'));
-  }
+  const bar = t.target
+    ? `<div class="dash-bar"><div class="dash-bar-label"><span>Bugünkü ilerleme</span><b>%${t.pct}</b></div><div class="dash-bar-track"><span style="width:${t.pct}%"></span></div></div>`
+    : '';
+  const hero = t.target
+    ? `<div class="dash-hero">` +
+      `<small class="dash-hero-label">Bugünkü hedef</small>` +
+      `<div class="dash-hero-main"><span class="dash-hero-value">${t.todayCount}</span><span class="dash-hero-unit">/ ${t.target} bölüm</span></div>` +
+      bar +
+      `<div class="dash-hero-meta"><span>Bugün etkin çalışma ${workDurationText(t.todaySec)}</span><span>${t.leftToday > 0 ? `Hedefe kalan ${t.leftToday} bölüm` : 'Hedef tamam'}</span></div>` +
+      `</div>`
+    : `<div class="dash-hero">` +
+      `<small class="dash-hero-label">Bugün karara bağlanan</small>` +
+      `<div class="dash-hero-main"><span class="dash-hero-value">${t.todayCount}</span><span class="dash-hero-unit">bölüm</span></div>` +
+      `<div class="dash-hero-meta"><span>Bugün etkin çalışma ${workDurationText(t.todaySec)}</span><span>Günlük hedef için son teslim tarihi gerekir</span></div>` +
+      `</div>`;
   return (
-    `<div class="wl-chips">${parts.join('')}</div>` +
-    `<p class="wl-note">Bugünkü hedef, son teslim tarihinden otomatik hesaplanır; elle ayar yoktur. Hedef tutmuyorsa günde daha çok çalışmanız ya da süre/tarih bilgisini düzeltmeniz gerekir.</p>`
+    hero +
+    `<p class="dash-note">Bugün karara bağlanan: ${t.todayCount} bölüm${t.target ? ` · Günlük hedef: ${t.target} bölüm` : ''}. Bugünkü hedef son teslim tarihinden otomatik hesaplanır; elle ayar yoktur. Hedef tutmuyorsa günde daha çok çalışmanız ya da süre/tarih bilgisini düzeltmeniz gerekir.</p>`
   );
 }
 // Panel bölümü: tahmin + dayanak. Ölçüm yoksa neden yok olduğu yazılır.
 function workEstimateHtml(c) {
   if (!c) return '';
   const e = completionEstimate(c);
-  const chip = (label, value, hint) =>
-    `<span class="wl-chip"${hint ? ` title="${esc(hint)}"` : ''}>${esc(label)} <b>${esc(value)}</b></span>`;
+  const metric = (label, value, hint) =>
+    `<div class="dash-metric"${hint ? ` title="${esc(hint)}"` : ''}><small>${esc(label)}</small><b>${esc(value)}</b></div>`;
   if (!e.ready) {
     const needActive = Math.max(0, WORK_MIN_ACTIVE_SEC - e.pace.activeSec);
     const needAudio = Math.max(0, WORK_MIN_AUDIO_SEC - e.pace.reviewedAudioSec);
@@ -4993,11 +5004,14 @@ function workEstimateHtml(c) {
     if (needAudio > 0) missing.push(`${workDurationText(needAudio)} daha dinlenmiş ses`);
     if (needSeg > 0) missing.push(`${needSeg} bölüm daha`);
     return (
-      `<div class="wl-chips">${chip('Ölçülen çalışma', workDurationText(e.pace.activeSec), 'Yalnız deşifre ekranında, boşta sayılmayan süre.')}${chip('Dinlenmiş ses', workDurationText(e.pace.reviewedAudioSec), 'Karara bağlanmış bölümlerin ses süresi.')}</div>` +
-      `<p class="wl-note">Tahmin için henüz yeterli ölçüm yok: ${esc(missing.join(' · ') || 'biraz daha çalışma')}. Tahmin, uydurma bir hızla değil <b>sizin ölçülen hızınızla</b> yapılır.</p>`
+      `<div class="dash-metrics">` +
+      metric('Ölçülen çalışma', workDurationText(e.pace.activeSec), 'Yalnız deşifre ekranında, boşta sayılmayan süre.') +
+      metric('Dinlenmiş ses', workDurationText(e.pace.reviewedAudioSec), 'Karara bağlanmış bölümlerin ses süresi.') +
+      `</div>` +
+      `<p class="dash-note">Tahmin için henüz yeterli ölçüm yok: ${esc(missing.join(' · ') || 'biraz daha çalışma')}. Tahmin, uydurma bir hızla değil <b>sizin ölçülen hızınızla</b> yapılır.</p>`
     );
   }
-  if (e.done) return `<p class="wl-note">Karara bağlanmamış bölüm yok; tahmin gerekmiyor.</p>`;
+  if (e.done) return `<p class="dash-note">Karara bağlanmamış bölüm yok; tahmin gerekmiyor.</p>`;
   const rtfText = `${(e.pace.rtf || 0).toFixed(1).replace('.', ',')} dk`;
   const dailyText = e.daily.measured
     ? e.daily.partial
@@ -5018,24 +5032,25 @@ function workEstimateHtml(c) {
       : e.onTime
         ? `Son teslime ${e.daysLeft} gün var; bu hızla ${e.days} günde biter.${req}`
         : `Son teslime ${e.daysLeft} gün var; bu hızla <b>yetişmeyebilir</b>.${req}`;
-  // v2.845 — Kayıt bazında kalan iş (uzun önce). En çok 8 kayıt yazılır.
   const byMat = remainingByMaterial(c, e.pace.rtf, e.factor);
-  const matLine = byMat.length
-    ? `<p class="wl-note">Kalan iş (kayıt): ${byMat
+  const matList = byMat.length
+    ? `<div class="dash-section"><div class="dash-section-head"><h4>Kalan iş (kayıt)</h4><span>${byMat.length} kayıt</span></div><ul class="dash-list">` +
+      byMat
         .slice(0, 8)
-        .map((x) => `${esc(x.name)} ≈ ${workDurationText(x.estimateSec)}`)
-        .join(' · ')}${byMat.length > 8 ? ` · +${byMat.length - 8} kayıt` : ''}</p>`
+        .map((x) => `<li><span>${esc(x.name)}</span><b>≈ ${workDurationText(x.estimateSec)}</b></li>`)
+        .join('') +
+      (byMat.length > 8 ? `<li><span>+${byMat.length - 8} kayıt</span><b>—</b></li>` : '') +
+      `</ul></div>`
     : '';
   return (
-    `<div class="wl-chips">` +
-    chip('Ölçülen hız', `1 dk ses → ${rtfText} çalışma`, 'Etkin çalışma süresi / karara bağlanmış ses süresi.') +
-    chip('Kalan ses', workDurationText(e.remaining.audioSec)) +
-    chip('Kalan bölüm', String(e.remaining.segments)) +
-    chip('Tahmini süre', `≈ ${workDurationText(e.remainingSec)}`, 'Kalan ses × ölçülen hız × zorluk oranı.') +
-    chip('Tahmini bitiş', `${e.days} gün · ${niceDate(e.finishDate)}`, dailyText) +
+    `<div class="dash-hero">` +
+    `<small class="dash-hero-label">Tahmini süre</small>` +
+    `<div class="dash-hero-main"><span class="dash-hero-value">≈ ${workDurationText(e.remainingSec)}</span><span class="dash-hero-unit">kaldı</span></div>` +
+    `<div class="dash-hero-meta"><span>Tahmini bitiş ${esc(niceDate(e.finishDate))} · ${e.days} gün</span><span>Ölçülen hız: 1 dk ses → ${rtfText}</span><span>${esc(dailyText)}</span></div>` +
+    `<p class="dash-hero-sub">${due}</p>` +
+    `<p class="dash-note">Dayanak: ${esc(dailyText)}; zorluk oranı ${e.factor.toFixed(2).replace('.', ',')} (kalan bölümlerin ses dakikasına düşen bölüm sayısı). <b>Tahmindir</b>; ölçülen hızınıza dayanır, garanti değildir. Rapora yazılmaz.</p>` +
     `</div>` +
-    `<p class="wl-note">${due} Dayanak: ${esc(dailyText)}; zorluk oranı ${e.factor.toFixed(2).replace('.', ',')} (kalan bölümlerin ses dakikasına düşen bölüm sayısı). <b>Tahmindir</b>; ölçülen hızınıza dayanır, garanti değildir. Rapora yazılmaz.</p>` +
-    matLine
+    matList
   );
 }
 // ---- Teslim paneli (v2.312) ---------------------------------------------
@@ -5063,8 +5078,6 @@ function deliveryReportDateNote(info) {
 function deliveryPanelHtml(c) {
   const info = deliveryInfo(c);
   const sum = readinessSummary(reportReadiness(c));
-  const kpi = (label, value, hint) =>
-    `<div class="dl-item"${hint ? ` title="${esc(hint)}"` : ''}><small>${esc(label)}</small><b>${esc(value)}</b></div>`;
   const notes = [];
   if (info.level === 'late')
     notes.push(`Son teslim tarihi ${Math.abs(info.daysLeft)} gün önce geçti. Gecikme nedenini raporda veya üst yazıda belirtin.`);
@@ -5072,27 +5085,35 @@ function deliveryPanelHtml(c) {
     notes.push(`Rapor tarihi son teslimden ${Math.abs(info.reportLeft)} gün sonra. Rapor tarihini ya da son teslim tarihini kontrol edin.`);
   if (info.level === 'none')
     notes.push('Son teslim tarihi girilmedi. "Dosya bilgilerini düzenle" ile görevlendirme tarihi ve verilen süreyi girin.');
-  // v2.842 — İKİ FARKLI GÜN: üstteki rozet BUGÜNE göre kalan süreyi söyler;
-  // künyedeki "erken teslim" ise RAPOR TARİHİNE göre hesaplanır. Rapor tarihi
-  // eskidiyse ikisi farklı çıkar; sessiz geçmesin, nedeni yazılsın.
   const reportNote = deliveryReportDateNote(info);
   if (reportNote) notes.push(reportNote);
-  const created = info.createdDay
-    ? `${niceDate(info.createdDay)}${info.elapsedDays != null ? ` · ${info.elapsedDays} gün önce` : ''}`
-    : '—';
+  // v2.852 — HERO: tek büyük cevap "kaç gün kaldı". Tarihler tek satırda meta;
+  // beş ayrı kutu yerine okunur bir özet. Renk yalnız vurgu, metin de yazar.
+  const big =
+    info.daysLeft == null ? '—' : info.level === 'late' ? String(Math.abs(info.daysLeft)) : String(info.daysLeft);
+  const unit =
+    info.level === 'late'
+      ? 'gün gecikti'
+      : info.level === 'today'
+        ? 'bugün son gün'
+        : info.daysLeft == null
+          ? 'son teslim girilmedi'
+          : 'gün kaldı';
+  const meta = [
+    info.assignmentDate ? `Görevlendirme ${niceDate(info.assignmentDate)}` : '',
+    info.durationDays ? `Verilen süre ${info.durationDays} gün` : '',
+    info.reportDate ? `Rapor tarihi ${niceDate(info.reportDate)}` : '',
+    info.createdDay
+      ? `Dosya açılışı ${niceDate(info.createdDay)}${info.elapsedDays != null ? ` · ${info.elapsedDays} gün önce` : ''}`
+      : ''
+  ].filter(Boolean);
   return (
-    `<div class="panel-heading"><div><div class="eyebrow">TESLİM</div><h3>Son teslim ve rapor hazırlığı</h3></div>` +
-    `<span class="dl-chip ${deliveryToneClass(info)}" title="${esc(deliveryDetailText(info))}">${esc(info.label)}</span></div>` +
-    `<div class="dl-grid">` +
-    kpi('Görevlendirme', info.assignmentDate ? niceDate(info.assignmentDate) : '—', 'Görevlendirme tarihi') +
-    kpi('Verilen süre', info.durationDays ? `${info.durationDays} gün` : '—', 'Mahkemenin verdiği süre') +
-    kpi('Son teslim', info.dueDate ? niceDate(info.dueDate) : '—', info.dueDateManual ? 'Elle girildi; otomatik hesap ezmez.' : 'Görevlendirme tarihi + süre') +
-    kpi(
-      'Rapor tarihi',
-      info.reportDate ? niceDate(info.reportDate) : '—',
-      'Raporun tarihi. Rapor ekranı açıldığında bugüne güncellenir; elle yazdıysanız sabit kalır.'
-    ) +
-    kpi('Dosya açılışı', created, 'Dosyanın bu uygulamada açıldığı tarih') +
+    `<div class="panel-heading"><div><div class="eyebrow">TESLİM</div><h3>Son teslim ve rapor hazırlığı</h3></div></div>` +
+    `<div class="dash-hero ${deliveryToneClass(info)}" title="${esc(deliveryDetailText(info))}">` +
+    `<div class="dash-hero-main"><span class="dash-hero-value">${esc(big)}</span><span class="dash-hero-unit">${esc(unit)}</span>` +
+    (info.dueDate ? `<span class="dash-hero-sub">· son teslim ${esc(niceDate(info.dueDate))}</span>` : '') +
+    `</div>` +
+    `<div class="dash-hero-meta">${meta.map((x) => `<span>${esc(x)}</span>`).join('')}</div>` +
     `</div>` +
     `<div class="dl-check"><span class="dl-check-title">Rapor kontrolü<span class="info-i" tabindex="0" role="button" aria-expanded="false" aria-label="Kontrol önem dereceleri" data-tip="Engelleyen: çıktıyı durdurur; giderilmeden UDF/DOCX üretilmez. Uzman: bilirkişinin karar vermesi gerekir. Öneri: düzeltme önerisidir; çıktıyı durdurmaz.">i</span></span>` +
     `<span class="dl-check-chip${sum.blocking ? ' is-blocking' : ''}">Engelleyen ${sum.blocking}</span>` +
@@ -6937,7 +6958,13 @@ function renderOverview() {
   $('#statAudio').textContent = mats.length;
   $('#statDuration').textContent = formatWorkloadDuration(total);
   $('#statSegments').textContent = segments.length;
+  // v2.852 — Kart alt satırı BAĞLAM verir: "2459" tek başına ne demek değil,
+  // "1687 kaldı" ve "772 karara bağlandı" okunur.
+  const segmentsSub = $('#statSegmentsSub');
+  if (segmentsSub) segmentsSub.textContent = `${Math.max(0, segments.length - checked)} kaldı`;
   $('#statChecked').textContent = segments.length ? `${Math.round((checked / segments.length) * 100)}%` : '0%';
+  const checkedSub = $('#statCheckedSub');
+  if (checkedSub) checkedSub.textContent = `${checked} bölüm karara bağlandı`;
   $('#audioCount').textContent = mats.length;
   renderFlowSteps(c);
   $('#overviewCase').innerHTML = [
@@ -46480,6 +46507,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.852': {
+    title: 'Özet ve İş yükü: tek büyük cevap + metrik kartları',
+    body:
+      'Özet ve İş yükü sayfaları yeniden düzenlendi. Her sayı artık çip değil: önce tek büyük cevap (hero), sonra etiket + büyük değer + bağlam taşıyan metrik kartları, sonra bölümler ve katlanır ayrıntı. Teslim panelinde “16 gün kaldı” büyük yazıyla ve son teslim tarihiyle birlikte görünür; tarihler tek satırda. Dört sayaç kartı bağlam verir (“1687 kaldı”, “772 bölüm karara bağlandı”). İş yükü özeti dört metrik kartıdır; İş yükü sayfasında tahmini süre büyük hero, yanında tahmini bitiş ve ölçülen hız, altında kayıt bazında kalan iş listesi; Bugün bölümünde ilerleme çubuğu vardır. Çipler yalnız durum/dağılım etiketi olarak kaldı.'
+  },
   '2.851': {
     title: 'İş yükü ayrı sayfa; Özet’te mini özet',
     body:
