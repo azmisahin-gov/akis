@@ -14327,5 +14327,30 @@ console.log('\n[v2.859] Boşluk sesi dinleme süresi; bölümlenmemiş kayıt s�
   eq('boşluksuz tamamlanmış dosya bitti', T.workVerdict(cDone, T.completionEstimate(cDone)).label, 'Bitti');
 }
 
+
+console.log('\n[v2.860] Karar cümlesi ve birim yazımı');
+{
+  const tc = (sec) => T.timecode(sec);
+  const today = T.dateToday();
+  const c = T.emptyCaseForTest({ id: 'yaz' });
+  const m = T.emptyMaterialForTest({ id: 'ym', fileName: 'a.wav', durationSec: 1200 });
+  m.duration = 1200;
+  m.segments = [
+    ...Array.from({ length: 20 }, (_, i) =>
+      T.emptySegmentForTest({ start: tc(i * 30), end: tc(i * 30 + 30), review: 'approved', reviewedAt: `${today}T10:00:00.000Z` })
+    ),
+    ...Array.from({ length: 10 }, (_, i) =>
+      T.emptySegmentForTest({ start: tc(600 + i * 30), end: tc(630 + i * 30), review: 'pending' })
+    )
+  ];
+  c.materials.push(m);
+  c.work = { activeSec: 1200, days: { [today]: 1200 }, updatedAt: '' };
+  c.assignment = { date: '', durationDays: '', dueDate: T.addDaysToDate(today, 10), dueDateManual: true };
+  const d = T.workDecisionHtml(c, T.caseWorkload(c));
+  eq('karar cümlesi: tire çevresinde boşluk', /Yetişiyor<\/b> <span class="wl-verdict-dash">—<\/span> ≈/.test(d), true);
+  const page = T.workloadSummaryHtml(T.caseWorkload(c), c);
+  eq('bölümlenmemiş aralık birimi yazar', /Bölümlenmemiş aralık \(adet\)/.test(page), true);
+}
+
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

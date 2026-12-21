@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.859';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.859';
-import { openInUdfEditor } from './udf-editor.js?v=2.859';
-import { HELP_HTML } from './help-content.js?v=2.859';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.859';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.859';
-import { createStorage } from './storage/index.js?v=2.859';
-import { createPlatform } from './platform/index.js?v=2.859';
-import { iconSvg } from './icons.js?v=2.859';
+} from './schema.js?v=2.860';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.860';
+import { openInUdfEditor } from './udf-editor.js?v=2.860';
+import { HELP_HTML } from './help-content.js?v=2.860';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.860';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.860';
+import { createStorage } from './storage/index.js?v=2.860';
+import { createPlatform } from './platform/index.js?v=2.860';
+import { iconSvg } from './icons.js?v=2.860';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.859';
+} from './local-assistant.js?v=2.860';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.859';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.859';
+} from './assistant-tasks.js?v=2.860';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.860';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.859';
+const APP_VERSION = '2.860';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4747,7 +4747,7 @@ function workDecisionHtml(c, w) {
   return (
     `<div class="wl-decision ${v.tone}">` +
     `<div class="wl-decision-top"><span class="wl-kicker">YETİŞİYOR MUSUN?</span><span class="subtle-pill">tahmin · rapora yazılmaz</span></div>` +
-    `<p class="wl-verdict"><b>${esc(v.label)}</b><span class="wl-verdict-dash">—</span>${esc(v.main)}</p>` +
+    `<p class="wl-verdict"><b>${esc(v.label)}</b> <span class="wl-verdict-dash">—</span> ${esc(v.main)}</p>` +
     (v.sub ? `<p class="wl-verdict-sub">${esc(v.sub)}</p>` : '') +
     todayPlanHtml(c) +
     `</div>`
@@ -4797,7 +4797,7 @@ function workloadSummaryHtml(w, c = null) {
   const covText = w.coveragePct != null ? `%${w.coveragePct}` : '—';
   const covChips =
     (w.coveragePct != null ? chip('Kapsam', `%${w.coveragePct}`) : chip('Kapsam', 'hesaplanamadı')) +
-    (w.flags.coverageGaps ? chip('Bölümlenmemiş aralık', w.flags.coverageGaps) : '') +
+    (w.flags.coverageGaps ? chip('Bölümlenmemiş aralık (adet)', w.flags.coverageGaps) : '') +
     (w.flags.coverageUnknown ? chip('Kapsam hesaplanamayan kayıt', w.flags.coverageUnknown) : '');
   const e = completionEstimate(c);
   return (
@@ -7257,7 +7257,8 @@ function renderOverview() {
   // "1687 kaldı" ve "772 karara bağlandı" okunur.
   const segmentsSub = $('#statSegmentsSub');
   if (segmentsSub) segmentsSub.textContent = `${Math.max(0, segments.length - checked)} kaldı`;
-  $('#statChecked').textContent = segments.length ? `${Math.round((checked / segments.length) * 100)}%` : '0%';
+  // v2.860 — Türkçe yazım: yüzde işareti SAYIDAN ÖNCE (%39), sonra değil.
+  $('#statChecked').textContent = segments.length ? `%${Math.round((checked / segments.length) * 100)}` : '%0';
   const checkedSub = $('#statCheckedSub');
   if (checkedSub) checkedSub.textContent = `${checked} bölüm karara bağlandı`;
   $('#audioCount').textContent = mats.length;
@@ -15575,7 +15576,7 @@ async function runVoiceCompare(m, aIdx, bIdx) {
   const sim = spa && spb ? spectralSimilarity(spa.db, spb.db, sr, spa.fftSize) : null;
   host.innerHTML =
     `<div class="vc-grid">${voiceProfileCardHtml('A', aIdx, pa, m)}${voiceProfileCardHtml('B', bIdx, pb, m)}</div>` +
-    `<div class="vc-sim">Spektral benzerlik (tanımlayıcı): <b>${sim == null ? '—' : Math.round(sim * 100) + '%'}</b> ` +
+    `<div class="vc-sim">Spektral benzerlik (tanımlayıcı): <b>${sim == null ? '—' : '%' + Math.round(sim * 100)}</b> ` +
     `<small>Bu bir kimlik veya aynı kişi kararı değildir; aynı kişi farklı cümlede düşük çıkabilir.</small></div>` +
     `<canvas id="vcSpec" width="720" height="220" aria-label="A ve B bölümlerinin ortalama spektrumu; mavi A, turuncu B"></canvas>` +
     `<p class="vc-note">Ölçümler tanımlayıcıdır. Perde, RMS, spektral bant ve ortalama spektrum; konuşmacı kimliği tespiti yapılmaz.</p>`;
@@ -46804,6 +46805,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.860': {
+    title: 'Yazım birliği: “Yetişiyor — …” ve %39',
+    body:
+      'İş yükü karar cümlesinde tire artık sözcüklere yapışmıyor (“Yetişiyor — ≈ 26 sa”, önce “Yetişiyor—≈”). Yüzde işareti her yerde sayıdan ÖNCE yazılıyor: Özet’teki “KONTROL 39%” → “%39”; konuşmacı karşılaştırmasındaki “Spektral benzerlik 45%” → “%45”. “Bölümlenmemiş aralık” sayısına birim eklendi: “(adet)”. Sayıların anlamı değişmedi.'
+  },
   '2.859': {
     title: 'Boşluk sesi dinleme süresi sayılır; bölümlenmemiş kayıt süre dışı',
     body:

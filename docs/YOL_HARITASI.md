@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.859.**
+yazılır. **Güncel sürüm: v2.860.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.860 Yazım birliği: “Yetişiyor — …” ve %39** (2026-12-21):
+> Karar cümlesinde tire çevresine boşluk; yüzde işareti sayıdan önce (%39); “Bölümlenmemiş aralık (adet)”. Sayıların anlamı değişmedi. Birim 5274, şema 648, akış 458.
 
 > **v2.859 Boşluk sesi dinleme süresi; bölümlenmemiş kayıt süre dışı** (2026-12-21):
 > Bölümlenmemiş aralıklar karar hızıyla çarpılmıyor, dinleme süresi (1×) olarak ekleniyor; hiç bölümlenmemiş kayıt süre tahminine girmiyor ve “N kayıt bölümlenmedi (süre dışı)” uyarısı veriyor. Kayıt listesindeki “0 bölüm · 0 sn ses” ifadesi kaldırıldı. Birim 5272, şema 648, akış 458.

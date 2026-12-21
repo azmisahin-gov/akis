@@ -7001,7 +7001,7 @@ body.auto-follow #view-audio .seg-item.is-active { background: var(--surface-2);
 #view-workload .wl-verdict b { color: var(--green); }
 #view-workload .wl-decision.is-risk .wl-verdict b { color: var(--red); }
 #view-workload .wl-decision.is-none .wl-verdict b { color: var(--ink-2); }
-#view-workload .wl-verdict-dash { color: var(--ink-3); font-weight: 400; margin: 0 2px; }
+#view-workload .wl-verdict-dash { color: var(--ink-3); font-weight: 400; }
 /* Durum çubuğu düğmeleri de sarar: <button> varsayılanı metni kesiyordu. */
 .statusbar .sb-item button,
 .statusbar .sb-pending {

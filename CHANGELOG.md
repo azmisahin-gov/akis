@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.859.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.860.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,20 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.860 — Yazım birliği: “Yetişiyor — …” ve %39
+
+### KULLANICI NE GÖRECEK
+- İş yükü karar cümlesinde tire sözcüklere yapışmıyor:
+  **“Yetişiyor — ≈ 26 sa 55 dk iş kaldı”** (önce “Yetişiyor—≈”).
+- Yüzde işareti her yerde sayıdan **önce**: Özet’teki “KONTROL 39%” → “%39”;
+  konuşmacı karşılaştırmasındaki “Spektral benzerlik 45%” → “%45”.
+- “Bölümlenmemiş aralık” sayısı birim taşıyor: **1491 (adet)**.
+
+### TEKNİK
+- `#statChecked` ve `vc-sim` biçimi `%N`; karar cümlesinde `<b>` ile tire
+  arasına boşluk. Sayıların anlamı değişmedi.
+- Testler: birim 5274 (2 yeni), şema 648.
 
 ## v2.859 — Boşluk sesi dinleme süresi sayılır; bölümlenmemiş kayıt süre dışı
 
