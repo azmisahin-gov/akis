@@ -10,10 +10,10 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 | | |
 |---|---|
 | Sürüm | **v2.860** (`assets/app.js` → `APP_VERSION`); canlıda |
-| Testler | `bash tools/test.sh` → **5258 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **458/458**; `ui-denetim --kati` ölçüm hücreleri 0 (v2.858: 360 px durum çubuğu bulgusu da kapandı); CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.858` (v2.773–v2.858 main'de); **v2/2.858** = güncel `main` başı (`v2/2.857` = `6eb99da`) |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.858** (Pages `built` = `15b5d29`; canlı `index.html` `?v=2.858` ve `APP_VERSION` doğrulandı: 2026-12-21) |
-| Açık konu | **v2.857:** İş yükü hızı ölçüm penceresine bağlandı (`workWindowStart` + `reviewedAt`); bölümlenmemiş ses kalan işe girdi (`gapSec`/`listenSec`); “Bugün etkin çalışma” gerçek süre; ilerleme %100’de kesilmiyor; iki günden sonra aralık. **v2.858:** İş yükü sayfası tek karar kartı + ölçüm şeridi + katlanır dayanak + çubuklar; durum çubuğu hiçbir genişlikte kesmiyor; Türkçe ondalık. **Sıradaki:** v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası; yerel yardımcı isteğinden önce otomatik ASR çıkarma; dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma; `.info-i` düğmelerinde `role`/`aria-label` birliği. |
+| Testler | `bash tools/test.sh` → **5274 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **458/458**; `ui-denetim --kati` ölçüm hücreleri 0 (v2.858: 360 px durum çubuğu bulgusu da kapandı); CSS ölü 0 |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.860` (v2.773–v2.860 main'de); **v2/2.860** = `93c28be` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.860** (Pages `built` = `93c28be`; canlı `APP_VERSION` = 2.860 doğrulandı: 2026-12-21) |
+| Açık konu | **v2.857:** İş yükü hızı ölçüm penceresine bağlandı (`workWindowStart` + `reviewedAt`); bölümlenmemiş ses kalan işe girdi (`gapSec`/`listenSec`); “Bugün etkin çalışma” gerçek süre; ilerleme %100’de kesilmiyor; iki günden sonra aralık. **v2.858:** İş yükü sayfası tek karar kartı + ölçüm şeridi + katlanır dayanak + çubuklar; durum çubuğu hiçbir genişlikte kesmiyor; Türkçe ondalık. **v2.859:** boşluk sesi 1× dinleme sayılır (RTF ile çarpılmaz); hiç bölümlenmemiş kayıt süre dışı ve uyarılı. **v2.860:** yazım birliği (tire çevresi boşluk, %39, (adet)). **Sıradaki:** v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası; yerel yardımcı isteğinden önce otomatik ASR çıkarma; dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma; `.info-i` düğmelerinde `role`/`aria-label` birliği. |
 
 ## Hızlı doğrulama (her oturum başı)
 
