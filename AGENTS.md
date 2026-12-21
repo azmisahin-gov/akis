@@ -11,7 +11,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.842** (`assets/app.js` → `APP_VERSION`); canlıda |
 | Testler | `bash tools/test.sh` → **5125 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **457/457**; `ui-denetim --kati` ölçüm hücreleri 0; 360 px durum çubuğu 2 U (v2.820 tabanı, bu sürümle ilgisiz); CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.841` (v2.773–v2.841 main'de); **v2/2.841** = `cbd2a01` |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.842` (v2.773–v2.842 main'de); **v2/2.842** = `debcffb` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.842** (Pages `built`; canlı dosyalar doğrulandı: 2026-12-21) |
 | Açık konu | **v2.842:** Kalan gün (canlı) ile erken teslim (rapor tarihi/UYAP sabit) ayrıldı ve dayanağı yazılı; özet kartı “BÖLÜM”. **Sıradaki:** v2.825–2.827’nin Large modelle canlı doğrulaması; bellek tepe noktası; yerel yardımcı isteğinden önce otomatik ASR çıkarma; dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma. |
 
