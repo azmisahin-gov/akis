@@ -4228,6 +4228,12 @@ body.report-full .report-stage-bar { position: sticky; top: 0; z-index: 5; backg
    Yalnız ÖLÇÜLEN sayılar gösterilir; süre/ücret tahmini yoktur. Dar ekranda
    ızgara sütunları sarar; kırpma yok. */
 .workload-panel { margin-top: 15px; }
+.workload-panel .landing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
 .wl-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));

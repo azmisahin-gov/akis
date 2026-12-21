@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.855.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.856.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.856 — İş yükü boş durumunda sıradaki adım düğmesi
+
+### KULLANICI NE GÖRECEK
+- Henüz ölçülecek veri yokken **“İş yükü”** sayfası artık yalnız nedeni
+  yazmıyor; **sıradaki adıma götüren düğme** de var.
+- Dosya yokken **“Yeni dosya oluştur”** ve **“Paketten yükle”**; künye
+  eksikken **“Künyeyi tamamla”**; künye tamamsa **“Delil ekle”** görünür.
+- Böylece boş sayfa bir çıkmaz olmaktan çıkar; kullanıcı nereden devam
+  edeceğini tek tıkla görür.
+
+### NEDEN
+UI denetimi (`ui-denetim --kati`) İş yükü boş durumunda “sonraki adım düğmesi
+yok” bulgusu verdi. Sayfa nedeni açıklıyordu ama eylem sunmuyordu.
+
+### TEKNİK
+- `workloadSummaryHtml` boş dalı `nextStep(c)` ile **tek kaynaktan** düğme
+  üretir; metin/görünüm uygulamanın geri kalanıyla aynı kuraldan gelir.
+- `.workload-panel .landing-actions` için dar kapsamlı aralık kuralı eklendi.
+- Birim testi: 7 yeni kontrol (dosya yok / boş taslak / künye tamam).
+- Birim 5200 → **5207**; şema 648; akış 458.
 
 ## v2.855 — Yazım kuralı netleşti: duyulduğu gibi, TDK'ye çevrilmez
 

@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.855';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.855';
-import { openInUdfEditor } from './udf-editor.js?v=2.855';
-import { HELP_HTML } from './help-content.js?v=2.855';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.855';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.855';
-import { createStorage } from './storage/index.js?v=2.855';
-import { createPlatform } from './platform/index.js?v=2.855';
-import { iconSvg } from './icons.js?v=2.855';
+} from './schema.js?v=2.856';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.856';
+import { openInUdfEditor } from './udf-editor.js?v=2.856';
+import { HELP_HTML } from './help-content.js?v=2.856';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.856';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.856';
+import { createStorage } from './storage/index.js?v=2.856';
+import { createPlatform } from './platform/index.js?v=2.856';
+import { iconSvg } from './icons.js?v=2.856';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.855';
+} from './local-assistant.js?v=2.856';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.855';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.855';
+} from './assistant-tasks.js?v=2.856';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.856';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.855';
+const APP_VERSION = '2.856';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4614,9 +4614,21 @@ async function jumpToVerificationSegment(materialId, index) {
 
 function workloadSummaryHtml(w, c = null) {
   if (!w || !w.hasData) {
+    // Boş durumda yalnız neden yazmak yetmez: kullanıcıyı sıradaki adıma götüren
+    // düğme de olmalı (v2.856). Adım metni `nextStep` ile tek kaynaktan gelir.
+    const step = nextStep(c);
+    const start = !c || isEmptyCase(c);
+    const action =
+      start && step.view === 'overview'
+        ? `<button type="button" class="button button-primary button-small" data-landing-action="new">Yeni dosya oluştur</button>` +
+          `<button type="button" class="button button-light button-small" data-landing-action="import">Paketten yükle</button>`
+        : start
+          ? `<button type="button" class="button button-primary button-small" data-landing-action="case">${esc(step.label)}</button>`
+          : `<button type="button" class="button button-primary button-small" data-next-view="${esc(step.view)}">${esc(step.label)} →</button>`;
     return (
       `<div class="panel-heading"><div><div class="eyebrow">İŞ YÜKÜ</div><h3>İş yükü göstergeleri (ölçülen)</h3></div></div>` +
-      `<p class="dash-note">Henüz ölçülecek veri yok. Ses kaydı ekleyip bölümlere ayırdıkça gerçek sayımlar burada görünür.</p>`
+      `<p class="dash-note">Henüz ölçülecek veri yok. Ses kaydı ekleyip bölümlere ayırdıkça gerçek sayımlar burada görünür.</p>` +
+      `<div class="landing-actions">${action}</div>`
     );
   }
   const metric = (label, value, hint, context) =>
@@ -46507,6 +46519,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.856': {
+    title: 'İş yükü boş durumunda sıradaki adım düğmesi',
+    body:
+      'Henüz ölçülecek veri yokken “İş yükü” sayfası yalnız nedeni yazıyordu; artık sıradaki adıma götüren düğme de var. Dosya yoksa “Yeni dosya oluştur” ve “Paketten yükle”; künye eksikse “Künyeyi tamamla”; künye tamamsa “Delil ekle”. Düğme metni uygulamanın sıradaki adım kuralıyla aynı kaynaktan gelir; sayfa boş bir çıkmaz olmaktan çıkar.'
+  },
   '2.855': {
     title: 'Yazım kuralı netleşti: duyulduğu gibi, TDK’ye çevrilmez',
     body:

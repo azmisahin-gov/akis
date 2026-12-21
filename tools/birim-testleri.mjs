@@ -13935,6 +13935,31 @@ console.log('\n[v2.848] Kayıt kartında kalan süre + katlanır iş yükü ayr�
   eq('ayrıntı başlığı yazar', /Ayrıntılı iş yükü/.test(wl), true);
 }
 
+console.log('\n[v2.856] İş yükü boş durumu: sonraki adım eylemi');
+{
+  // Dosya yok: doğrudan başlat (yeni dosya + paket yükle).
+  const noneHtml = T.workloadSummaryHtml(T.caseWorkload(null), null);
+  eq('boş durumda neden yazar', /Henüz ölçülecek veri yok/.test(noneHtml), true);
+  eq('dosya yokken yeni dosya düğmesi', /data-landing-action="new"/.test(noneHtml), true);
+  eq('dosya yokken paket düğmesi', /data-landing-action="import"/.test(noneHtml), true);
+
+  // Boş taslak: künyeye götür.
+  const draft = T.emptyCaseForTest({ id: 'draft' });
+  const draftHtml = T.workloadSummaryHtml(T.caseWorkload(draft), draft);
+  eq('boş taslakta künye düğmesi', /data-landing-action="case"/.test(draftHtml), true);
+  eq('boş taslakta künye etiketi', /Künyeyi tamamla/.test(draftHtml), true);
+
+  // Künye tamam, delil yok: delile götür.
+  const idCase = T.emptyCaseForTest({ id: 'ident' });
+  idCase.court = 'X Mahkemesi';
+  idCase.fileNo = '2026/1';
+  idCase.subject = 'Konu';
+  idCase.expert = { name: 'Bilirkişi' };
+  const idHtml = T.workloadSummaryHtml(T.caseWorkload(idCase), idCase);
+  eq('künye tamamken delil düğmesi', /data-next-view="evidence"/.test(idHtml), true);
+  eq('delil düğmesi etiketi', /Delil ekle/.test(idHtml), true);
+}
+
 console.log('\n[v2.849] Bugün: günlük hedef ve bugünkü ilerleme');
 {
   const tc = (sec) => T.timecode(sec);
