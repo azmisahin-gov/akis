@@ -1206,8 +1206,21 @@ async function runBrowser(report) {
   await sleep(1200);
   await closeStartupDialog();
   for (const v of viewIds) {
-    await evaluate(`document.querySelector('[data-view="${v}"]').click()`);
+    // v2.856 — Yalnız ERİŞİLEBİLİR görünümü tara. Dosya yokken ray düğmeleri
+    // `renderRailGates` ile pasifleşir/gizlenir. Pasif düğmeye `.click()`
+    // görünümü değiştirmez; ardından önceki görünüm yanlış adla ölçülür
+    // (ör. "rapor" diye iş yükü). Bu yüzden erişilemeyen görünüm taramaya girmez.
+    const reachable = await evaluate(
+      `(() => { const b = document.querySelector('#railNav [data-view="${v}"]'); if (!b || b.disabled || b.hidden) return false; const cs = getComputedStyle(b); const r = b.getBoundingClientRect(); return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0; })()`
+    );
+    if (!reachable) continue;
+    await evaluate(`document.querySelector('#railNav [data-view="${v}"]').click()`);
     await sleep(320);
+    // Tıklama görünümü gerçekten değiştirmediyse ölçüm yanıltıcıdır: atla.
+    const switched = await evaluate(
+      `(() => { const b = document.querySelector('#railNav [data-view="${v}"]'); return !!(b && b.classList.contains('active')); })()`
+    );
+    if (!switched) continue;
     const info = JSON.parse(await evaluate(`(() => { const a = document.querySelector('.view.active'); const vis = (el) => { const cs = getComputedStyle(el); const r = el.getBoundingClientRect(); return cs.display !== 'none' && cs.visibility !== 'hidden' && r.width > 0 && r.height > 0; }; const controls = [...a.querySelectorAll('button,a[href],input,select,textarea')].filter(vis).length; const text = (a.innerText || '').replace(/\\s+/g, ' ').trim(); return JSON.stringify({ id: a.id, len: text.length, text: text.slice(0, 160), controls }); })()`));
     feedback.empty.push(info);
     if (info.len < 20) add(`geri:bos:${v}:bos`, 'E', 'Geri bildirim', 'Boş durumda sayfa sessiz/boş', `${v}: ${info.len} karakter`);

@@ -41,6 +41,12 @@ yok” bulgusu verdi. Sayfa nedeni açıklıyordu ama eylem sunmuyordu.
 - `workloadSummaryHtml` boş dalı `nextStep(c)` ile **tek kaynaktan** düğme
   üretir; metin/görünüm uygulamanın geri kalanıyla aynı kuraldan gelir.
 - `.workload-panel .landing-actions` için dar kapsamlı aralık kuralı eklendi.
+- `tools/ui-denetim.mjs` boş-durum taraması artık **pasif/gizli ray
+  düğmelerini atlar**; erişilemeyen görünüm ölçülmez. Böylece “rapor” diye
+  iş yükünün ölçülmesi yanlış pozitifi kalktı.
+- Birim test altyapısı: sahte IndexedDB **her işleme ayrı `tx`** verir;
+  eşzamanlı işlemlerin birbirinin tamamlanma işleyicisini ezmesi (ara sıra
+  `deleteBlob` asılı kalması) giderildi. 8/8 ve 3/3 ardışık koşum kararlı.
 - Birim testi: 7 yeni kontrol (dosya yok / boş taslak / künye tamam).
 - Birim 5200 → **5207**; şema 648; akış 458.
 
