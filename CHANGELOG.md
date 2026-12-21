@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.845.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.846.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,25 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.846 — Tahmin: gün sürerken kapasite şişmiyor
+
+### KULLANICI NE GÖRECEK
+- Günlük kapasite **tamamlanmış günlerin** ortalamasından hesaplanır.
+- Gün sürerken bugünün kısmi süresi kapasite sayılmaz; yalnız bugün varsa
+  “bugünkü ölçüm 0,3 sa (gün sürüyor)” diye işaretlenir.
+- Böylece sabah 15 dakika çalışınca bitiş tarihi yanlışlıkla haftalar sonrasına
+  atılmaz. Tamamlanmış gün yoksa 4 saat varsayılan olarak kullanılır ve yazılır.
+
+### NEDEN
+v2.845'te günlük kapasite tüm günlerin ortalamasıydı; bugünün kısmi toplamı
+ortalamayı aşağı çekip bitiş tarihini şişiriyordu.
+
+### TEKNİK
+- `measuredDailyHours`: önce bugünden önceki günler (≥10 dk) ortalanır; yoksa
+  bugünkü ölçüm `partial: true`; hiçbiri yoksa `4 saat (varsayılan)`.
+- Panel metni kısmi ölçümü “gün sürüyor” diye yazar.
+- Birim 5165, şema 648, akış 457.
 
 ## v2.845 — Tahmin tamamen otomatik: günlük gereken süre ve kayıt bazında iş
 

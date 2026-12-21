@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.845.**
+yazılır. **Güncel sürüm: v2.846.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.846 Tahmin: gün sürerken kapasite şişmiyor** (2026-12-21):
+> Günlük kapasite tamamlanmış günlerden; bugünün kısmi süresi kapasite sayılmaz (“gün sürüyor”). Bitiş tarihi erken saatlerde şişmez. Birim 5165, şema 648, akış 457.
 
 > **v2.845 Tahmin tamamen otomatik** (2026-12-21):
 > “Yetişmek için günde ≈ X yeter” (kalan iş / kalan gün) ve “Kalan iş (kayıt)” (uzun önce) eklendi; elle ayar yok. Özet açıkken panel 30 sn’de bir kendiliğinden tazelenir. Birim 5162, şema 648, akış 457.

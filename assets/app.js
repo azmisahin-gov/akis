@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.845';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.845';
-import { openInUdfEditor } from './udf-editor.js?v=2.845';
-import { HELP_HTML } from './help-content.js?v=2.845';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.845';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.845';
-import { createStorage } from './storage/index.js?v=2.845';
-import { createPlatform } from './platform/index.js?v=2.845';
-import { iconSvg } from './icons.js?v=2.845';
+} from './schema.js?v=2.846';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.846';
+import { openInUdfEditor } from './udf-editor.js?v=2.846';
+import { HELP_HTML } from './help-content.js?v=2.846';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.846';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.846';
+import { createStorage } from './storage/index.js?v=2.846';
+import { createPlatform } from './platform/index.js?v=2.846';
+import { iconSvg } from './icons.js?v=2.846';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.845';
+} from './local-assistant.js?v=2.846';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.845';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.845';
+} from './assistant-tasks.js?v=2.846';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.846';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.845';
+const APP_VERSION = '2.846';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4800,12 +4800,22 @@ function remainingWork(c) {
 // Günlük kapasite: ölçülen günlerin ortalaması; yoksa varsayılan (ölçüm değil).
 function measuredDailyHours(c) {
   const days = (c && c.work && c.work.days) || {};
-  const vals = Object.values(days)
-    .map((v) => Number(v) || 0)
-    .filter((v) => v >= 600);
-  if (!vals.length) return { hours: WORK_DAILY_DEFAULT_H, measured: false };
-  const avg = vals.reduce((a, b) => a + b, 0) / vals.length;
-  return { hours: Math.min(10, Math.max(0.5, avg / 3600)), measured: true };
+  const today = dateToday();
+  const val = (v) => Number(v) || 0;
+  // v2.846 — GÜN SÜRERKEN kapasite YANLIŞ ölçülür: bugünün kısmi toplamı
+  // "günlük kapasite" sanılırsa bitiş tarihi şişer. Önce TAMAMLANMIŞ günler
+  // (bugünden önce) ortalanır; yoksa bugünkü ölçüm "kısmi" olarak işaretlenir.
+  const completed = Object.entries(days)
+    .filter(([k, v]) => k !== today && val(v) >= 600)
+    .map(([, v]) => val(v));
+  if (completed.length) {
+    const avg = completed.reduce((a, b) => a + b, 0) / completed.length;
+    return { hours: Math.min(10, Math.max(0.5, avg / 3600)), measured: true, partial: false };
+  }
+  if (val(days[today]) >= 600) {
+    return { hours: Math.min(10, Math.max(0.5, val(days[today]) / 3600)), measured: true, partial: true };
+  }
+  return { hours: WORK_DAILY_DEFAULT_H, measured: false, partial: false };
 }
 // TAMAMLANMA TAHMİNİ. Dönüş: { ready, done?, reason?, ... }
 function completionEstimate(c, opts = {}) {
@@ -4899,7 +4909,9 @@ function workEstimateHtml(c) {
   if (e.done) return `<p class="wl-note">Karara bağlanmamış bölüm yok; tahmin gerekmiyor.</p>`;
   const rtfText = `${(e.pace.rtf || 0).toFixed(1).replace('.', ',')} dk`;
   const dailyText = e.daily.measured
-    ? `günde ortalama ${e.daily.hours.toFixed(1).replace('.', ',')} sa (ölçüldü)`
+    ? e.daily.partial
+      ? `bugünkü ölçüm ${e.daily.hours.toFixed(1).replace('.', ',')} sa (gün sürüyor)`
+      : `günde ortalama ${e.daily.hours.toFixed(1).replace('.', ',')} sa (ölçüldü)`
     : `günde ${e.daily.hours} sa (varsayılan)`;
   const req =
     e.daysLeft == null
@@ -46340,6 +46352,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.846': {
+    title: 'Tahmin: gün sürerken kapasite şişmiyor',
+    body:
+      'Günlük kapasite artık tamamlanmış günlerin ortalamasından hesaplanır. Gün sürerken bugünün kısmi çalışma süresi “günlük kapasite” sayılmaz; yalnız bugün varsa “bugünkü ölçüm (gün sürüyor)” diye işaretlenir. Böylece sabah 15 dakika çalıştığınızda bitiş tarihi yanlışlıkla haftalar sonrasına atılmaz. Tamamlanmış gün yoksa 4 saat varsayılan olarak kullanılır ve bu açıkça yazılır.'
+  },
   '2.845': {
     title: 'Tahmin tamamen otomatik: günlük gereken süre ve kayıt bazında iş',
     body:

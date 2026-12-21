@@ -13845,6 +13845,20 @@ console.log('\n[v2.844] Etkin çalışma süresi ve tamamlanma tahmini');
   eq('günlük kapasite ölçüldü', T.measuredDailyHours(c).measured, true);
   eq('varsayılan kapasite 4 saat', T.measuredDailyHours(empty).hours, 4);
   eq('varsayılan ölçüm değil', T.measuredDailyHours(empty).measured, false);
+  // v2.846 — Gün sürerken bugünün kısmi toplamı kapasite sayılmaz.
+  const cPartial = T.emptyCaseForTest({ id: 'part' });
+  cPartial.work = { activeSec: 900, days: { [T.dateToday()]: 900 }, updatedAt: '' };
+  const pd = T.measuredDailyHours(cPartial);
+  eq('yalnız bugün varsa kısmi işaretlenir', pd.partial, true);
+  const cDoneDay = T.emptyCaseForTest({ id: 'doneDay' });
+  cDoneDay.work = {
+    activeSec: 900 + 7200,
+    days: { '2026-12-20': 7200, [T.dateToday()]: 900 },
+    updatedAt: ''
+  };
+  const dd = T.measuredDailyHours(cDoneDay);
+  eq('tamamlanmış gün tercih edilir', Math.round(dd.hours), 2);
+  eq('tamamlanmış gün kısmi değil', dd.partial, false);
 
   // Süre metni.
   eq('süre metni 1 sa 5 dk', T.workDurationText(3900), '1 sa 5 dk');
