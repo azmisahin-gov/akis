@@ -127,7 +127,7 @@ const EXPOSE = [
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
-  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
@@ -13917,6 +13917,47 @@ console.log('\n[v2.848] Kayıt kartında kalan süre + katlanır iş yükü ayr�
   const wl = T.workloadSummaryHtml(T.caseWorkload(c), c);
   eq('iş yükü ayrıntısı katlanır', /<details class="wl-details"/.test(wl), true);
   eq('ayrıntı başlığı yazar', /Ayrıntılı iş yükü/.test(wl), true);
+}
+
+console.log('\n[v2.849] Bugün: günlük hedef ve bugünkü ilerleme');
+{
+  const tc = (sec) => T.timecode(sec);
+  const seg = (o) => T.emptySegmentForTest(o);
+  const today = T.dateToday();
+  const yesterday = T.addDaysToDate(today, -1);
+  const c = T.emptyCaseForTest({ id: 'today' });
+  const m = T.emptyMaterialForTest({ id: 'tm', fileName: 'a.wav' });
+  m.segments = [
+    ...Array.from({ length: 20 }, (_, i) =>
+      seg({ start: tc(i * 30), end: tc((i + 1) * 30), review: 'approved', reviewedAt: `${today}T10:00` })
+    ),
+    ...Array.from({ length: 10 }, (_, i) =>
+      seg({ start: tc(600 + i * 30), end: tc(630 + i * 30), review: 'pending' })
+    )
+  ];
+  // Dün onaylanan bir bölüm bugünkü sayıya GİRMEZ.
+  m.segments.push(seg({ start: tc(900), end: tc(930), review: 'approved', reviewedAt: `${yesterday}T10:00` }));
+  c.materials.push(m);
+  c.assignment = { date: '', durationDays: '', dueDate: T.addDaysToDate(today, 10), dueDateManual: true };
+  c.work = { activeSec: 1200, days: { [today]: 1200 }, updatedAt: '' };
+  const t = T.todayPlan(c);
+  eq('bugün karara bağlanan 20', t.todayCount, 20);
+  eq('dünkü bölüm bugüne sayılmaz', t.todayCount, 20);
+  eq('bugün etkin çalışma 600 sn', t.todaySec, 600);
+  eq('kalan 10', t.remaining, 10);
+  eq('günlük hedef 3 (30/10)', t.target, 3);
+  eq('hedef aşıldı → hedefe kalan 0', t.leftToday, 0);
+  eq('ilerleme %100 sınırı', t.pct, 100);
+  const html = T.todayPlanHtml(c);
+  eq('panel: bugün çipi', /Bugün karara bağlanan/.test(html), true);
+  eq('panel: günlük hedef çipi', /Günlük hedef/.test(html), true);
+  eq('panel: elle ayar yok der', /elle ayar yoktur/.test(html), true);
+  // Son teslim yoksa hedef ÜRETİLMEZ.
+  const noDue = T.emptyCaseForTest({ id: 'today2' });
+  noDue.materials.push(m);
+  const t2 = T.todayPlan(noDue);
+  eq('son teslim yoksa hedef yok', t2.target, null);
+  eq('panel: hedef yok açıklanır', /Günlük hedef için son teslim tarihi gerekir/.test(T.todayPlanHtml(noDue)), true);
 }
 
 console.log('\n[v2.832] Yeniden çözümleme onayı yalnız korunacak metinde');

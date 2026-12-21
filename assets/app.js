@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.848';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.848';
-import { openInUdfEditor } from './udf-editor.js?v=2.848';
-import { HELP_HTML } from './help-content.js?v=2.848';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.848';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.848';
-import { createStorage } from './storage/index.js?v=2.848';
-import { createPlatform } from './platform/index.js?v=2.848';
-import { iconSvg } from './icons.js?v=2.848';
+} from './schema.js?v=2.849';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.849';
+import { openInUdfEditor } from './udf-editor.js?v=2.849';
+import { HELP_HTML } from './help-content.js?v=2.849';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.849';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.849';
+import { createStorage } from './storage/index.js?v=2.849';
+import { createPlatform } from './platform/index.js?v=2.849';
+import { iconSvg } from './icons.js?v=2.849';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.848';
+} from './local-assistant.js?v=2.849';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.848';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.848';
+} from './assistant-tasks.js?v=2.849';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.849';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.848';
+const APP_VERSION = '2.849';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4673,6 +4673,7 @@ function workloadSummaryHtml(w, c = null) {
     `</div>` +
     `<div class="wl-section"><h4>Kontrol dağılımı</h4><div class="wl-chips">${reviewChips}</div></div>` +
     `<div class="wl-section"><h4>Tamamlanma tahmini</h4>${workEstimateHtml(c)}</div>` +
+    `<div class="wl-section"><h4>Bugün</h4>${todayPlanHtml(c)}</div>` +
     // v2.848 — AYRINTI KATLANIR: Özet'te önce karar için gereken sayılar
     // (tahmin + kontrol dağılımı) görünür; emek/zorluk/kapsam bir tıkla açılır.
     `<details class="wl-details"><summary><b>Ayrıntılı iş yükü</b> · emek, zorluk, kapsam</summary>` +
@@ -4890,6 +4891,57 @@ function remainingByMaterial(c, rtf, factor) {
     });
   }
   return out.sort((a, b) => (b.estimateSec || 0) - (a.estimateSec || 0));
+}
+// v2.849 — BUGÜN: günlük hedef ve bugünkü ilerleme. Hız ölçümü GEREKMEZ;
+// hedef = (kalan + bugün bitirilen) / son teslime kalan gün. Böylece gün
+// içinde hedef kaymaz; ilerleme yüzdesi anlamlı olur.
+function todayPlan(c) {
+  const segs = workCaseSegments(c);
+  const today = dateToday();
+  let todayCount = 0;
+  let todaySec = 0;
+  for (const s of segs) {
+    if (!isFinalSegmentReview(s)) continue;
+    if (String(s.reviewedAt || '').slice(0, 10) !== today) continue;
+    todayCount++;
+    todaySec += Math.max(0, segDurationSec(s));
+  }
+  const remaining = segs.filter((s) => !isFinalSegmentReview(s)).length;
+  const info = deliveryInfo(c);
+  const daysLeft = info.daysLeft;
+  const startRemaining = remaining + todayCount;
+  const target =
+    daysLeft == null ? null : daysLeft > 0 ? Math.ceil(startRemaining / daysLeft) : startRemaining;
+  return {
+    todayCount,
+    todaySec,
+    remaining,
+    daysLeft,
+    target,
+    leftToday: target == null ? null : Math.max(0, target - todayCount),
+    pct: target ? Math.min(100, Math.round((todayCount / target) * 100)) : null
+  };
+}
+function todayPlanHtml(c) {
+  if (!c) return '';
+  const t = todayPlan(c);
+  const chip = (label, value, hint) =>
+    `<span class="wl-chip"${hint ? ` title="${esc(hint)}"` : ''}>${esc(label)} <b>${esc(value)}</b></span>`;
+  const parts = [];
+  parts.push(chip('Bugün karara bağlanan', `${t.todayCount} bölüm`, 'Bugün onaylanan, anlaşılmadı işaretlenen veya iki okuması yazılan bölümler.'));
+  parts.push(chip('Bugün etkin çalışma', workDurationText(t.todaySec), 'Deşifre ekranında, boşta sayılmayan süre.'));
+  if (t.target == null) {
+    parts.push(chip('Günlük hedef', '—', 'Günlük hedef için son teslim tarihi gerekir.'));
+  } else {
+    parts.push(chip('Günlük hedef', `${t.target} bölüm`, 'Son teslime yetişmek için bugün bitirilmesi gereken bölüm (kalan + bugün bitirilen) / kalan gün.'));
+    parts.push(chip('Bugünkü ilerleme', `%${t.pct}`, 'Bugün karara bağlanan / günlük hedef.'));
+    if (t.leftToday > 0) parts.push(chip('Hedefe kalan', `${t.leftToday} bölüm`));
+    else parts.push(chip('Hedefe kalan', 'tamam'));
+  }
+  return (
+    `<div class="wl-chips">${parts.join('')}</div>` +
+    `<p class="wl-note">Bugünkü hedef, son teslim tarihinden otomatik hesaplanır; elle ayar yoktur. Hedef tutmuyorsa günde daha çok çalışmanız ya da süre/tarih bilgisini düzeltmeniz gerekir.</p>`
+  );
 }
 // Panel bölümü: tahmin + dayanak. Ölçüm yoksa neden yok olduğu yazılır.
 function workEstimateHtml(c) {
@@ -46378,6 +46430,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.849': {
+    title: 'Bugün: günlük hedef ve bugünkü ilerleme',
+    body:
+      'İş yükü panelinde yeni “Bugün” bölümü var: bugün karara bağladığınız bölüm, bugünkü etkin çalışma, son teslimden otomatik hesaplanan günlük hedef, bugünkü ilerleme yüzdesi ve hedefe kalan. Hedef = (kalan + bugün bitirilen) / son teslime kalan gün; gün içinde kaymaz. Son teslim tarihi yoksa hedef üretilmez ve nedeni yazılır. Elle ayar yoktur.'
+  },
   '2.848': {
     title: 'Kayıt kartında kalan süre; iş yükü ayrıntısı katlanır',
     body:

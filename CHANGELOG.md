@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.848.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.849.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.849 — Bugün: günlük hedef ve bugünkü ilerleme
+
+### KULLANICI NE GÖRECEK
+- İş yükü panelinde yeni **Bugün** bölümü:
+  - **Bugün karara bağlanan** bölüm sayısı,
+  - **Bugün etkin çalışma** süresi,
+  - **Günlük hedef** (son teslimden otomatik),
+  - **Bugünkü ilerleme %** ve **hedefe kalan**.
+- Hedef = `(kalan + bugün bitirilen) / son teslime kalan gün`; gün içinde
+  kaymaz, ilerleme yüzdesi anlamlı kalır.
+- Son teslim tarihi yoksa hedef **üretilmez**, nedeni yazılır. Elle ayar yoktur.
+
+### NEDEN
+“Ne zaman bitiririm” sorusuna ek olarak “bugün ne yapmalıyım” sorusu.
+
+### TEKNİK
+- `todayPlan(c)` (saf): bugünkü kararlar `reviewedAt` tarihinden sayılır; hedef
+  kalan günden hesaplanır.
+- `todayPlanHtml(c)`: çipler + açıklama; iş yükü paneline eklendi.
+- Birim 5182, şema 648, akış 457.
 
 ## v2.848 — Kayıt kartında kalan süre; iş yükü ayrıntısı katlanır
 
