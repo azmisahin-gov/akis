@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.863.**
+yazılır. **Güncel sürüm: v2.864.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.864 Kalan iş çubukları ilerlemeyi gösterir; ölçüm öncesi görünür** (2026-12-22):
+> Kayıt çubukları dolu=tamamlanan, boş=kalan oldu; “%X tamamlandı” ve son karar tarihi eklendi. “Ölçüm öncesi N bölüm · tarih · süresi ölçülmedi” satırı, karar kartında “İncelemeye git”, ölçümsüz durumda “—” ve <60 sn için “N sn”. Birim 5320, şema 648, akış 458.
 
 > **v2.863 Gün sınırı yerel saate göre; gün başı boş durumu** (2026-12-22):
 > `reviewedAt` UTC yazılırken gün kovası yerel gündü; 00:00–03:00 (TR) arası kararlar düne düşüyordu. `localDayKey` ile pencere, günlük hedef ve “bugün” sayımı yerel güne bağlandı. Gün başında “Bugün henüz çalışılmadı”. Birim 5299, şema 648, akış 458.

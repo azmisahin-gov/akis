@@ -9,7 +9,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.863** (`assets/app.js` → `APP_VERSION`); canlıda |
+| Sürüm | **v2.864** (`assets/app.js` → `APP_VERSION`); canlıda |
 | Testler | `bash tools/test.sh` → **5299 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **458/458**; `ui-denetim --kati` ölçüm hücreleri 0 (v2.858: 360 px durum çubuğu bulgusu da kapandı); CSS ölü 0 |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.863` (v2.773–v2.863 main'de); **v2/2.863** = `0ba682d` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.863** (Pages `built` = `0ba682d`; canlı `APP_VERSION` = 2.863 doğrulandı: 2026-12-22) |
@@ -104,7 +104,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.863.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.864.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

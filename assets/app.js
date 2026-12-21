@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.863';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.863';
-import { openInUdfEditor } from './udf-editor.js?v=2.863';
-import { HELP_HTML } from './help-content.js?v=2.863';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.863';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.863';
-import { createStorage } from './storage/index.js?v=2.863';
-import { createPlatform } from './platform/index.js?v=2.863';
-import { iconSvg } from './icons.js?v=2.863';
+} from './schema.js?v=2.864';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.864';
+import { openInUdfEditor } from './udf-editor.js?v=2.864';
+import { HELP_HTML } from './help-content.js?v=2.864';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.864';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.864';
+import { createStorage } from './storage/index.js?v=2.864';
+import { createPlatform } from './platform/index.js?v=2.864';
+import { iconSvg } from './icons.js?v=2.864';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.863';
+} from './local-assistant.js?v=2.864';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.863';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.863';
+} from './assistant-tasks.js?v=2.864';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.864';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.863';
+const APP_VERSION = '2.864';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4688,39 +4688,50 @@ function controlDistributionHtml(w) {
 function remainingListHtml(c, e) {
   const byMat = remainingByMaterial(c, e && e.pace ? e.pace.rtf : null, e ? e.factor : 1);
   if (!byMat.length) return '';
-  const max = Math.max(...byMat.map((x) => x.estimateSec || 0)) || 1;
   const totalEst = byMat.reduce((n, x) => n + (x.estimateSec || 0), 0);
   const unsegmentedCount = byMat.filter((x) => x.unsegmented).length;
+  // v2.864 — ÖLÇÜM YOKSA SÜRE UYDURULMAZ: hız ölçülmeden "≈ 0 dk" yazmak
+  // "iş bitti" gibi okunuyordu. Tahmin yoksa "—" ve nedeni yazılır.
+  const hasEstimate = !!(e && e.ready && e.pace && e.pace.rtf);
   return (
-    `<div class="dash-section"><div class="dash-section-head"><h4>Kalan iş (kayıt)</h4><span>${byMat.length} kayıt · tahmin ≈ ${workDurationText(
-      totalEst
-    )}${unsegmentedCount ? ` · ${unsegmentedCount} kayıt bölümlenmedi` : ''}</span></div><ul class="wl-rem">` +
+    `<div class="dash-section"><div class="dash-section-head"><h4>Kalan iş (kayıt)</h4><span>${byMat.length} kayıt · ${
+      hasEstimate ? `tahmin ≈ ${workDurationText(totalEst)}` : 'süre tahmini için ölçüm gerekir'
+    }${unsegmentedCount ? ` · ${unsegmentedCount} kayıt bölümlenmedi` : ''}</span></div><ul class="wl-rem">` +
     byMat
       .map((x) => {
-        // "0 bölüm · 0 sn ses" yanıltıyordu: bunlar KALAN değerlerdir ve hiç
-        // bölümlenmemiş kayıtta karar yoktur (v2.859).
-        const w = x.unsegmented ? 0 : Math.max(2, Math.round(((x.estimateSec || 0) / max) * 100));
+        // v2.864 — ÇUBUK ARTIK İLERLEME: mavi = karara bağlanmış bölüm, gri =
+        // kalan. Önce "kalan işin payı" mavi doluyordu; 10 saatlik kayıt
+        // tamamlanmış gibi görünüyordu.
         const meta = [];
         if (x.unsegmented) {
           meta.push(`bölümlenmemiş ${formatWorkloadDuration(x.gapSec)}`);
           meta.push('önce bölümleme gerekir');
         } else {
+          if (x.donePct != null) meta.push(`%${x.donePct} tamamlandı`);
           if (x.segments > 0) meta.push(`kalan ${x.segments} bölüm`);
           if (x.audioSec > 0) meta.push(`${formatWorkloadDuration(x.audioSec)} ses`);
           if (x.gapSec > 0) meta.push(`${formatWorkloadDuration(x.gapSec)} bölümlenmemiş`);
           if (!x.segments && !x.gapSec) meta.push('tamam');
         }
-        const est = x.unsegmented ? 'süre dışı' : `≈ ${workDurationText(x.estimateSec)}`;
+        const est = x.unsegmented
+          ? 'süre dışı'
+          : x.estimateSec == null
+            ? '—'
+            : `≈ ${workDurationText(x.estimateSec)}`;
+        const tip = x.lastReviewDay ? `Son karar: ${niceDate(x.lastReviewDay)}` : '';
+        const bar =
+          x.unsegmented || x.donePct == null
+            ? ''
+            : `<div class="wl-rem-bar" role="img" aria-label="${esc(x.name)}: %${x.donePct} tamamlandı, ${x.segments} bölüm kaldı"><span class="wl-rem-done" style="width:${x.donePct}%"></span></div>`;
         return (
-          `<li${x.unsegmented ? ' class="is-unsegmented"' : ''}><div class="wl-rem-top"><span class="wl-rem-name">${esc(
+          `<li${x.unsegmented ? ' class="is-unsegmented"' : ''}${tip ? ` title="${esc(tip)}"` : ''}><div class="wl-rem-top"><span class="wl-rem-name">${esc(
             x.name
-          )}</span><b>${esc(est)}</b></div>${
-            x.unsegmented ? '' : `<div class="wl-rem-bar"><span style="width:${w}%"></span></div>`
-          }` + `<div class="wl-rem-meta">${esc(meta.join(' · '))}</div></li>`
+          )}</span><b>${esc(est)}</b></div>${bar}` +
+          `<div class="wl-rem-meta">${esc(meta.join(' · '))}</div></li>`
         );
       })
       .join('') +
-    `</ul></div>`
+    `</ul><p class="dash-note">Çubuk: karara bağlanmış bölüm oranı (dolu kısım); boş kısım kalan bölümlerdir. Sağdaki süre kalan iş tahminidir.</p></div>`
   );
 }
 // Karar cümlesi TEK kaynaktan: tahmin hazır mı, yetişiyor mu, bitti mi?
@@ -4776,6 +4787,7 @@ function workDecisionHtml(c, w) {
     `<p class="wl-verdict"><b>${esc(v.label)}</b> <span class="wl-verdict-dash">—</span> ${esc(v.main)}</p>` +
     (v.sub ? `<p class="wl-verdict-sub">${esc(v.sub)}</p>` : '') +
     todayPlanHtml(c) +
+    `<div class="wl-decision-actions"><button type="button" class="button button-primary button-small" data-next-view="review">İncelemeye git →</button></div>` +
     `</div>`
   );
 }
@@ -5030,6 +5042,10 @@ function workPace(c) {
   const activeSec = Math.max(0, Number(c && c.work && c.work.activeSec) || 0);
   const ready =
     activeSec >= WORK_MIN_ACTIVE_SEC && reviewedAudioSec >= WORK_MIN_AUDIO_SEC && reviewed.length >= WORK_MIN_SEGMENTS;
+  // ÖLÇÜM ÖNCESİ (v2.864): pencereden önce karara bağlanmış bölümler. Süreleri
+  // ölçülmedi (v2.844 öncesi); yalnız sayı ve tarih gösterilir.
+  const before = dated ? allReviewed.filter((s) => !inWorkWindow(s, from)) : [];
+  const beforeDays = before.map((s) => localDayKey(s.reviewedAt)).filter(Boolean).sort();
   return {
     activeSec,
     reviewedAudioSec,
@@ -5039,6 +5055,9 @@ function workPace(c) {
     secPerDecision: reviewed.length > 0 ? activeSec / reviewed.length : null,
     days: workDayStats(c, from),
     from,
+    beforeCount: before.length,
+    beforeFrom: beforeDays[0] || '',
+    beforeTo: beforeDays[beforeDays.length - 1] || '',
     undated: !dated,
     ready
   };
@@ -5047,12 +5066,16 @@ function workPace(c) {
 function materialRemaining(m) {
   const segs = (m && m.segments) || [];
   const rem = segs.filter((s) => !isFinalSegmentReview(s));
+  const done = segs.filter((s) => isFinalSegmentReview(s));
   const audioSec = rem.reduce((n, s) => n + Math.max(0, segDurationSec(s)), 0);
   const cov = segmentCoverage(segs, matDurationSec(m));
   const known = !!(cov && cov.ok);
   const gapSec = known ? Math.max(0, (Number(cov.totalSec) || 0) - (Number(cov.coveredSec) || 0)) : 0;
+  const days = done.map((s) => localDayKey(s.reviewedAt)).filter(Boolean).sort();
   return {
     total: segs.length,
+    done: done.length,
+    lastReviewDay: days.length ? days[days.length - 1] : '',
     segments: rem.length,
     audioSec,
     gapSec,
@@ -5185,6 +5208,9 @@ function completionEstimate(c, opts = {}) {
 function workDurationText(sec) {
   const s = Math.max(0, Math.round(Number(sec) || 0));
   if (!s) return '0 dk';
+  // v2.864 — 1–59 sn "0 dk" görünmesin: gün başında birkaç saniyelik çalışma
+  // "hiç çalışılmadı" gibi okunuyordu.
+  if (s < 60) return `${s} sn`;
   const h = Math.floor(s / 3600);
   const m = Math.round((s % 3600) / 60);
   if (h && m) return `${h} sa ${m} dk`;
@@ -5205,6 +5231,9 @@ function remainingByMaterial(c, rtf, factor) {
       id: m.id,
       name: uiRecordName(m),
       total: r.total,
+      done: r.done,
+      donePct: r.total ? Math.round((r.done / r.total) * 100) : null,
+      lastReviewDay: r.lastReviewDay,
       unsegmented,
       segments: r.segments,
       audioSec: r.audioSec,
@@ -5361,6 +5390,14 @@ function workEstimateHtml(c) {
     fact('Örneklem', `${e.pace.reviewedCount} bölüm · ${formatWorkloadDuration(e.pace.reviewedAudioSec)} ses · ${workDurationText(e.pace.activeSec)} çalışma`) +
     fact('Aralık', rangeText) +
     fact('Günlük kapasite', dailyText) +
+    (e.pace.beforeCount
+      ? fact(
+          'Ölçüm öncesi',
+          `${e.pace.beforeCount} bölüm · ${niceDate(e.pace.beforeFrom)}${
+            e.pace.beforeTo && e.pace.beforeTo !== e.pace.beforeFrom ? ` – ${niceDate(e.pace.beforeTo)}` : ''
+          } · süresi ölçülmedi`
+        )
+      : '') +
     (e.remaining.gapSec > 0
       ? fact('Bölümlenmemiş ses', `${formatWorkloadDuration(e.remaining.gapSec)} · dinleme (1×)`)
       : '') +
@@ -46831,6 +46868,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.864': {
+    title: 'Kalan iş çubukları ilerlemeyi gösterir; ölçüm öncesi görünür',
+    body:
+      'Kayıt çubukları artık İLERLEME: dolu kısım karara bağlanmış bölüm, boş kısım kalan. Önce kalan işin payı doluyordu; 10 saatlik kayıt tamamlanmış gibi görünüyordu. Her satırda “%31 tamamlandı · kalan 620 bölüm” yazar, fareyle üzerine gelince son karar tarihi görünür. “Nasıl hesaplandı?” bölümüne “Ölçüm öncesi: 647 bölüm · 18.12.2026 · süresi ölçülmedi” satırı eklendi: bu sistemden önce yapılan onayların süresi kaydedilmedi, ama sayısı ve tarihi görünür. Karar kartına “İncelemeye git →” düğmesi geldi. Ölçüm yokken kayıt satırı “≈ 0 dk” yazmıyor; “—” ve “süre tahmini için ölçüm gerekir” diyor. 1–59 saniyelik süreler “0 dk” değil “45 sn” yazıyor.'
+  },
   '2.863': {
     title: 'Gün sınırı yerel saate göre; gün başı boş durumu',
     body:

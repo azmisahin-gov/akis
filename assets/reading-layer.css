@@ -7128,8 +7128,12 @@ body.auto-follow #view-audio .seg-item.is-active { background: var(--surface-2);
   color: var(--ink);
   white-space: nowrap;
 }
+/* v2.864 — Çubuk İLERLEME gösterir: dolu (yeşil) = karara bağlanmış bölüm,
+   boş = kalan. Önce kalan işin payı doluyordu; 10 saatlik kayıt bitmiş gibi
+   okunuyordu. */
 #view-workload .wl-rem-bar { height: 6px; border-radius: var(--r-pill); background: var(--surface-3); }
-#view-workload .wl-rem-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--accent); }
+#view-workload .wl-rem-done { display: block; height: 100%; border-radius: inherit; background: var(--green); }
+#view-workload .wl-decision-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 #view-workload .wl-rem-meta { font-size: var(--fs-2xs); color: var(--ink-3); }
 
 /* 6) Kontrol dağılımı: tek %100 çubuk + efsane. Renk tek başına anlam taşımaz;

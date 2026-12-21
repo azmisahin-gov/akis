@@ -13888,6 +13888,9 @@ console.log('\n[v2.844] Etkin çalışma süresi ve tamamlanma tahmini');
   eq('süre metni 1 sa 5 dk', T.workDurationText(3900), '1 sa 5 dk');
   eq('süre metni 0 dk', T.workDurationText(0), '0 dk');
   eq('süre metni 45 dk', T.workDurationText(2700), '45 dk');
+  eq('süre metni 45 sn', T.workDurationText(45), '45 sn');
+  eq('süre metni 59 sn', T.workDurationText(59), '59 sn');
+  eq('süre metni 60 sn → 1 dk', T.workDurationText(60), '1 dk');
 
   // Panel: yeterli veri yokken neden yazar; yeterliyken tahmin çipini basar.
   eq('panel: yetersiz ölçüm açıklanır', /yeterli ölçüm yok/.test(T.workEstimateHtml(empty)), true);
@@ -14459,6 +14462,71 @@ console.log('\n[v2.863] Gün kovası yerel saatle; gün başı boş durumu');
   const h = T.todayPlanHtml(bos);
   eq('gün başı: henüz çalışılmadı', /Bugün henüz çalışılmadı/.test(h), true);
   eq('gün başı: sıfır ses yazılmaz', /Karara bağlanan ses 0 dk/.test(h), false);
+}
+
+
+console.log('\n[v2.864] Kalan iş çubukları ilerleme gösterir; ölçüm öncesi görünür');
+{
+  const tc = (sec) => T.timecode(sec);
+  const today = T.dateToday();
+  const c = T.emptyCaseForTest({ id: 'prog' });
+  const m = T.emptyMaterialForTest({ id: 'prm', fileName: 'a.wav', durationSec: 2100 });
+  m.duration = 2100;
+  m.segments = [
+    // Ölçümden ÖNCE onaylanmış 40 bölüm (süresi ölçülmedi).
+    ...Array.from({ length: 40 }, (_, i) =>
+      T.emptySegmentForTest({ start: tc(i * 30), end: tc(i * 30 + 30), review: 'approved', reviewedAt: '2026-01-01T10:00:00.000Z' })
+    ),
+    // Bugün onaylanmış 20 bölüm.
+    ...Array.from({ length: 20 }, (_, i) =>
+      T.emptySegmentForTest({ start: tc(1200 + i * 30), end: tc(1230 + i * 30), review: 'approved', reviewedAt: `${today}T10:00:00.000Z` })
+    ),
+    // Kalan 10 bölüm.
+    ...Array.from({ length: 10 }, (_, i) =>
+      T.emptySegmentForTest({ start: tc(1800 + i * 30), end: tc(1830 + i * 30), review: 'pending' })
+    )
+  ];
+  c.materials.push(m);
+  c.work = { activeSec: 1200, days: { [today]: 1200 }, updatedAt: '' };
+  c.assignment = { date: '', durationDays: '', dueDate: T.addDaysToDate(today, 10), dueDateManual: true };
+
+  const r = T.materialRemaining(m);
+  eq('kayıt: toplam bölüm 70', r.total, 70);
+  eq('kayıt: tamamlanan bölüm 60', r.done, 60);
+  eq('kayıt: son karar bugün', r.lastReviewDay, today);
+
+  const e = T.completionEstimate(c);
+  const list = T.remainingListHtml(c, e);
+  eq('çubuk ilerleme sınıfı', /class="wl-rem-done" style="width:86%"/.test(list), true);
+  eq('çubuk erişilebilir ad', /aria-label="[^"]*: %86 tamamlandı, 10 bölüm kaldı"/.test(list), true);
+  eq('meta: yüzde tamamlandı', /%86 tamamlandı/.test(list), true);
+  eq('satır: son karar ipucu', /title="Son karar:/.test(list), true);
+  eq('liste: çubuk açıklaması', /Çubuk: karara bağlanmış bölüm oranı/.test(list), true);
+  eq('çubuk açıklaması renk adı kullanmaz', /mavi/.test(list), false);
+  eq('eski "kalan iş payı" çubuğu kalmadı', /wl-rem-bar"><span style=/.test(list), false);
+
+  // Ölçüm öncesi: 40 bölüm, tarihiyle, süresi ölçülmedi.
+  eq('ölçüm öncesi sayısı 40', e.pace.beforeCount, 40);
+  eq('ölçüm öncesi tarihi', e.pace.beforeFrom, '2026-01-01');
+  const facts = T.workEstimateHtml(c);
+  eq('dayanak: ölçüm öncesi satırı', /Ölçüm öncesi/.test(facts), true);
+  eq('dayanak: süresi ölçülmedi yazar', /süresi ölçülmedi/.test(facts), true);
+
+  // Karar kartından incelemeye hızlı geçiş.
+  const d = T.workDecisionHtml(c, T.caseWorkload(c));
+  eq('karar kartı: incelemeye git', /data-next-view="review"/.test(d), true);
+
+  // Ölçüm yokken süre uydurulmaz: "≈ 0 dk" yazmaz.
+  const cNo = T.emptyCaseForTest({ id: 'noest' });
+  const nm = T.emptyMaterialForTest({ id: 'nm', fileName: 'n.wav', durationSec: 300 });
+  nm.duration = 300;
+  nm.segments = [T.emptySegmentForTest({ start: tc(0), end: tc(30), review: 'pending' })];
+  cNo.materials.push(nm);
+  const eNo = T.completionEstimate(cNo);
+  const listNo = T.remainingListHtml(cNo, eNo);
+  eq('ölçümsüz listede süre yok', /≈ 0 dk/.test(listNo), false);
+  eq('ölçümsüz listede neden yazar', /süre tahmini için ölçüm gerekir/.test(listNo), true);
+  eq('ölçümsüz listede tire', />—</.test(listNo), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

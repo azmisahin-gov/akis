@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.863.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.864.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,33 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.864 — Kalan iş çubukları ilerlemeyi gösterir; ölçüm öncesi görünür
+
+### KULLANICI NE GÖRECEK
+- **Kayıt çubukları artık ilerleme:** dolu (yeşil) kısım karara bağlanmış
+  bölüm, boş kısım kalan. Önce “kalan işin payı” doluyordu; 10 saatlik kayıt
+  tamamlanmış gibi görünüyordu.
+- Her satırda **“%31 tamamlandı · kalan 620 bölüm”**; fareyle üzerine gelince
+  **son karar tarihi**.
+- **“Ölçüm öncesi” satırı:** bu sistemden önce yapılan onayların süresi
+  kaydedilmedi; ama sayısı ve tarihi görünür
+  (“647 bölüm · 18.12.2026 · süresi ölçülmedi”).
+- Karar kartında **“İncelemeye git →”** düğmesi.
+- **Ölçüm yokken “≈ 0 dk” yazmaz:** “—” ve “süre tahmini için ölçüm gerekir”.
+- 1–59 saniyelik süreler “0 dk” değil **“45 sn”**.
+
+### NEDEN
+- Çubuk rengi (mavi) ilerleme çubuğuyla aynıydı ve “kalan işin payı”nı
+  gösteriyordu; en büyük kalan kayıt tam dolu görünüyordu.
+
+### TEKNİK
+- `materialRemaining`: `done`, `lastReviewDay`; `workPace`: `beforeCount`,
+  `beforeFrom/To`; `remainingByMaterial`: `donePct`.
+- `remainingListHtml`: `.wl-rem-done` ilerleme çubuğu, `aria-label`, satır
+  ipucu; ölçüm yoksa `—`.
+- `workDurationText`: <60 sn → “N sn”.
+- Testler: birim 5320 (22 yeni), şema 648.
 
 ## v2.863 — Gün sınırı yerel saate göre; gün başı boş durumu
 
