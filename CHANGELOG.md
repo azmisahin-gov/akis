@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.833.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.834.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,53 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.834 — Eşzamanlı bölüm: zaman sırası, aralıktan hedef, kenar toleransı
+
+### KULLANICI NE GÖRECEK
+- Ana konuşmacı susmadan araya giren karşılıkları **arka arkaya** ekleyebilirsiniz:
+  A–B işaretle → **E** → metni yaz → sonraki karşılık için yine A–B işaretle → **E**.
+  Satırı yeniden seçmek gerekmez; hedef, A–B aralığını **kapsayan ana bölümden**
+  bulunur. Seçim başka satırda kalsa da işlem doğru yere gider.
+- Karşılıklar **zaman sırasında** listelenir. Sonra eklediğiniz karşılık öncekinin
+  önüne geçmez; bölüm numaraları (B012/B013) ve rapor sırası zamana göre kalır.
+- İç içe satırlar listede **girintili** görünür ve `↳` rozeti taşır; ana satırda
+  **⇥ N** rozeti kaç karşılık duyulduğunu söyler.
+- Karşılık ana bölümün **ilk veya son kelimesinde** başlıyorsa (A tam bölüm başına
+  düşerse) işlem artık durmaz: kenara değen aralık kabul edilir.
+- Aralık bölümün dışına **0,1 sn'ye kadar** taşıyorsa ana bölümün sınırına çekilir
+  ve bildirimde söylenir; daha büyük taşmada işlem durur ve **Böl (S)** önerilir.
+- Ana bölümün tamamıyla **aynı aralık** reddedilir (aynı aralık iki satır olamaz).
+- Ana bölüm bölünür veya birleştirilirse iç içe satırların bağı kopmaz; kapsayan
+  satıra yeniden bağlanır.
+- Ana bölümün metni, sınırları ve onayı yine korunur; deşifre metni, süre, onay ve
+  rapor verisi değişmez.
+
+### NEDEN
+Kullanıcı bildirimi: “S1 konuşurken S2 kısa karşılık veriyor; iki karşılığı
+işaretliyorum ama ikinci yaptığım sıra olarak öne geliyor, bazen ikincisini
+yapamıyorum, bazen de aralık içinde olduğu hâlde ‘içinde olmalı’ uyarısı çıkıyor.”
+Üç ayrı hata vardı: (1) yeni satır her zaman ana bölümün **hemen** ardına
+ekleniyordu; (2) hedef **seçili** satırdan alınıyordu ve ilk eklemeden sonra seçim
+yeni satıra geçtiği için ikinci işlem yanlış bölümü hedefliyordu; (3) ana bölümün
+kenarına 0,02 sn içinde değen aralık “iç içe değil” sayılıp reddediliyordu.
+
+### TEKNİK
+- `insertSimultaneousSegment`: hedef `resolveSimultaneousParent` ile **aralıktan**
+  bulunur (seçili satır aralıkla örtüşüyorsa öncelikli, değilse aralığı kapsayan en
+  dış bölüm). `SIMULTANEOUS_EDGE_TOL = 0,1 sn`; taşma sınıra çekilir ve `clamped`
+  olarak döner. Aynı aralık `sameRange` ile reddedilir. Satır, başlangıç zamanına
+  göre yerleştirilir; ana bölüm kimliği `parentId` olarak yazılır.
+- `nestedSegMap` (saf): `parentId` ile bağ, eski kayıtta zaman kapsamasından türetim;
+  derinlik ve çocuk sayısı. Liste girintisi `--nest-depth` değişkeniyle.
+- `splitSegmentAt` / `mergeSegmentWithNext`: çocuk bağları kapsayan yarıya/ birleşik
+  satıra taşınır; kimlik boşa düşmez.
+- `nestedOverlapPair`: `parentId` hızlı yolu (zaman kapsaması yedek).
+- Şema: `segment.parentId` (boş = serbest satır). `emptySegment` + `normalizeSegment`
+  birlikte; bilinmeyen alan kuralı bozulmaz.
+- Eski düğme ipuçları ve bildirim “ana bölüm ikiye ayrıldı” diyordu; v2.789
+  davranışına uyduruldu.
+- Birim 5088, şema 648, akış 457.
 
 ## v2.833 — Yeniden çözümleme bitince metin alanına odaklan
 

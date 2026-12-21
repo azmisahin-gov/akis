@@ -627,7 +627,12 @@ console.log('\n[2t] Listede başlangıç–bitiş YAN YANA (v2.152 → v2.186)')
   check('bitiş sınıfı taşınır', /class="seg-end"/.test(js));
   check('tire ayırıcı var', /class="seg-dash"/.test(js));
   // v2.186: listede KISA saat (ms YOK); ms DETAYDA düzenlenebilir kalır.
-  check('bitiş zamanı kayıttan yazılır (kısa biçim)', /seg-end">\$\{esc\(shortClock\(s\.end\)\)/.test(js));
+  // v2.834 — kısa bölümde milisaniye de yazılır; süre yine KAYITTAN gelir
+  // (uydurulmaz). `listTimeParts` yalnız biçimi seçer, değeri değiştirmez.
+  check(
+    'bitiş zamanı kayıttan yazılır (kısa biçim)',
+    /seg-end">\$\{esc\(tp\.end\)\}/.test(js) && /function listTimeParts\(s\)[\s\S]{0,500}secondsFromTimecode/.test(js)
+  );
   check('bölüm detayında zaman girişi yok', !/data-key="start"[^>]*value="\$\{esc\(s\.start/.test(js));
   check('sınır paneli milisaniyeli zaman yazar', /timecode\(secondsFromTimecode\(s\.start\)\)/.test(js));
   check('zaman hücresinde kesme (ellipsis) yok', !/#view-audio \.seg-time\s*\{[^}]*text-overflow/.test(rl));

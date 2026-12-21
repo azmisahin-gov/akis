@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.833';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.833';
-import { openInUdfEditor } from './udf-editor.js?v=2.833';
-import { HELP_HTML } from './help-content.js?v=2.833';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.833';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.833';
-import { createStorage } from './storage/index.js?v=2.833';
-import { createPlatform } from './platform/index.js?v=2.833';
-import { iconSvg } from './icons.js?v=2.833';
+} from './schema.js?v=2.834';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.834';
+import { openInUdfEditor } from './udf-editor.js?v=2.834';
+import { HELP_HTML } from './help-content.js?v=2.834';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.834';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.834';
+import { createStorage } from './storage/index.js?v=2.834';
+import { createPlatform } from './platform/index.js?v=2.834';
+import { iconSvg } from './icons.js?v=2.834';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.833';
+} from './local-assistant.js?v=2.834';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.833';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.833';
+} from './assistant-tasks.js?v=2.834';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.834';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.833';
+const APP_VERSION = '2.834';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -7794,7 +7794,7 @@ function materialCardHtml(m) {
               <button type="button" class="nudge-btn" data-nudge="end|-" title="Bitişi bir adım geri al">−</button>
               <button type="button" class="nudge-btn" data-nudge="end|+" title="Bitişi bir adım ileri al">+</button>
             </span>
-            <button type="button" class="tl-btn tl-nested-btn" data-nested-now="1" aria-keyshortcuts="E" title="A–B aralığını BAŞKA konuşmacının sözü olarak bu bölümün İÇİNE yerleştirir (E). Ana konuşmacı susmadıysa kullanın: bölüm ikiye ayrılır, yeni bölüm araya girer; ana sözün iki yarısı korunur.">⇥ Eşzamanlı bölüm (A–B)</button>
+            <button type="button" class="tl-btn tl-nested-btn" data-nested-now="1" aria-keyshortcuts="E" title="A–B aralığını BAŞKA konuşmacının sözü olarak bu bölümün İÇİNE yerleştirir (E). Ana konuşmacı susmadıysa kullanın: ana bölüm BÖLÜNMEZ; metni, sınırları ve onayı olduğu gibi kalır, araya yalnız yeni satır girer.">⇥ Eşzamanlı bölüm (A–B)</button>
             <span class="tl-boundary-loop" role="group" aria-label="A–B dinleme döngüsü">
               <button type="button" class="tl-btn" data-loop-a title="A noktasını oynatıcının olduğu ana ayarla (A)">A</button>
               <button type="button" class="tl-btn" data-loop-b title="B noktasını oynatıcının olduğu ana ayarla (B)">B</button>
@@ -13378,6 +13378,19 @@ function nestedOverlapPair(segments, i) {
   const segs = Array.isArray(segments) ? segments : [];
   const a = segs[i];
   if (!a || !segmentHasSpeaker(a)) return -1;
+  // KİMLİKLE BAĞ (v2.834): iç içe bölüm ana satır kimliğini taşıyorsa çift
+  // kesindir — ancak aralık hâlâ ana satırın İÇİNDE olmalı. Sınır sonradan
+  // düzenlenip çocuk dışarı taşmışsa bağ yok sayılır; zaman denetimi görsün.
+  if (a.parentId) {
+    const p = segs.findIndex((x) => x && x.id === a.parentId);
+    if (p >= 0 && p !== i) {
+      const bs = parseTimecodeStrict(segs[p].start);
+      const be = parseTimecodeStrict(segs[p].end);
+      const as = parseTimecodeStrict(a.start);
+      const ae = parseTimecodeStrict(a.end);
+      if (bs != null && be != null && as != null && ae != null && bs <= as + 0.002 && be >= ae - 0.002) return p;
+    }
+  }
   const as = parseTimecodeStrict(a.start);
   const ae = parseTimecodeStrict(a.end);
   if (as == null || ae == null || ae <= as) return -1;
@@ -13392,6 +13405,65 @@ function nestedOverlapPair(segments, i) {
     if (inside) return j;
   }
   return -1;
+}
+// İÇ İÇE SATIR HARİTASI (v2.834). Liste ve rapor, hangi satırın hangi ana
+// satırın içinde olduğunu buradan okur. Ana satır önce `parentId` ile bulunur;
+// eski kayıtta kimlik yoksa (veya ana satır silinmişse) zaman kapsamasından
+// türetilir. Dönen: { parent: number[], depth: number[], counts: Map }.
+// `parent[i]` = ana satır indeksi (-1 = serbest satır).
+function nestedSegMap(segments) {
+  const list = Array.isArray(segments) ? segments : [];
+  const idIndex = new Map();
+  for (let i = 0; i < list.length; i++) if (list[i] && list[i].id) idIndex.set(list[i].id, i);
+  const parent = list.map((s, i) => {
+    if (!s) return -1;
+    const as = parseTimecodeStrict(s.start);
+    const ae = parseTimecodeStrict(s.end);
+    if (as == null || ae == null || ae <= as) return -1;
+    // Kimlikle bağ yalnız aralık HÂLÂ ana satırın içindeyse geçerlidir; sınır
+    // sonradan değiştiyse bağ yok sayılır ve kapsama yeniden hesaplanır.
+    const byId = s.parentId ? idIndex.get(s.parentId) : undefined;
+    if (Number.isInteger(byId) && byId !== i) {
+      const ps = parseTimecodeStrict(list[byId].start);
+      const pe = parseTimecodeStrict(list[byId].end);
+      if (ps != null && pe != null && ps <= as + 0.002 && pe >= ae - 0.002) return byId;
+    }
+    let best = -1;
+    let bestDur = Infinity;
+    for (let j = 0; j < list.length; j++) {
+      if (j === i) continue;
+      const o = list[j];
+      if (!o || !segmentHasSpeaker(o) || sameSegmentSpeaker(s, o)) continue;
+      const bs = parseTimecodeStrict(o.start);
+      const be = parseTimecodeStrict(o.end);
+      if (bs == null || be == null || be <= bs) continue;
+      // Tam aynı aralık (yinelenen bölüm) iç içe sayılmaz; o bir zaman sorunudur.
+      const strict = bs < as - 0.002 || be > ae + 0.002;
+      if (strict && bs <= as + 0.002 && be >= ae - 0.002 && be - bs < bestDur) {
+        best = j;
+        bestDur = be - bs;
+      }
+    }
+    return best;
+  });
+  const depth = parent.map((_, i) => {
+    let d = 0;
+    let cur = i;
+    const seen = new Set([i]);
+    while (d < 4) {
+      const p = parent[cur];
+      if (p < 0 || seen.has(p)) break;
+      seen.add(p);
+      cur = p;
+      d++;
+    }
+    return d;
+  });
+  const counts = new Map();
+  for (let i = 0; i < parent.length; i++) {
+    if (parent[i] >= 0) counts.set(parent[i], (counts.get(parent[i]) || 0) + 1);
+  }
+  return { parent, depth, counts };
 }
 // İç içe bölümün VARSAYILAN konuşmacısı: dosyada tanımlı TAM İKİ konuşmacı
 // varsa ana bölümün dışındaki kişi. İkiden fazla aday varsa null döner —
@@ -14928,7 +15000,7 @@ function openSegMenu(m, index, anchor) {
     `<button role="menuitem" data-split-seg="${index}">Oynatıcı konumundan böl</button>` +
     `<button role="menuitem" data-split-silence="${index}" title="Bölüm içindeki en uzun sessizliği bulur; onaydan sonra oradan böler.">Sessizlikten böl</button>` +
     `<button role="menuitem" data-split-play="${index}" title="Oynatma imlecinden böler ve yeni bölümü hemen dinletir.">Böl ve dinlet</button>` +
-    `<button role="menuitem" data-nested-seg="${index}" title="A–B aralığını başka konuşmacının sözü olarak bu bölümün İÇİNE yerleştirir (E). Ana konuşmacı susmadıysa kullanın; bölüm ikiye ayrılır, araya yeni bölüm girer.">Eşzamanlı bölüm (A–B)</button>` +
+    `<button role="menuitem" data-nested-seg="${index}" title="A–B aralığını başka konuşmacının sözü olarak bu bölümün İÇİNE yerleştirir (E). Ana konuşmacı susmadıysa kullanın; ana bölüm bölünmez, araya yeni satır girer.">Eşzamanlı bölüm (A–B)</button>` +
     `<button role="menuitem" data-duplicate-seg="${index}" title="Aynı zaman aralığında ikinci bir bölüm oluşturur. Üst üste konuşmada iki konuşmacıyı ayrı bölümlerde tutmak için kullanın; sınırları ana dalgada sürükleyin.">Çoğalt (üst üste)</button>` +
     `<button role="menuitem" data-retranscribe-seg="${index}" aria-keyshortcuts="Alt+Ç" title="Bu bölümün ses aralığını yeniden çözümler (Alt+Ç). Diğer bölümlere dokunmaz.">↻ Bu aralığı çözümle</button>` +
     `<button role="menuitem" data-suggest-speaker="${index}">≈ Konuşmacıyı tahmin et</button>` +
@@ -15395,9 +15467,28 @@ function shortClock(tc) {
   if (!v) return '—';
   return v.length >= 8 ? v.slice(0, 8) : v;
 }
-function segItemHtml(m, s, i, prev, issue, boundary = null) {
+// LİSTE ZAMANI (v2.834): saniyeden kısa bölümlerde kısa saat "11 – 11" gibi
+// sıfır süre gösteriyordu; iç içe karşılıkların çoğu 1 sn altındadır. Aynı
+// saniyedeyse milisaniye de yazılır: "00:00:11.200 – 11.500". Ayrıntı panelinde
+// ve dalgada tam zaman her zaman görünür; bu yalnız dizin satırıdır.
+function listTimeParts(s) {
+  const a = String((s && s.start) || '').trim();
+  const b = String((s && s.end) || '').trim();
+  const as = secondsFromTimecode(a);
+  const ae = secondsFromTimecode(b);
+  const short = Number.isFinite(as) && Number.isFinite(ae) && ae > as && ae - as < 1;
+  if (short) return { start: a.length >= 12 ? a.slice(0, 12) : a, end: b.slice(6, 12) };
+  return { start: shortClock(a), end: shortClock(b) };
+}
+function segItemHtml(m, s, i, prev, issue, boundary = null, nest = null) {
   const rev = segReview(s);
   const halluc = isHallucination(s.text);
+  // İÇ İÇE SATIR (v2.834): ana konuşmacı susmadan araya giren karşılık ana
+  // satırın ALTINDA, GİRİNTİLİ ve zaman sırasında görünür. Ana satırda `⇥ N`
+  // rozeti kaç karşılık duyulduğunu söyler; ana bölüm bölünmez.
+  const nestDepth = nest && nest.depth ? nest.depth[i] || 0 : 0;
+  const nestCount = nest && nest.counts ? nest.counts.get(i) || 0 : 0;
+  const nestParent = nest && nest.parent ? nest.parent[i] : -1;
   const segAsrBusy = segAsrJob.active && segAsrJob.materialId === m.id && segAsrJob.index === i;
   const spkRec = s.speaker ? speakerByName(m, s.speaker) : null;
   const spkList = speakerIndexList(m);
@@ -15432,6 +15523,14 @@ function segItemHtml(m, s, i, prev, issue, boundary = null) {
   const obsBadges =
     (s.obs && s.obs.overlap ? '<span class="badge obs" title="Gözlem: eşzamanlı konuşma">eşz.</span>' : '') +
     (s.obs && s.obs.interruption ? '<span class="badge obs" title="Gözlem: sözünü kesme">kesti</span>' : '');
+  // İÇ İÇE SATIR ROZETİ (v2.834). Ana satırda `⇥ N` = sözü sürerken duyulan
+  // karşılık sayısı; karşılık satırında `↳` = ana satırın içinde olduğu.
+  // İkisi de yalnız İŞARETTİR; tıklama yok, veri değiştirmez.
+  const nestBadge = nestDepth
+    ? `<span class="badge nest" title="İç içe satır: bölüm ${nestParent + 1}’in sözü sürerken duyulan karşılık. Ana bölüm bölünmedi; zaman sütunundan kimin ne zaman konuştuğu okunur." aria-label="İç içe satır">↳</span>`
+    : nestCount
+      ? `<span class="badge nest" title="Bu bölümün sözü sürerken ${nestCount} karşılık duyuldu; girintili satırlar. Ana bölüm bölünmedi.">⇥ ${nestCount}</span>`
+      : '';
   // ZAMAN SORUNU (v2.144): çakışma/yinelenme/sıfır süre listede GÖRÜNÜR.
   const simTime = !!(issue && issue.cls === 'simultaneous');
   const timeBadge = issue
@@ -15501,10 +15600,14 @@ function segItemHtml(m, s, i, prev, issue, boundary = null) {
   // sırasında satırları ayırt edebilmek.
   // v2.698 — AKTİF SATIR SATIR İÇİ DÜZENLENİR: sağdaki kalıcı panel kaldırıldı;
   // detay yalnız aktif satırın altında açılır. Diğer satırlar ince dizin kalır.
-  return `<div class="seg-item st-${rev} ${halluc ? 'is-empty' : ''} ${s.proposal ? 'has-proposal' : ''}${s.speaker && s.speaker !== 'Belirtilmedi' ? ' has-spk' : ''}${boundary ? ' has-boundary' : ''}${segAsrBusy ? ' is-busy' : ''}" data-seg-item="${i}" role="button" tabindex="0"${segAsrBusy ? ' aria-busy="true"' : ''}${s.speaker && s.speaker !== 'Belirtilmedi' ? ` style="--spk-color:${spkColor}"` : ''} title="${esc((s.text || '').trim().slice(0, 240))}">
+  const itemStyle = `${s.speaker && s.speaker !== 'Belirtilmedi' ? `--spk-color:${spkColor};` : ''}${
+    nestDepth ? `--nest-depth:${Math.min(nestDepth, 3)};` : ''
+  }`;
+  const tp = listTimeParts(s);
+  return `<div class="seg-item st-${rev} ${halluc ? 'is-empty' : ''} ${s.proposal ? 'has-proposal' : ''}${s.speaker && s.speaker !== 'Belirtilmedi' ? ' has-spk' : ''}${boundary ? ' has-boundary' : ''}${segAsrBusy ? ' is-busy' : ''}${nestDepth ? ' is-nested' : ''}" data-seg-item="${i}" role="button" tabindex="0"${segAsrBusy ? ' aria-busy="true"' : ''}${itemStyle ? ` style="${itemStyle}"` : ''} title="${esc((s.text || '').trim().slice(0, 240))}">
     <span class="seg-no">${i + 1}</span>
-    <span class="seg-time" title="Başlangıç – bitiş (milisaniye detayda)"><span class="seg-start">${esc(shortClock(s.start))}</span><span class="seg-dash" aria-hidden="true">–</span><span class="seg-end">${esc(shortClock(s.end))}</span></span>
-    <span class="seg-badges">${segAsrBusy ? '<span class="badge busy" title="Bu bölüm yeniden çözümleniyor; ilerleme ekranın altındaki şeritte.">çözümleniyor…</span>' : ''}${timeBadge}${lenBadge}${bndBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${obsBadges}${spk}${propBadge}${modelBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle (Alt+Ç), geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
+    <span class="seg-time" title="Başlangıç – bitiş (milisaniye detayda)"><span class="seg-start">${esc(tp.start)}</span><span class="seg-dash" aria-hidden="true">–</span><span class="seg-end">${esc(tp.end)}</span></span>
+    <span class="seg-badges">${segAsrBusy ? '<span class="badge busy" title="Bu bölüm yeniden çözümleniyor; ilerleme ekranın altındaki şeritte.">çözümleniyor…</span>' : ''}${timeBadge}${nestBadge}${lenBadge}${bndBadge}${voiceBadge}${embedBadge}${candBadge}${nbBadge}${obsBadges}${spk}${propBadge}${modelBadge}<span class="seg-drag" draggable="true" data-seg-drag="${i}" title="Sürükleyip KOMŞU bölümle birleştir. Yalnız komşu satıra bırakılır; geri alınabilir." aria-hidden="true">⋮⋮</span><button class="seg-menu-btn" data-seg-menu="${i}" title="Bölüm işlemleri: birleştir, böl, çözümle (Alt+Ç), geçmiş, sessizlik, sil" aria-label="Bölüm işlemleri" aria-haspopup="menu">⋮</button>${state}</span>
     <span class="seg-text-preview ${preview ? '' : 'is-empty'}" aria-hidden="true">${previewHtml}</span>
   </div>`;
 }
@@ -15538,8 +15641,11 @@ function segListHtml(m) {
     .filter((x) => segMatchesFilter(x.s, filter, segs[x.i - 1], x.i, issueSet, mergeSet, boundarySet))
     .filter((x) => !segSpkFilter(m) || (x.s.speaker || '') === segSpkFilter(m));
   if (!rows.length) return '<div class="seg-empty-note">Bu filtreye uyan bölüm yok.</div>';
+  // İç içe (eşzamanlı) satır haritası BİR KEZ hesaplanır; her satırda yeniden
+  // hesaplanmaz (liste uzun olabilir).
+  const nest = nestedSegMap(segs);
   return rows
-    .map(({ s, i }) => segItemHtml(m, s, i, segs[i - 1], issueAt.get(i), boundaryAt.get(i) || null))
+    .map(({ s, i }) => segItemHtml(m, s, i, segs[i - 1], issueAt.get(i), boundaryAt.get(i) || null, nest))
     .join('');
 }
 // Boş liste görünümü: not listeyi kaplasın, altında boş alan kalmasın.
@@ -21057,6 +21163,15 @@ function splitSegmentAt(m, index, cut) {
   right.text = parts.rightText;
   left.silence = null;
   right.silence = null;
+  // İÇ İÇE SATIRLAR (v2.834): ana bölüm bölününce çocukların bağı boşa
+  // düşmesin; her çocuk kendisini KAPSAYAN yarıya bağlanır. Kesim çizgisini
+  // aşan çocuk iki yarıya da sığmaz: bağı temizlenir, zaman denetimi görür.
+  for (const o of segs) {
+    if (!o || o.parentId !== s.id) continue;
+    const os = secondsFromTimecode(o.start);
+    const oe = secondsFromTimecode(o.end);
+    o.parentId = oe <= cut + 0.002 ? left.id : os >= cut - 0.002 ? right.id : '';
+  }
   // v2.617 — Boş atamada eski `speakerAuto` bayrağı bölmeyle taşınmasın.
   if (!String(left.speaker || '').trim() && !left.speakerId) left.speakerAuto = false;
   if (!String(right.speaker || '').trim() && !right.speakerId) right.speakerAuto = false;
@@ -21158,6 +21273,47 @@ function splitAndPlay(m, index) {
     playSegmentRange(card, m, ns, ni, { restart: true });
   }
 }
+// v2.834 — A–B aralığını KAPSAYAN ana bölümü bulur. Seçili bölüm aralıkla
+// anlamlı örtüşüyorsa o kullanılır; yoksa aralığı içeren EN DIŞ bölüm seçilir.
+// NEDEN: kullanıcı karşılığı işaretlerken seçim başka satırda kalabiliyor (ilk
+// eklemeden sonra seçim yeni satıra geçiyordu) ve işlem "aralık bölümün içinde
+// değil" diyerek duruyordu. Artık hedef SEÇİMDEN değil ARALIKTAN bulunur.
+// Ana satır her zaman EN DIŞ bölümdür: iç içe gösterim tek seviyede kalır.
+const SIMULTANEOUS_EDGE_TOL = 0.1;
+function resolveSimultaneousParent(segs, preferred, a, b) {
+  const cand = [];
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i];
+    if (!s) continue;
+    const ps = secondsFromTimecode(s.start);
+    const pe = secondsFromTimecode(s.end);
+    if (!Number.isFinite(ps) || !Number.isFinite(pe) || pe <= ps) continue;
+    cand.push({
+      i,
+      ps,
+      pe,
+      dur: pe - ps,
+      ov: Math.min(b, pe) - Math.max(a, ps),
+      contains: ps <= a + SIMULTANEOUS_EDGE_TOL && pe >= b - SIMULTANEOUS_EDGE_TOL
+    });
+  }
+  const parentOf = nestedSegMap(segs).parent;
+  if (Number.isInteger(preferred)) {
+    const p = cand.find((x) => x.i === preferred);
+    // Seçili satır aralıkla örtüşüyorsa ve kendisi bir iç içe satır DEĞİLSE onu
+    // kullan. Böylece imleç hassasiyeti işlemi durdurmaz; aralık seçili bölümün
+    // dışına taşıyorsa doğru mesaj ("dışına taşıyor") çıkar, "hiçbir bölümün
+    // içinde değil" yanlış mesajı çıkmaz.
+    if (p && p.ov > 0.02 && !(parentOf[preferred] >= 0)) return p;
+  }
+  const inside = cand.filter((x) => x.contains).sort((x, y) => y.dur - x.dur || x.ps - y.ps);
+  if (inside.length) return inside[0];
+  // Aralık hiçbir bölümün içinde değilse merkezi kapsayan bölüm denenir; bu,
+  // sınırı birkaç yüz milisaniye taşan işaretlemeyi kurtarır.
+  const mid = (a + b) / 2;
+  const byMid = cand.filter((x) => x.ps <= mid && mid <= x.pe).sort((x, y) => y.dur - x.dur || x.ps - y.ps);
+  return byMid[0] || null;
+}
 // v2.789 — EŞZAMANLI BÖLÜM (İÇ İÇE, ANA BÖLÜM BÖLÜNMEZ). Ana konuşmacı
 // SUSMADAN araya giren kısa karşılıklar ("hıhı", "evet", "tamam") ayrı
 // konuşmacıya yazılır. Ana bölüm OLDUĞU GİBİ kalır: metni, sınırları ve onayı
@@ -21168,18 +21324,6 @@ function splitAndPlay(m, index) {
 // yazar. Ana konuşmacı duraksadıysa bu işlem değil, normal "Böl" (S) doğrudur.
 function insertSimultaneousSegment(m, index, opts = {}) {
   const segs = (m && m.segments) || [];
-  const parent = segs[index];
-  if (!parent) return { ok: false, reason: 'noSegment', text: 'Bölüm bulunamadı.' };
-  if (!segSpeakerKey(parent)) {
-    return {
-      ok: false,
-      reason: 'noParentSpeaker',
-      text:
-        'Ana bölümün konuşmacısı atanmamış. Önce onu seçin; atanmamışsa bu çakışma “zaman sorunu” sayılır ve rapor çıktısı kilitlenir.'
-    };
-  }
-  const ps = secondsFromTimecode(parent.start);
-  const pe = secondsFromTimecode(parent.end);
   const rng = opts.range || loopRange(m);
   if (!rng || !Number.isFinite(Number(rng.a)) || !Number.isFinite(Number(rng.b))) {
     return {
@@ -21189,27 +21333,58 @@ function insertSimultaneousSegment(m, index, opts = {}) {
         'A–B aralığı işaretli değil. Dinlerken A ve B tuşlarıyla araya giren sözün başını ve sonunu işaretleyin; Sınır panelindeki A/B düğmeleri de aynı işi yapar.'
     };
   }
-  const a = Number(rng.a);
-  const b = Number(rng.b);
+  let a = Number(rng.a);
+  let b = Number(rng.b);
   if (!(b > a + 0.049)) {
     return { ok: false, reason: 'range', text: 'Aralık çok kısa (en az 0,05 sn) veya ters. A ve B noktalarını yeniden ayarlayın.' };
   }
-  if (a < ps - 0.02 || b > pe + 0.02) {
+  const preferred = Number.isInteger(index) ? index : null;
+  const hit = resolveSimultaneousParent(segs, preferred, a, b);
+  if (!hit) {
+    return {
+      ok: false,
+      reason: 'noParent',
+      text:
+        'A–B aralığı hiçbir bölümün içinde değil. Aralığı bir bölümün içine alın; ana konuşmacı duraksadıysa normal “Böl” (S) doğrudur.'
+    };
+  }
+  const pi = hit.i;
+  const parent = segs[pi];
+  if (!segSpeakerKey(parent)) {
+    return {
+      ok: false,
+      reason: 'noParentSpeaker',
+      text:
+        'Ana bölümün konuşmacısı atanmamış. Önce onu seçin; atanmamışsa bu çakışma “zaman sorunu” sayılır ve rapor çıktısı kilitlenir.'
+    };
+  }
+  // KENAR (v2.834): A/B oynatma imleciyle işaretlenir; birkaç on milisaniyelik
+  // taşma ölçüm hatasıdır. 0,1 sn'ye kadar taşma ana bölümün sınırına ÇEKİLİR ve
+  // kullanıcıya söylenir. Daha büyük taşma sınır hatasıdır: önce bölünmeli.
+  // Kenara DEĞEN aralık (a = ana bölüm başı, b = ana bölüm sonu) artık reddedilmez:
+  // iki kişi aynı anda başlayabilir; eski 0,02 sn kuralı bunu yanlışlıkla durduruyordu.
+  if (a < hit.ps - SIMULTANEOUS_EDGE_TOL || b > hit.pe + SIMULTANEOUS_EDGE_TOL) {
     return {
       ok: false,
       reason: 'outside',
-      text: `A–B aralığı bölüm ${index + 1}’in içinde değil (${timecode(ps)} – ${timecode(pe)}). Ana konuşmacı duraksadıysa normal “Böl” (S) kullanın.`
+      text:
+        `A–B aralığı bölüm ${pi + 1}’in dışına taşıyor (${timecode(hit.ps)} – ${timecode(hit.pe)}). ` +
+        'Ana konuşmacı duraksadıysa normal “Böl” (S) kullanın; sınır yanlışsa önce bölümü doğru yerden bölün.'
     };
   }
-  // İç içe bölüm ana bölümün İÇİNDE kalmalı: kenara yapışan aralık normal
-  // bölme/çoğaltma olur, iç içe gösterimin anlamı kalmaz.
-  if (a <= ps + 0.02 || b >= pe - 0.02) {
+  const clamped = a < hit.ps - 0.002 || b > hit.pe + 0.002;
+  a = Math.min(Math.max(a, hit.ps), hit.pe);
+  b = Math.min(Math.max(b, hit.ps), hit.pe);
+  if (!(b > a + 0.049)) {
+    return { ok: false, reason: 'range', text: 'Aralık ana bölümün sınırına çekilince çok kısaldı. A ve B noktalarını yeniden ayarlayın.' };
+  }
+  // Aynı aralık iki satır olamaz: bu eşzamanlı bölüm değil, yinelenen bölümdür.
+  if (Math.abs(a - hit.ps) <= 0.02 && Math.abs(b - hit.pe) <= 0.02) {
     return {
       ok: false,
-      reason: 'inside',
+      reason: 'sameRange',
       text:
-        `Aralık bölüm ${index + 1}’in İÇİNDE olmalı (${timecode(ps)} – ${timecode(pe)}; başından ve sonundan en az 0,02 sn içeride). ` +
-        'Ana konuşmacı duraksadıysa normal “Böl” (S) doğrudur.'
+        `A–B aralığı bölüm ${pi + 1}’in tamamıyla aynı. Eşzamanlı bölüm, ana bölümün İÇİNDE kalan bir aralık olmalı; aynı aralık iki satır olarak yazılamaz.`
     };
   }
 
@@ -21234,7 +21409,7 @@ function insertSimultaneousSegment(m, index, opts = {}) {
     };
   }
   for (let i = 0; i < segs.length; i++) {
-    if (i === index) continue;
+    if (i === pi) continue;
     const o = segs[i];
     if (!o) continue;
     // Kimlik VEYA ad eşleşmesi: eski kayıtta kimlik boş olabilir.
@@ -21259,6 +21434,7 @@ function insertSimultaneousSegment(m, index, opts = {}) {
     review: 'pending',
     words: [],
     asrText: '',
+    parentId: parent.id || '',
     obs: { overlap: true }
   });
   setSegmentSpeakerByName(m, nested, sp.name);
@@ -21266,12 +21442,22 @@ function insertSimultaneousSegment(m, index, opts = {}) {
 
   snapshotForUndo('eşzamanlı bölüm eklendi');
   // ANA BÖLÜM DEĞİŞMEZ: metni, sınırları ve onayı korunur; tek satır eklenir.
-  segs.splice(index + 1, 0, nested);
-  m.activeSeg = index + 1;
+  // ZAMAN SIRASI (v2.834): satır ana bölümden sonra BAŞLANGIÇ zamanına göre
+  // yerleştirilir. Önceki sürüm `index + 1`e ekliyordu; aynı ana bölümdeki
+  // ikinci karşılık birincinin ÖNÜNE geçiyor, bölüm numaraları (B013/B012) ve
+  // rapor sırası zamana göre ters düşüyordu.
+  let at = pi + 1;
+  while (at < segs.length) {
+    const st = secondsFromTimecode(segs[at] && segs[at].start);
+    if (!Number.isFinite(st) || st > a) break;
+    at++;
+  }
+  segs.splice(at, 0, nested);
+  m.activeSeg = at;
   logEvent(
     m,
     'Eşzamanlı bölüm eklendi',
-    `Bölüm ${index + 1} içinde ${timecode(a)} – ${timecode(b)} · ${sp.name || sp.code || 'konuşmacı'}`
+    `Bölüm ${pi + 1} içinde ${timecode(a)} – ${timecode(b)} · ${sp.name || sp.code || 'konuşmacı'}`
   );
   persist();
   const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
@@ -21279,7 +21465,10 @@ function insertSimultaneousSegment(m, index, opts = {}) {
   renderOverview();
   return {
     ok: true,
-    index: index + 1,
+    index: at,
+    parentIndex: pi,
+    parentChanged: preferred != null && preferred !== pi,
+    clamped,
     start: timecode(a),
     end: timecode(b),
     speakerName: sp.name || sp.code || '',
@@ -21295,10 +21484,17 @@ function addNestedSegment(m, index) {
     return false;
   }
   if (!res.text) requestAnimationFrame(() => focusActiveTextarea(m));
+  const where = res.parentChanged
+    ? `A–B aralığı bölüm ${res.parentIndex + 1}’in içinde olduğu için oraya eklendi. `
+    : '';
+  const clamp = res.clamped
+    ? ` A/B ana bölümün sınırına çekildi (${shortClock(res.start)}–${shortClock(res.end)}).`
+    : '';
   showToast(
-    `Eşzamanlı bölüm eklendi: ${res.speakerName} · ${shortClock(res.start)}–${shortClock(res.end)}. ` +
-      'Ana bölüm ikiye ayrıldı; iki parçayı ve yeni bölümü dinleyip onaylayın.' +
-      (res.text ? '' : ' Metni yazın.')
+    `Eşzamanlı bölüm eklendi: ${res.speakerName} · ${shortClock(res.start)}–${shortClock(res.end)}. ${where}` +
+      'Ana bölüm bölünmedi; metni ve onayı olduğu gibi kaldı.' +
+      (res.text ? '' : ' Metni yazın.') +
+      clamp
   );
   return true;
 }
@@ -21365,6 +21561,9 @@ function mergeSegmentWithNext(m, index) {
     pushSegmentHistory(s, prev);
   }
   setSegReview(s, 'pending');
+  // İÇ İÇE SATIRLAR (v2.834): birleşen sağ bölümün çocukları birleşik satıra
+  // bağlanır; ana satır kimliği boşa düşmez.
+  for (const o of segs) if (o && o.parentId === n.id) o.parentId = s.id;
   segs.splice(index + 1, 1);
   m.activeSeg = index;
   logEvent(
@@ -45690,6 +45889,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.834': {
+    title: 'Eşzamanlı bölüm: zaman sırası ve aralıktan hedef',
+    body:
+      'Ana konuşmacı susmadan araya giren karşılıkları artık arka arkaya ekleyebilirsiniz: A–B işaretle, E\'ye bas, metni yaz, sonraki karşılık için yine A–B işaretle ve E. Satırı yeniden seçmek gerekmez; hedef, A–B aralığını kapsayan ana bölümden bulunur. Karşılıklar zaman sırasında listelenir: sonra eklediğiniz satır öncekinin önüne geçmez, bölüm numaraları ve rapor sırası zamana göre kalır. İç içe satırlar girintili görünür ve ↳ rozeti taşır; ana satırda ⇥ N rozeti kaç karşılık duyulduğunu söyler. Karşılık ana bölümün ilk veya son kelimesinde başlıyorsa işlem artık durmaz; kenara değen aralık kabul edilir. Aralık bölümün dışına 0,1 saniyeye kadar taşıyorsa ana bölümün sınırına çekilir ve size söylenir; daha büyük taşmada işlem durur ve Böl (S) önerilir. Ana bölümün tamamıyla aynı aralık reddedilir. Ana bölüm bölünür veya birleştirilirse iç içe satırların bağı kopmaz. Deşifre metni, onay, süre ve rapor verisi değişmez.'
+  },
   '2.833': {
     title: 'Çözümleme bitince metin alanına odaklan',
     body:

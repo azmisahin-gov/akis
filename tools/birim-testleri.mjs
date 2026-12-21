@@ -128,7 +128,7 @@ const EXPOSE = [
   'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
-  'insertSimultaneousSegment', 'nestedOverlapPair', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
+  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
@@ -13513,13 +13513,17 @@ console.log('\n== [98] Eşzamanlı bölüm (iç içe; ana bölüm BÖLÜNMEZ) �
   eq('aynı konuşmacı çakışması reddedilir', r8.reason, 'clash');
   eq('çakışmada veri değişmedi', m.segments.length, 2);
 
-  // (i) Kenara yapışan aralık iç içe değildir: başta/sonda reddedilir.
+  // (i) v2.834 — KENARA DEĞEN aralık KABUL edilir: karşılık ana bölümün ilk
+  // kelimesinde başlayabilir, iki kişi aynı anda başlayabilir. Eski 0,02 sn
+  // kuralı bunu "aralık İÇİNDE olmalı" diyerek yanlışlıkla durduruyordu.
   m = mkMat([parentSeg({ id: 'p8', review: 'pending' })]);
-  const r9 = T.insertSimultaneousSegment(m, 0, { range: { a: 10.0, b: 10.4 } });
-  eq('bölüm başına yapışan aralık reddedilir', r9.reason, 'inside');
+  const r9 = T.insertSimultaneousSegment(m, 0, { range: { a: 10.0, b: 10.4 }, text: 'Kesin' });
+  eq('bölüm başına değen aralık kabul edilir', r9.ok, true);
+  eq('başta değen aralık ana bölümle aynı anda başlar', m.segments[1].start, '00:00:10.000');
+  m = mkMat([parentSeg({ id: 'p8b', review: 'pending' })]);
   const r10 = T.insertSimultaneousSegment(m, 0, { range: { a: 14.6, b: 15.0 } });
-  eq('bölüm sonuna yapışan aralık reddedilir', r10.reason, 'inside');
-  eq('kenar reddinde veri değişmedi', m.segments.length, 1);
+  eq('bölüm sonuna değen aralık kabul edilir', r10.ok, true);
+  eq('sonda değen aralık ana bölümle aynı anda biter', m.segments[1].end, '00:00:15.000');
 
   // (j) İki karşılık: ana bölüm TEK satır kalır, iki iç içe satır eklenir.
   m = mkMat([parentSeg({ id: 'p9', review: 'pending' })]);
@@ -13552,6 +13556,101 @@ console.log('\n== [98] Eşzamanlı bölüm (iç içe; ana bölüm BÖLÜNMEZ) �
   ]);
   const r12 = T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 } });
   eq('ad ile yazılmış aynı konuşmacı çakışması yakalanır', r12.reason, 'clash');
+
+  // (n) v2.834 — SIRA ZAMANA GÖRE. KULLANICI: "ikinci yaptığım sıra olarak öne
+  // geliyor". Eski sürüm her yeni satırı ana bölümün HEMEN ardına ekliyordu.
+  m = mkMat([parentSeg({ id: 'p13', review: 'pending' })]);
+  T.insertSimultaneousSegment(m, 0, { range: { a: 13.6, b: 13.95 }, text: 'Tamam' });
+  const q2 = T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 }, text: 'Hıhı' });
+  eq('sonra eklenen karşılık öne geçmez', [m.segments[1].text, m.segments[2].text], ['Hıhı', 'Tamam']);
+  eq('karşılıklar başlangıç zamanına göre sıralı', m.segments[1].start < m.segments[2].start, true);
+  eq('yeni satırın indeksi sonuçta döner', q2.index, 1);
+
+  // (o) v2.834 — HEDEF ARALIKTAN BULUNUR. KULLANICI: "bazen iki taneyi
+  // yapamıyorum". İlk eklemeden sonra seçim yeni satıra geçiyordu; ikinci
+  // karşılık "aralık içinde değil" diyerek duruyordu.
+  m = mkMat([parentSeg({ id: 'p14', review: 'pending' })]);
+  T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 }, text: 'Hıhı' });
+  eq('seçim iç içe satıra geçti', m.activeSeg, 1);
+  const q3 = T.insertSimultaneousSegment(m, 1, { range: { a: 13.6, b: 13.95 }, text: 'Tamam' });
+  eq('seçim iç içe satırdayken ana bölüm bulunur', q3.parentIndex, 0);
+  eq('ana bölüm metni değişmedi', m.segments[0].text, 'içine acı katmış');
+  eq('ikinci karşılık ana bölüme bağlandı', m.segments[2].parentId, 'p14');
+  eq('ana bölüm tek satır kalır', m.segments.filter((x) => x.speakerId === 'spN1').length, 1);
+
+  // (p) Ana bölümün TAMAMIYLA aynı aralık eşzamanlı bölüm değildir.
+  m = mkMat([parentSeg({ id: 'p15', review: 'pending' })]);
+  const q4 = T.insertSimultaneousSegment(m, 0, { range: { a: 10.0, b: 15.0 } });
+  eq('ana bölümle aynı aralık reddedilir', q4.reason, 'sameRange');
+  eq('aynı aralıkta veri değişmedi', m.segments.length, 1);
+
+  // (q) 0,1 sn'ye kadar taşma imleç hassasiyetidir: sınıra çekilir ve SÖYLENİR.
+  m = mkMat([parentSeg({ id: 'p16', review: 'pending' })]);
+  const q5 = T.insertSimultaneousSegment(m, 0, { range: { a: 9.94, b: 10.4 }, text: 'Kesin' });
+  eq('küçük taşma kabul edilir', q5.ok, true);
+  eq('taşan başlangıç ana bölüm sınırına çekilir', m.segments[1].start, '00:00:10.000');
+  eq('çekme sonuçta bildirilir', q5.clamped, true);
+  m = mkMat([parentSeg({ id: 'p17', review: 'pending' })]);
+  const q6 = T.insertSimultaneousSegment(m, 0, { range: { a: 9.5, b: 10.4 } });
+  eq('büyük taşma reddedilir', q6.reason, 'outside');
+
+  // (r) İç içe haritası: bağ kimlikle kurulur, eski kayıtta zamandan türetilir.
+  m = mkMat([parentSeg({ id: 'p18', review: 'pending' })]);
+  T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 }, text: 'Hıhı' });
+  T.insertSimultaneousSegment(m, 0, { range: { a: 13.6, b: 13.95 }, text: 'Tamam' });
+  const nm = T.nestedSegMap(m.segments);
+  eq('iki karşılık ana satıra bağlı', [nm.parent[1], nm.parent[2]], [0, 0]);
+  eq('ana satır serbest', nm.parent[0], -1);
+  eq('ana satırda iki karşılık sayılır', nm.counts.get(0), 2);
+  eq('iç içe derinlik 1', [nm.depth[1], nm.depth[2]], [1, 1]);
+  eq('ana satır derinlik 0', nm.depth[0], 0);
+  const legacyNest = T.nestedSegMap([
+    parentSeg({ id: 'p19' }),
+    seg({ id: 'c19', start: '00:00:12.500', end: '00:00:12.950', speaker: 'S2', speakerId: 'spN2' })
+  ]);
+  eq('eski kayıtta iç içelik zamandan türetilir', legacyNest.parent[1], 0);
+
+  // (s) Ana bölüm bölününce çocuğun kimlik bağı boşa düşmez.
+  m = mkMat([parentSeg({ id: 'p20', review: 'pending' })]);
+  T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 }, text: 'Hıhı' });
+  T.splitSegmentAt(m, 0, 13.0);
+  eq('bölmede çocuk kapsayan yarıya bağlanır', m.segments[2].parentId, m.segments[0].id);
+
+  // (t) Liste satırı: iç içe satır girintili sınıf taşır, ana satırda ⇥ N rozeti.
+  m = mkMat([parentSeg({ id: 'p21', review: 'pending' })]);
+  T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 }, text: 'Hıhı' });
+  T.insertSimultaneousSegment(m, 0, { range: { a: 13.6, b: 13.95 }, text: 'Tamam' });
+  const nestRow = T.nestedSegMap(m.segments);
+  const parentRow = T.segItemHtml(m, m.segments[0], 0, null, null, null, nestRow);
+  const childRow = T.segItemHtml(m, m.segments[1], 1, m.segments[0], null, null, nestRow);
+  eq('ana satırda karşılık sayısı rozeti', parentRow.includes('⇥ 2'), true);
+  eq('ana satır girintili değil', parentRow.includes('is-nested'), false);
+  eq('iç içe satır girintili sınıf taşır', childRow.includes('is-nested'), true);
+  eq('iç içe satır girinti değişkeni taşır', childRow.includes('--nest-depth:1'), true);
+  eq('iç içe satırda ↳ rozeti', childRow.includes('↳'), true);
+  eq('iç içe satır ana bölümü adıyla söyler', childRow.includes('bölüm 1’in sözü sürerken'), true);
+
+  // (u) Saniyeden kısa bölüm listede "11 – 11" gibi sıfır süre görünmez.
+  const shortTp = T.listTimeParts({ start: '00:00:11.200', end: '00:00:11.500' });
+  eq('kısa bölümde başlangıç milisaniyeli', shortTp.start, '00:00:11.200');
+  eq('kısa bölümde bitiş saniye+milisaniye', shortTp.end, '11.500');
+  const crossTp = T.listTimeParts({ start: '00:00:15.800', end: '00:00:16.100' });
+  eq('saniye sınırını aşan kısa bölümde de milisaniye var', [crossTp.start, crossTp.end], ['00:00:15.800', '16.100']);
+  const longTp = T.listTimeParts({ start: '00:00:10.000', end: '00:00:20.000' });
+  eq('uzun bölümde kısa saat korunur', [longTp.start, longTp.end], ['00:00:10', '00:00:20']);
+
+  // (v) Güvenlik: kimlik bağı yalnız aralık hâlâ İÇİNDEYSE geçerlidir; tam aynı
+  // aralık (yinelenen bölüm) iç içe sayılmaz, zaman sorunu olarak kalır.
+  const dup = T.nestedSegMap([
+    seg({ id: 'd1', start: '00:00:10.000', end: '00:00:15.000', speaker: 'S1', speakerId: 'spN1' }),
+    seg({ id: 'd2', start: '00:00:10.000', end: '00:00:15.000', speaker: 'S2', speakerId: 'spN2' })
+  ]);
+  eq('tam aynı aralık iç içe sayılmaz', [dup.parent[0], dup.parent[1]], [-1, -1]);
+  const moved = T.nestedSegMap([
+    seg({ id: 'm1', start: '00:00:10.000', end: '00:00:15.000', speaker: 'S1', speakerId: 'spN1' }),
+    seg({ id: 'm2', start: '00:00:16.000', end: '00:00:16.400', speaker: 'S2', speakerId: 'spN2', parentId: 'm1' })
+  ]);
+  eq('dışarı taşan çocukta kimlik bağı yok sayılır', moved.parent[1], -1);
 }
 
 console.log('\n[v2.832] Yeniden çözümleme onayı yalnız korunacak metinde');

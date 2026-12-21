@@ -618,6 +618,11 @@ export function emptySegment(over = {}) {
     end: '',
     speakerId: '', // speakers[].id — ad değil
     speaker: '', // görünen ad (kod S1..; raporda kod + etiket)
+    // İÇ İÇE (EŞZAMANLI) BÖLÜMÜN ANA SATIRI (v2.834): ana konuşmacı susmadan
+    // araya giren karşılık, ana bölümün kimliğine bağlanır. Bağ ADLA veya
+    // sıra numarasıyla değil KİMLİKLE kurulur; eski kayıtta boşsa iç içelik
+    // zaman kapsamasından türetilir.
+    parentId: '',
     // KONUŞMACI ÖN-ATAMASI (v2.301): bölümün konuşmacısı otomatik (anonim
     // benzerlik kümelemesiyle) önerildi mi? Uzman atamayı değiştirince temizlenir.
     // Kimlik tespiti DEĞİLDİR; yalnız "gözden geçir" işaretidir.
@@ -3429,6 +3434,9 @@ export function normalizeSegment(src = {}) {
     end: str(s.end),
     speakerId: str(s.speakerId),
     speaker: str(s.speaker),
+    // v2.834 — İç içe (eşzamanlı) bölümün ana satır kimliği. Boşsa eski kayıt
+    // veya serbest bölüm; iç içelik zaman kapsamasından türetilir.
+    parentId: str(s.parentId),
     speakerAuto: !!s.speakerAuto,
     text: str(s.text),
     // Otomatik çözümleme çıktısı korunur (v2.83). Eski kayıtlarda bu alan

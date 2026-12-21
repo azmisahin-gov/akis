@@ -2664,6 +2664,21 @@ input::placeholder, textarea::placeholder {
   #view-audio .seg-item .seg-drag { display: inline-block; }
 }
 
+/* --- v2.834 — İÇ İÇE (EŞZAMANLI) SATIR ----------------------------------
+   Ana konuşmacı susmadan araya giren karşılık ana satırın ALTINDA, GİRİNTİLİ
+   ve zaman sırasında görünür. Ana bölüm bölünmez; girinti "bu satır üstteki
+   bölümün sözü sürerken duyuldu" demektir. Girinti rozet/numara sütununu da
+   kaydırır, böylece satırın hangi ana satıra ait olduğu bakışta okunur. */
+#view-audio .seg-item.is-nested { margin-left: calc(14px * var(--nest-depth, 1)); }
+#view-audio .seg-item .badge.nest {
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 900px) {
+  #view-audio .seg-item.is-nested { margin-left: calc(10px * var(--nest-depth, 1)); }
+}
+
 /* --- v2.186 — Sıra: ÖNCE METİN, SONRA ANALİZ ---------------------------------
    Teknik düğmesi kaldırıldı (her zaman görünür). Ama analiz kutusu metnin
    üstünde kalınca yazma alanı 359 → 165 px'e düştü (ölçüldü). Kural: birincil

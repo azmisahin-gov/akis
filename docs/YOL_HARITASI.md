@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.833.**
+yazılır. **Güncel sürüm: v2.834.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.834 Eşzamanlı bölüm: zaman sırası, aralıktan hedef, kenar toleransı** (2026-12-21):
+> Ana konuşmacı susmadan araya giren karşılıklar artık arka arkaya eklenir: hedef A–B aralığından bulunur, satırı yeniden seçmek gerekmez. Karşılıklar zaman sırasında listelenir; sonra eklenen öne geçmez, bölüm numaraları ve rapor sırası kaymaz. İç içe satırlar girintili ve `↳` rozetli; ana satırda `⇥ N`. Kenara değen aralık kabul edilir; 0,1 sn'ye kadar taşma sınıra çekilir ve söylenir, büyük taşmada `S` önerilir. Ana bölümle aynı aralık reddedilir. `parentId` ile kimlik bağı; bölme/birleştirmede çocuk bağı korunur. Birim 5088, şema 648, akış 457.
 
 > **v2.833 Yeniden çözümleme bitince metin alanına odaklan** (2026-12-20):
 > **Alt+Ç** ile başlatılan bölüm çözümlemesi bitince deşifre metni alanı odaklanır ve imleç sona gelir; fareyle metne tıklama kalkar. Odak başka yazma alanındaysa, pencere açıksa veya başka bölüme geçildiyse çalınmaz. Fare menüsünden başlatılan çözümlemede odak değişmez. Saf `shouldFocusTextAfterRetranscribe` kararı; `focusActiveTextarea(..., { atEnd: true })`. Birim 5054, şema 648, akış 457.

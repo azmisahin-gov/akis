@@ -220,7 +220,7 @@ Körü körüne "doğru" demek değildir; belirsizliği gizlemez. **"Çözümlen
   sorunu" = iki bölümün **sınırlarının** çakışması (zaman). İkisi farklıdır;
   ikisi de işaretlenebilir.
 
-### 12.1.1 Ana konuşmacı susmadan araya giren söz (iç içe bölüm, v2.789)
+### 12.1.1 Ana konuşmacı susmadan araya giren söz (iç içe bölüm, v2.789 · sıra/hedef v2.834)
 
 Kayıtta sık görülen durum: ana konuşmacı konuşmaya devam ederken diğer kişi
 "hıhı", "evet", "tamam", "anladım" gibi kısa bir karşılık verir. Ana konuşmacı
@@ -238,12 +238,23 @@ Kurallar:
 - **Ana bölüm bölünmez.** Araya giren söz için ayrı satır açılır; ana satır
   olduğu gibi durur. Böylece olmayan bir durak icat edilmez ve gereksiz üçüncü
   bölüm oluşmaz.
-- Satır sırası **başlangıç zamanına** göredir: ana satır önce, iç içe satır
-  sonra gelir; ana satırın aralığı iç içe satırın aralığını kapsar. Kimin ne
-  zaman konuştuğu zaman sütunundan okunur.
-- Süre **A–B işaretinden** gelir; süre uydurulmaz. Aralık ana bölümün içinde
-  değilse (dışına taşıyorsa ya da bölümün başına/sonuna yapışıyorsa) işlem
-  yapılmaz; o durumda normal **Böl** (`S`) doğrudur.
+- Satır sırası **başlangıç zamanına** göredir; ekleme sırasına göre değil. Aynı
+  ana bölümdeki ikinci karşılık birincinin önüne geçmez; bölüm numaraları
+  (B012/B013) ve rapor sırası zamana göre kalır. Ana satırın aralığı iç içe
+  satırın aralığını kapsar; kimin ne zaman konuştuğu zaman sütunundan okunur.
+- Liste ve rapor **girintiyle** gösterir: ana satırda `⇥ N` rozeti (kaç
+  karşılık), karşılık satırında `↳`. Bağ **kimlikle** (`parentId`) kurulur;
+  eski kayıtta kimlik yoksa zaman kapsamasından türetilir.
+- Süre **A–B işaretinden** gelir; süre uydurulmaz. **Hedef seçim değil
+  aralıktır:** A–B'yi kapsayan ana bölüm bulunur; seçim başka satırda kalsa da
+  işlem doğru yere gider.
+- **Kenara değen aralık kabul edilir** (karşılık ilk/son kelimede başlayabilir;
+  iki kişi aynı anda başlayabilir). Aralık dışına **0,1 sn'ye kadar** taşma
+  oynatma imleci hassasiyeti sayılır: ana bölümün sınırına **çekilir** ve
+  kullanıcıya söylenir. Daha büyük taşmada işlem durur; sınır yanlışsa önce
+  **Böl** (`S`) doğrudur.
+- Aralık ana bölümün **tamamıyla aynıysa** işlem durur: aynı aralık iki satır
+  olamaz (bu eşzamanlı bölüm değil, yinelenen bölümdür).
 - Konuşmacı **seçilir**; dosyada tanımlı tam iki konuşmacı varsa ana bölümün
   dışındaki kişi önerilir. İkiden fazla aday varsa atama yapılmaz.
 - Metni **uzman yazar**; kelime taşınmaz, model çıktısı iç içe bölüme kopyalanmaz.

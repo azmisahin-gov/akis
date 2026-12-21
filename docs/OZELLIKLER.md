@@ -1,4 +1,4 @@
-# Özellikler (v2.833 — mevcut durum)
+# Özellikler (v2.834 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -284,13 +284,22 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Karar saf fonksiyondadır (`assets/context-menu.js`); testi
   `tools/baglam-menusu-testi.mjs`.
 
-## Eşzamanlı bölüm — iç içe (v2.789)
+## Eşzamanlı bölüm — iç içe (v2.789 · sıra/hedef v2.834)
 - Ana konuşmacı susmadan araya giren “hıhı / evet / tamam” gibi karşılıklar
   ayrı konuşmacıya yazılır: dinlerken `A`–`B` işaretlenir, `E` araya **yeni bir
   satır** ekler. **Ana bölüm bölünmez**; metni, sınırları ve onayı korunur.
 - Süre A–B’den gelir, konuşmacı uydurulmaz (iki tanımlı konuşmacı yoksa durur),
   metni uzman yazar. Yeni satıra “eşzamanlı konuşma” gözlemi otomatik yazılır;
   metne etiket eklenmez ve iş listesi bu çift için uyarı üretmez.
+- **Sıra zamana göre:** aynı ana bölümdeki karşılıklar ekleme sırasına değil
+  başlangıç zamanına göre listelenir; bölüm numaraları ve rapor sırası kaymaz.
+- **Hedef aralıktan bulunur:** seçim başka satırda kalsa da A–B’yi kapsayan ana
+  bölüm bulunur; ikinci karşılık eklemek için satırı yeniden seçmek gerekmez.
+- **Girintili gösterim:** ana satırda `⇥ N` rozeti, karşılık satırında `↳`;
+  bağ `parentId` ile kurulur (eski kayıtta zaman kapsamasından türetilir).
+- **Kenara değen aralık kabul edilir;** 0,1 sn’ye kadar taşma sınırına çekilir
+  ve söylenir, daha büyük taşmada işlem durur (önce `S` ile bölün). Ana bölümle
+  **aynı aralık** reddedilir.
 - Çakışma bilinçli üst üste sayılır: rapor çıktısını kilitlemez. Girişler:
   Sınır panelindeki “⇥ Eşzamanlı bölüm (A–B)”, ⋮ menüsü, `E` tuşu.
 ## Ses profili karşılaştırma (v2.787)
