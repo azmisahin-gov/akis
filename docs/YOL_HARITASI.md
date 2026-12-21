@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.865.**
+yazılır. **Güncel sürüm: v2.866.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.866 Kayıt satırından işe gir; günlük hedef kayıtlara bölündü** (2026-12-22):
+> Kayıt satırı düğme: ilk kalan bölüme gider (`data-open-remaining`). “Bugün dağıtımı” çipleri günlük hedefi kayıtlara böler (en büyük kalan, hedefe tam eşit). Birim 5334, şema 648, akış 458.
 
 > **v2.865 Ölçüm öncesi satırı tarihsiz kararlarda boş kalmaz** (2026-12-22):
 > “647 bölüm · tarihi yok · süresi ölçülmedi”; tarih varsa tek gün/aralık. Birim 5323, şema 648, akış 458.

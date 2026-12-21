@@ -127,7 +127,7 @@ const EXPOSE = [
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
-  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
@@ -14500,7 +14500,7 @@ console.log('\n[v2.864] Kalan iş çubukları ilerleme gösterir; ölçüm önce
   eq('çubuk ilerleme sınıfı', /class="wl-rem-done" style="width:86%"/.test(list), true);
   eq('çubuk erişilebilir ad', /aria-label="[^"]*: %86 tamamlandı, 10 bölüm kaldı"/.test(list), true);
   eq('meta: yüzde tamamlandı', /%86 tamamlandı/.test(list), true);
-  eq('satır: son karar ipucu', /title="Son karar:/.test(list), true);
+  eq('satır: son karar ipucu', /Son karar:/.test(list), true);
   eq('liste: çubuk açıklaması', /Çubuk: karara bağlanmış bölüm oranı/.test(list), true);
   eq('çubuk açıklaması renk adı kullanmaz', /mavi/.test(list), false);
   eq('eski "kalan iş payı" çubuğu kalmadı', /wl-rem-bar"><span style=/.test(list), false);
@@ -14532,6 +14532,56 @@ console.log('\n[v2.864] Kalan iş çubukları ilerleme gösterir; ölçüm önce
   eq('ölçümsüz listede süre yok', /≈ 0 dk/.test(listNo), false);
   eq('ölçümsüz listede neden yazar', /süre tahmini için ölçüm gerekir/.test(listNo), true);
   eq('ölçümsüz listede tire', />—</.test(listNo), true);
+}
+
+
+console.log('\n[v2.866] Kayıt satırı tıklanabilir; günlük hedef kayıtlara bölünür');
+{
+  const tc = (sec) => T.timecode(sec);
+  const today = T.dateToday();
+  const mk = (id) => T.emptyCaseForTest({ id });
+  const seg = (o) => T.emptySegmentForTest(o);
+  const mat = (id, name, dur, approved, pending) => {
+    const m = T.emptyMaterialForTest({ id, fileName: name, durationSec: dur });
+    m.duration = dur;
+    m.segments = [
+      ...Array.from({ length: approved }, (_, i) =>
+        seg({ start: tc(i * 10), end: tc(i * 10 + 10), review: 'approved', reviewedAt: `${today}T10:00:00.000Z` })
+      ),
+      ...Array.from({ length: pending }, (_, i) =>
+        seg({ start: tc(1000 + i * 10), end: tc(1010 + i * 10), review: 'pending' })
+      )
+    ];
+    return m;
+  };
+  const c = mk('split');
+  c.materials.push(mat('m1', 'Aldatılmak.m4a.mp4', 3000, 10, 30));
+  c.materials.push(mat('m2', 'Serkan 3.m4a', 3000, 10, 10));
+  c.materials.push(mat('m3', 'hiç bölümlenmemiş.wav', 120, 0, 0));
+  c.work = { activeSec: 1200, days: { [today]: 1200 }, updatedAt: '' };
+  c.assignment = { date: '', durationDays: '', dueDate: T.addDaysToDate(today, 10), dueDateManual: true };
+
+  const t = T.todayPlan(c);
+  // Hedef = ceil((40+0)/10) = 4.
+  // Bugün 20 bölüm onaylı: hedef = ceil((40+20)/10) = 6.
+  eq('hedef 6', t.target, 6);
+  const split = T.todaySplit(c, t);
+  eq('dağıtım hedefe eşit', split.reduce((n, x) => n + x.n, 0), 6);
+  eq('dağıtım bölümlenmemiş kaydı almaz', split.some((x) => x.id === 'm3'), false);
+  eq('büyük kalan daha çok alır', split[0].n >= split[1].n, true);
+
+  const h = T.todayPlanHtml(c);
+  eq('bugün dağıtımı görünür', /Bugün dağıtımı/.test(h), true);
+  eq('dağıtım çipi sayı taşır', /wl-split-chip/.test(h) && new RegExp(`<b>${split[0].n}</b>`).test(h), true);
+
+  // Kayıt satırı: düğme + ilk kalan bölüm.
+  const e = T.completionEstimate(c);
+  const list = T.remainingListHtml(c, e);
+  eq('satır düğme', /class="wl-rem-row" data-open-remaining="m1"/.test(list), true);
+  eq('satır erişilebilir ad', /aria-label="Aldatılmak\.m4a\.mp4: %25 tamamlandı/.test(list), true);
+  eq('ilk kalan bölüm indeksi', T.firstRemainingIndex(c.materials[0]), 10);
+  eq('kalan yoksa -1', T.firstRemainingIndex({ segments: [seg({ review: 'approved' })] }), -1);
+  eq('uzun ad kısalır', T.shortRecordName('video_2026-04-27_08-46-59.mp4').length <= 18, true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

@@ -7064,6 +7064,33 @@ body.auto-follow #view-audio .seg-item.is-active { background: var(--surface-2);
   color: var(--ink-3);
   font-size: var(--fs-2xs);
 }
+/* v2.866 — Günlük hedefin kayıtlara dağıtımı. */
+#view-workload .wl-today-split {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 8px;
+  margin-top: 2px;
+}
+#view-workload .wl-split-label {
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: .02em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+#view-workload .wl-split-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-size: var(--fs-2xs);
+  color: var(--ink-2);
+}
+#view-workload .wl-split-chip b { color: var(--ink); font-variant-numeric: tabular-nums; }
 
 /* 3) Ölçüm şeridi: her sayı kendi kartında. */
 #view-workload .wl-strip { grid-template-columns: repeat(auto-fit, minmax(132px, 1fr)); }
@@ -7114,8 +7141,28 @@ body.auto-follow #view-audio .seg-item.is-active { background: var(--surface-2);
 #view-workload .wl-due { margin: 0 0 6px; font-size: var(--fs-sm); color: var(--ink-2); }
 
 /* 5) Kalan iş: kayıt başına oransal çubuk (sıralama sütunu değil, karşılaştırma). */
-#view-workload .wl-rem { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-#view-workload .wl-rem li { display: grid; gap: 4px; min-width: 0; }
+#view-workload .wl-rem { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+#view-workload .wl-rem li { display: grid; min-width: 0; }
+/* v2.866 — Satır düğmedir: ilk kalan bölüme götürür. */
+#view-workload .wl-rem-row {
+  display: grid;
+  gap: 4px;
+  width: 100%;
+  padding: 7px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+#view-workload .wl-rem-row:hover,
+#view-workload .wl-rem-row:focus-visible {
+  border-color: var(--line-2);
+  background: var(--surface-2);
+}
+#view-workload .wl-rem-row:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 #view-workload .wl-rem-top {
   display: flex;
   justify-content: space-between;
@@ -7131,10 +7178,11 @@ body.auto-follow #view-audio .seg-item.is-active { background: var(--surface-2);
 /* v2.864 — Çubuk İLERLEME gösterir: dolu (yeşil) = karara bağlanmış bölüm,
    boş = kalan. Önce kalan işin payı doluyordu; 10 saatlik kayıt bitmiş gibi
    okunuyordu. */
-#view-workload .wl-rem-bar { height: 6px; border-radius: var(--r-pill); background: var(--surface-3); }
+#view-workload .wl-rem-bar { display: block; height: 6px; border-radius: var(--r-pill); background: var(--surface-3); }
 #view-workload .wl-rem-done { display: block; height: 100%; border-radius: inherit; background: var(--green); }
 #view-workload .wl-decision-actions { display: flex; flex-wrap: wrap; gap: 8px; }
 #view-workload .wl-rem-meta { font-size: var(--fs-2xs); color: var(--ink-3); }
+#view-workload .wl-rem-go { color: var(--ink-3); font-weight: 700; flex: none; }
 
 /* 6) Kontrol dağılımı: tek %100 çubuk + efsane. Renk tek başına anlam taşımaz;
       her parçanın title'ı ve efsanede sayı/yüzde vardır. */

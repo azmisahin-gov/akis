@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.865.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.866.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.866 — Kayıt satırından işe gir; günlük hedef kayıtlara bölündü
+
+### KULLANICI NE GÖRECEK
+- **Kayıt satırı tıklanabilir:** “Aldatılmak.m4a.mp4” satırına basınca İnceleme
+  açılır ve o kaydın **ilk kalan bölümüne** gider. Satır sonundaki **›** bunu
+  gösterir; bölümü olmayan kayıtta kayıt açılır ve nedeni söylenir.
+- **“Bugün dağıtımı”:** Bugünkü 101 bölüm kayıtlara bölünür
+  (“Aldatılmak 41 · Serkan 3 37 · sena 1 18 …”). En büyük kalan payı alır;
+  toplam hedefe tam eşittir. Bölümlenmemiş kayıt dağıtıma girmez.
+
+### TEKNİK
+- `openRemainingTarget(id)` + `firstRemainingIndex(m)`; tıklama belge düzeyinde
+  `[data-open-remaining]` ile karşılanır; `goToSegmentWhenReady` ortak yol
+  (çakışma “git”i de aynı yolu kullanır).
+- `todaySplit(c, t)`: en büyük kalan yöntemi, tam sayı, hedefe eşit;
+  `shortRecordName` çip adını kısaltır.
+- `remainingListHtml`: satır `<button class="wl-rem-row">`, `aria-label`,
+  `›` işareti.
+- Testler: birim 5334 (11 yeni), şema 648.
 
 ## v2.865 — Ölçüm öncesi satırı tarihsiz kararlarda boş kalmaz
 

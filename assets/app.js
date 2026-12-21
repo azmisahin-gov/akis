@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.865';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.865';
-import { openInUdfEditor } from './udf-editor.js?v=2.865';
-import { HELP_HTML } from './help-content.js?v=2.865';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.865';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.865';
-import { createStorage } from './storage/index.js?v=2.865';
-import { createPlatform } from './platform/index.js?v=2.865';
-import { iconSvg } from './icons.js?v=2.865';
+} from './schema.js?v=2.866';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.866';
+import { openInUdfEditor } from './udf-editor.js?v=2.866';
+import { HELP_HTML } from './help-content.js?v=2.866';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.866';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.866';
+import { createStorage } from './storage/index.js?v=2.866';
+import { createPlatform } from './platform/index.js?v=2.866';
+import { iconSvg } from './icons.js?v=2.866';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.865';
+} from './local-assistant.js?v=2.866';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.865';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.865';
+} from './assistant-tasks.js?v=2.866';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.866';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.865';
+const APP_VERSION = '2.866';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4718,16 +4718,25 @@ function remainingListHtml(c, e) {
           : x.estimateSec == null
             ? '—'
             : `≈ ${workDurationText(x.estimateSec)}`;
-        const tip = x.lastReviewDay ? `Son karar: ${niceDate(x.lastReviewDay)}` : '';
+        // v2.866 — SATIR TIKLANABİLİR: ilk kalan bölüme götürür.
+        const goLabel = x.unsegmented
+          ? 'Kaydı aç (bölümlenmemiş)'
+          : `İlk kalan bölüme git${x.lastReviewDay ? ` · Son karar: ${niceDate(x.lastReviewDay)}` : ''}`;
+        const aria = x.unsegmented
+          ? `${x.name}: bölümlenmemiş ${formatWorkloadDuration(x.gapSec)}. ${goLabel}.`
+          : `${x.name}: %${x.donePct == null ? 0 : x.donePct} tamamlandı, ${x.segments} bölüm kaldı, tahmin ${workDurationText(
+              x.estimateSec
+            )}. ${goLabel}.`;
         const bar =
           x.unsegmented || x.donePct == null
             ? ''
-            : `<div class="wl-rem-bar" role="img" aria-label="${esc(x.name)}: %${x.donePct} tamamlandı, ${x.segments} bölüm kaldı"><span class="wl-rem-done" style="width:${x.donePct}%"></span></div>`;
+            : `<span class="wl-rem-bar" role="img" aria-label="${esc(x.name)}: %${x.donePct} tamamlandı, ${x.segments} bölüm kaldı"><span class="wl-rem-done" style="width:${x.donePct}%"></span></span>`;
         return (
-          `<li${x.unsegmented ? ' class="is-unsegmented"' : ''}${tip ? ` title="${esc(tip)}"` : ''}><div class="wl-rem-top"><span class="wl-rem-name">${esc(
-            x.name
-          )}</span><b>${esc(est)}</b></div>${bar}` +
-          `<div class="wl-rem-meta">${esc(meta.join(' · '))}</div></li>`
+          `<li${x.unsegmented ? ' class="is-unsegmented"' : ''}><button type="button" class="wl-rem-row" data-open-remaining="${esc(
+            x.id
+          )}" title="${esc(goLabel)}" aria-label="${esc(aria)}">` +
+          `<span class="wl-rem-top"><span class="wl-rem-name">${esc(x.name)}</span><b>${esc(est)}</b><span class="wl-rem-go" aria-hidden="true">›</span></span>${bar}` +
+          `<span class="wl-rem-meta">${esc(meta.join(' · '))}</span></button></li>`
         );
       })
       .join('') +
@@ -5290,6 +5299,27 @@ function todayPlan(c) {
     barPct: pct == null ? null : Math.min(100, pct)
   };
 }
+// v2.866 — GÜNLÜK HEDEFİ KAYITLARA BÖL: en büyük kalan yöntemiyle tam sayı.
+// Hedef bölüm sayısıdır; kayıtların kalan bölüm sayısına oranlanır.
+function todaySplit(c, t) {
+  const plan = t || todayPlan(c);
+  const target = plan && plan.target;
+  if (!target) return [];
+  const byMat = remainingByMaterial(c, null, 1).filter((x) => !x.unsegmented && x.segments > 0);
+  const total = byMat.reduce((n, x) => n + x.segments, 0);
+  if (!total) return [];
+  const want = Math.min(target, total);
+  const rows = byMat.map((x) => ({ id: x.id, name: x.name, seg: x.segments, exact: (x.segments / total) * want }));
+  const out = rows.map((x) => ({ ...x, n: Math.floor(x.exact) }));
+  let rest = want - out.reduce((n, x) => n + x.n, 0);
+  const order = [...out].sort((a, b) => b.exact - b.n - (a.exact - a.n));
+  for (let i = 0; rest > 0 && order.length; i = (i + 1) % order.length, rest--) order[i].n += 1;
+  return out.filter((x) => x.n > 0).sort((a, b) => b.n - a.n);
+}
+function shortRecordName(name, max = 18) {
+  const s = String(name || '');
+  return s.length > max ? `${s.slice(0, max - 1)}…` : s;
+}
 function todayPlanHtml(c) {
   if (!c) return '';
   const t = todayPlan(c);
@@ -5319,6 +5349,20 @@ function todayPlanHtml(c) {
     `<div class="wl-today-meta"><span>${esc(work)}</span>${
       t.todaySec > 0 ? `<span>Karara bağlanan ses ${workDurationText(t.todaySec)}</span>` : ''
     }${left ? `<span>${esc(left)}</span>` : ''}</div>` +
+    (() => {
+      const split = t.target ? todaySplit(c, t) : [];
+      if (split.length < 2) return '';
+      return (
+        `<div class="wl-today-split"><span class="wl-split-label">Bugün dağıtımı</span>` +
+        split
+          .map(
+            (x) =>
+              `<span class="wl-split-chip" title="${esc(x.name)}: ${x.n} bölüm">${esc(shortRecordName(x.name))} <b>${x.n}</b></span>`
+          )
+          .join('') +
+        `</div>`
+      );
+    })() +
     `<p class="dash-note">Bugün karara bağlanan: ${t.todayCount} bölüm${
       t.target ? ` · Günlük hedef: ${t.target} bölüm` : ''
     }. Bugünkü hedef son teslim tarihinden otomatik hesaplanır; elle ayar yoktur. Hedef tutmuyorsa günde daha çok çalışmanız ya da süre/tarih bilgisini düzeltmeniz gerekir.</p>` +
@@ -19130,15 +19174,40 @@ function goToSegment(m, idx, card) {
   const row = c?.querySelector(`.seg-item[data-seg-item="${idx}"]`);
   if (row && typeof focusSegmentRow === 'function') focusSegmentRow(row);
 }
-// v2.685 — "git" gerçekten çakışan KAYDA ve BÖLÜME gider. Önce kayıt seçilir,
-// zaman filtresi açılır, deşifre sekmesi açılır ve ilgili bölüm vurgulanır.
-function focusTimeConflictWhenReady(m, index, tries = 40) {
+// v2.866 — "git" için tek yol: kart çizilene kadar bekler, sonra bölüme gider.
+function goToSegmentWhenReady(m, index, tries = 40) {
   const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
   if (card) {
     goToSegment(m, index, card);
     return;
   }
-  if (tries > 0) setTimeout(() => focusTimeConflictWhenReady(m, index, tries - 1), 50);
+  if (tries > 0) setTimeout(() => goToSegmentWhenReady(m, index, tries - 1), 50);
+}
+// v2.685 — "git" gerçekten çakışan KAYDA ve BÖLÜME gider. Önce kayıt seçilir,
+// zaman filtresi açılır, deşifre sekmesi açılır ve ilgili bölüm vurgulanır.
+function focusTimeConflictWhenReady(m, index, tries = 40) {
+  goToSegmentWhenReady(m, index, tries);
+}
+// v2.866 — İş yükü listesinden kaydı aç: ilk KARARA BAĞLANMAMIŞ bölüme git.
+// Bölüm yoksa (hiç bölümlenmemiş) kayıt açılır; neden söylenir.
+function firstRemainingIndex(m) {
+  const segs = (m && m.segments) || [];
+  return segs.findIndex((s) => !isFinalSegmentReview(s));
+}
+function openRemainingTarget(materialId) {
+  const c = currentCase();
+  if (!c) return;
+  const m = (c.materials || []).find((x) => x && x.id === materialId);
+  if (!m) {
+    showToast('Kayıt bulunamadı; silinmiş olabilir.', true);
+    return;
+  }
+  const idx = firstRemainingIndex(m);
+  c.activeMaterialId = m.id;
+  persist();
+  switchView('audio');
+  if (idx >= 0) goToSegmentWhenReady(m, idx);
+  else showToast('Bu kayıtta karara bağlanmamış bölüm yok. Bölümlenmemiş sesi dinlemek için kaydı açın.', false);
 }
 function openTimeConflict(materialId, index) {
   const c = currentCase();
@@ -41464,6 +41533,13 @@ function setupEvents() {
     e.preventDefault();
     switchView(b.dataset.nextView);
   });
+  // v2.866 — İş yükü kayıt satırı: ilk kalan bölüme git.
+  document.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-open-remaining]') : null;
+    if (!b) return;
+    e.preventDefault();
+    openRemainingTarget(b.dataset.openRemaining);
+  });
   // v2.528 — Bakanlık yazıları diyaloğu (Dosya → Kapsam kartından açılır).
   document.addEventListener('click', (e) => {
     const b = e.target && e.target.closest ? e.target.closest('[data-compliance-open]') : null;
@@ -46870,6 +46946,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.866': {
+    title: 'Kayıt satırından işe gir; günlük hedef kayıtlara bölündü',
+    body:
+      'İş yükü sayfasındaki kayıt satırları artık tıklanabilir: “Aldatılmak.m4a.mp4” satırına basınca İnceleme açılır ve o kaydın İLK kalan bölümüne gider. Bölümü hiç olmayan kayıtta kayıt açılır ve neden söylenir. Ayrıca “Bugünkü hedef” altında günün işi kayıtlara bölünür: “Bugün dağıtımı: Aldatılmak 41 · Serkan 3 37 · sena 1 18 …”. Böylece 101 bölümün hangi kayıttan çıkacağı görünür. Satırın sonundaki › işareti tıklanabilir olduğunu gösterir; fareyle üzerine gelince çerçeve belirir.'
+  },
   '2.865': {
     title: 'Ölçüm öncesi satırı tarihsiz kararlarda boş kalmaz',
     body:
