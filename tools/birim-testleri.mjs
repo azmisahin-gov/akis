@@ -127,7 +127,7 @@ const EXPOSE = [
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
-  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
@@ -13996,7 +13996,8 @@ console.log('\n[v2.849] Bugün: günlük hedef ve bugünkü ilerleme');
   eq('kalan 10', t.remaining, 10);
   eq('günlük hedef 3 (30/10)', t.target, 3);
   eq('hedef aşıldı → hedefe kalan 0', t.leftToday, 0);
-  eq('ilerleme %100 sınırı', t.pct, 100);
+  eq('ilerleme sınırlanmaz', t.pct, 667);
+  eq('çubuk %100 tavanlı', t.barPct, 100);
   const html = T.todayPlanHtml(c);
   eq('panel: bugün çipi', /Bugün karara bağlanan/.test(html), true);
   eq('panel: günlük hedef çipi', /Günlük hedef/.test(html), true);
@@ -14071,6 +14072,112 @@ console.log('\n[v2.833] Yeniden çözümleme sonrası metne odaklanma');
   eq('seçim alanındaysa odak çalınmaz', T.shouldFocusTextAfterRetranscribe(0, 0, 'SELECT', false), false);
   eq('küçük harf etiket de elenir', T.shouldFocusTextAfterRetranscribe(0, 0, 'textarea', false), false);
   eq('boş etiket odaklanır', T.shouldFocusTextAfterRetranscribe(0, 0, '', false), true);
+}
+
+
+console.log('\n[v2.857] İş yükü hızı ölçüm penceresiyle sınırlı; boşluk sesi kalan işe girer');
+{
+  const tc = (sec) => T.timecode(sec);
+  const today = T.dateToday();
+  const yesterday = T.addDaysToDate(today, -1);
+  const mk = (id) => T.emptyCaseForTest({ id });
+  const seg = (o) => T.emptySegmentForTest(o);
+  const mat = (id, dur) => {
+    const m = T.emptyMaterialForTest({ id, fileName: id + '.wav', durationSec: dur });
+    m.duration = dur;
+    return m;
+  };
+
+  // 40 bölüm ölçümden ÖNCE onaylanmış (süresi ölçülmemiş), 20 bölüm bugün,
+  // 10 bölüm bekliyor. Dosya 2400 sn; bölümler 0–2100 arasını kaplar.
+  const c = mk('pen');
+  const m = mat('pm', 2400);
+  m.segments = [
+    ...Array.from({ length: 40 }, (_, i) =>
+      seg({ start: tc(i * 30), end: tc(i * 30 + 30), review: 'approved', reviewedAt: '2026-01-01T10:00:00.000Z' })
+    ),
+    ...Array.from({ length: 20 }, (_, i) =>
+      seg({ start: tc(1200 + i * 30), end: tc(1230 + i * 30), review: 'approved', reviewedAt: `${today}T10:00:00.000Z` })
+    ),
+    ...Array.from({ length: 10 }, (_, i) => seg({ start: tc(1800 + i * 30), end: tc(1830 + i * 30), review: 'pending' }))
+  ];
+  c.materials.push(m);
+  c.work = { activeSec: 1200, days: { [today]: 1200 }, updatedAt: '' };
+
+  const p = T.workPace(c);
+  eq('pencere dışı ses paydaya girmez', p.reviewedAudioSec, 600);
+  eq('pencere içi bölüm sayısı', p.reviewedCount, 20);
+  eq('hız 2 dk (1200 sn / 600 sn)', p.rtf, 2);
+  eq('karar başına 60 sn', Math.round(p.secPerDecision), 60);
+  eq('ölçüm penceresi bugünden başlar', p.from, today);
+  eq('tarihli onayda pencere kesin', p.undated, false);
+
+  // Boşluk sesi: bölümler 2100 sn kaplıyor, dosya 2400 sn → 300 sn bölümlenmemiş.
+  const rem = T.remainingWork(c);
+  eq('kalan bölüm 10', rem.segments, 10);
+  eq('kalan bölüm sesi 300 sn', Math.round(rem.audioSec), 300);
+  eq('bölümlenmemiş ses kalan işe girer', Math.round(rem.gapSec), 300);
+  eq('dinlenecek toplam ses 600 sn', Math.round(rem.listenSec), 600);
+
+  // Tahmin boşluk sesini içerir: 600 sn × 2 = 1200 sn.
+  const e = T.completionEstimate(c);
+  eq('tahmin hazır', e.ready, true);
+  eq('tahmin boşluk sesini içerir', Math.round(e.remainingSec), 1200);
+
+  // Hiç bölümlenmemiş kayıt "bitti" sayılmaz: sesin tamamı bekliyor.
+  const cRaw = mk('raw');
+  cRaw.materials.push(mat('rm', 120));
+  const remRaw = T.remainingWork(cRaw);
+  eq('bölümlenmemiş kayıt kalan ses yazar', Math.round(remRaw.gapSec), 120);
+  cRaw.work = { activeSec: 1200, days: { [today]: 1200 }, updatedAt: '' };
+  eq('bölümlenmemiş kayıtta tahmin "bitti" demez', T.completionEstimate(cRaw).done, undefined);
+
+  // Süre alanı: yalnız durationSec taşıyan kayıt da ölçülür (v3 kanonu).
+  const cSec = mk('dsec');
+  const mSec = T.emptyMaterialForTest({ id: 'msec', fileName: 's.wav', durationSec: 300 });
+  mSec.duration = 0;
+  cSec.materials.push(mSec);
+  eq('durationSec süre sayılır', Math.round(T.caseWorkload(cSec).audioSeconds), 300);
+
+  // Bugün: etkin çalışma GERÇEK süre, karara bağlanan ses ayrı sayı.
+  const t = T.todayPlan(c);
+  eq('bugün etkin çalışma 1200 sn', t.todayWorkSec, 1200);
+  eq('bugün karara bağlanan ses 600 sn', Math.round(t.todaySec), 600);
+  const tHtml = T.todayPlanHtml(c);
+  eq('panel: etkin çalışma gerçek süreyi yazar', /Bugün etkin çalışma 20 dk/.test(tHtml), true);
+  eq('panel: karara bağlanan ses ayrı yazar', /Karara bağlanan ses 10 dk/.test(tHtml), true);
+
+  // İlerleme yüzdesi 100'de KESİLMEZ; çubuk %100'de durur.
+  c.assignment = { date: '', durationDays: '', dueDate: T.addDaysToDate(today, 10), dueDateManual: true };
+  const t2 = T.todayPlan(c);
+  eq('hedef 3 (30/10)', t2.target, 3);
+  eq('ilerleme sınırlanmaz (20/3 → %667)', t2.pct, 667);
+  eq('çubuk %100 tavanlı', t2.barPct, 100);
+
+  // Aralık: iki ölçüm günü varsa karar hızı aralığı üretilir.
+  const c2 = mk('range');
+  const m2 = mat('rm2', 1200);
+  m2.segments = [
+    ...Array.from({ length: 10 }, (_, i) =>
+      seg({ start: tc(i * 30), end: tc(i * 30 + 30), review: 'approved', reviewedAt: `${yesterday}T10:00:00.000Z` })
+    ),
+    ...Array.from({ length: 10 }, (_, i) =>
+      seg({ start: tc(300 + i * 30), end: tc(330 + i * 30), review: 'approved', reviewedAt: `${today}T10:00:00.000Z` })
+    ),
+    ...Array.from({ length: 10 }, (_, i) => seg({ start: tc(600 + i * 30), end: tc(630 + i * 30), review: 'pending' }))
+  ];
+  c2.materials.push(m2);
+  c2.work = { activeSec: 1200, days: { [yesterday]: 300, [today]: 900 }, updatedAt: '' };
+  const e2 = T.completionEstimate(c2);
+  eq('iki gün varsa aralık üretilir', Array.isArray(e2.rangeSec), true);
+  eq('aralık alt sınırı 900 sn (10 × 30 + boşluk 600)', Math.round(e2.rangeSec && e2.rangeSec[0]), 900);
+  eq('aralık üst sınırı 1500 sn (10 × 90 + boşluk 600)', Math.round(e2.rangeSec && e2.rangeSec[1]), 1500);
+  eq('tek günde aralık üretilmez', T.completionEstimate(c).rangeSec, null);
+
+  // Panel: örneklem ve boşluk sesi görünür.
+  const eHtml = T.workEstimateHtml(c);
+  eq('panel: örneklem yazar', /Örneklem: 20 bölüm/.test(eHtml), true);
+  eq('panel: bölümlenmemiş ses yazar', /Bölümlenmemiş 5 dk/.test(eHtml), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

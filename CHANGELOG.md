@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.856.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.857.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,44 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.857 — İş yükü tahmini ölçüm penceresine bağlandı; boşluk sesi kalan işe girdi
+
+### KULLANICI NE GÖRECEK
+- **Tahmin artık kendi ölçümünüzle uyumlu.** Hız, yalnız etkin sürenin tutulduğu
+  günlerde karara bağlanan bölümlerden hesaplanır. Böylece “5,4 sa çalıştım,
+  318 bölüm bitirdim” derken sayfanın “8 sa 30 dk kaldı” demesi gibi çelişki
+  kalkar; süre gerçekçi (daha uzun) çıkar.
+- **Bölümlenmemiş ses de sayılıyor.** Bölümlerin arasında kalan aralıklar
+  dinlenmeden dosya kapanmadığı için kalan süreye eklenir ve ayrı satırda
+  yazar. Hiç bölümlenmemiş bir kayıt artık “bitti” sayılmaz.
+- **“Bugün etkin çalışma” gerçek süreyi yazar**; yanında “Karara bağlanan ses”
+  ayrı görünür. İki sayı artık birbirine karışmaz.
+- **İlerleme yüzdesi 100’de kesilmez:** hedefin 2,8 katı yaptıysanız %278
+  görürsünüz. Çubuk %100’de durur.
+- **Aralık:** iki ve daha çok ölçüm günü varsa tahmin “6 sa – 11 sa” gibi aralık
+  olarak verilir. Tek günde aralık uydurulmaz; “tek ölçüm günü” yazar.
+
+### NEDEN
+- v2.844’te hız, “etkin süre / dinlenmiş ses” olarak tanımlandı. Ancak payda
+  bütün onayları, pay ise yalnız ölçüm başladıktan sonraki süreyi alıyordu.
+  Ölçüm öncesi onayların süresi 0 sayıldığı için hız olduğundan küçük, tahmin
+  iyimser çıkıyordu (gerçek ekranda 3 kat fark).
+- Kalan iş yalnız bölüm sürelerini topluyordu; dosya süresinin %15’i (bölümler
+  arası aralıklar) hesap dışıydı. Ürün kuralı bu aralıkların dinlenmesini
+  istiyor.
+
+### TEKNİK
+- `workPace`: `workWindowStart` (ölçülen ilk gün) + `reviewedAt` penceresi;
+  karar tarihi hiç olmayan eski dosyada pencere kurulamaz, `undated` ile
+  bildirilir ve hız tüm onaylara göre hesaplanır.
+- `materialRemaining` / `remainingWork`: `gapSec`, `gapCount`, `listenSec`;
+  tahmin `listenSec` üzerinden. `remainingByMaterial` boşluk sesini de taşır.
+- `completionEstimate`: `rangeSec` (günlük karar hızlarının en dar/en geniş
+  değeri), “bitti” koşulu boşluk sesini de kapsar.
+- `todayPlan`: `todayWorkSec` (`work.days`) + sınırsız `pct` + `barPct`.
+- `matDurationSec`: `duration || durationSec` (v3 kanonu).
+- Testler: birim 5236 (21 yeni), şema 648.
 
 ## v2.856 — İş yükü boş durumunda sıradaki adım düğmesi
 
