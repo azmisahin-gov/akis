@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.853.**
+yazılır. **Güncel sürüm: v2.854.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.854 “Dil değişimi” işareti Türkçe kalıp sözleri kapsamaz** (2026-12-21):
+> Gözlem işareti ve metin etiketi ipuçlarına sınır: selamünaleyküm, aleykümselam, alo gibi TDK maddesi olan kalıp sözler dil değişimi sayılmaz. Yazım ortografik kalır. Birim 5200, şema 648, akış 458.
 
 > **v2.853 İş yükü sayfası kayar; bölüm sırası** (2026-12-21):
 > İş yükü sayfasına kaydırma kuralı eklendi (alt bölümler erişilebilir). Sıra: tahmin → Bugün → ölçülen iş yükü → kontrol dağılımı → ayrıntı. Akış testi gerçek Chromium’da `overflowY === 'auto'` doğrular. Birim 5195, şema 648, akış 458.

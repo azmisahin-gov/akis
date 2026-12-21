@@ -103,6 +103,12 @@ bölümü çözümlenemiyorsa `[kısmen anlaşılmıyor]`.
 **Doğrulama notu (4):** `[isim belirsiz]`, `[yer belirsiz]`,
 `[rakam belirsiz]`, `[tarih belirsiz]`
 
+**Dil değişimi ne değildir (v2.854):** Türkçeye yerleşmiş selamlama ve kalıp
+sözler (`selamünaleyküm`, `aleykümselam`, `alo` gibi; TDK'de madde) **dil
+değişimi sayılmaz**. Dil değişimi, konuşmacının gerçekten başka bir dil veya
+anlaşılması güç bir lehçeye geçmesidir. Yazım yine **ortografik** (yazı dili)
+kalır; söyleyiş phonetik olarak yazılmaz.
+
 **Rapor anahtarı (EK-5):** “Metin işaretleri” tablosu menüdeki **31 etiketten**
 (`QUICK_TAG_DEFS`), “Gözlem işaretleri” tablosu **15 bayraktan** (`OBS_DEFS`)
 üretilir; anahtar ile menü ayrışmaz.

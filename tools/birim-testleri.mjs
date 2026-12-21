@@ -13998,6 +13998,18 @@ console.log('\n[v2.851] İş yükü ayrı sayfa; Özet mini özeti');
   eq('veri yoksa mini özet yok', T.workloadMiniHtml(T.emptyCaseForTest({ id: 'empty' })), '');
 }
 
+console.log('\n[v2.854] Dil değişimi işareti Türkçe kalıp sözleri kapsamaz');
+{
+  const hint = __schemaMod.OBS_HINT.foreignLanguage;
+  eq('gözlem ipucu selamünaleyküm örneğini dışlar', /selamünaleyküm/.test(hint), true);
+  eq('gözlem ipucu kalıp sözleri dışlar', /kalıp sözler/.test(hint), true);
+  eq('gözlem ipucu uzman gözlemi olduğunu korur', /Uzman gözlemidir/.test(hint), true);
+  const tag = T.QUICK_TAG_DEFS.find((x) => x.text === '[dil değişimi]');
+  eq('metin etiketi ipucu kalıp sözleri dışlar', /kalıp sözler/.test(tag.hint), true);
+  const def = __schemaMod.OBS_DEFS.find((d) => d.key === 'foreignLanguage');
+  eq('rapor anahtarı da sınırı yazar', /kalıp sözler/.test(def.reportHint || ''), true);
+}
+
 console.log('\n[v2.832] Yeniden çözümleme onayı yalnız korunacak metinde');
 {
   const seg = (over = {}) => ({ text: 'makine metni', review: 'pending', ...over });

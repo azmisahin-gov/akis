@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.853';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.853';
-import { openInUdfEditor } from './udf-editor.js?v=2.853';
-import { HELP_HTML } from './help-content.js?v=2.853';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.853';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.853';
-import { createStorage } from './storage/index.js?v=2.853';
-import { createPlatform } from './platform/index.js?v=2.853';
-import { iconSvg } from './icons.js?v=2.853';
+} from './schema.js?v=2.854';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.854';
+import { openInUdfEditor } from './udf-editor.js?v=2.854';
+import { HELP_HTML } from './help-content.js?v=2.854';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.854';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.854';
+import { createStorage } from './storage/index.js?v=2.854';
+import { createPlatform } from './platform/index.js?v=2.854';
+import { iconSvg } from './icons.js?v=2.854';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.853';
+} from './local-assistant.js?v=2.854';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.853';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.853';
+} from './assistant-tasks.js?v=2.854';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.854';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.853';
+const APP_VERSION = '2.854';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -843,7 +843,7 @@ const QUICK_TAG_DEFS = [
   { text: '[ağlayarak]', group: 'speech', hint: 'Ağlayarak söylenen söz.', reportHint: 'Söz ağlayarak söylenmiştir; ağlama sesi konuşma dışındaysa [ağlama] kullanılır.' },
   { text: '[alkış]', group: 'speech', hint: 'Alkış.' },
   { text: '[karşı taraf]', group: 'speech', hint: 'Telefonun karşı ucundaki ses. Kim olduğu bilinmiyorsa kimlik yazılmaz; yalnız duyulan ses işaretlenir.' },
-  { text: '[dil değişimi]', group: 'speech', hint: 'Farklı dil/lehçe; çözümleme güvenilir olmayabilir.' },
+  { text: '[dil değişimi]', group: 'speech', hint: 'Farklı dil/lehçe; çözümleme güvenilir olmayabilir. Türkçeye yerleşmiş selamlama ve kalıp sözler (selamünaleyküm, aleykümselam, alo gibi) bu etikete girmez.' },
   // --- Doğrulama notu (4) ---
   { text: '[isim belirsiz]', group: 'content', hint: 'Özel isim doğrulanmalı. İşitsel belirsizlik değil, doğrulama notudur; ses duyuluyorsa duyulan biçim yazılır.', reportHint: 'Özel isim doğrulanmalıdır. Bu bir işitsel belirsizlik etiketi değil, doğrulama notudur; duyulan biçim korunur.' },
   { text: '[yer belirsiz]', group: 'content', hint: 'Yer adı doğrulanmalı. İşitsel belirsizlik değil, doğrulama notudur; ses duyuluyorsa duyulan biçim yazılır.', reportHint: 'Yer adı doğrulanmalıdır. Bu bir işitsel belirsizlik etiketi değil, doğrulama notudur; duyulan biçim korunur.' },
@@ -46507,6 +46507,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.854': {
+    title: '“Dil değişimi” işareti Türkçe kalıp sözleri kapsamaz',
+    body:
+      'Gözlem işareti “dil değişimi” ve metin etiketi “[dil değişimi]” ipuçlarına sınır yazıldı: Türkçeye yerleşmiş selamlama ve kalıp sözler (selamünaleyküm, aleykümselam, alo gibi; TDK’de madde) bu işarete girmez. Dil değişimi, konuşmacının gerçekten başka bir dil veya anlaşılması güç bir lehçeye geçmesidir. Raporun gösterim anahtarındaki “Gözlem işaretleri” satırı da aynı sınırı yazar. Yazım yine ortografik (yazı dili) kalır; söyleyiş phonetik olarak yazılmaz.'
+  },
   '2.853': {
     title: 'İş yükü sayfası kayar; bölüm sırası önem sırasına girdi',
     body:

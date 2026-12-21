@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.853.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.854.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.854 — “Dil değişimi” işareti Türkçe kalıp sözleri kapsamaz
+
+### KULLANICI NE GÖRECEK
+- **Gözlem işareti “dil değişimi”** ve metin etiketi **[dil değişimi]**
+  ipuçlarına sınır yazıldı: Türkçeye yerleşmiş selamlama ve kalıp sözler
+  (`selamünaleyküm`, `aleykümselam`, `alo` gibi; TDK'de madde) bu işarete
+  **girmez**.
+- Raporun gösterim anahtarındaki “Gözlem işaretleri” satırı da aynı sınırı
+  yazar.
+- Yazım kuralı değişmedi: **ortografik** (yazı dili) verbatim; söyleyiş
+  phonetik olarak yazılmaz.
+
+### NEDEN
+Kullanıcı örneği: “Selamun Aleyküm” satırları “dil değişimi (farklı dil/lehçe)”
+olarak işaretlenmişti. Bu, raporun GÖZLEM sütununa ve gözlem sayacına yanlış bir
+“dil değişimi” bulgusu yazıyordu. Aynı söz bir satırda işaretli, diğerinde
+değildi.
+
+### TEKNİK
+- `OBS_DEFS.foreignLanguage` `hint` + `reportHint`; `[dil değişimi]` etiket
+  ipucu; `docs/STANDARTLAR.md` §6.2 notu.
+- Testler: gözlem ipucu, metin etiketi ipucu ve rapor anahtarı aynı sınırı
+  taşımalı.
+- Birim 5200, şema 648, akış 458.
 
 ## v2.853 — İş yükü sayfası kayar; bölüm sırası önem sırasına girdi
 

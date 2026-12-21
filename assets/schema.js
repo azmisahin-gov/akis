@@ -423,7 +423,15 @@ export const OBS_DEFS = [
     key: 'foreignLanguage',
     label: 'dil değişimi (farklı dil/lehçe)',
     short: 'dil değişimi',
-    hint: 'Farklı dil/lehçe; çözümleme güvenilir olmayabilir. Uzman gözlemidir.'
+    // v2.854 — KULLANIM SINIRI: Türkçeye yerleşmiş selamlama/kalıp sözler dil
+    // değişimi DEĞİLDİR (TDK'de madde: selamünaleyküm, aleykümselam, alo).
+    // Bu ayrım yazılmazsa her "selamünaleyküm" yanlış gözlem üretiyordu.
+    hint:
+      'Farklı dil/lehçe; çözümleme güvenilir olmayabilir. Uzman gözlemidir. ' +
+      'Türkçeye yerleşmiş selamlama ve kalıp sözler (selamünaleyküm, aleykümselam, alo gibi) bu işarete girmez.',
+    reportHint:
+      'Farklı dil/lehçe; çözümleme güvenilir olmayabilir. Uzman gözlemidir. ' +
+      'Türkçeye yerleşmiş selamlama ve kalıp sözler bu işarete girmez.'
   }
 ];
 
