@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.858.**
+yazılır. **Güncel sürüm: v2.859.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.859 Boşluk sesi dinleme süresi; bölümlenmemiş kayıt süre dışı** (2026-12-21):
+> Bölümlenmemiş aralıklar karar hızıyla çarpılmıyor, dinleme süresi (1×) olarak ekleniyor; hiç bölümlenmemiş kayıt süre tahminine girmiyor ve “N kayıt bölümlenmedi (süre dışı)” uyarısı veriyor. Kayıt listesindeki “0 bölüm · 0 sn ses” ifadesi kaldırıldı. Birim 5272, şema 648, akış 458.
 
 > **v2.858 İş yükü sayfası: tek karar, tek başlık, çubuklar** (2026-12-21):
 > Sayfa “Yetişiyor musun?” sorusuyla açılır; yanıt tek cümle, altında bugünün hedefi hedef işaretli çubukla. Ölçüm şeridi altı metrik kartı; dayanak “Nasıl hesaplandı?” bölümünde katlanır. Kalan iş kayıt bazında oransal çubuk, kontrol dağılımı tek %100 çubuk + efsane. Sayfa başlığı her genişlikte tek kez görünür; durum çubuğu hiçbir genişlikte kesmez. Birim 5258, şema 648, akış 458; UI denetimi yeni bulgu 0, CSS ölü 0.

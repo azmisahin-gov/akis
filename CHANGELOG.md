@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.858.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.859.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.859 — Boşluk sesi dinleme süresi sayılır; bölümlenmemiş kayıt süre dışı
+
+### KULLANICI NE GÖRECEK
+- **Bölümlenmemiş aralıklar artık şişmiyor.** Karar hızı (1 dk sese 28 dk iş)
+  boşluğa uygulanmıyor; boşluk **dinleme süresi (1×)** olarak ekleniyor. Canlı
+  ekranda 1 dk 43 sn sessizlik “48 dk iş” görünüyordu; artık ~2 dk.
+- **Hiç bölümlenmemiş kayıt süre tahminine girmiyor.** Böyle bir kayıtta karar
+  yoktur; süre uydurulmaz. Karar cümlesinde ve kayıt listesinde
+  “N kayıt bölümlenmedi (süre dışı)” yazar; satırda “önce bölümleme gerekir”.
+- **Kayıt listesi doğru okunuyor:** “0 bölüm · 0 sn ses” yerine değerlerin
+  KALAN olduğu yazıyor (“kalan 620 bölüm · 22 dk 50 sn ses · 6 dk 57 sn
+  bölümlenmemiş”).
+- **Dayanak satırı:** “Bölümlenmemiş ses … · dinleme (1×)” ve
+  “bölümlenmemiş ses dinleme süresi olarak eklendi; karar süresiyle çarpılmaz”.
+
+### NEDEN
+- v2.857’de boşluk sesi kalan işe katıldı ama hız (RTF) ile çarpıldı. RTF,
+  karar başına yazma/düzeltme yükünü içerir; sessizliğe uygulanınca 28 kat
+  şişme oldu (canlı ölçüm: 1 dk 43 sn → 48 dk).
+
+### TEKNİK
+- `materialRemaining`: `total` (kayıttaki bölüm sayısı).
+- `remainingWork`: `unsegmentedSec` / `unsegmentedCount` ayrı; `gapSec` yalnız
+  bölümlenmiş kayıtların iç boşlukları.
+- `completionEstimate`: `remainingSec = audioSec × RTF × factor + gapSec`
+  (boşluk 1×). Aralık, günlük **ses** hızlarından üretilir (`workDayStats.audioSec`).
+- `remainingByMaterial`: bölümlenmemiş kayıtta `estimateSec: null` (“süre dışı”).
+- Testler: birim 5272 (14 yeni), şema 648.
 
 ## v2.858 — İş yükü sayfası: tek karar, tek başlık, çubuklar
 

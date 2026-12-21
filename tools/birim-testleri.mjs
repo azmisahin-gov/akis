@@ -14119,16 +14119,17 @@ console.log('\n[v2.857] İş yükü hızı ölçüm penceresiyle sınırlı; bo�
   eq('bölümlenmemiş ses kalan işe girer', Math.round(rem.gapSec), 300);
   eq('dinlenecek toplam ses 600 sn', Math.round(rem.listenSec), 600);
 
-  // Tahmin boşluk sesini içerir: 600 sn × 2 = 1200 sn.
+  // Tahmin: bölüm sesi 300 sn × hız 2 = 600 sn; boşluk 300 sn dinleme (1×).
   const e = T.completionEstimate(c);
   eq('tahmin hazır', e.ready, true);
-  eq('tahmin boşluk sesini içerir', Math.round(e.remainingSec), 1200);
+  eq('tahmin boşluk sesini dinleme olarak içerir', Math.round(e.remainingSec), 900);
 
   // Hiç bölümlenmemiş kayıt "bitti" sayılmaz: sesin tamamı bekliyor.
   const cRaw = mk('raw');
   cRaw.materials.push(mat('rm', 120));
   const remRaw = T.remainingWork(cRaw);
-  eq('bölümlenmemiş kayıt kalan ses yazar', Math.round(remRaw.gapSec), 120);
+  eq('bölümlenmemiş kayıt ayrı sayılır', Math.round(remRaw.unsegmentedSec), 120);
+  eq('bölümlenmemiş kayıt boşluk sayılmaz', Math.round(remRaw.gapSec), 0);
   cRaw.work = { activeSec: 1200, days: { [today]: 1200 }, updatedAt: '' };
   eq('bölümlenmemiş kayıtta tahmin "bitti" demez', T.completionEstimate(cRaw).done, undefined);
 
@@ -14170,8 +14171,8 @@ console.log('\n[v2.857] İş yükü hızı ölçüm penceresiyle sınırlı; bo�
   c2.work = { activeSec: 1200, days: { [yesterday]: 300, [today]: 900 }, updatedAt: '' };
   const e2 = T.completionEstimate(c2);
   eq('iki gün varsa aralık üretilir', Array.isArray(e2.rangeSec), true);
-  eq('aralık alt sınırı 900 sn (10 × 30 + boşluk 600)', Math.round(e2.rangeSec && e2.rangeSec[0]), 900);
-  eq('aralık üst sınırı 1500 sn (10 × 90 + boşluk 600)', Math.round(e2.rangeSec && e2.rangeSec[1]), 1500);
+  eq('aralık alt sınırı 600 sn (300 × 1 + boşluk 300)', Math.round(e2.rangeSec && e2.rangeSec[0]), 600);
+  eq('aralık üst sınırı 1200 sn (300 × 3 + boşluk 300)', Math.round(e2.rangeSec && e2.rangeSec[1]), 1200);
   eq('tek günde aralık üretilmez', T.completionEstimate(c).rangeSec, null);
 
   // Panel: örneklem ve boşluk sesi görünür.
@@ -14259,6 +14260,71 @@ console.log('\n[v2.858] İş yükü sayfası: tek karar, çubuklar, katlanır da
   eq('sayfa: dayanak katlanır', /<details class="wl-how"/.test(page), true);
   eq('sayfa: ayrıntı katlanır', /<details class="wl-details"/.test(page), true);
   eq('sayfa: kalan iş ve dağılım var', /Kalan iş \(kayıt\)/.test(page) && /Kontrol dağılımı/.test(page), true);
+}
+
+
+console.log('\n[v2.859] Boşluk sesi dinleme süresi; bölümlenmemiş kayıt süre dışı');
+{
+  const tc = (sec) => T.timecode(sec);
+  const today = T.dateToday();
+  const mk = (id) => T.emptyCaseForTest({ id });
+  const seg = (o) => T.emptySegmentForTest(o);
+  const mat = (id, dur) => {
+    const m = T.emptyMaterialForTest({ id, fileName: id + '.wav', durationSec: dur });
+    m.duration = dur;
+    return m;
+  };
+
+  // 20 bölüm × 30 sn onaylı (600 sn), 10 bölüm × 30 sn bekliyor (300 sn),
+  // dosya 1200 sn → 300 sn bölümlenmemiş. Etkin süre 1200 sn → hız 2.
+  const c = mk('gap');
+  const m = mat('gm', 1200);
+  m.segments = [
+    ...Array.from({ length: 20 }, (_, i) =>
+      seg({ start: tc(i * 30), end: tc(i * 30 + 30), review: 'approved', reviewedAt: `${today}T10:00:00.000Z` })
+    ),
+    ...Array.from({ length: 10 }, (_, i) => seg({ start: tc(600 + i * 30), end: tc(630 + i * 30), review: 'pending' }))
+  ];
+  c.materials.push(m);
+  c.work = { activeSec: 1200, days: { [today]: 1200 }, updatedAt: '' };
+
+  const e = T.completionEstimate(c);
+  // 300 sn bölüm sesi × 2 = 600 sn + 300 sn boşluk (1×) = 900 sn.
+  eq('boşluk 1× dinleme sayılır', Math.round(e.remainingSec), 900);
+  eq('boşluk karar hızıyla çarpılmaz', e.remainingSec < 300 * 2 + 300 * 2, true);
+
+  // Hiç bölümlenmemiş kayıt tahmine GİRMEZ; ayrı sayılır ve bildirilir.
+  const c2 = JSON.parse(JSON.stringify(c));
+  c2.materials.push(mat('raw', 103));
+  const r2 = T.remainingWork(c2);
+  eq('bölümlenmemiş kayıt sayısı 1', r2.unsegmentedCount, 1);
+  eq('bölümlenmemiş kayıt sesi 103 sn', Math.round(r2.unsegmentedSec), 103);
+  const e2 = T.completionEstimate(c2);
+  eq('bölümlenmemiş kayıt tahmini değiştirmez', Math.round(e2.remainingSec), 900);
+  eq('bitti sayılmaz', e2.done, false);
+  const v2 = T.workVerdict(c2, e2);
+  eq('karar cümlesi bölümlenmeyen kaydı söyler', /1 kayıt bölümlenmedi/.test(v2.sub), true);
+
+  // Kayıt listesi: bölümlenmemiş satır "süre dışı" ve "önce bölümleme" yazar.
+  const list = T.remainingListHtml(c2, e2);
+  eq('liste: süre dışı yazar', /süre dışı/.test(list), true);
+  eq('liste: önce bölümleme der', /önce bölümleme gerekir/.test(list), true);
+  eq('liste: bölümlenmedi sayısı başlıkta', /1 kayıt bölümlenmedi/.test(list), true);
+
+  // Dayanak: boşluk dinleme olarak yazar.
+  const facts = T.workEstimateHtml(c);
+  eq('dayanak: boşluk dinleme (1×)', /dinleme \(1×\)/.test(facts), true);
+  eq('dayanak: bölümlenmemiş ses satırı', /Bölümlenmemiş ses/.test(facts), true);
+
+  // Tamamlanmış dosya (boşluk yok, bölümlenmemiş kayıt yok) "Bitti" der.
+  const cDone = mk('done2');
+  const dm = mat('dm', 300);
+  dm.segments = Array.from({ length: 10 }, (_, i) =>
+    seg({ start: tc(i * 30), end: tc(i * 30 + 30), review: 'approved', reviewedAt: `${today}T10:00:00.000Z` })
+  );
+  cDone.materials.push(dm);
+  cDone.work = { activeSec: 1200, days: { [today]: 1200 }, updatedAt: '' };
+  eq('boşluksuz tamamlanmış dosya bitti', T.workVerdict(cDone, T.completionEstimate(cDone)).label, 'Bitti');
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
