@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.854.**
+yazılır. **Güncel sürüm: v2.855.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.855 Yazım kuralı netleşti: duyulduğu gibi** (2026-12-21):
+> Ağız söyleyişi standart Türkçeye çevrilmez (`gidiyom` → `gidiyom`). “Ortografik” = Türk alfabesi, IPA değil. TDK yazımı yalnız yerleşik yazılı biçim için. Köken (Arapça/Fransızca) dil değişimi değildir. v2.854’ün yanlış anlaşılan cümlesi düzeltildi. Birim 5200, şema 648, akış 458.
 
 > **v2.854 “Dil değişimi” işareti Türkçe kalıp sözleri kapsamaz** (2026-12-21):
 > Gözlem işareti ve metin etiketi ipuçlarına sınır: selamünaleyküm, aleykümselam, alo gibi TDK maddesi olan kalıp sözler dil değişimi sayılmaz. Yazım ortografik kalır. Birim 5200, şema 648, akış 458.

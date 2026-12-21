@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.854';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.854';
-import { openInUdfEditor } from './udf-editor.js?v=2.854';
-import { HELP_HTML } from './help-content.js?v=2.854';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.854';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.854';
-import { createStorage } from './storage/index.js?v=2.854';
-import { createPlatform } from './platform/index.js?v=2.854';
-import { iconSvg } from './icons.js?v=2.854';
+} from './schema.js?v=2.855';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.855';
+import { openInUdfEditor } from './udf-editor.js?v=2.855';
+import { HELP_HTML } from './help-content.js?v=2.855';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.855';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.855';
+import { createStorage } from './storage/index.js?v=2.855';
+import { createPlatform } from './platform/index.js?v=2.855';
+import { iconSvg } from './icons.js?v=2.855';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.854';
+} from './local-assistant.js?v=2.855';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.854';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.854';
+} from './assistant-tasks.js?v=2.855';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.855';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.854';
+const APP_VERSION = '2.855';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -46507,10 +46507,15 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.855': {
+    title: 'Yazım kuralı netleşti: duyulduğu gibi, TDK’ye çevrilmez',
+    body:
+      '“gidiyom”, “yapacam”, “gelcem” gibi ağız söyleyişleri duyulduğu gibi yazılır; standart Türkçeye çevrilmez. “Ortografik” burada Türk alfabesi ve yazı işaretlerinin kullanılması demektir; IPA/phonetik alfabe kullanılmaz. TDK yazımı yalnız sözcüğün yerleşik yazılı biçimi için geçerlidir (ör. selamünaleyküm tek kelime); söylenişi değiştirmek için değil. Bir sözün Arapça veya Fransızca kökenli olması da dil değişimi değildir: ölçüt köken değil, sözün Türkçede yerleşik olmasıdır. v2.854 notundaki “söyleyiş phonetik olarak yazılmaz” cümlesi bu yüzden düzeltildi.'
+  },
   '2.854': {
     title: '“Dil değişimi” işareti Türkçe kalıp sözleri kapsamaz',
     body:
-      'Gözlem işareti “dil değişimi” ve metin etiketi “[dil değişimi]” ipuçlarına sınır yazıldı: Türkçeye yerleşmiş selamlama ve kalıp sözler (selamünaleyküm, aleykümselam, alo gibi; TDK’de madde) bu işarete girmez. Dil değişimi, konuşmacının gerçekten başka bir dil veya anlaşılması güç bir lehçeye geçmesidir. Raporun gösterim anahtarındaki “Gözlem işaretleri” satırı da aynı sınırı yazar. Yazım yine ortografik (yazı dili) kalır; söyleyiş phonetik olarak yazılmaz.'
+      'Gözlem işareti “dil değişimi” ve metin etiketi “[dil değişimi]” ipuçlarına sınır yazıldı: Türkçeye yerleşmiş selamlama ve kalıp sözler (selamünaleyküm, aleykümselam, alo gibi; TDK’de madde) bu işarete girmez. Dil değişimi, konuşmacının gerçekten başka bir dil veya anlaşılması güç bir lehçeye geçmesidir. Raporun gösterim anahtarındaki “Gözlem işaretleri” satırı da aynı sınırı yazar. Yazım Türk alfabesiyle ve duyulduğu gibidir; ağız söyleyişi standart Türkçeye çevrilmez.'
   },
   '2.853': {
     title: 'İş yükü sayfası kayar; bölüm sırası önem sırasına girdi',

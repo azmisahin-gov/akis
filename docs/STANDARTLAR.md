@@ -106,8 +106,17 @@ bölümü çözümlenemiyorsa `[kısmen anlaşılmıyor]`.
 **Dil değişimi ne değildir (v2.854):** Türkçeye yerleşmiş selamlama ve kalıp
 sözler (`selamünaleyküm`, `aleykümselam`, `alo` gibi; TDK'de madde) **dil
 değişimi sayılmaz**. Dil değişimi, konuşmacının gerçekten başka bir dil veya
-anlaşılması güç bir lehçeye geçmesidir. Yazım yine **ortografik** (yazı dili)
-kalır; söyleyiş phonetik olarak yazılmaz.
+anlaşılması güç bir lehçeye geçmesidir. Bir sözün **Arapça/Fransızca kökenli**
+olması da dil değişimi değildir: ölçüt köken değil, sözün Türkçede yerleşik
+olup olmadığıdır.
+
+**Yazım kuralı (v2.855):** Deşifre **verbatim**tir; duyulan söz olduğu gibi
+yazılır. **Ağız/şive söyleyişi standart Türkçeye çevrilmez:** `gidiyom` →
+`gidiyom`, `yapacam` → `yapacam`, `gelcem` → `gelcem`. "Ortografik" burada
+**Türk alfabesi ve yazı işaretlerinin** kullanılması demektir; IPA/phonetik
+alfabe kullanılmaz. TDK yazımı, söylenen sözcüğün **yerleşik yazılı biçimi**
+için geçerlidir (ör. `selamünaleyküm` tek kelime); söylenişi değiştirmek için
+değil. Duyulan biçim TDK biçiminden farklıysa **duyulan biçim** yazılır.
 
 **Rapor anahtarı (EK-5):** “Metin işaretleri” tablosu menüdeki **31 etiketten**
 (`QUICK_TAG_DEFS`), “Gözlem işaretleri” tablosu **15 bayraktan** (`OBS_DEFS`)

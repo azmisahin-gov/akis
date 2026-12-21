@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.854.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.855.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -23,6 +23,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
 
+## v2.855 — Yazım kuralı netleşti: duyulduğu gibi, TDK'ye çevrilmez
+
+### KULLANICI NE GÖRECEK
+- `gidiyom`, `yapacam`, `gelcem` gibi **ağız söyleyişleri duyulduğu gibi**
+  yazılır; standart Türkçeye çevrilmez.
+- **“Ortografik”** = Türk alfabesi ve yazı işaretleri; IPA/phonetik alfabe
+  kullanılmaz. TDK yazımı yalnız sözcüğün **yerleşik yazılı biçimi** için
+  geçerlidir (ör. `selamünaleyküm` tek kelime); söylenişi değiştirmek için değil.
+- Bir sözün **Arapça/Fransızca kökenli** olması **dil değişimi değildir**:
+  ölçüt köken değil, sözün Türkçede yerleşik olmasıdır.
+
+### NEDEN
+v2.854 notundaki “söyleyiş phonetik olarak yazılmaz” cümlesi “ağız standart
+Türkçeye çevrilir” gibi anlaşılabiliyordu. Projenin kendi standardı verbatimdir:
+`çu-`, `çuuğ-` örnekleri duyulan sesi korur; tekrar ve kendini düzeltme
+silinmez. Kullanıcı haklı olarak itiraz etti.
+
+### TEKNİK
+- `docs/STANDARTLAR.md` §6.2 yazım kuralı eklendi; yardım metni “ağız
+  duyulduğu gibi kalır”; v2.854 sürüm notu ve CHANGELOG cümlesi düzeltildi.
+- Birim 5200, şema 648, akış 458.
+
 ## v2.854 — “Dil değişimi” işareti Türkçe kalıp sözleri kapsamaz
 
 ### KULLANICI NE GÖRECEK
@@ -32,8 +54,8 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
   **girmez**.
 - Raporun gösterim anahtarındaki “Gözlem işaretleri” satırı da aynı sınırı
   yazar.
-- Yazım kuralı değişmedi: **ortografik** (yazı dili) verbatim; söyleyiş
-  phonetik olarak yazılmaz.
+- Yazım kuralı: **duyulduğu gibi** verbatim (Türk alfabesi); ağız söyleyişi
+  standart Türkçeye çevrilmez.
 
 ### NEDEN
 Kullanıcı örneği: “Selamun Aleyküm” satırları “dil değişimi (farklı dil/lehçe)”
