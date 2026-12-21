@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.837';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.837';
-import { openInUdfEditor } from './udf-editor.js?v=2.837';
-import { HELP_HTML } from './help-content.js?v=2.837';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.837';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.837';
-import { createStorage } from './storage/index.js?v=2.837';
-import { createPlatform } from './platform/index.js?v=2.837';
-import { iconSvg } from './icons.js?v=2.837';
+} from './schema.js?v=2.838';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.838';
+import { openInUdfEditor } from './udf-editor.js?v=2.838';
+import { HELP_HTML } from './help-content.js?v=2.838';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.838';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.838';
+import { createStorage } from './storage/index.js?v=2.838';
+import { createPlatform } from './platform/index.js?v=2.838';
+import { iconSvg } from './icons.js?v=2.838';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.837';
+} from './local-assistant.js?v=2.838';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.837';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.837';
+} from './assistant-tasks.js?v=2.838';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.838';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.837';
+const APP_VERSION = '2.838';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -14102,9 +14102,19 @@ function pendingSummaryText(segments) {
   const parts = [];
   if (b.pending) parts.push(`${b.pending} kontrol bekliyor`);
   if (b.relisten) parts.push(`${b.relisten} yeniden dinlenecek`);
-  if (b.machine) parts.push(`${b.machine} çözümlendi`);
-  if (b.ambiguous) parts.push(`${b.ambiguous} belirsiz okuma`);
+  if (b.machine) parts.push(`${b.machine} çözümlendi (makine)`);
+  // v2.838 — "belirsiz okuma" tek başına eksik DEĞİLDİR; eksik olan SEÇİMDİR.
+  if (b.ambiguous) parts.push(`${b.ambiguous} belirsiz okumada seçim yok`);
   return `${b.total} bölüm eksik: ${parts.join(' · ')}`;
+}
+// v2.838 — Rapor kilidinin gerekçesi TEK CÜMLEDE ve SAYIYLA: kaç bölüm eksik,
+// hangi durumdan, ilk eksik hangisi. Önceki metin yalnız ilk bölümü yazdığı
+// için "1689 bölüm" ile tek bir belirsiz okuma yan yana gelince kullanıcı
+// kilidin o tek bölümden olduğunu sanıyordu.
+function unreviewedWarningText(allSegs, target) {
+  if (!target) return '';
+  const summary = pendingSummaryText(allSegs) || `${target.count} bölümün incelemesi tamamlanmadı`;
+  return `${summary}. İlk eksik: ${target.record} ${target.range} · ${target.status}. Rapor çıktısı kilitli.`;
 }
 // Gözlem işareti / uzun bölüm — FİLTRE ve SAYAÇ aynı kaynağı kullanır (v2.240).
 function segmentHasObs(s, key) {
@@ -24826,15 +24836,11 @@ function setSegReview(s, code) {
   return prev !== next;
 }
 function isReviewed(s) {
-  const r = segReview(s);
-  if (r === 'approved' || r === 'inaudible') return true;
-  // v2.837 — SEÇİMİ YAPILMIŞ belirsiz okuma DENETLENMİŞ sayılır. Uzman dinledi,
-  // iki okumayı yazdı ve birini seçti; iş bitmiştir (rapor da böyle sayıyor:
-  // `reviewStatusSentences` approved + inaudible + ambiguousChosen = toplam).
-  // Seçim yoksa karar açıktır; eksik kalır. "Onay" değildir: raporda
-  // "Belirsiz okuma" yazar, "Onaylandı" yazmaz.
-  if (r === AMBIGUOUS_REVIEW) return !!String((s && s.chosen) || '').trim();
-  return false;
+  // TEK KURAL (v2.838): "inceleme tamam mı" sorusunun tek kaynağı
+  // `isFinalSegmentReview`. Sayaç, filtre, rapor kapısı ve rapor metni aynı
+  // yanıtı kullanır. İki kopya kural ayrışınca ekran %99'da kalırken rapor
+  // "tamam" diyebiliyordu (v2.837'de tam bu yaşandı).
+  return isFinalSegmentReview(s);
 }
 // GÖRÜNEN bölüm indeksi (v2.127). `activeSeg` tanımsızsa detay 0. bölümü
 // gösterir; oynatma/onay da aynı bölümü kullanmalıdır.
@@ -34635,10 +34641,7 @@ function renderReport() {
   // v2.763 — Eksik inceleme tek satırda ve GİDİLEBİLİR: hangi kayıt/bölüm
   // olduğu yazılır; raporda ara durum metni basılmaz, çıktı kilitlenir.
   const unreviewed = firstUnreviewedTarget(c);
-  if (unreviewed)
-    warnings.push(
-      `${unreviewed.count} bölümün incelemesi tamamlanmadı (${unreviewed.record} ${unreviewed.range} · ${unreviewed.status}); rapor çıktısı kilitli.`
-    );
+  if (unreviewed) warnings.push(unreviewedWarningText(allSegs, unreviewed));
   const anlasilmadi = allSegs.filter((s) => segReview(s) === 'inaudible').length;
   if (anlasilmadi)
     warnings.push(`${anlasilmadi} bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir.`);
@@ -45926,6 +45929,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.838': {
+    title: 'Rapor kilidi: kaç bölüm, hangi durumdan',
+    body:
+      'Rapor öncesi kontrol satırı eksiği türlere ayırır: “1689 bölüm eksik: 1600 çözümlendi (makine) · 80 kontrol bekliyor · 9 belirsiz okumada seçim yok. İlk eksik: KAYIT-2 00:06:04.076 – 00:06:04.587 · Belirsiz okuma (seçim yok). Rapor çıktısı kilitli.” Böylece kilit tek bir bölümden sanılmaz; hangi işin kaldığı görülür. “Belirsiz okuma” yerine “belirsiz okumada seçim yok” yazar: eksik olan durum değil seçimdir. İnceleme kuralı tek kaynağa indirildi; sayaç, filtre, rapor kapısı ve rapor metni aynı yanıtı verir.'
+  },
   '2.837': {
     title: 'Belirsiz okuma ilerleme yüzdesini düşürmüyor',
     body:

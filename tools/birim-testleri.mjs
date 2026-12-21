@@ -127,7 +127,7 @@ const EXPOSE = [
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousSegmentNotes', 'xesc',
   'loopStopTarget', 'LOOP_KEYS',
-  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
@@ -2478,6 +2478,28 @@ console.log('\n== [42] %100 olmama sebebi görünür');
   const one = T.pendingSummaryText([mk('y', 'relisten')]);
   eq('tekil: "1 bölüm"', /1 bölüm/.test(one), true);
   eq('tekil: "bölümler" DEĞİL', /1 bölümler/.test(one), false);
+
+  // v2.838 — EKSİK OLAN "BELİRSİZ OKUMA" DEĞİL, SEÇİMDİR; makine çıktısı ayrı
+  // yazılır. Rapor kilidi tek cümlede sayı + ilk eksik verir.
+  const warnSegs = [
+    { review: 'machine' },
+    { review: 'machine' },
+    { review: 'pending' },
+    { review: 'ambiguous', reading1: 'a', reading2: 'b' }
+  ];
+  const wtxt = T.pendingSummaryText(warnSegs);
+  eq('özet: makine ayrı sayılır', wtxt.includes('2 çözümlendi (makine)'), true);
+  eq('özet: seçimsiz belirsiz okuma "seçim yok" der', wtxt.includes('1 belirsiz okumada seçim yok'), true);
+  const wmsg = T.unreviewedWarningText(warnSegs, {
+    count: 4,
+    record: 'KAYIT-1',
+    range: '00:00:01.000 – 00:00:02.000',
+    status: 'Belirsiz okuma (seçim yok)'
+  });
+  eq('kilit cümlesi ilk eksiği ayrı yazar', wmsg.includes('İlk eksik: KAYIT-1'), true);
+  eq('kilit cümlesi kilitli der', wmsg.includes('Rapor çıktısı kilitli'), true);
+  eq('kilit cümlesi tüm eksikleri sayar', wmsg.includes('4 bölüm eksik'), true);
+  eq('hedef yoksa kilit cümlesi yok', T.unreviewedWarningText(warnSegs, null), '');
 }
 
 // --- 43. Belirsiz okuma: ses duyuldu ama iki okuma mümkün (v2.115) --------

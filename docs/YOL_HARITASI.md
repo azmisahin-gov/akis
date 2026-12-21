@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.837.**
+yazılır. **Güncel sürüm: v2.838.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.838 Rapor kilidi: kaç bölüm, hangi durumdan** (2026-12-21):
+> “Rapor öncesi kontrol” eksiği türlere ayırır: çözümlendi (makine) · kontrol bekliyor · yeniden dinlenecek · belirsiz okumada seçim yok; ardından “İlk eksik: kayıt, aralık, durum”. İnceleme kuralı tek kaynağa indi (`isReviewed` = `isFinalSegmentReview`). Birim 5110, şema 648, akış 457.
 
 > **v2.837 Belirsiz okuma ilerleme yüzdesini düşürmüyor** (2026-12-21):
 > Okuması **seçilmiş** belirsiz okuma denetlenmiş sayılır ve yüzdeye girer (100'e ulaşılabilir); seçim yoksa eksik kalır. Ölçüt `pendingBreakdown` ve rapor `reviewStatusSentences` ile aynı: approved + inaudible + ambiguousChosen. Belirsiz okuma “Onaylandı” sayılmaz; rapor iki okumayı ve seçileni yazar. Yardım ekranındaki bozuk başlık düzeltildi. Birim 5104, şema 648, akış 457.

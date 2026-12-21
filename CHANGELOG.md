@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.837.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.838.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.838 — Rapor kilidi: kaç bölüm, hangi durumdan
+
+### KULLANICI NE GÖRECEK
+- “Rapor öncesi kontrol” satırı eksiği **türlere ayırır**:
+  `1689 bölüm eksik: 1600 çözümlendi (makine) · 80 kontrol bekliyor ·
+  9 belirsiz okumada seçim yok. İlk eksik: KAYIT-2 00:06:04.076 – 00:06:04.587 ·
+  Belirsiz okuma (seçim yok). Rapor çıktısı kilitli.`
+- Böylece kilit **tek bir bölümden sanılmaz**; hangi işin kaldığı görülür.
+- “Belirsiz okuma” yerine **“belirsiz okumada seçim yok”** yazar: eksik olan
+  durum değil, **seçimdir**.
+
+### NEDEN
+Kullanıcı bildirimi: “1689 bölümün incelemesi tamamlanmadı (… Belirsiz okuma:
+"koyukları" / "oyukların" (seçilen: seçilmedi))”. Cümle tek bir bölümü örnek
+gösterdiği için kilit o bölümden sanılıyordu; asıl neden 1689 bölümün henüz
+karara bağlanmamış olmasıydı.
+
+### TEKNİK
+- `pendingSummaryText`: makine çıktısı “çözümlendi (makine)”, seçimsiz belirsiz
+  okuma “belirsiz okumada seçim yok”.
+- `unreviewedWarningText(allSegs, target)`: özet + “İlk eksik: …” + “Rapor
+  çıktısı kilitli.” — saf fonksiyon, test edilir.
+- `isReviewed` = `isFinalSegmentReview`: inceleme kuralı **tek kaynak**
+  (sayaç, filtre, rapor kapısı ve rapor metni aynı yanıtı verir).
+- Birim 5110, şema 648, akış 457.
 
 ## v2.837 — Belirsiz okuma ilerleme yüzdesini düşürmüyor
 
