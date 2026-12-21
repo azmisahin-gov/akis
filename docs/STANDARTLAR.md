@@ -270,6 +270,17 @@ Kurallar:
 - Aynı konuşmacının aralıkta başka bölümü varsa (gerçek zaman çakışması) işlem
   durur; o çakışma raporu kilitler.
 
+### 12.1.2 Rapor tarihi ve erken teslim (v2.843)
+
+- **Rapor tarihi bugünü izler:** rapor ekranı açıldığında tarih bugüne çekilir.
+  Böylece ekrandaki "kalan gün" (bugüne göre) ile künyedeki "erken teslim"
+  (rapor tarihine veya UYAP gönderim tarihine göre) aynı güne bakar.
+- Tarih **elle yazılırsa sabitlenir** (`report.dateManual`); otomatik güncelleme
+  ezmez. Alan boşaltılırsa sabit kalkar.
+- **UYAP'a gönderilmiş** ve **arşivli** dosyada tarih değiştirilmez.
+- Künyede parantezli hesap açıklaması yazılmaz; dayanak ekranda ve bu
+  standartta açıklanır. Değer uydurulmaz; tarih yoksa satır çıkmaz.
+
 ### 12.2 Belirsiz okuma (iki olası kelime/cümle)
 
 - İki okuma mümkünse (ör. "geldi" / "kaldı"): kontrol durumu **Belirsiz okuma**;

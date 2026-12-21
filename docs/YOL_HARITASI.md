@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.842.**
+yazılır. **Güncel sürüm: v2.843.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.843 Rapor tarihi bugünü izler; künye temiz** (2026-12-21):
+> Rapor ekranı açılınca rapor tarihi bugüne çekilir (elle sabitlenmiş/UYAP/arşiv hariç); değişince tek bildirim. Künyede parantezli hesap açıklaması kaldırıldı; dayanak dashboard’da. `report.dateManual`, `syncReportDateToday`. Birim 5130, şema 648, akış 457.
 
 > **v2.842 Teslim tarihleri: kalan gün ile erken teslim ayrıldı** (2026-12-21):
 > Künyede “erken teslim” dayanağını yazar (rapor tarihine / UYAP gönderimine göre); dashboard rapor tarihi eskiyse nedeni söyler. Özet kartı “ÇÖZÜMLENEN” → “BÖLÜM”. `deliveryInfo.uyapDay`, `deliveryReportDateNote`. Birim 5125, şema 648, akış 457.

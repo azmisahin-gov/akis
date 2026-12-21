@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.842.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.843.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.843 — Rapor tarihi bugünü izler; künye temiz
+
+### KULLANICI NE GÖRECEK
+- **Rapor ekranını açtığınızda rapor tarihi bugüne güncellenir.** Her gün elle
+  tarih girmek gerekmez; künyedeki “erken teslim” ile ekrandaki “kalan gün” aynı
+  güne bakar.
+- Tarihi **elle yazarsanız sabitlenir**; otomatik güncelleme ezmez. Alanı
+  boşaltırsanız yeniden bugünü izler.
+- **UYAP'a gönderilmiş** ve **arşivli** dosyada tarih değişmez.
+- Künyede artık **parantezli hesap açıklaması yok**: “28 gün erken” yazar.
+  Dayanak ekranda (dashboard notu ve ipucu) açıklanır; mahkeme belgesi kendi
+  hesabını anlatmaz.
+- Tarih değiştiğinde tek bildirim çıkar: “Rapor tarihi: 21.12.2026”.
+
+### NEDEN
+Kullanıcı: “rapor tarihini elle girmek manuel iş; rapor ekranına giriyorsam rapor
+alacağım demektir” ve “mahkemeye parantez içinde rapor tarihine göre demek saçma”.
+
+### TEKNİK
+- `report.dateManual` (şema + normalize); `syncReportDateToday(c)` (saf):
+  elle sabitlenmiş, UYAP'a gönderilmiş ve arşivli dosya hariç bugüne çeker.
+- `switchView('report')` → `syncReportDateOnOpen()`; değiştiyse persist + bildirim.
+- `#reportDate` alanı elle düzenlenirse `dateManual` kurulur.
+- Künye değeri sade; dayanak dashboard ipucu/notunda.
+- Birim 5130, şema 648, akış 457.
 
 ## v2.842 — Teslim tarihleri: kalan gün ile erken teslim ayrıldı
 

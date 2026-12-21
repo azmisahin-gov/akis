@@ -2961,6 +2961,10 @@ export function emptyCase(over = {}) {
     // Rapor
     report: {
       date: '',
+      // v2.843 — Rapor tarihi BUGÜNÜ İZLER: uzman rapor ekranını açtığında tarih
+      // bugüne çekilir. Kullanıcı tarihi elle yazdıysa `dateManual` true olur ve
+      // otomatik güncelleme onu EZMEZ.
+      dateManual: false,
       // BELGE KİMLİĞİ (v2.401): rapor numarası. İlk üretimde yazılır ve
       // her açılışta DEĞİŞMEZ; dosya numarası (mahkemenin numarası) DEĞİLDİR.
       // `noManual`: kullanıcı elle yazdıysa otomatik üretim onu EZMEZ.
@@ -4607,6 +4611,7 @@ export function normalizeCase(src = {}) {
     visuals: (Array.isArray(c.visuals) ? c.visuals : []).filter(isObj).map(normalizeVisual),
     report: {
       date: str(report.date || c.reportDate),
+      dateManual: report.dateManual === true,
       no: str(report.no || c.reportNo),
       noManual: report.noManual === true,
       anonRecords: report.anonRecords !== false,

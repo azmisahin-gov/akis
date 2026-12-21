@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.842';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.842';
-import { openInUdfEditor } from './udf-editor.js?v=2.842';
-import { HELP_HTML } from './help-content.js?v=2.842';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.842';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.842';
-import { createStorage } from './storage/index.js?v=2.842';
-import { createPlatform } from './platform/index.js?v=2.842';
-import { iconSvg } from './icons.js?v=2.842';
+} from './schema.js?v=2.843';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.843';
+import { openInUdfEditor } from './udf-editor.js?v=2.843';
+import { HELP_HTML } from './help-content.js?v=2.843';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.843';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.843';
+import { createStorage } from './storage/index.js?v=2.843';
+import { createPlatform } from './platform/index.js?v=2.843';
+import { iconSvg } from './icons.js?v=2.843';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.842';
+} from './local-assistant.js?v=2.843';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,15 +285,15 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.842';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.842';
+} from './assistant-tasks.js?v=2.843';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.843';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.842';
+const APP_VERSION = '2.843';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2376,6 +2376,8 @@ function freshCase() {
       // v2.517 — Yeni dosya rapor tarihi/no YAZMAZ; bunlar kullanıcı verisidir
       // ve künye tamamlanınca yazılır. Boş taslak rapor gibi görünmez.
       date: '',
+      // v2.843 — Tarih elle sabitlenmediyse rapor ekranı açılınca bugüne çekilir.
+      dateManual: false,
       methodText: String(userDefaults().methodText || ''),
       limitationsText: '',
       conclusionText: '',
@@ -3352,6 +3354,29 @@ function renderReviewPage() {
     )
     .catch(() => {});
 }
+// v2.843 — RAPOR TARİHİ BUGÜNÜ İZLER. Uzman rapor ekranını açtığında rapor
+// tarihi bugüne çekilir; böylece künyedeki "erken teslim" ile ekrandaki "kalan
+// gün" aynı güne bakar. Elle yazılan tarih (dateManual), UYAP'a gönderilmiş
+// dosya ve arşivli dosya DEĞİŞTİRİLMEZ. Dönüş: değiştiyse true.
+function syncReportDateToday(c) {
+  if (!c) return false;
+  if (c.report && c.report.dateManual === true) return false;
+  if (c.uyapReceipt && String(c.uyapReceipt.at || '').trim()) return false;
+  if (isArchivedCase(c)) return false;
+  const today = dateToday();
+  c.report = c.report || {};
+  const cur = String(c.report.date || c.reportDate || '').trim();
+  if (cur === today) return false;
+  c.report.date = today;
+  c.reportDate = today;
+  return true;
+}
+function syncReportDateOnOpen() {
+  const c = currentCase();
+  if (!c || !syncReportDateToday(c)) return;
+  persist();
+  showToast(`Rapor tarihi: ${niceDate(dateToday())}`);
+}
 function switchView(name, opts = {}) {
   // v2.537 — Rota kaynaklı çağrı hash'i yeniden yazmaz (geri/ileri döngüsü).
   const fromRoute = !!opts.fromRoute;
@@ -3375,6 +3400,8 @@ function switchView(name, opts = {}) {
     name = 'overview';
     wantTab = '';
   }
+  // v2.843 — Rapor ekranı açılınca rapor tarihi bugüne çekilir (elle sabitlenmediyse).
+  if (name === 'report') syncReportDateOnOpen();
   const view = viewById(name);
   // Görünüm DOM kabuğu `domId` ile ayrılabilir: İnceleme, deşifre yerleşiminin
   // tek kaynağı olan `#view-audio` kimliğini korur.
@@ -3684,6 +3711,17 @@ function populateCaseForm() {
   // v2.517 — Rapor tarihi modelde boş başlar; formda görünür varsayılan bugün.
   const rd = $('#reportDate');
   if (rd && !rd.value) rd.value = dateToday();
+  // v2.843 — Elle yazılan tarih SABİTLENİR; otomatik güncelleme onu ezmez.
+  // Alan boşaltılırsa sabit kalkar (yeniden bugünü izler).
+  if (rd && !rd.dataset.dateManualBound) {
+    rd.dataset.dateManualBound = '1';
+    rd.addEventListener('input', () => {
+      const cc = currentCase();
+      if (!cc) return;
+      cc.report = cc.report || {};
+      cc.report.dateManual = !!String(rd.value || '').trim();
+    });
+  }
   updateDueDateHint(c);
   applyRoleLabels(c.reportType);
   renderTeam();
@@ -4169,13 +4207,11 @@ function reportIdentityParts(c) {
   if (dueDay && basisDay) {
     const n = calendarDaysBetween(basisDay, dueDay);
     if (n != null) {
-      // v2.842 — DAYANAK YAZILIR: "28 gün erken" tek başına, ekrandaki canlı
-      // "16 gün kaldı" ile çelişiyor gibi görünüyordu. İkisi farklı sorudur:
-      // kalan gün BUGÜNE göre, erken teslim RAPOR TARİHİNE (veya UYAP
-      // gönderimine) göre hesaplanır. Okuyucu dayanağı satırda görür.
-      const basis = uyapDay ? 'UYAP gönderimine göre' : 'rapor tarihine göre';
-      const val = n > 0 ? `${n} gün erken` : n === 0 ? 'Süresinde' : `${Math.abs(n)} gün gecikmeli`;
-      add('earlyDelivery', 'Erken teslim', `${val} (${basis})`);
+      // v2.843 — Mahkeme belgesinde parantezli hesap açıklaması YOK: künye
+      // "28 gün erken" der. Dayanak artık ekranda: rapor tarihi rapor ekranı
+      // açılınca bugüne çekilir; elle sabitlenmiş eski tarihte dashboard notu
+      // farkı açıklar. Belge kendi hesabını anlatmaz.
+      add('earlyDelivery', 'Erken teslim', n > 0 ? `${n} gün erken` : n === 0 ? 'Süresinde' : `${Math.abs(n)} gün gecikmeli`);
     }
   }
   add(
@@ -4699,7 +4735,11 @@ function deliveryPanelHtml(c) {
     kpi('Görevlendirme', info.assignmentDate ? niceDate(info.assignmentDate) : '—', 'Görevlendirme tarihi') +
     kpi('Verilen süre', info.durationDays ? `${info.durationDays} gün` : '—', 'Mahkemenin verdiği süre') +
     kpi('Son teslim', info.dueDate ? niceDate(info.dueDate) : '—', info.dueDateManual ? 'Elle girildi; otomatik hesap ezmez.' : 'Görevlendirme tarihi + süre') +
-    kpi('Rapor tarihi', info.reportDate ? niceDate(info.reportDate) : '—', 'Raporun tarihi (varsayılan bugün)') +
+    kpi(
+      'Rapor tarihi',
+      info.reportDate ? niceDate(info.reportDate) : '—',
+      'Raporun tarihi. Rapor ekranı açıldığında bugüne güncellenir; elle yazdıysanız sabit kalır.'
+    ) +
     kpi('Dosya açılışı', created, 'Dosyanın bu uygulamada açıldığı tarih') +
     `</div>` +
     `<div class="dl-check"><span class="dl-check-title">Rapor kontrolü<span class="info-i" tabindex="0" role="button" aria-expanded="false" aria-label="Kontrol önem dereceleri" data-tip="Engelleyen: çıktıyı durdurur; giderilmeden UDF/DOCX üretilmez. Uzman: bilirkişinin karar vermesi gerekir. Öneri: düzeltme önerisidir; çıktıyı durdurmaz.">i</span></span>` +
@@ -46051,6 +46091,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.843': {
+    title: 'Rapor tarihi bugünü izler',
+    body:
+      'Rapor ekranını açtığınızda rapor tarihi bugüne güncellenir; böylece künyedeki “erken teslim” ile ekrandaki “kalan gün” aynı güne bakar ve tarihi her gün elle girmek gerekmez. Tarihi elle yazarsanız sabitlenir, otomatik güncelleme ezmez; alanı boşaltırsanız yeniden bugünü izler. UYAP’a gönderilmiş ve arşivli dosyada tarih değişmez. Tarih değiştiğinde tek bildirim çıkar. Künyede artık parantezli hesap açıklaması yok: “28 gün erken” yazar; dayanak ekranda açıklanır. Mahkeme belgesi kendi hesabını anlatmaz.'
+  },
   '2.842': {
     title: 'Teslim tarihleri: kalan gün ile erken teslim ayrıldı',
     body:
