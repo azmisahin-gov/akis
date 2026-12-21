@@ -287,21 +287,29 @@ const sandbox = {
     open: () => {
       const req = {};
       setTimeout(() => {
-        let tx = null;
-        const store = {
-          delete: () => {
-            if (sandbox.__idbFail.delete && tx) tx.__fail = true;
-          },
-          put: () => {
-            if (sandbox.__idbFail.put && tx) tx.__fail = true;
-          },
-          get: () => ({})
-        };
-        tx = { objectStore: () => store, error: new Error('sahte depo hatası'), __fail: false };
         req.result = {
           objectStoreNames: { contains: () => true, length: 2 },
+          // v2.856 — HER işlem KENDİ tx'ini alır. Tek tx paylaşılırsa
+          // eşzamanlı işlemler birbirinin oncomplete/onerror'unu ezer; biri
+          // hiç çözülmez ve `await deleteBlob()` asılı kalır (ölçüldü).
           transaction: () => {
-            tx.__fail = false;
+            const tx = { error: new Error('sahte depo hatası'), __fail: false };
+            const store = {
+              delete: () => {
+                if (sandbox.__idbFail.delete) tx.__fail = true;
+              },
+              put: () => {
+                if (sandbox.__idbFail.put) tx.__fail = true;
+              },
+              get: () => {
+                const r = {};
+                setTimeout(() => {
+                  if (typeof r.onsuccess === 'function') r.onsuccess();
+                }, 0);
+                return r;
+              }
+            };
+            tx.objectStore = () => store;
             setTimeout(() => {
               if (tx.__fail) {
                 if (typeof tx.onerror === 'function') tx.onerror();
