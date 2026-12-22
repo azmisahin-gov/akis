@@ -656,7 +656,9 @@ console.log('\n[2u] Detay paneli sıkıştırma (v2.153)');
   const iBoundary = js.indexOf('data-boundary-panel=');
   check('sınır paneli var ve kapalı', iBoundary > 0 && /data-boundary-panel="[^"]*"[^>]*hidden/.test(js));
   check('sınır paneli zamanları önce yazar', (() => {
-    const b = js.slice(iBoundary, iBoundary + 1800);
+    // v2.874 — panele “Sınıra git” ve “Sınır ±1 sn” düğmeleri eklendi; sıra
+    // korunur (zamanlar → adım → A–B), pencere bu yüzden genişletildi.
+    const b = js.slice(iBoundary, iBoundary + 2600);
     const t = b.indexOf('data-boundary-times');
     const n = b.indexOf('data-nudge-step');
     const l = b.indexOf('data-loop-a');
@@ -1519,6 +1521,23 @@ console.log('\n[2as4] Dinleme ve bölme yardımcıları (v2.774)');
   check('sıradaki iş sessizlik ölçümü', /'silenceHigh'/.test(js));
   check('sıradaki iş etiket önerisi', /'tagMissing'/.test(js));
   check('sıradaki iş ölçüm uyarısı', /'levelsIssue'/.test(js));
+}
+
+console.log('\n[2as4b] Sınır çalışma modu (v2.874)');
+{
+  const js = read('assets/app.js');
+  check('sınır modu panel görünürlüğünden okunur', /function boundaryModeIndex\(m\)[\s\S]{0,400}panel\.hidden\) return -1/.test(js));
+  check('oynatma sınır modunda seçimi değiştirmez', /function syncPlaybackPosition\(m, t\)[\s\S]{0,900}boundaryModeIndex\(m\) < 0 && m\.activeSeg !== idx/.test(js));
+  check('otomatik geçiş sınır modunda seçimi değiştirmez', /function followTick\(\)[\s\S]{0,1600}boundaryModeIndex\(m\) < 0 && m\.activeSeg !== idx/.test(js));
+  check('imleç takibi sınır modunda görünümü kaydırmaz', /function smoothFollowPlayhead[\s\S]{0,700}boundaryModeIndex\(m\) >= 0\) return/.test(js));
+  check('yakınlaştırma odak sınıra çapalanır', /function zoomTimeline[\s\S]{0,900}boundaryFocusSec\(m\)/.test(js));
+  check('sınır merkezli yakınlaştırma saf fonksiyon', /function zoomedTimelineView\(/.test(js));
+  check('sınıra git düğmesi var', /data-bnd-show="1"/.test(js) && /function showBoundaryInView\(/.test(js));
+  check('sınır çevresi döngüsü var', /data-loop-boundary/.test(js) && /function playBoundaryWindow\(/.test(js));
+  check('sınır çevresi bölüm sınırını değiştirmez', /function playBoundaryWindow[\s\S]{0,1600}setLoopPoint\(m, 'a'[\s\S]{0,200}setLoopPoint\(m, 'b'/.test(js));
+  check('panel sınır modunu yazar', /\(sabit\)/.test(js) && /Sınır modu:/.test(js));
+  check('sınır modu yardımda anlatılır', /Sınır modu:/.test(read('assets/help-content.js')));
+  check('panel düğmeleri sarar', /\.tl-boundary\s*\{[^}]*flex-wrap:\s*wrap/.test(read('assets/review-layer.css')));
 }
 
 console.log('\n[2as5] Gözlem etiketi ve onaya hazır (v2.775)');

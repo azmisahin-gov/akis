@@ -689,6 +689,25 @@ async function run() {
     check('sınır panelinde zamanlar görünür', await ev("/Başlangıç/.test(document.querySelector('#audioDetail [data-boundary-times]')?.textContent||'')"));
     check('hassas adım varsayılanı 0,01 sn', await ev("document.querySelector('#audioDetail [data-boundary-panel] [data-nudge-step]')?.value === '0.01'"));
     check('A–B döngü düğmeleri var', await ev("!!document.querySelector('#audioDetail [data-boundary-panel] [data-loop-a]') && !!document.querySelector('#audioDetail [data-boundary-panel] [data-loop-toggle]')"));
+    check('sınır modu başlığı sabit der', /\(sabit\)/.test(await ev("document.querySelector('#audioDetail .tl-boundary-title')?.textContent||''")));
+    check('sınıra git ve sınır çevresi düğmeleri var', await ev("!!document.querySelector('#audioDetail [data-bnd-show]') && !!document.querySelector('#audioDetail [data-loop-boundary]')"));
+    // v2.874 — Yakınlaştırma odak sınıra çapalanır; "Sınıra git" zoom'u bozmaz.
+    await ev("document.querySelector('#audioDetail [data-tl-zoom=\"0\"]')?.click()");
+    await sleep(120);
+    const tlSpan = () => ev("(()=>{const c=document.querySelector('#audioDetail canvas.wave-canvas');return Number(c.dataset.tlB)-Number(c.dataset.tlA)})()");
+    const tlSpan0 = await tlSpan();
+    await ev("document.querySelector('#audioDetail [data-tl-zoom=\"1\"]').click();document.querySelector('#audioDetail [data-tl-zoom=\"1\"]').click();");
+    await sleep(250);
+    const tlSpan1 = await tlSpan();
+    check('sınır modunda yakınlaştırma daraltır', tlSpan1 < tlSpan0, `${tlSpan0} → ${tlSpan1}`);
+    await click('#audioDetail [data-bnd-show]');
+    await sleep(200);
+    const tlSpan2 = await tlSpan();
+    check('Sınıra git yakınlaştırmayı bozmaz', Math.abs(tlSpan2 - tlSpan1) < 0.002, `${tlSpan1} → ${tlSpan2}`);
+    const bndVisible = await ev("(()=>{const c=document.querySelector('#audioDetail canvas.wave-canvas');const v=[Number(c.dataset.tlA),Number(c.dataset.tlB)];const t=document.querySelector('#audioDetail [data-boundary-times]')?.textContent||'';const m=t.match(/Bitiş\\s+(\\d+):(\\d+):(\\d+)\\.(\\d+)/);if(!m)return null;const sec=Number(m[1])*3600+Number(m[2])*60+Number(m[3])+Number('0.'+m[4]);return {t:sec,v,ok:sec>=v[0]-0.01&&sec<=v[1]+0.01};})()");
+    check('odak sınır görünümde', !!(bndVisible && bndVisible.ok), JSON.stringify(bndVisible));
+    await ev("document.querySelector('#audioDetail [data-tl-zoom=\"0\"]')?.click()");
+    await sleep(150);
     const nudgeBefore = await ev("document.querySelector('#audioDetail [data-boundary-times]')?.textContent || ''");
     await click('#audioDetail [data-boundary-panel] [data-nudge="end|-"]');
     await sleep(80);
@@ -699,6 +718,39 @@ async function run() {
     const nudgeBack = await ev("document.querySelector('#audioDetail [data-boundary-times]')?.textContent || ''");
     check('hassas + eski değere döndürür', nudgeBack === nudgeBefore, `${nudgeAfter} → ${nudgeBack}`);
     await shot('04e-sinir-paneli');
+
+    // v2.874 — SINIR MODU: oynatma/konum başka bölüme geçse de düzenlenen
+    // bölüm sabit kalır; panel kapanınca normal takip döner.
+    await ev("(()=>{const p=document.querySelector('#audioDetail .audio-card audio');if(!p)return false;p.currentTime=2.5;return true})()");
+    await sleep(150);
+    await click('#audioDetail [data-split-now]');
+    await waitFor("document.querySelectorAll('#audioDetail .seg-item').length===2", 6000, 'sınır modu bölümü ikiye ayırsın');
+    const pinIdx0 = await ev("document.querySelector('#audioDetail .seg-item.is-active')?.dataset.segItem");
+    const clickWaveAt = (t) =>
+      ev(`(()=>{const el=document.querySelector('#audioDetail .wave-layers');const p=document.querySelector('#audioDetail .audio-card audio');if(!el||!p)return null;const dur=Number(p.duration)||0;if(!(dur>0))return null;const tt=Math.max(0,Math.min(dur-0.05,${t}));const r=el.getBoundingClientRect();const x=r.left+r.width*(tt/dur);const y=r.top+r.height/2;const o={bubbles:true,clientX:x,clientY:y,pointerId:1,button:0,pointerType:'mouse'};el.dispatchEvent(new PointerEvent('pointerdown',o));el.dispatchEvent(new PointerEvent('pointerup',o));return {t:tt,dur};})()`);
+    await clickWaveAt(4.9);
+    await sleep(250);
+    const pinIdx1 = await ev("document.querySelector('#audioDetail .seg-item.is-active')?.dataset.segItem");
+    check('sınır modunda dalga tıklaması seçimi değiştirmez', pinIdx1 === pinIdx0, `önce ${pinIdx0} · sonra ${pinIdx1}`);
+    check(
+      'oynatma imleci tıklanan ana gider',
+      Math.abs(Number(await ev("document.querySelector('#audioDetail .audio-card audio')?.currentTime")) - 4.9) < 0.5
+    );
+    await click('#audioDetail [data-open-boundary]');
+    await sleep(120);
+    await clickWaveAt(4.9);
+    await sleep(250);
+    const pinIdx2 = await ev("document.querySelector('#audioDetail .seg-item.is-active')?.dataset.segItem");
+    check('panel kapalıyken dalga tıklaması seçimi izler', pinIdx2 === '1', `sonra ${pinIdx2}`);
+    // Bölmeyi geri al: aşağıdaki kontroller tek bölüm varsayar.
+    await ev("document.activeElement?.blur?.();document.body.tabIndex=-1;document.body.focus();");
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'z', code: 'KeyZ', modifiers: 2, windowsVirtualKeyCode: 90, nativeVirtualKeyCode: 90 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'z', code: 'KeyZ', modifiers: 2, windowsVirtualKeyCode: 90, nativeVirtualKeyCode: 90 });
+    await waitFor("document.querySelectorAll('#audioDetail .seg-item').length===1", 6000, 'bölme geri alınsın');
+    if (await ev("document.querySelector('#audioDetail [data-boundary-panel]')?.hidden === true")) {
+      await click('#audioDetail [data-open-boundary]');
+      await sleep(120);
+    }
 
     // v2.699 — Inspector çekmecesi: varsayılan kapalı, transkript daralmaz,
     // dört panel sağdan biner; I açar, Esc kapatır, Tab çekmecede kalır.
@@ -799,6 +851,12 @@ async function run() {
     const layersH2 = await ev("document.querySelector('#audioDetail .wave-layers').getBoundingClientRect().height");
     check('zaman ekseni geri küçülür', Math.abs(layersH2 - layersH0) <= 2, `${layersH1} → ${layersH2}`);
 
+    // v2.874 — Sınır modu görünümü sabitler. İmleç takibi panel KAPALI iken
+    // ölçülür; panel aşağıda yeniden açılır.
+    await click('#audioDetail [data-open-boundary]');
+    await sleep(150);
+    check('sınır modu kapanınca takip serbest', await ev("document.querySelector('#audioDetail [data-boundary-panel]')?.hidden === true"));
+
     // v2.729 — Zoom + çal: yumuşak imleç takibi görünümü kaydırır.
     // Önce sıfırla: önceki testlerden kalan zoom, iki tıklamanın spanını
     // belirsiz yapıyor ve takip eşiği bazen aşılmıyordu.
@@ -821,6 +879,11 @@ async function run() {
     await ev("document.querySelector('#audioDetail .audio-card audio').pause()");
     await ev("document.querySelector('#audioDetail [data-tl-zoom=\"0\"]').click()");
     await sleep(150);
+
+    // v2.874 — Sınır paneli yeniden açılır (kapanma ve takip kontrolleri).
+    await click('#audioDetail [data-open-boundary]');
+    await sleep(150);
+    check('sınır paneli yeniden açılır', await ev("document.querySelector('#audioDetail [data-boundary-panel]')?.hidden === false"));
 
     // v2.725 — Sınır paneli açıkken hassas ayar görünür; kapanınca gizlenir.
     // `auto-follow` yalnız otomatik bölüm geçişinde eklenir.

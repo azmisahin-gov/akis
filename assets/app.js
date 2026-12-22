@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.873';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.873';
-import { openInUdfEditor } from './udf-editor.js?v=2.873';
-import { HELP_HTML } from './help-content.js?v=2.873';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.873';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.873';
-import { createStorage } from './storage/index.js?v=2.873';
-import { createPlatform } from './platform/index.js?v=2.873';
-import { iconSvg } from './icons.js?v=2.873';
+} from './schema.js?v=2.874';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.874';
+import { openInUdfEditor } from './udf-editor.js?v=2.874';
+import { HELP_HTML } from './help-content.js?v=2.874';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.874';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.874';
+import { createStorage } from './storage/index.js?v=2.874';
+import { createPlatform } from './platform/index.js?v=2.874';
+import { iconSvg } from './icons.js?v=2.874';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.873';
+} from './local-assistant.js?v=2.874';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,16 +285,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.873';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.873';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.873';
+} from './assistant-tasks.js?v=2.874';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.874';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.874';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.873';
+const APP_VERSION = '2.874';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -8798,7 +8798,7 @@ function materialCardHtml(m) {
             <label class="tl-quality" title="Spektrogram kalitesi: Hızlı daha akıcı, Hassas daha ayrıntılı. Yalnız ekranı etkiler; rapora yazılmaz."><span>Kalite</span><select data-spec-quality aria-label="Spektrogram kalitesi">${SPEC_QUALITY_ORDER.map((k) => `<option value="${k}"${specQualityPref() === k ? ' selected' : ''}>${SPEC_QUALITY[k].label}</option>`).join('')}</select></label>
             <button type="button" class="mini-button tl-btn" data-pitch-track="1" aria-pressed="false" title="Perde (F0) izi: konuşma perdesini spektrogram üzerinde gösterir. Kimlik tespiti değildir; akustik göstergedir.">F0</button>
             <button type="button" class="mini-button tl-btn on" data-time-layer="speakers" aria-pressed="true" title="Konuşmacı şeritleri — kim ne zaman konuşuyor">Konuşmacı</button>
-            <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma ve kaydırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button><button type="button" class="tl-btn tl-pan-btn" data-tl-pan="1" aria-pressed="false" title="Kaydırma modu: sürükleyerek ekseni sağa/sola kaydırın. Shift ile her zaman kaydırılır." aria-label="Kaydırma modu">↔</button></span><span class="tl-edit" role="group" aria-label="Bölüm düzenleme"><button type="button" class="tl-btn tl-split-btn" data-split-now="1" title="Oynatma imlecinde böl (S). İmleç bölümün içinde olmalı. Metin yeniden çözümlenmez; mevcut metin kesim noktasına göre paylaştırılır.">✂ Böl</button><button type="button" class="tl-btn" data-open-boundary="1" aria-expanded="false" aria-controls="boundary-${esc(m.id)}" title="Aktif bölümün sınırlarını ve A–B döngüsünü hassas düzenle">Sınır</button></span>
+            <span class="tl-zoom" role="group" aria-label="Zaman ekseni yakınlaştırma ve kaydırma"><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="-1" title="Uzaklaştır" aria-label="Uzaklaştır">−</button><button type="button" class="tl-btn tl-zoom-label" data-tl-zoom="0" title="Tüm kaydı göster" aria-label="Tüm kaydı göster">1×</button><button type="button" class="tl-btn tl-zoom-btn" data-tl-zoom="1" title="Yakınlaştır" aria-label="Yakınlaştır">+</button><button type="button" class="tl-btn tl-pan-btn" data-tl-pan="1" aria-pressed="false" title="Kaydırma modu: sürükleyerek ekseni sağa/sola kaydırın. Shift ile her zaman kaydırılır." aria-label="Kaydırma modu">↔</button></span><span class="tl-edit" role="group" aria-label="Bölüm düzenleme"><button type="button" class="tl-btn tl-split-btn" data-split-now="1" title="Oynatma imlecinde böl (S). İmleç bölümün içinde olmalı. Metin yeniden çözümlenmez; mevcut metin kesim noktasına göre paylaştırılır.">✂ Böl</button><button type="button" class="tl-btn" data-open-boundary="1" aria-expanded="false" aria-controls="boundary-${esc(m.id)}" title="Aktif bölümün sınırlarını ve A–B döngüsünü hassas düzenle. Panel açıkken düzenlenen bölüm sabittir; oynatma seçimi değiştirmez.">Sınır</button></span>
             ${isVideoMaterial(m) ? `<button type="button" class="mini-button tl-btn on" data-time-layer="video" aria-pressed="true" title="Video karesi — sesle aynı zaman ekseninde; ayrı oynatıcı değildir">Video</button>` : ''}
             ${m.tech?.channels === 2 ? `<select class="tl-channel" data-strip-spec-channel="${esc(m.id)}" aria-label="Spektrogram kanalı" title="Stereo kayıtta sol/sağ kanalı ayrı inceleyin. Miks kanalların ortalamasıdır." hidden><option value="mix">Miks</option><option value="left">Sol</option><option value="right">Sağ</option></select>` : ''}
             <span class="tl-note" data-strip-spec-status="${esc(m.id)}" role="status" aria-live="polite" hidden></span>
@@ -8809,6 +8809,7 @@ function materialCardHtml(m) {
           <div class="tl-boundary" id="boundary-${esc(m.id)}" data-boundary-panel="${esc(m.id)}" role="group" aria-label="Bölüm sınırı ve A–B dinleme döngüsü" hidden>
             <span class="tl-boundary-title">Bölüm sınırı</span>
             <span class="tl-boundary-times" data-boundary-times>—</span>
+            <button type="button" class="tl-btn" data-bnd-show="1" title="Görünümü odak sınıra getirir; yakınlaştırma değişmez. Sınır ekrandan çıkarsa buradan dönersiniz.">⌖ Sınıra git</button>
             <label class="tl-boundary-step" title="Bir tıklamada kaydırılacak süre">Adım
               <select data-nudge-step aria-label="Hassas ayar adımı">
                 <option value="0.1">0,1 sn</option>
@@ -8829,6 +8830,7 @@ function materialCardHtml(m) {
               <button type="button" class="tl-btn" data-loop-a title="A noktasını oynatıcının olduğu ana ayarla (A)">A</button>
               <button type="button" class="tl-btn" data-loop-b title="B noktasını oynatıcının olduğu ana ayarla (B)">B</button>
               <button type="button" class="tl-btn" data-loop-seg title="A–B aralığını aktif bölümün başı ve sonu yap">Bölüm</button>
+              <button type="button" class="tl-btn" data-loop-boundary title="Odak sınırın ±1 sn'sini döngüde dinlet; hız değişmez. K ile durur.">Sınır ±1 sn</button>
               <button type="button" class="tl-btn" data-loop-toggle title="A–B aralığını tekrar tekrar dinle (K)" aria-label="A–B döngüsü">🔁</button>
               <span class="tl-loop-span" data-loop-span></span>
             </span>
@@ -10043,6 +10045,20 @@ function setTimelineView(m, a, b, opts = {}) {
     toggleSpectrogram(m, true, card).catch(() => {});
   }
 }
+// SAF (v2.874): yakınlaştırılmış görünüm penceresi. Çapa noktası ekrandaki
+// oranını KORUR; böylece sınır çizgisi yakınlaştırma sırasında yerinden kaymaz.
+function zoomedTimelineView(view, dur, anchorSec, factor) {
+  const total = Number(dur) || 0;
+  const a0 = Number(view && view.a) || 0;
+  const b0 = Number(view && view.b) || 0;
+  if (!(total > 0) || !(b0 > a0) || !(factor > 0)) return null;
+  const span0 = b0 - a0;
+  const span = Math.max(0.5, Math.min(total, span0 / factor));
+  const anchor = Number.isFinite(anchorSec) && anchorSec >= a0 && anchorSec <= b0 ? anchorSec : (a0 + b0) / 2;
+  const ratio = (anchor - a0) / Math.max(0.001, span0);
+  const a = Math.max(0, Math.min(total - span, anchor - ratio * span));
+  return { a, b: a + span };
+}
 function zoomTimeline(m, dir, anchorSec) {
   const dur = Number(m && (m.duration || m.durationSec)) || 0;
   if (!(dur > 0)) return;
@@ -10050,13 +10066,12 @@ function zoomTimeline(m, dir, anchorSec) {
     setTimelineView(m, 0, dur);
     return;
   }
-  const v = timelineView(m);
-  const anchor = Number.isFinite(anchorSec) && anchorSec >= v.a && anchorSec <= v.b ? anchorSec : (v.a + v.b) / 2;
-  const factor = dir > 0 ? 2 : 0.5;
-  const span = Math.max(0.5, Math.min(dur, (v.b - v.a) / factor));
-  const ratio = (anchor - v.a) / Math.max(0.001, v.b - v.a);
-  const a = Math.max(0, Math.min(dur - span, anchor - ratio * span));
-  setTimelineView(m, a, a + span);
+  // Sınır paneli açıkken çapa ODAK SINIRDIR: oynatma imleci yakınlaştırmayı
+  // kaydırdığında düzenlenen çizgi ekrandan çıkıyordu.
+  const bnd = boundaryFocusSec(m);
+  const anchor = Number.isFinite(bnd) ? bnd : anchorSec;
+  const next = zoomedTimelineView(timelineView(m), dur, anchor, dir > 0 ? 2 : 0.5);
+  if (next) setTimelineView(m, next.a, next.b);
 }
 function paintWaveRuler(card, m) {
   const ruler = card.querySelector('.wave-ruler');
@@ -11740,6 +11755,7 @@ function attachWave(card, m, url) {
     if (field) {
       wBoundary = field;
       wBoundaryIndex = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+      m.__bndFocus = field;
       m.__boundaryDrag = field;
       if (!player.paused) player.pause();
       try { hit.setPointerCapture(e.pointerId); } catch (err) {}
@@ -19274,7 +19290,9 @@ function seekToSegmentStart(m, idx) {
     return;
   }
   m.__playheadSec = target;
-  ensureTimelineShows(m, target);
+  // Sınır modunda satır seçimi hedefi değiştirir; görünüm yeni sınırı gösterir.
+  if (boundaryModeIndex(m) >= 0) showBoundaryInView(m);
+  else ensureTimelineShows(m, target);
   if (m.__paintWave) m.__paintWave();
   if (m.__paintSpeakers) m.__paintSpeakers();
 }
@@ -19997,6 +20015,7 @@ function onGlobalSegKey(e) {
 function nudgeBoundary(m, index, field, deltaSec) {
   const s = (m.segments || [])[index];
   if (!s) return;
+  if (field === 'start' || field === 'end') m.__bndFocus = field;
   const cur = secondsFromTimecode(s[field]);
   let next = Math.max(0, cur + deltaSec);
   const dur = Number(m.duration) || 0;
@@ -21735,6 +21754,9 @@ function smoothFollowPlayhead(m, player, now) {
   const v = timelineView(m);
   const span = v.b - v.a;
   if (span >= dur - 0.01) return; // zoom yok: tüm kayıt görünüyor
+  // v2.874 — Sınır modunda görünüm SABİT: imleç takibi ekseni kaydırmaz.
+  // Böylece düzenlenen sınır çizgisi dinleme sırasında ekrandan çıkmaz.
+  if (boundaryModeIndex(m) >= 0) return;
   const t = player.currentTime;
   const ratio = 0.65;
   const pos = (t - v.a) / span;
@@ -21764,7 +21786,9 @@ function syncPlaybackPosition(m, t) {
   m.__playheadSec = t;
   const idx = segmentIndexAtTime(segs, t, Number.isInteger(m.activeSeg) ? m.activeSeg : -1);
   if (idx >= 0) {
-    if (m.activeSeg !== idx) {
+    // v2.874 — Sınır modunda seçim kilitli: oynatma sonraki bölüme geçse de
+    // düzenlenen bölüm değişmez. Çalınan satır `is-live` ile ayrıca işaretlenir.
+    if (boundaryModeIndex(m) < 0 && m.activeSeg !== idx) {
       m.activeSeg = idx;
       followHighlight(m, idx);
     }
@@ -21796,7 +21820,7 @@ function followTick() {
   // t'yi içeren bölümü bul; ÇAKIŞMADA aktif bölüm korunur (v2.145).
   const idx = segmentIndexAtTime(segs, t, Number.isInteger(m.activeSeg) ? m.activeSeg : -1);
   if (idx < 0) return;
-  if (m.activeSeg !== idx) {
+  if (boundaryModeIndex(m) < 0 && m.activeSeg !== idx) {
     m.activeSeg = idx;
     followHighlight(m, idx);
   }
@@ -22580,17 +22604,96 @@ function boundaryPanelEl(m) {
   const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') || audioCardEl();
   return card && card.querySelector(`[data-boundary-panel="${CSS.escape(m.id)}"]`);
 }
+// v2.874 — SINIR ÇALIŞMA MODU. Panel açıkken düzenlenen bölüm SABİTTİR.
+// Neden: oynatma sonraki bölüme geçtiğinde `activeSeg` kendiliğinden
+// değişiyordu. Aynı çizgi (N.bitiş = N+1.başlangıç) bu yüzden yanlış alanı
+// kaydırıyor, kullanıcı farkında olmadan sonraki bölümün başlangıcını
+// oynatıyordu. Panel açıkken oynatma seçimi değiştirmez; kullanıcı başka
+// satıra tıklarsa hedef o satır olur.
+function boundaryModeIndex(m) {
+  const panel = boundaryPanelEl(m);
+  if (!panel || panel.hidden) return -1;
+  const segs = (m && m.segments) || [];
+  const i = activeSegIndex(m);
+  return segs[i] ? i : -1;
+}
+// Odak sınır: 'start' | 'end'. Varsayılan bitiş; sürükleme/nudge odağı günceller.
+function boundaryFocusField(m) {
+  return m && m.__bndFocus === 'start' ? 'start' : 'end';
+}
+// Odak sınırın zamanı (saniye); panel kapalıysa NaN.
+function boundaryFocusSec(m) {
+  const idx = boundaryModeIndex(m);
+  if (idx < 0) return NaN;
+  const s = (m.segments || [])[idx];
+  return s ? secondsFromTimecode(s[boundaryFocusField(m)]) : NaN;
+}
+function showBoundaryInView(m) {
+  const dur = Number(m && (m.duration || m.durationSec)) || 0;
+  const t = boundaryFocusSec(m);
+  if (!(dur > 0) || !Number.isFinite(t)) return false;
+  const v = timelineView(m);
+  const span = Math.max(0.5, Math.min(dur, v.b - v.a));
+  const a = Math.max(0, Math.min(dur - span, t - span / 2));
+  setTimelineView(m, a, a + span, { spec: false });
+  return true;
+}
+// Sınır çevresini döngüde dinlet: A–B = odak sınır ±1 sn. Bölüm sınırına
+// dokunmaz; yalnız oynatmayı sarar. 0,1× gibi yavaş hızlarda kelime bitişini
+// tekrar tekrar dinlemek için kullanılır.
+function playBoundaryWindow(m, player) {
+  const idx = boundaryModeIndex(m);
+  const t = boundaryFocusSec(m);
+  if (idx < 0 || !Number.isFinite(t)) {
+    showToast('Önce Sınır panelini açıp bir bölüm seçin.', true);
+    return false;
+  }
+  if (!player || (!player.src && !player.currentSrc)) {
+    showToast('Ses dosyası bu tarayıcıda yüklenmedi; sınır çevresi dinlenemiyor.', true);
+    return false;
+  }
+  const dur = Number(m.duration) || player.duration || 0;
+  const a = Math.max(0, t - 1);
+  const b = dur > 0 ? Math.min(dur, t + 1) : t + 1;
+  setLoopPoint(m, 'a', a);
+  setLoopPoint(m, 'b', b);
+  const L = loopRange(m);
+  if (!L) {
+    showToast('Sınır çevresi için aralık kurulamadı; sınırları kontrol edin.', true);
+    return false;
+  }
+  paintLoopIndicators(m);
+  if (!L.on) {
+    toggleLoop(m, player, idx);
+  } else {
+    try {
+      player.currentTime = L.a;
+    } catch (e) {}
+    player.play().catch(() => showToast('Oynatma başlatılamadı; sayfaya bir kez tıklayıp tekrar deneyin.', true));
+  }
+  showToast(`Sınır çevresi dinleniyor: ${timecode(L.a)} – ${timecode(L.b)} (K ile durur).`);
+  return true;
+}
 function syncBoundaryPanel(m) {
   const panel = boundaryPanelEl(m);
   if (!panel || panel.hidden) return;
-  const idx = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+  const idx = boundaryModeIndex(m);
   const s = (m.segments || [])[idx];
+  const title = panel.querySelector('.tl-boundary-title');
+  if (title) {
+    title.textContent = s ? `Bölüm sınırı · ${idx + 1}. bölüm (sabit)` : 'Bölüm sınırı';
+    title.title = s
+      ? 'Bu panel açıkken oynatma başka bölüme geçse de düzenlenen bölüm değişmez; görünüm sınırı izler.'
+      : '';
+  }
   const host = panel.querySelector('[data-boundary-times]');
   if (host) {
     host.textContent = s
       ? `Başlangıç ${timecode(secondsFromTimecode(s.start))} · Bitiş ${timecode(secondsFromTimecode(s.end))} · Süre ${fmtShort(Math.max(0, secondsFromTimecode(s.end) - secondsFromTimecode(s.start)))}`
       : '—';
   }
+  const jump = panel.querySelector('[data-bnd-show]');
+  if (jump) jump.textContent = boundaryFocusField(m) === 'start' ? '⌖ Başlangıca git' : '⌖ Bitişe git';
   paintLoopIndicators(m);
 }
 function openActiveBoundary(m) {
@@ -22603,7 +22706,11 @@ function openActiveBoundary(m) {
   panel.hidden = !open;
   const btn = panel.closest('.audio-card')?.querySelector('[data-open-boundary]');
   if (btn) btn.setAttribute('aria-expanded', open ? 'true' : 'false');
-  if (!open) return;
+  if (!open) {
+    m.__bndFocus = 'end';
+    return;
+  }
+  m.__bndFocus = 'end';
   syncBoundaryPanel(m);
   // Panel ana eksenin hemen altında; sayfa/üst kap kaydırması mutlak hesapla.
   const main = document.querySelector('.main-area');
@@ -22615,9 +22722,13 @@ function openActiveBoundary(m) {
       main.scrollTop = Math.max(0, Math.min(main.scrollHeight - main.clientHeight, next));
     }
   }
+  // Yakınlaştırılmış görünümde sınır ekran dışında kalmasın.
+  showBoundaryInView(m);
   const first = panel.querySelector('[data-nudge]');
   if (first) first.focus({ preventScroll: true });
-  showToast('Bölüm sınırı: adımı seçip Başlangıç/Bitişi kaydırın; A–B döngüsü de burada.');
+  showToast(
+    'Sınır modu: düzenlenen bölüm sabit; oynatma seçimi değiştirmez, görünüm sınırı izler. Başka bölüme geçmek için satıra tıklayın.'
+  );
 }
 // Zaman ekseni yüksekliği: oynatıcı ile transkript arasındaki tutamaç.
 // Sürükleme sırasında yalnız dalga/şerit yeniden çizilir; spektrogram ısı
@@ -43675,6 +43786,22 @@ document.addEventListener('click', (e) => {
         }
       }
       b.blur();
+    } else if (b.dataset.loopBoundary !== undefined) {
+      const card = b.closest('.audio-card') || audioCardEl();
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
+      const player = card && card.querySelector('audio');
+      if (mm) playBoundaryWindow(mm, player);
+      b.blur();
+    } else if (b.dataset.bndShow !== undefined) {
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (mm) {
+        if (showBoundaryInView(mm)) {
+          showToast(`Sınır görünümde: ${timecode(boundaryFocusSec(mm))} — yakınlaştırma değişmedi.`);
+        } else {
+          showToast('Önce Sınır panelini açıp bir bölüm seçin.', true);
+        }
+      }
+      b.blur();
     } else if (b.dataset.loopToggle !== undefined) {
       const card = b.closest('.audio-card') || audioCardEl();
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
@@ -47700,6 +47827,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.874': {
+    title: 'Sınır çalışma modu: seçim kilitli, görünüm sabit',
+    body:
+      '“Sınır” paneli açıkken düzenlediğiniz bölüm artık sabittir: dinleme sonraki bölüme geçse de seçim ve sınır tutamaçları aynı bölümde kalır; aynı çizgi yanlışlıkla sonraki bölümün başlangıcını kaydırmaz. Sınır modunda görünüm imleci izleyip kaymaz. Yakınlaştırma odak sınırı merkezde tutar; sınır kaybolursa “⌖ Sınıra git” yakınlaştırmayı bozmadan geri getirir. “Sınır ±1 sn” odak sınırın çevresini döngüde dinletir; 0,1× hızda kelimenin bittiği yeri tekrar tekrar dinlemek içindir (K durdurur). Başka bölüme geçmek için listeden o satıra tıklayın. Veri, ölçüm, onay ve üç çıktı değişmez.'
+  },
   '2.873': {
     title: 'Gizli kopya varsayılan açık',
     body:

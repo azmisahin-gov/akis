@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.873.**
+yazılır. **Güncel sürüm: v2.874.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.874 Sınır çalışma modu: seçim kilitli, görünüm sabit** (2026-12-22):
+> “Sınır” paneli açıkken düzenlenen bölüm sabit; oynatma sonraki bölüme geçse de seçim değişmez, görünüm imleci izleyip kaymaz. Yakınlaştırma odak sınıra çapalanır; “⌖ Sınıra git” yakınlaştırmayı bozmadan geri getirir; “Sınır ±1 sn” çevreyi döngüde dinletir (K durdurur). Birim 5435, şema 648, akış 468; UI 0, CSS ölü 0.
 
 > **v2.873 Gizli kopya varsayılan açık (güvenli varsayılan)** (2026-12-22):
 > Sayfa açılışında gizli kopya AÇIK; hiçbir şey yapmadan Ctrl+A/Ctrl+C maskeli. Ham metin için göz düğmesini kapat; sayfa yenilenince yeniden açılır. “Paylaşım için kopyala” her zaman maskeler. Birim 5425, şema 648, akış 458; UI 0, CSS ölü 0.

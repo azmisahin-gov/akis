@@ -85,6 +85,7 @@ const EXPOSE = [
   'reportTypeSpec', 'questionsFallbackText', 'evaluationFallbackText',
   'paragraphGroups', 'splitSegmentAt', 'quickApproveTargets', 'trLowerCase',
   'detectPitchAmbiguity', 'pitchCellText', 'analyzeSilence', 'findSilenceCuts',
+  'zoomedTimelineView',
   'analyzeLevels', 'levelRowsForCase',
   'analyzeStereo', 'spectralRolloff', 'snrText', 'floorText', 'fmtDb',
   'contentWords', 'findTermInconsistencies', 'applyTermForm',
@@ -512,6 +513,30 @@ console.log('\n[7c-1b] Sessizlikten bölme aralığı');
     edgeSil[i] = t < 0.3 ? 0.0005 : 0.3 * Math.sin(2 * Math.PI * 220 * t);
   }
   eq('kenara yakın sessizlik atlanır', T.findSilenceCuts(edgeSil, sr, 0, 3, { minSilenceSec: 0.2, minEdgeSec: 0.4 }).length, 0);
+}
+
+// --- 7c-1c. Sınır merkezli yakınlaştırma -----------------------------------
+// v2.874: Sınır paneli açıkken yakınlaştırmanın çapası oynatma imleci değil,
+// düzenlenen sınır çizgisidir. Çapa ekrandaki oranını korumalı; aksi hâlde
+// kullanıcı her yakınlaştırmada sınırı yeniden arıyordu.
+console.log('\n[7c-1c] Sınır merkezli yakınlaştırma');
+{
+  const v0 = { a: 10, b: 14 };
+  const z1 = T.zoomedTimelineView(v0, 60, 12, 2);
+  near('yakınlaştırma aralığı yarıya iner', z1.b - z1.a, 2, 1e-9);
+  near('çapa oranı korunur (orta)', (12 - z1.a) / (z1.b - z1.a), 0.5, 1e-9);
+  const z2 = T.zoomedTimelineView(v0, 60, 11, 2);
+  near('çapa oranı korunur (çeyrek)', (11 - z2.a) / (z2.b - z2.a), 0.25, 1e-9);
+  const z3 = T.zoomedTimelineView({ a: 10, b: 12 }, 60, 11, 0.5);
+  near('uzaklaştırma aralığı ikiye katlanır', z3.b - z3.a, 4, 1e-9);
+  near('uzaklaştırmada çapa korunur', (11 - z3.a) / (z3.b - z3.a), 0.5, 1e-9);
+  const z4 = T.zoomedTimelineView({ a: 0, b: 4 }, 60, 0, 2);
+  near('kayıt başında taşmaz', z4.a, 0, 1e-9);
+  near('kayıt başında çapa korunur', (0 - z4.a) / (z4.b - z4.a), 0, 1e-9);
+  const z5 = T.zoomedTimelineView({ a: 10, b: 10.6 }, 60, 10.3, 2);
+  near('en kısa pencere 0,5 sn', z5.b - z5.a, 0.5, 1e-9);
+  eq('geçersiz görünüm null', T.zoomedTimelineView({ a: 1, b: 1 }, 60, 1, 2), null);
+  eq('geçersiz süre null', T.zoomedTimelineView(v0, 0, 12, 2), null);
 }
 
 // --- 7c-2. Seviye ölçümü ---------------------------------------------------
