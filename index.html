@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.878'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.879'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.878">
-  <link rel="stylesheet" href="assets/app.css?v=2.878">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.879">
+  <link rel="stylesheet" href="assets/app.css?v=2.879">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.878">
+  <link rel="stylesheet" href="assets/shell.css?v=2.879">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.878">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.878">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.879">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.879">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.878"></script>
+  <script type="module" src="assets/app.js?v=2.879"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -464,7 +464,6 @@
                 <button type="button" class="rside-tab" data-rside-tab="format" role="tab" aria-selected="false">Biçim</button>
                 
                 <button type="button" class="rside-tab" data-rside-tab="revision" role="tab" aria-selected="false">Revizyon</button>
-                <button type="button" class="rside-tab" data-rside-tab="experimental" role="tab" aria-selected="false">Deneysel</button>
               </div>
               <div class="rside-panel" data-rside-section="check">
                 <div class="report-warning" id="reportWarning"></div>
@@ -493,28 +492,6 @@
               </div>
               <div class="rside-panel" data-rside-section="revision" hidden>
                 <div class="report-revisions" id="reportRevisions"></div>
-              </div>
-              <div class="rside-panel" data-rside-section="experimental" hidden>
-                <div class="sum-panel">
-                  <div class="sum-head"><b>Özet taslağı</b><span class="sum-badge">DENEYSEL</span><span class="sum-badge warn">Rapora girmez</span></div>
-                  <p class="dash-note">Yerel model yalnız bu cihazda çalışır. Taslak bilirkişi doğrulaması olmadan rapora girmez; HTML/DOCX/UDF çıktısını değiştirmez. Taslak yalnız bu sekmede tutulur; sekme kapanınca silinir.</p>
-                  <label class="sum-field">Kayıt <select id="summaryRecordSelect"></select></label>
-                  <div class="sum-scope" id="summaryScope"></div>
-                  <div class="sum-actions">
-                    <button type="button" class="mini-button" id="summaryPreviewBtn">Önizle</button>
-                    <button type="button" class="button button-primary button-small" id="summaryStartBtn">Başlat</button>
-                    <button type="button" class="mini-button" id="summaryCancelBtn" hidden>İptal</button>
-                    <button type="button" class="mini-button danger" id="summaryClearBtn">Temizle</button>
-                  </div>
-                  <div class="sum-progress" id="summaryProgress" role="status" aria-live="polite"></div>
-                  <div class="sum-draft" id="summaryDraft"></div>
-                  <div class="sum-case">
-                    <div class="sum-case-head"><b>Dosya özeti</b><span class="dash-note">Kabul edilmiş kayıt özetlerinden</span></div>
-                    <button type="button" class="mini-button" id="summaryCaseBtn">Dosya özeti çıkar</button>
-                    <div class="sum-draft" id="summaryCaseDraft"></div>
-                  </div>
-                  <div class="sum-status" id="summaryStatus" role="status" aria-live="polite"></div>
-                </div>
               </div>
             </div>
           </aside>
@@ -800,6 +777,35 @@
   <dialog id="nextWorkDialog" class="help-dialog" aria-label="Sıradaki iş">
     <div class="dialog-head"><div><div class="eyebrow">SIRADAKİ İŞ</div><h2>Deşifre iş listesi</h2></div><button id="closeNextWork" class="icon-button" type="button" aria-label="Kapat">×</button></div>
     <div class="dialog-body" id="nextWorkBody"></div>
+  </dialog>
+  <dialog id="summaryWorkspace" class="summary-workspace" aria-label="Özet atölyesi">
+    <div class="sum-ws-head">
+      <div><div class="eyebrow">DENEYSEL</div><h2>Özet atölyesi</h2></div>
+      <div class="sum-ws-badges"><span class="sum-badge">DENEYSEL</span><span class="sum-badge warn">Rapora girmez</span></div>
+      <button id="closeSummaryWorkspace" class="icon-button" type="button" aria-label="Kapat">×</button>
+    </div>
+    <div class="sum-ws-toolbar">
+      <div class="sum-scope" id="summaryScope"></div>
+      <div class="sum-actions">
+        <button type="button" class="button button-primary button-small" id="summaryStartBtn">Seçili kaydı özetle</button>
+        <button type="button" class="mini-button" id="summaryCancelBtn" hidden>İptal</button>
+        <button type="button" class="mini-button danger" id="summaryClearBtn">Temizle</button>
+      </div>
+    </div>
+    <div class="sum-ws-body">
+      <aside class="sum-ws-records" aria-label="Kayıtlar"><h3>Kayıtlar</h3><div id="summaryRecordList"></div></aside>
+      <main class="sum-ws-main">
+        <div class="sum-progress" id="summaryProgress" role="status" aria-live="polite"></div>
+        <div class="sum-draft" id="summaryDraft"></div>
+        <div class="sum-case">
+          <div class="sum-case-head"><b>Dosya özeti</b><span class="dash-note">Kabul edilmiş kayıt özetlerinden</span></div>
+          <button type="button" class="mini-button" id="summaryCaseBtn">Dosya özeti çıkar</button>
+          <div class="sum-draft" id="summaryCaseDraft"></div>
+        </div>
+        <div class="sum-status" id="summaryStatus" role="status" aria-live="polite"></div>
+      </main>
+      <aside class="sum-ws-source" aria-label="Kaynak"><h3>Kaynak</h3><div id="summarySource"></div></aside>
+    </div>
   </dialog>
   <dialog id="voiceCompareDialog" class="help-dialog voice-compare-dialog" aria-label="Ses profili karşılaştır">
     <div class="dialog-head"><div><div class="eyebrow">SES PROFİLİ</div><h2>İki bölümü karşılaştır</h2></div><button id="closeVoiceCompare" class="icon-button" type="button" aria-label="Kapat">×</button></div>

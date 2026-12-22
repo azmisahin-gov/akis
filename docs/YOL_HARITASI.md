@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.878.**
+yazılır. **Güncel sürüm: v2.879.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.879 Özet atölyesi: tam ekran çalışma alanı** (2026-12-22):
+> Deneysel özet sağ çekmeceden çıktı; 🧪 tam ekran “Özet Atölyesi” açar. Solda kayıt listesi/durum, ortada taslak, sağda kaynak paneli; atfa tıklayınca kaynak metni ve “İncelemeye git”. Dosya özeti aynı yerde. Taslak yine rapora/.akis’e girmez. Birim 5461, şema 648, akış 483; UI 0, CSS ölü 0.
 
 > **v2.878 Deneysel özet: atıf artığı temizliği** (2026-12-22):
 > “[B04” gibi kapanmamış atıf madde metninden temizlenir; atıf ayrıca gösterilir. “[K1” için de aynı. Birim 5461, şema 648, akış 481.

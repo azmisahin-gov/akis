@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.878';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.878';
-import { openInUdfEditor } from './udf-editor.js?v=2.878';
-import { HELP_HTML } from './help-content.js?v=2.878';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.878';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.878';
-import { createStorage } from './storage/index.js?v=2.878';
-import { createPlatform } from './platform/index.js?v=2.878';
-import { iconSvg } from './icons.js?v=2.878';
+} from './schema.js?v=2.879';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.879';
+import { openInUdfEditor } from './udf-editor.js?v=2.879';
+import { HELP_HTML } from './help-content.js?v=2.879';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.879';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.879';
+import { createStorage } from './storage/index.js?v=2.879';
+import { createPlatform } from './platform/index.js?v=2.879';
+import { iconSvg } from './icons.js?v=2.879';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.878';
+} from './local-assistant.js?v=2.879';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,16 +285,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.878';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.878';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.878';
+} from './assistant-tasks.js?v=2.879';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.879';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.879';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.878';
+const APP_VERSION = '2.879';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -29801,8 +29801,7 @@ function applyReportMode() {
   }
 }
 // v2.365 — Sağ panel sekmeleri (Kontrol · Alanlar · Biçim · Ekler · Revizyon).
-// v2.876 — Deneysel sekmesi: özet taslağı; rapora girmez.
-const REPORT_SIDE_TABS = ['check', 'fields', 'format', 'revision', 'experimental'];
+const REPORT_SIDE_TABS = ['check', 'fields', 'format', 'revision'];
 function reportSideTabPref() {
   try {
     const v = localStorage.getItem('akis.reportSideTab');
@@ -29824,7 +29823,6 @@ function applyReportSideTab(tab) {
   try {
     localStorage.setItem('akis.reportSideTab', t);
   } catch (e) {}
-  if (t === 'experimental') renderSummaryPanel();
 }
 // v2.512 — Çekmece katmanı: odak içeri alınır, Tab içeride döner, Esc kapatır,
 // kapanınca odak açan düğmeye döner ve arka plan kaymaz. Tek kayıt: kapatıcılar.
@@ -41925,6 +41923,8 @@ function closeAssistantTask() {
 const SUMMARY_STORE_PREFIX = 'akis.summaryDraft.';
 let summaryMemory = new Map();
 let summaryRun = { active: false, aborted: false, done: 0, total: 0, kind: '', materialId: '', caseId: '' };
+let summarySelectedId = '';
+let summaryFocus = { materialId: '', label: '' };
 
 function summaryHash(text) {
   let h = 2166136261;
@@ -41951,6 +41951,8 @@ function summarySectionLines(m) {
       id: s.id,
       index: i,
       time: s.start || '',
+      start: s.start || '',
+      end: s.end || '',
       text,
       startSec: secondsFromTimecode(s.start),
       endSec: secondsFromTimecode(s.end)
@@ -42186,9 +42188,9 @@ function summaryStoreWrite(c, d) {
 }
 function summarySelectedMaterial() {
   const c = currentCase();
-  const sel = $('#summaryRecordSelect');
-  const id = sel && sel.value;
-  return summaryMaterials(c).find((m) => m.id === id) || null;
+  const mats = summaryMaterials(c);
+  const m = mats.find((x) => x.id === summarySelectedId);
+  return m || mats[0] || null;
 }
 function summaryConfigReady() {
   const cfg = localAssistantConfig();
@@ -42301,17 +42303,68 @@ function summaryCaseDraftHtml(c, d) {
     `</div>`
   );
 }
+function summarySourceHtml() {
+  const c = currentCase();
+  if (!summaryFocus.materialId || !summaryFocus.label) {
+    return `<p class="dash-note">Bir atfa tıklayın; kaynak metni burada görünür.</p>`;
+  }
+  const m = summaryMaterials(c).find((x) => x.id === summaryFocus.materialId);
+  if (!m) return `<p class="dash-note">Kayıt bulunamadı.</p>`;
+  const sec = summarySectionLines(m).byLabel.get(summaryFocus.label);
+  if (!sec) return `<p class="dash-note">Bölüm bulunamadı; transkript değişmiş olabilir.</p>`;
+  return (
+    `<div class="sum-source-head"><b>${esc(summaryFocus.label)}</b><span>${esc(sec.start)}–${esc(sec.end)}</span></div>` +
+    `<p>${esc(sec.text)}</p>` +
+    `<button type="button" class="mini-button" data-sum-goto="${esc(m.id)}|${esc(summaryFocus.label)}">İncelemeye git</button>`
+  );
+}
+function summarySetFocus(materialId, label) {
+  summaryFocus = { materialId, label };
+  renderSummaryPanel();
+}
+function openSummaryWorkspace() {
+  const dlg = $('#summaryWorkspace');
+  if (!dlg) return;
+  const mats = summaryMaterials(currentCase());
+  if (!mats.some((m) => m.id === summarySelectedId) && mats.length) summarySelectedId = mats[0].id;
+  if (!dlg.open) dlg.showModal();
+  renderSummaryPanel();
+}
+function closeSummaryWorkspace() {
+  const dlg = $('#summaryWorkspace');
+  if (dlg && dlg.open) dlg.close();
+}
 function renderSummaryPanel() {
   const c = currentCase();
-  const sel = $('#summaryRecordSelect');
-  if (!c || !sel) return;
+  if (!c) return;
   const mats = summaryMaterials(c);
-  const prev = sel.value;
-  sel.innerHTML = mats.length
-    ? mats.map((m) => `<option value="${esc(m.id)}">${esc(uiRecordName(m))} · ${summaryStatsFor(m).sectionCount} bölüm</option>`).join('')
-    : '<option value="">Kayıt yok</option>';
-  if (mats.some((m) => m.id === prev)) sel.value = prev;
+  if (!mats.some((m) => m.id === summarySelectedId) && mats.length) summarySelectedId = mats[0].id;
   const m = summarySelectedMaterial();
+  const d = summaryStoreRead(c);
+  const list = $('#summaryRecordList');
+  if (list) {
+    list.innerHTML = mats.length
+      ? mats
+          .map((x) => {
+            const st = summaryStatsFor(x);
+            const rec = d.records[x.id];
+            const status = !rec
+              ? 'özet yok'
+              : rec.status === 'accepted'
+                ? 'kabul edildi'
+                : rec.status === 'failed'
+                  ? 'başarısız'
+                  : 'taslak';
+            const tone = rec && rec.status === 'accepted' ? 'ok' : rec && rec.status === 'failed' ? 'warn' : '';
+            return (
+              `<button type="button" class="sum-record${x.id === summarySelectedId ? ' is-active' : ''}" data-sum-record-pick="${esc(x.id)}">` +
+              `<b>${esc(uiRecordName(x))}</b><small>${st.sectionCount} bölüm · ${esc(status)}</small>` +
+              `<span class="sum-badge ${tone}">${esc(status)}</span></button>`
+            );
+          })
+          .join('')
+      : `<p class="dash-note">Kayıt yok.</p>`;
+  }
   const scope = $('#summaryScope');
   if (scope) {
     if (!m) scope.textContent = 'Özet çıkarılacak kayıt yok.';
@@ -42319,13 +42372,15 @@ function renderSummaryPanel() {
       const st = summaryStatsFor(m);
       const cfg = localAssistantConfig();
       const model = cfg.provider === 'off' ? 'yerel yardımcı kapalı' : cfg.model || 'model seçilmedi';
-      scope.textContent = `${st.sectionCount} metinli bölüm · ${st.chars.toLocaleString('tr-TR')} karakter · ${st.chunks} parça · ${model}`;
+      scope.textContent = `${uiRecordName(m)} · ${st.sectionCount} metinli bölüm · ${st.chars.toLocaleString('tr-TR')} karakter · ${st.chunks} parça · ${model}`;
     }
   }
   const ready = summaryConfigReady();
   const start = $('#summaryStartBtn');
-  if (start) start.disabled = !ready || summaryRun.active || !m;
-  const d = summaryStoreRead(c);
+  if (start) {
+    start.disabled = !ready || summaryRun.active || !m;
+    start.textContent = 'Seçili kaydı özetle';
+  }
   const accepted = mats.filter((x) => d.records[x.id] && d.records[x.id].status === 'accepted');
   const caseBtn = $('#summaryCaseBtn');
   if (caseBtn) caseBtn.disabled = !ready || summaryRun.active || !accepted.length;
@@ -42341,6 +42396,8 @@ function renderSummaryPanel() {
   if (host) host.innerHTML = m ? summaryDraftHtml(m, d.records[m.id]) : '';
   const caseHost = $('#summaryCaseDraft');
   if (caseHost) caseHost.innerHTML = summaryCaseDraftHtml(c, d);
+  const source = $('#summarySource');
+  if (source) source.innerHTML = summarySourceHtml();
   if (!ready && !String(($('#summaryStatus') || {}).textContent || '').trim()) {
     summaryStatus('Yerel yardımcı kapalı veya model seçilmedi. Ayarlar → Yardımcı bölümünden Ollama/llama.cpp bağlayın. Taslak yalnız bu cihazda üretilir.', false);
   }
@@ -46066,25 +46123,25 @@ $('#reportSideTabs')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rside-tab]');
   if (b) applyReportSideTab(b.dataset.rsideTab);
 });
-// v2.876 — Deneysel özet taslağı: rapora girmez; yalnız oturumluk.
-$('#reportExperimentalBtn')?.addEventListener('click', () => {
-  setReportSettings(true);
-  applyReportSideTab('experimental');
-});
-$('#summaryRecordSelect')?.addEventListener('change', () => renderSummaryPanel());
-$('#summaryPreviewBtn')?.addEventListener('click', () => {
-  renderSummaryPanel();
-  summaryStatus('Kapsam güncellendi. “Başlat” ile yerel modelden taslak isteyin.');
-});
+// v2.879 — Özet atölyesi: tam ekran, rapora girmez; yalnız oturumluk.
+$('#reportExperimentalBtn')?.addEventListener('click', () => openSummaryWorkspace());
+$('#closeSummaryWorkspace')?.addEventListener('click', () => closeSummaryWorkspace());
 $('#summaryStartBtn')?.addEventListener('click', () => startRecordSummary());
 $('#summaryCancelBtn')?.addEventListener('click', () => cancelSummaryRun());
 $('#summaryClearBtn')?.addEventListener('click', () => clearSummaryDrafts());
 $('#summaryCaseBtn')?.addEventListener('click', () => startCaseSummary());
+$('#summaryRecordList')?.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sum-record-pick]');
+  if (!b) return;
+  summarySelectedId = b.dataset.sumRecordPick;
+  summaryFocus = { materialId: '', label: '' };
+  renderSummaryPanel();
+});
 $('#summaryDraft')?.addEventListener('click', (e) => {
   const jump = e.target.closest('[data-sum-jump]');
   if (jump) {
     const [mid, label] = String(jump.dataset.sumJump || '').split('|');
-    jumpToSummaryCitation(mid, label);
+    summarySetFocus(mid, label);
     return;
   }
   const act = e.target.closest('[data-sum-action]');
@@ -46093,19 +46150,18 @@ $('#summaryDraft')?.addEventListener('click', (e) => {
   if (act.dataset.sumAction === 'accept') acceptSummaryRecord(mid);
   else if (act.dataset.sumAction === 'reject') rejectSummaryRecord(mid);
   else if (act.dataset.sumAction === 'rerun') {
-    const sel = $('#summaryRecordSelect');
-    if (sel && mid) sel.value = mid;
+    if (mid) summarySelectedId = mid;
     startRecordSummary();
   }
 });
 $('#summaryCaseDraft')?.addEventListener('click', (e) => {
   const rec = e.target.closest('[data-sum-record]');
   if (rec) {
-    const sel = $('#summaryRecordSelect');
-    if (sel) {
-      const mats = summaryMaterials(currentCase());
-      const m = mats[Number(rec.dataset.sumRecord)];
-      if (m) sel.value = m.id;
+    const mats = summaryMaterials(currentCase());
+    const m = mats[Number(rec.dataset.sumRecord)];
+    if (m) {
+      summarySelectedId = m.id;
+      summaryFocus = { materialId: '', label: '' };
       renderSummaryPanel();
     }
     return;
@@ -46115,6 +46171,13 @@ $('#summaryCaseDraft')?.addEventListener('click', (e) => {
   if (act.dataset.sumCaseAction === 'accept') acceptSummaryCase();
   else if (act.dataset.sumCaseAction === 'reject') rejectSummaryCase();
   else if (act.dataset.sumCaseAction === 'rerun') startCaseSummary();
+});
+$('#summarySource')?.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sum-goto]');
+  if (!b) return;
+  const [mid, label] = String(b.dataset.sumGoto || '').split('|');
+  closeSummaryWorkspace();
+  jumpToSummaryCitation(mid, label);
 });
 // v2.762 — Rapor ayarları → Sütunlar içinden Bulgular bölüm ayarlarına geçiş.
 $('#reportSide')?.addEventListener('click', (e) => {
@@ -48691,6 +48754,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.879': {
+    title: 'Özet atölyesi: tam ekran çalışma alanı',
+    body:
+      'Deneysel özet artık sağ çekmecede sıkışmıyor: Rapor ekranındaki 🧪 tam ekran “Özet Atölyesi”ni açar. Solda kayıt listesi ve durum (özet yok/taslak/kabul/başarısız), ortada taslak, sağda kaynak paneli var. Bir atfa tıklayınca bölüm metni, zamanı ve “İncelemeye git” sağda görünür; atölye kapanmaz. “Dosya özeti” aynı yerdedir. Taslak yine rapora/HTML/DOCX/UDF’ye ve .akis paketine girmez; yalnız oturumluk.'
+  },
   '2.878': {
     title: 'Deneysel özet: atıf artığı temizliği',
     body:

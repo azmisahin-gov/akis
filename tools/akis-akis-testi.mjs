@@ -1981,18 +1981,19 @@ async function run() {
     await click('[data-view="report"]');
     await waitFor("document.body.dataset.view==='report'", 6000, 'rapor görünümü');
     await click('#reportExperimentalBtn');
-    await waitFor("document.querySelector('#reportSide')?.classList.contains('open')", 5000, 'deneysel çekmece');
-    check(
-      'deneysel özet sekmesi açılır',
-      await ev("document.querySelector('#reportSide [data-rside-section=\"experimental\"]')?.hidden === false")
-    );
-    check('özet rapora girmez etiketi', /Rapora girmez/.test(await txt('#reportSide [data-rside-section="experimental"]')));
+    await waitFor("document.querySelector('#summaryWorkspace')?.open === true", 5000, 'özet atölyesi');
+    check('özet atölyesi açılır', await ev("document.querySelector('#summaryWorkspace')?.open === true"));
+    check('özet rapora girmez etiketi', /Rapora girmez/.test(await txt('#summaryWorkspace')));
+    check('özet atölyesi kayıt listesi taşır', await ev("document.querySelectorAll('#summaryRecordList .sum-record').length >= 1"));
     await click('#summaryStartBtn');
     await waitFor("!!document.querySelector('#confirmDialog')?.open", 5000, 'özet onayı');
     check('özet kapsamı gösterir', /parça/.test(await txt('#confirmDialog')));
     await click('#confirmOk');
     await waitFor("!!document.querySelector('#summaryDraft .sum-bullets li')", 15000, 'özet taslağı');
     check('özet taslağı atıf taşır', await ev("!!document.querySelector('#summaryDraft .sum-cite')"));
+    await click('#summaryDraft .sum-cite');
+    await waitFor("/B\\d{3}/.test(document.querySelector('#summarySource')?.textContent||'')", 4000, 'kaynak paneli');
+    check('özet atfı kaynağı gösterir', /İncelemeye git/.test(await txt('#summarySource')));
     check(
       'özet taslağı raporda görünmez',
       await ev("!document.querySelector('#reportPreview .sum-bullets') && !document.querySelector('#reportPaper .sum-bullets')")
@@ -2006,7 +2007,7 @@ async function run() {
     await waitFor("!!document.querySelector('#summaryCaseDraft .sum-bullets li')", 15000, 'dosya özeti');
     check('dosya özeti kayıt atfı taşır', /K1/.test(await txt('#summaryCaseDraft')));
     check('özet rapor çıktısını değiştirmez', await ev("!document.querySelector('#reportPreview .sum-bullets')"));
-    await click('#closeReportSettings');
+    await click('#closeSummaryWorkspace');
     await sleep(200);
     await click('[data-view="review"]');
     await waitFor("document.body.dataset.view==='review'", 6000, 'incelemeye dönüş');

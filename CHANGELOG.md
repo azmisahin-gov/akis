@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.878.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.879.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.879 — Özet atölyesi: tam ekran çalışma alanı
+
+### KULLANICI NE GÖRECEK
+- Deneysel özet sağ çekmeceden çıktı. Rapor ekranındaki **🧪** artık
+  **tam ekran “Özet Atölyesi”** açar.
+- **Solda kayıt listesi**: her kaydın durumu (özet yok · taslak · kabul
+  edildi · başarısız), bölüm sayısı.
+- **Ortada taslak**: maddeler, atıflar, ham yanıt, kabul/red/yeniden çıkar.
+- **Sağda kaynak paneli**: bir atfa tıklayınca bölüm metni, zamanı ve
+  **“İncelemeye git”** görünür; atölye kapanmaz, doğrulama akışı bozulmaz.
+- **Dosya özeti** aynı atölyede; kabul edilmiş kayıt özetlerinden üretilir.
+- Taslak yine **rapora/HTML/DOCX/UDF’ye ve `.akis` paketine girmez**;
+  yalnız oturumluk.
+
+### TEKNİK
+- `#summaryWorkspace` tam ekran `<dialog>`; sol kayıt listesi, orta taslak,
+  sağ kaynak paneli. `summarySelectedId` ve `summaryFocus` ile seçim/atıf.
+- Rapor ayarlarındaki “Deneysel” sekmesi kaldırıldı; giriş yalnız 🧪.
+- Atıf tıklaması artık doğrudan incelemeye atlamaz; kaynağı sağda gösterir.
+- Test: birim **5.461**, akış **483** (+2); gerçek Chromium’da atölye açılışı,
+  kayıt listesi, kaynak paneli ve “raporda görünmez” ölçüldü. UI 0, CSS ölü 0.
 
 ## v2.878 — Deneysel özet: atıf artığı temizliği
 
