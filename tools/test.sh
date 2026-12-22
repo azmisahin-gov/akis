@@ -26,6 +26,10 @@ echo "### Bağlam menüsü karar testi ###"
 node tools/baglam-menusu-testi.mjs || fail=1
 
 echo
+echo "### Paylaşım gizliliği testi ###"
+node tools/gizlilik-testi.mjs || fail=1
+
+echo
 echo "### Sayfa düzeni testi ###"
 node tools/duzen-testi.mjs || fail=1
 

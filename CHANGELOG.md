@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.867.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.868.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,45 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.868 — Gizli kopya: paylaşırken kişisel veriler maskelenir
+
+### KULLANICI NE GÖRECEK
+- **Ayarlar → Görünüm → “Paylaşım gizliliği”** bölümüne **Gizli kopya** düğmesi
+  geldi (varsayılan kapalı). Açıkken sayfadan kopyaladığınız metinde **bilinen
+  kişi/kurum adları, telefon, TCKN, IBAN ve e-posta** maskelenir.
+- Aynı kişi her yerde **aynı takma adı** alır (`K1`, `K2`…); böylece metni
+  paylaştığınız kişi kişiler arasındaki ilişkiyi izleyebilir, gerçek adı görmez.
+- Mod açıkken ekranın sol altında kalıcı **“Gizli kopya açık”** göstergesi
+  durur; **Kapat** düğmesi modu kapatır.
+- Uygulamanın kendi kopyalama düğmeleri de maskeler: iş yükü özeti, çalışma
+  notu, kısa özet, okuma metni ve sağ tık **Kopyala**.
+- İş yükü sayfasına **Gizli yazdır** düğmesi geldi: mahkeme, dosya no ve kayıt
+  adlarını maskeleyerek tek sayfalık özet yazdırır; belge **resmî rapor
+  değildir** uyarısını taşır.
+- **Sınır (dürüstçe):** Deşifre metnindeki **tanınmayan özel adlar**, adres ve
+  plaka maskelenmez; paylaşmadan önce metni gözden geçirin. Tarih ve sayılar
+  korunur. Maskeli metin **kayda ve rapora yazılmaz**; yalnız panoya ve gizli
+  yazdırmaya gider.
+- **Rapor yazdırma/PDF bu moddan etkilenmez.** Mod açıkken rapor yazdırılırsa
+  kullanıcı uyarılır; resmî rapor olduğu gibi yazdırılır. Maskeli rapor
+  yazdırması ayrı bir sürümün konusudur.
+
+### TEKNİK
+- Yeni saf modül `assets/privacy.js`: rol tabanlı **deterministik** takma adlar
+  (`K1…K4`, `B1`, `E1`, `MAHKEME-1`, `DOSYA-1`, `SİCİL-1`, `KAYIT-01`), Türkçe
+  küçük harfte **uzunluk korumalı** eşleşme, tam sözcük sınırı, TCKN sağlaması,
+  telefon/IBAN/e-posta desenleri.
+- `copy` olayı belge düzeyinde yakalanır; `text/plain` **ve** `text/html`
+  birlikte maskelenir. Değişiklik yoksa varsayılan kopya bozulmaz.
+- **CSS ile gizleme kullanılmaz:** Chromium ölçümünde `filter:blur()` metni
+  bulanık gösterirken panoya **orijinal** metin gidiyordu. Bu yüzden metin
+  gerçekten değiştirilir.
+- `workloadPrintHtml(c, { masked, mask })` ve `printWorkload(masked)`; kayıt
+  adları rapordaki `KAYIT-nn` eşlemesiyle aynıdır.
+- Test: yeni `tools/gizlilik-testi.mjs` (38 kontrol), birim testleri 5.391,
+  şema 648. Gizli kopya ayarı `localStorage` (`akis.privacyCopy`) ile yalnız
+  bu tarayıcıda saklanır.
 
 ## v2.867 — İş yükü ekranı: iki sütun, haftalık hız, en uzun bölümler, özet/yazdır
 

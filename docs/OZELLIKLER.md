@@ -1,10 +1,26 @@
-# Özellikler (v2.867 — mevcut durum)
+# Özellikler (v2.868 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Gizli kopya: paylaşırken kişisel veriler maskelenir (v2.868)
+
+- Ayarlar → Görünüm → “Paylaşım gizliliği” → **Gizli kopya** (varsayılan kapalı).
+- Açıkken sayfadan kopyalanan metinde bilinen kişi/kurum adları, telefon,
+  TCKN, IBAN ve e-posta maskelenir; aynı kişi her yerde aynı takma adı alır
+  (`K1`, `K2`…). Böylece kişiler arası ilişki korunur, gerçek ad görünmez.
+- Uygulamanın kendi kopyalama düğmeleri (iş yükü özeti, çalışma notu, kısa
+  özet, okuma metni, sağ tık **Kopyala**) da maskeler.
+- Mod açıkken kalıcı **“Gizli kopya açık”** göstergesi görünür; **Kapat** ile
+  kapanır. Tercih yalnız bu tarayıcıda saklanır (`akis.privacyCopy`).
+- İş yükü sayfasında **Gizli yazdır**: mahkeme, dosya no ve kayıt adları
+  maskeli tek sayfalık özet; belge “resmî rapor değildir” der.
+- **Sınır:** Deşifre metnindeki tanınmayan özel adlar ve tarih/sayılar
+  maskelenmez; paylaşmadan önce metni gözden geçirin. Maskeli metin kayda ve
+  rapora yazılmaz.
 
 ## Aktarılan söz tırnakla gösterilir (v2.823)
 

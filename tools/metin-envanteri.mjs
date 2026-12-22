@@ -44,6 +44,7 @@ const udfEditorMod = await import(path.join(ROOT, 'assets/udf-editor.js'));
 const localAssistantMod = await import(path.join(ROOT, 'assets/local-assistant.js'));
 const assistantTasksMod = await import(path.join(ROOT, 'assets/assistant-tasks.js'));
 const contextMenuMod = await import(path.join(ROOT, 'assets/context-menu.js'));
+const privacyMod = await import(path.join(ROOT, 'assets/privacy.js'));
 
 const source = fs.readFileSync(APP, 'utf8');
 const inlineImports = (src) =>
@@ -65,7 +66,8 @@ const inlineImports = (src) =>
     'udf-editor.js': '__udfEditor',
     'local-assistant.js': '__localAssistant',
     'assistant-tasks.js': '__assistantTasks',
-    'context-menu.js': '__contextMenu'
+    'context-menu.js': '__contextMenu',
+    'privacy.js': '__privacy'
     }[file];
     if (!target) return _m;
     const list = names.split(',').map((n) => n.trim()).filter(Boolean);
@@ -77,7 +79,7 @@ let code = inlineImports(source)
 code += '\n;globalThis.__dump={ REPORT_TEXT, LETTER_TEXT, DEFAULT_METHOD, APP_VERSION, TEXT_DEFAULT_ITEMS };';
 const sandbox = {
   __schema: schema, __reportModel: reportModel, __helpContent: helpContent,
-  __views: views, __commands: commands, __storage: storageMod, __platform: platformMod, __icons: iconsMod, __udfEditor: udfEditorMod, __localAssistant: localAssistantMod, __assistantTasks: assistantTasksMod, __contextMenu: contextMenuMod, console, document: documentStub,
+  __views: views, __commands: commands, __storage: storageMod, __platform: platformMod, __icons: iconsMod, __udfEditor: udfEditorMod, __localAssistant: localAssistantMod, __assistantTasks: assistantTasksMod, __contextMenu: contextMenuMod, __privacy: privacyMod, console, document: documentStub,
   localStorage: localStorageStub, window: {}, navigator: {},
   getComputedStyle: () => ({ display: 'block', height: '0px', marginLeft: '0px', overflowX: 'visible' }),
   crypto: { subtle: { digest: async () => new ArrayBuffer(32) } },

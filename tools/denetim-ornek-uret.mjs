@@ -28,6 +28,7 @@ import * as schema from '../assets/schema.js';
 import * as reportModel from '../assets/report-model.js';
 import * as helpContent from '../assets/help-content.js';
 import * as icons from '../assets/icons.js';
+import * as privacy from '../assets/privacy.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'sample_data/denetim/2026-214');
@@ -73,7 +74,7 @@ const documentStub = {
 };
 const localStorageStub = { _d: {}, getItem(k) { return this._d[k] ?? null; }, setItem(k, v) { this._d[k] = v; }, removeItem(k) { delete this._d[k]; } };
 
-const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'icons.js': '__icons', 'assistant-tasks.js': '__assistantTasks' };
+const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'icons.js': '__icons', 'assistant-tasks.js': '__assistantTasks', 'privacy.js': '__privacy' };
 const __inlineImports = (src) =>
   src.replace(/^import\s+\{([\s\S]*?)\}\s+from\s+'([^']+)';\s*$/gm, function (_m, names, spec) {
     const file = (spec.match(/([^/]+\.js)/) || [])[1];
@@ -95,7 +96,7 @@ code += `\n;globalThis.__api={
 };\n`;
 
 const sandbox = {
-  __schema: schema, __reportModel: reportModel, __helpContent: helpContent, __icons: icons,
+  __schema: schema, __reportModel: reportModel, __helpContent: helpContent, __icons: icons, __privacy: privacy,
   console, document: documentStub, localStorage: localStorageStub,
   window: {}, navigator: {},
   getComputedStyle: () => ({ display: 'block', height: '0px', marginLeft: '0px', overflowX: 'visible' }),

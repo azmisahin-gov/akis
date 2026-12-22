@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.867** (`assets/app.js` → `APP_VERSION`); canlıda |
-| Testler | `bash tools/test.sh` → **5375 birim + 648 şema + 35 bağlam** + rapor 1381/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **458/458**; `ui-denetim --kati` ölçüm hücreleri 0 (v2.858: 360 px durum çubuğu bulgusu da kapandı); CSS ölü 0 |
+| Sürüm | **v2.868** (`assets/app.js` → `APP_VERSION`); yerel, canlı 2.867 |
+| Testler | `bash tools/test.sh` → **5391 birim + 648 şema + 35 bağlam + 38 gizlilik** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **458/458**; `ui-denetim --kati` ölçüm hücreleri 0; CSS ölü 0 |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.867` (v2.773–v2.867 main'de); **v2/2.867** = `5c60e2c` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.867** (Pages `built` = `5c60e2c`; canlı `APP_VERSION` = 2.867 doğrulandı: 2026-12-22) |
-| Açık konu | **İş yükü ekranı TAMAM (v2.857–2.867):** ölçüm penceresi, boşluk 1×, yerel gün, çubuk=ilerleme, ölçüm öncesi + geriye dönük tahmin, iki sütun, son 7 gün, en uzun 10 bölüm, tıklanabilir satırlar, günlük dağıtım, I/K kısayolu, panoya özet, tek sayfa yazdırma. **Kalan ayrı konular (kendi sürümlerini ister):** (1) v2.825–2.827’nin Large modelle canlı doğrulaması — 1,5 GB model + WebGPU gerekir, bu ortamda yapılamaz (uydurulmaz); (2) bellek tepe noktası ölçümü — model yükleme gerektirir; (3) yerel yardımcı isteğinden önce ASR boşaltma — model yaşam döngüsü, gerçek modelle sınanmalı; (4) dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma — metin analizi, ayrı inceleme gerekir. |
+| Açık konu | **Gizli kopya TAMAM (v2.868):** Ayarlar → Görünüm → Paylaşım gizliliği; kopyalanan metinde bilinen kişi/kurum adları, telefon, TCKN, IBAN, e-posta maskelenir (K1, K2…); kalıcı gösterge; iş yükünde “Gizli yazdır”. Sınır: tanınmayan özel adlar ve tarih/sayılar korunur. **Sıradaki ayrı konu:** rapor yazdırmasının maskeli kopyası (canlı DOM’a dokunmadan ayrı belge) — resmî rapor etkilenmemeli. **Kalan ayrı konular:** (1) v2.825–2.827’nin Large modelle canlı doğrulaması — 1,5 GB model + WebGPU gerekir, bu ortamda yapılamaz (uydurulmaz); (2) bellek tepe noktası ölçümü; (3) yerel yardımcı isteğinden önce ASR boşaltma; (4) dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -30,6 +30,7 @@ curl -s https://azmisahin-gov.github.io/akis/version.json
 |---|---|
 | `index.html` | Tek sayfa iskeleti (modül `app.js`; `?v=` sürümlü) |
 | `assets/app.js` | Uygulama mantığı (durum, çözümleme, rapor üretimi) |
+| `assets/privacy.js` | Paylaşım gizliliği: deterministik takma ad, telefon/TCKN/IBAN/e-posta maskeleme (DOM yok) |
 | `assets/views.js` | Görünüm kaydı: ray etiketi/ikon/sıra/grup, sayfa başlığı (DOM yok) |
 | `assets/icons.js` | Tek kaynaklı inline SVG ikon seti (ray/araç/eylem) |
 | `service-worker.js` · `manifest.json` | PWA/çevrimdışı kabuk; SW sürümü `APP_VERSION` ile artar |
@@ -104,7 +105,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.867.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.868.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

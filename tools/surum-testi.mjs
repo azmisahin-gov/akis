@@ -285,6 +285,8 @@ const REQUIRED_TOPICS = [
   ['belgeler ve teslim', /Belgeler ve UYAP alındısı|MANIFEST\.sha256|✓ tamam/],
   // v2.406 — gizlilik ve çıktı kimliği.
   ['gizlilik/çıktı kimliği', /KAYIT-01|PDF başlığı|ASCII dosya/],
+  // v2.868 — gizli kopya (paylaşım gizliliği).
+  ['gizli kopya', /Gizli kopya[\s\S]{0,300}(maskele|kişisel veri)/i],
   // v2.416 — metin düzeltmelerinden sonra iç kontrol.
   ['doğrulama özeti', /Doğrulama özeti|DOĞRULAMA ÖZETİ/],
   // v2.417 — çözümleme sonrası otomatik hazırlık.

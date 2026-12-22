@@ -55,7 +55,7 @@ const localStorageStub = { _d: {}, getItem(k) { return this._d[k] ?? null; }, se
 // içinde çalıştırdığı için import bloğu, aynı adları sandbox global'inden alan
 // bir atama bloğuna çevrilir. Böylece testler GERÇEK şemayı kullanır (kopya
 // değil); şema ayrıca tools/sema-testi.mjs ile ayrıntılı sınanır.
-const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'views.js': '__views', 'commands.js': '__commands', 'storage/index.js': '__storage', 'platform/index.js': '__platform', 'icons.js': '__icons', 'udf-editor.js': '__udfEditor', 'local-assistant.js': '__localAssistant', 'assistant-tasks.js': '__assistantTasks', 'context-menu.js': '__contextMenu' };
+const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'views.js': '__views', 'commands.js': '__commands', 'storage/index.js': '__storage', 'platform/index.js': '__platform', 'icons.js': '__icons', 'udf-editor.js': '__udfEditor', 'local-assistant.js': '__localAssistant', 'assistant-tasks.js': '__assistantTasks', 'context-menu.js': '__contextMenu', 'privacy.js': '__privacy' };
 const __inlineImports = (src) =>
   src.replace(/^import\s+\{([\s\S]*?)\}\s+from\s+'([^']+)';\s*$/gm, function (_m, names, spec) {
     const file = spec.includes('storage/index.js')
@@ -126,6 +126,7 @@ const EXPOSE = [
   'speakerSegments', 'removeSpeaker', 'clearSpeakerAssignments', 'unusedSpeakers', 'speakerRows', 'speakerNotes', 'speakerRoleText',
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
+  'privacyEntriesFor', 'privacyClipboardText', 'privacyPanelHtml', 'privacyCopyPref', 'setPrivacyCopyPref', 'privacyMaskEntries', 'maskShareText', 'privacyCopyPayload',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
@@ -260,6 +261,7 @@ import * as __udfEditorMod from '../assets/udf-editor.js';
 import * as __localAssistantMod from '../assets/local-assistant.js';
 import * as __assistantTasksMod from '../assets/assistant-tasks.js';
 import * as __contextMenuMod from '../assets/context-menu.js';
+import * as __privacyMod from '../assets/privacy.js';
 const revoked = [];
 const sandbox = {
   __schema: __schemaMod,
@@ -274,6 +276,7 @@ const sandbox = {
   __localAssistant: __localAssistantMod,
   __assistantTasks: __assistantTasksMod,
   __contextMenu: __contextMenuMod,
+  __privacy: __privacyMod,
   console, document: documentStub, localStorage: localStorageStub, window: {}, navigator: {},
   getComputedStyle: () => ({ display: 'block', height: '0px', marginLeft: '0px', overflowX: 'visible' }),
   crypto: { subtle: { digest: async () => new ArrayBuffer(32) } },
@@ -14709,6 +14712,53 @@ console.log('\n[v2.867] En uzun bölümler, özet metni, kısayol, geriye dönü
   const cX = T.emptyCaseForTest({ id: 'xss' });
   cX.court = '<script>alert(1)</script>';
   eq('yazdırma kaçış yapar', /<script>/.test(T.workloadPrintHtml(cX)), false);
+}
+
+console.log('\n[v2.868] Gizli kopya: maskeleme, ayar paneli, gizli yazdırma');
+{
+  const c = T.createCase();
+  c.parties.plaintiff = 'Ahmet Yılmaz';
+  c.parties.defendant = 'Mehmet Demir';
+  c.court = 'İstanbul 1. Asliye Hukuk Mahkemesi';
+  c.fileNo = '2026/214';
+  c.report.anonRecords = false;
+  const m = T.emptyMaterialForTest({ id: 'gizli', fileName: 'Ahmet Yılmaz gorusme.mp3', durationSec: 60 });
+  m.duration = 60;
+  m.segments = [T.emptySegmentForTest({ start: '00:00:00.000', end: '00:00:30.000', review: 'pending' })];
+  c.materials.push(m);
+
+  const panel = T.privacyPanelHtml();
+  eq('ayar panelinde gizli kopya düğmesi', /id="privacyCopyToggle"/.test(panel), true);
+  eq('ayar paneli sınırı yazar', /tanınmayan özel adlar/.test(panel), true);
+
+  const entries = T.privacyEntriesFor(c);
+  eq('kayıt takma adı rapordaki eşleme', T.maskShareText('Ahmet Yılmaz gorusme.mp3', entries), 'KAYIT-01');
+  eq('taraf maskelenir', T.maskShareText('Ahmet Yılmaz', entries), 'K1');
+  eq('mahkeme maskelenir', T.maskShareText(c.court, entries), 'MAHKEME-1');
+  eq('dosya no maskelenir', T.maskShareText('2026/214', entries), 'DOSYA-1');
+
+  T.setPrivacyCopyPref(true);
+  eq(
+    'gizli kopya açıkken panoya maskeli metin',
+    T.privacyClipboardText('Ahmet Yılmaz, 0532 123 45 67'),
+    'K1, 0*** *** ** **'
+  );
+  T.setPrivacyCopyPref(false);
+  eq('gizli kopya kapalıyken metin değişmez', T.privacyClipboardText('Ahmet Yılmaz'), 'Ahmet Yılmaz');
+
+  const ph = T.workloadPrintHtml(c, {
+    masked: true,
+    mask: (s) => T.maskShareText(String(s == null ? '' : s), T.privacyEntriesFor(c))
+  });
+  eq('gizli yazdırma mahkemeyi maskeler', ph.includes('İstanbul 1. Asliye'), false);
+  eq('gizli yazdırma dosya no maskeler', ph.includes('2026/214'), false);
+  eq('gizli yazdırma kayıt adını maskeler', ph.includes('Ahmet Yılmaz gorusme.mp3'), false);
+  eq('gizli yazdırma etiketi', /gizli kopya/i.test(ph), true);
+  eq('gizli yazdırma resmî rapor değildir der', /resmî rapor değildir/i.test(ph), true);
+
+  const plain = T.workloadPrintHtml(c);
+  eq('normal yazdırma mahkemeyi korur', plain.includes('İstanbul 1. Asliye Hukuk Mahkemesi'), true);
+  eq('normal yazdırma gizli kopya demez', /gizli kopya/i.test(plain), false);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
