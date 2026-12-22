@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.880.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.881.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,16 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.881 — Özet atölyesi: gizli kopya ve rapor künyesi
+
+- **“Panoya kopyala” Gizli kopya moduna uyar.** Mod açıksa bilinen kişi/kurum
+  adları, telefon, TCKN, IBAN ve e-posta maskelenir; **bilinmeyen özel adlar
+  maskelenmez**. Ham metin için göz düğmesiyle Gizli kopyayı kapatın.
+- Atölyede bu sınır yazar; kopya bildirimi maskelendiğini/ham olduğunu söyler.
+- **Model bilgisi yalnız atölyede kalır.** Özet rapora terfi ederse metinde
+  model/AI künyesi yer almaz; rapor bilirkişi adına yazılır.
+- Test: birim **5.467**, akış **492**; tasarım/tasarım yeşil.
 
 ## v2.880 — Özet atölyesi: doğrulama, düzenleme, kopyalama, toplu özet
 

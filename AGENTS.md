@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.880** (`assets/app.js` → `APP_VERSION`); canlıda |
+| Sürüm | **v2.881** (`assets/app.js` → `APP_VERSION`); yerel, canlıya push bekliyor |
 | Testler | `bash tools/test.sh` → **5467 birim + 648 şema + 35 bağlam + 42 gizlilik** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **492/492**; `ui-denetim --kati` ölçüm hücreleri 0; CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.880`; **v2/2.880** = `3993fae` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.880**; canlı `APP_VERSION` = 2.880 doğrulandı (2026-12-22) |
-| Açık konu | **Özet atölyesi TAMAM (v2.879–v2.880):** tam ekran çalışma alanı + doğrulama/düzenleme/panoya kopyalama/toplu özet; taslak version 2 kalıcılığa hazır (henüz oturumluk, rapor dışı); **önceki küçük model uyumu (v2.877–v2.878):** atıf artığı temizlenir; model atıf vermezse “otomatik”/“parça” atfı; numaralı liste ve [B12]/(B12)/B12/Bölüm 12/[12] okunur; başarısız taslakta ham yanıt görünür. **Önceki:** deneysel özet (v2.876), sınırı sessizliğe oturt (v2.875), sınır çalışma modu (v2.874), gizlilik (v2.868–v2.873) tamam. **Kalan ayrı konular:** (1) düzenlenebilir yüzeylerde ekran maskeleme; (2) v2.825–2.827 Large model canlı doğrulaması (bu ortamda yapılamaz); (3) bellek tepe noktası ölçümü; (4) ASR boşaltma; (5) dengesiz tırnak/tam çözümlemede sessiz kısaltma; (6) deneysel özetin ileride rapor bölümüne terfi kararı. |
+| Git | `main` = `origin/main` + yerel v2.881 commit'i (push bekliyor); güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.880`; **v2/2.880** = `3993fae` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.880** (canlı `APP_VERSION` = 2.880 doğrulandı: 2026-12-22). **v2.881 push edilmedi.** |
+| Açık konu | **Özet atölyesi TAMAM (v2.879–v2.880):** tam ekran çalışma alanı + doğrulama/düzenleme/panoya kopyalama/toplu özet; taslak version 2 kalıcılığa hazır (henüz oturumluk, rapor dışı); **panoya kopyalama Gizli kopya moduna uyar (v2.881);** **önceki küçük model uyumu (v2.877–v2.878):** atıf artığı temizlenir; model atıf vermezse “otomatik”/“parça” atfı; numaralı liste ve [B12]/(B12)/B12/Bölüm 12/[12] okunur; başarısız taslakta ham yanıt görünür. **Önceki:** deneysel özet (v2.876), sınırı sessizliğe oturt (v2.875), sınır çalışma modu (v2.874), gizlilik (v2.868–v2.873) tamam. **Kalan ayrı konular:** (1) düzenlenebilir yüzeylerde ekran maskeleme; (2) v2.825–2.827 Large model canlı doğrulaması (bu ortamda yapılamaz); (3) bellek tepe noktası ölçümü; (4) ASR boşaltma; (5) dengesiz tırnak/tam çözümlemede sessiz kısaltma; (6) deneysel özetin ileride rapor bölümüne terfi kararı. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -105,7 +105,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.880.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.881.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

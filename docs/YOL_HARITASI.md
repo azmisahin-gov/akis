@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.880.**
+yazılır. **Güncel sürüm: v2.881.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.881 Özet atölyesi: gizli kopya ve rapor künyesi** (2026-12-22):
+> “Panoya kopyala” Gizli kopya moduna uyar; bilinen ad/kimlik maskelenir, bilinmeyen özel adlar maskelenmez. Ham için göz kapatılır. Model bilgisi yalnız atölyede; rapora terfi ederse metinde AI/model künyesi olmaz. Birim 5467, şema 648, akış 492.
 
 > **v2.880 Özet atölyesi: doğrulama, düzenleme, kopyalama, toplu özet** (2026-12-22):
 > Her maddede “Doğruladım” + “Doğrulanan X/Y”; kabul ancak tümü doğrulanınca. “Düzenle” metni düzeltir, doğrulamayı sıfırlar. “Panoya kopyala” Markdown. “Tüm kayıtları özetle” sırayla/iptalli. Dosya özeti de doğrulama kapılı. Taslak version 2; kalıcılığa hazır ama hâlâ oturumluk/rapor dışı. Birim 5467, şema 648, akış 492; UI 0, CSS ölü 0.

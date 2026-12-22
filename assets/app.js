@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.880';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.880';
-import { openInUdfEditor } from './udf-editor.js?v=2.880';
-import { HELP_HTML } from './help-content.js?v=2.880';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.880';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.880';
-import { createStorage } from './storage/index.js?v=2.880';
-import { createPlatform } from './platform/index.js?v=2.880';
-import { iconSvg } from './icons.js?v=2.880';
+} from './schema.js?v=2.881';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.881';
+import { openInUdfEditor } from './udf-editor.js?v=2.881';
+import { HELP_HTML } from './help-content.js?v=2.881';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.881';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.881';
+import { createStorage } from './storage/index.js?v=2.881';
+import { createPlatform } from './platform/index.js?v=2.881';
+import { iconSvg } from './icons.js?v=2.881';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.880';
+} from './local-assistant.js?v=2.881';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,16 +285,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.880';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.880';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.880';
+} from './assistant-tasks.js?v=2.881';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.881';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.881';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.880';
+const APP_VERSION = '2.881';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -42548,12 +42548,17 @@ async function copySummaryText(text, label) {
     showToast('Kopyalanacak özet yok.', true);
     return false;
   }
+  const c = currentCase();
+  const privacyOn = privacyCopyPref();
+  const masked = privacyOn && c ? maskShareText(s, privacyEntriesFor(c)) : s;
+  const changed = masked !== s;
+  const out = changed ? `[Paylaşım kopyası — kişisel veriler maskelendi]\n\n${masked}` : s;
   try {
     if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      await navigator.clipboard.writeText(s);
+      await navigator.clipboard.writeText(out);
     } else {
       const ta = document.createElement('textarea');
-      ta.value = s;
+      ta.value = out;
       ta.setAttribute('readonly', 'readonly');
       ta.style.position = 'fixed';
       ta.style.left = '-9999px';
@@ -42562,7 +42567,13 @@ async function copySummaryText(text, label) {
       document.execCommand('copy');
       ta.remove();
     }
-    showToast(`${label} panoya kopyalandı. Taslak rapora girmez; kişisel veriler maskelenmez.`);
+    showToast(
+      privacyOn
+        ? changed
+          ? `${label} maskelenerek panoya kopyalandı. Bilinmeyen özel adlar maskelenmez.`
+          : `${label} panoya kopyalandı; bilinen kişisel veri bulunamadı.`
+        : `${label} ham olarak panoya kopyalandı (Gizli kopya kapalı).`
+    );
     return true;
   } catch (e) {
     showToast('Panoya kopyalanamadı; metni seçip Ctrl+C kullanın.', true);
@@ -49089,6 +49100,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.881': {
+    title: 'Özet atölyesi: gizli kopya ve rapor künyesi',
+    body:
+      'Özet atölyesindeki “Panoya kopyala” artık Gizli kopya moduna uyar: mod açıksa bilinen kişi/kurum adları, telefon, TCKN, IBAN ve e-posta maskelenir; bilinmeyen özel adlar maskelenmez. Ham metin için sağ üstteki göz düğmesiyle Gizli kopyayı kapatın. Model bilgisi yalnız atölyede kalır; özet rapora terfi ederse metinde model/AI künyesi yer almaz.'
+  },
   '2.880': {
     title: 'Özet atölyesi: doğrulama, düzenleme, kopyalama, toplu özet',
     body:

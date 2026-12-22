@@ -1567,6 +1567,7 @@ console.log('\n[2as4d] Deneysel özet taslağı (v2.876)');
   check('özet onay ister', /async function startRecordSummary[\s\S]{0,2200}askConfirm\(/.test(js));
   check('özet doğrulama ve düzenleme var', /data-sum-verify/.test(js) && /data-sum-edit=/.test(js));
   check('özet panoya kopyalama var', /data-sum-copy="record"/.test(js) && /function summaryRecordMarkdown/.test(js));
+  check('özet panoya kopyalama gizliliğe uyar', /privacyCopyPref\(\)/.test(js) && /maskShareText\(/.test(js) && /privacyEntriesFor\(/.test(js));
   check('toplu özet var', /id="summaryBatchBtn"/.test(html) && /async function startBatchSummary/.test(js));
   check('kabul doğrulama kapısı', /summaryAllVerified\(r\.bullets\)/.test(js) && /summaryAllVerified\(d\.case\.bullets\)/.test(js));
   check('özet yerel yardımcıyı kullanır', /buildAssistantMessages\('summary\.record\.map'/.test(js) && /requestAssistantText\(/.test(js));
