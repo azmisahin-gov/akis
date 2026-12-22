@@ -84,7 +84,7 @@ const EXPOSE = [
   'isHallucination', 'hasMeaningfulTranscript', 'compactHistory', 'segReview', 'isReviewed',
   'reportTypeSpec', 'questionsFallbackText', 'evaluationFallbackText',
   'paragraphGroups', 'splitSegmentAt', 'quickApproveTargets', 'trLowerCase',
-  'detectPitchAmbiguity', 'pitchCellText', 'analyzeSilence', 'findSilenceCuts',
+  'detectPitchAmbiguity', 'pitchCellText', 'analyzeSilence', 'findSilenceCuts', 'findSilenceAnchor',
   'zoomedTimelineView',
   'analyzeLevels', 'levelRowsForCase',
   'analyzeStereo', 'spectralRolloff', 'snrText', 'floorText', 'fmtDb',
@@ -537,6 +537,38 @@ console.log('\n[7c-1c] Sınır merkezli yakınlaştırma');
   near('en kısa pencere 0,5 sn', z5.b - z5.a, 0.5, 1e-9);
   eq('geçersiz görünüm null', T.zoomedTimelineView({ a: 1, b: 1 }, 60, 1, 2), null);
   eq('geçersiz süre null', T.zoomedTimelineView(v0, 0, 12, 2), null);
+}
+
+// --- 7c-1d. Sınırı sessizliğe oturtma --------------------------------------
+// v2.875: Sınırın çevresindeki en son sessizlik koşusu bulunur; sınırdan
+// SONRA başlayan sessizlik aday olmaz (bitiş yanlışlıkla ileri taşınmasın).
+console.log('\n[7c-1d] Sınırı sessizliğe oturtma');
+{
+  const sr = 16000;
+  const n = sr * 3;
+  const s = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    s[i] = t >= 1 && t < 1.7 ? 0.0005 * Math.sin(i) : 0.3 * Math.sin(2 * Math.PI * 220 * t);
+  }
+  const end = T.findSilenceAnchor(s, sr, 2.2, { direction: 'end', fromSec: 0, toSec: 3 });
+  eq('bitiş için sessizlik bulunur', end.ok, true);
+  near('bitiş sessizlik başına oturur', end.edge, 1.0, 0.06);
+  const start = T.findSilenceAnchor(s, sr, 2.2, { direction: 'start', fromSec: 0, toSec: 3 });
+  near('başlangıç sessizlik sonuna oturur', start.edge, 1.7, 0.06);
+  const inside = T.findSilenceAnchor(s, sr, 1.3, { direction: 'end', fromSec: 0, toSec: 3 });
+  near('sessizlik içindeki sınır başına döner', inside.edge, 1.0, 0.06);
+  const early = T.findSilenceAnchor(s, sr, 0.5, { direction: 'end', fromSec: 0, toSec: 3 });
+  eq('sınırdan sonraki sessizlik aday olmaz', early.ok, false);
+  const two = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const t = i / sr;
+    const silent = (t >= 1 && t < 1.3) || (t >= 2 && t < 2.5);
+    two[i] = silent ? 0.0005 * Math.sin(i) : 0.3 * Math.sin(2 * Math.PI * 220 * t);
+  }
+  const latest = T.findSilenceAnchor(two, sr, 2.7, { direction: 'end', fromSec: 0, toSec: 3 });
+  near('en son sessizlik seçilir', latest.edge, 2.0, 0.06);
+  eq('geçersiz sınır sessizlik önermez', T.findSilenceAnchor(s, sr, NaN, {}).ok, false);
 }
 
 // --- 7c-2. Seviye ölçümü ---------------------------------------------------

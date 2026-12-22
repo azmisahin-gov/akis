@@ -1540,6 +1540,18 @@ console.log('\n[2as4b] Sınır çalışma modu (v2.874)');
   check('panel düğmeleri sarar', /\.tl-boundary\s*\{[^}]*flex-wrap:\s*wrap/.test(read('assets/review-layer.css')));
 }
 
+console.log('\n[2as4c] Sınırı sessizliğe oturtma (v2.875)');
+{
+  const js = read('assets/app.js');
+  check('sessizlik çapası saf fonksiyonu var', /function findSilenceAnchor\(/.test(js));
+  check('sınır sessizliğe oturtma düğmesi var', /data-bnd-snap="1"/.test(js));
+  check('sessizliğe oturtma onay ister', /async function snapBoundaryToSilence[\s\S]{0,2600}askConfirm\(/.test(js));
+  check('onaydan önce sınır değişmez', /snapBoundaryToSilence[\s\S]{0,3400}if \(!ok\) return false;[\s\S]{0,300}snapshotForUndo/.test(js));
+  check('ölçüm öneri olduğunu söyler', /Ses ölçümü yalnız öneridir/.test(js));
+  check('uygulama delil günlüğüne yazılır', /Sınır sessizliğe oturtuldu/.test(js));
+  check('sınır sessizliğe oturtma yardımda', /sessizliğe oturt/i.test(read('assets/help-content.js')));
+}
+
 console.log('\n[2as5] Gözlem etiketi ve onaya hazır (v2.775)');
 {
   const js = read('assets/app.js');

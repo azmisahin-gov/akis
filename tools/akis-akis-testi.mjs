@@ -706,6 +706,44 @@ async function run() {
     check('Sınıra git yakınlaştırmayı bozmaz', Math.abs(tlSpan2 - tlSpan1) < 0.002, `${tlSpan1} → ${tlSpan2}`);
     const bndVisible = await ev("(()=>{const c=document.querySelector('#audioDetail canvas.wave-canvas');const v=[Number(c.dataset.tlA),Number(c.dataset.tlB)];const t=document.querySelector('#audioDetail [data-boundary-times]')?.textContent||'';const m=t.match(/Bitiş\\s+(\\d+):(\\d+):(\\d+)\\.(\\d+)/);if(!m)return null;const sec=Number(m[1])*3600+Number(m[2])*60+Number(m[3])+Number('0.'+m[4]);return {t:sec,v,ok:sec>=v[0]-0.01&&sec<=v[1]+0.01};})()");
     check('odak sınır görünümde', !!(bndVisible && bndVisible.ok), JSON.stringify(bndVisible));
+    // v2.875 — Sessizliğe oturt: ölçüm önerir, onaysız uygulamaz.
+    check('sessizliğe oturt düğmesi var', await ev("!!document.querySelector('#audioDetail [data-bnd-snap]')"));
+    const snapTimes0 = await ev("document.querySelector('#audioDetail [data-boundary-times]')?.textContent||''");
+    await ev("(()=>{const t=document.querySelector('#toast');if(t){t.textContent='';t.hidden=true;}})()");
+    await click('#audioDetail [data-bnd-snap]');
+    await waitFor("!!document.querySelector('#confirmDialog')?.open", 15000, 'sessizliğe oturt onay penceresi');
+    check('sessizliğe oturt ölçümü gösterir', /Ses ölçümü yalnız öneridir/.test(await txt('#confirmDialog')));
+    check(
+      'sessizliğe oturt onaydan önce sınırı değiştirmez',
+      (await ev("document.querySelector('#audioDetail [data-boundary-times]')?.textContent||''")) === snapTimes0
+    );
+    await click('#confirmOk');
+    await waitFor(
+      `(document.querySelector('#audioDetail [data-boundary-times]')?.textContent||'') !== ${JSON.stringify(snapTimes0)}`,
+      6000,
+      'sınır sessizliğe otursun'
+    );
+    check(
+      'sessizliğe oturt onayla sınırı değiştirir',
+      (await ev("document.querySelector('#audioDetail [data-boundary-times]')?.textContent||''")) !== snapTimes0
+    );
+    await ev("document.activeElement?.blur?.();document.body.tabIndex=-1;document.body.focus();");
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'z', code: 'KeyZ', modifiers: 2, windowsVirtualKeyCode: 90, nativeVirtualKeyCode: 90 });
+    await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'z', code: 'KeyZ', modifiers: 2, windowsVirtualKeyCode: 90, nativeVirtualKeyCode: 90 });
+    await waitFor("!!document.querySelector('#audioDetail [data-boundary-panel]')", 8000, 'geri alma sonrası sınır paneli');
+    if (await ev("document.querySelector('#audioDetail [data-boundary-panel]')?.hidden === true")) {
+      await click('#audioDetail [data-open-boundary]');
+      await sleep(200);
+    }
+    await waitFor(
+      `(document.querySelector('#audioDetail [data-boundary-times]')?.textContent||'') === ${JSON.stringify(snapTimes0)}`,
+      6000,
+      'sessizliğe oturt geri alınsın'
+    );
+    check(
+      'sessizliğe oturt Ctrl+Z ile geri alınır',
+      (await ev("document.querySelector('#audioDetail [data-boundary-times]')?.textContent||''")) === snapTimes0
+    );
     await ev("document.querySelector('#audioDetail [data-tl-zoom=\"0\"]')?.click()");
     await sleep(150);
     const nudgeBefore = await ev("document.querySelector('#audioDetail [data-boundary-times]')?.textContent || ''");

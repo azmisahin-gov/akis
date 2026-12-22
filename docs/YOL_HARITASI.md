@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.874.**
+yazılır. **Güncel sürüm: v2.875.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.875 Sınırı sessizliğe oturt (öneri + onay)** (2026-12-22):
+> “Sınır” panelinde “⌁ Bitişi sessizliğe oturt” (odak başlangıçsa “Başlangıcı…”). Sınırın ±2,5 sn çevresindeki en son sessizlik ölçülür; öneri ve kayma onay penceresinde gösterilir. Onaysız değişmez; onayla oturur, Ctrl+Z ile geri alınır; sessizlik yoksa nedenini söyler. Ölçüm rapora yazılmaz. Birim 5442, şema 648, akış 473; UI 0, CSS ölü 0.
 
 > **v2.874 Sınır çalışma modu: seçim kilitli, görünüm sabit** (2026-12-22):
 > “Sınır” paneli açıkken düzenlenen bölüm sabit; oynatma sonraki bölüme geçse de seçim değişmez, görünüm imleci izleyip kaymaz. Yakınlaştırma odak sınıra çapalanır; “⌖ Sınıra git” yakınlaştırmayı bozmadan geri getirir; “Sınır ±1 sn” çevreyi döngüde dinletir (K durdurur). Birim 5435, şema 648, akış 468; UI 0, CSS ölü 0.

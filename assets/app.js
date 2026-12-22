@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.874';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.874';
-import { openInUdfEditor } from './udf-editor.js?v=2.874';
-import { HELP_HTML } from './help-content.js?v=2.874';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.874';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.874';
-import { createStorage } from './storage/index.js?v=2.874';
-import { createPlatform } from './platform/index.js?v=2.874';
-import { iconSvg } from './icons.js?v=2.874';
+} from './schema.js?v=2.875';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.875';
+import { openInUdfEditor } from './udf-editor.js?v=2.875';
+import { HELP_HTML } from './help-content.js?v=2.875';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.875';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.875';
+import { createStorage } from './storage/index.js?v=2.875';
+import { createPlatform } from './platform/index.js?v=2.875';
+import { iconSvg } from './icons.js?v=2.875';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.874';
+} from './local-assistant.js?v=2.875';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,16 +285,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.874';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.874';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.874';
+} from './assistant-tasks.js?v=2.875';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.875';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.875';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.874';
+const APP_VERSION = '2.875';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -8825,6 +8825,7 @@ function materialCardHtml(m) {
               <button type="button" class="nudge-btn" data-nudge="end|-" title="Bitişi bir adım geri al">−</button>
               <button type="button" class="nudge-btn" data-nudge="end|+" title="Bitişi bir adım ileri al">+</button>
             </span>
+            <button type="button" class="tl-btn" data-bnd-snap="1" title="Odak sınırın çevresindeki en son sessizliği ölçer; öneriyi gösterir, onayınız olmadan değiştirmez.">⌁ Sessizliğe oturt</button>
             <button type="button" class="tl-btn tl-nested-btn" data-nested-now="1" aria-keyshortcuts="E" title="A–B aralığını BAŞKA konuşmacının sözü olarak bu bölümün İÇİNE yerleştirir (E). Ana konuşmacı susmadıysa kullanın: ana bölüm BÖLÜNMEZ; metni, sınırları ve onayı olduğu gibi kalır, araya yalnız yeni satır girer.">⇥ Eşzamanlı bölüm (A–B)</button>
             <span class="tl-boundary-loop" role="group" aria-label="A–B dinleme döngüsü">
               <button type="button" class="tl-btn" data-loop-a title="A noktasını oynatıcının olduğu ana ayarla (A)">A</button>
@@ -11301,6 +11302,72 @@ function findSilenceCuts(samples, sampleRate, startSec, endSec, opts = {}) {
   }
   cuts.sort((x, y) => y.dur - x.dur || x.mid - y.mid);
   return cuts;
+}
+// v2.875 — SINIRI SESSİZLİĞE OTURTMA (SAF). `findSilenceCuts` bölme için
+// sessizlik arar; burada sınırın ÇEVRESİNDEKİ en son sessizlik koşusu bulunur.
+// Ölçüm yalnız öneridir: dönen `edge` sınıra oturtulacak kenardır, uygulama
+// kullanıcı onayından sonra yapılır. Sınırdan SONRA başlayan sessizlik aday
+// DEĞİLDİR; aksi hâlde bitiş yanlışlıkla ileri taşınırdı.
+function findSilenceAnchor(samples, sampleRate, boundarySec, opts = {}) {
+  const n = samples ? samples.length : 0;
+  const sr = sampleRate || 16000;
+  const boundary = Number(boundarySec);
+  if (!n || !Number.isFinite(boundary)) return { ok: false, reason: 'geçersiz sınır' };
+  const fromSec = Math.max(0, Number.isFinite(opts.fromSec) ? opts.fromSec : boundary - 2.5);
+  const toSec = Math.min(n / sr, Number.isFinite(opts.toSec) ? opts.toSec : boundary + 2.5);
+  const s0 = Math.max(0, Math.floor(fromSec * sr));
+  const s1 = Math.min(n, Math.ceil(toSec * sr));
+  if (!(s1 > s0)) return { ok: false, reason: 'boş aralık', fromSec, toSec };
+  const win = Math.max(1, Math.round(sr * 0.02));
+  const rms = [];
+  for (let p = s0; p < s1; p += win) {
+    const e = Math.min(s1, p + win);
+    let sum = 0;
+    for (let i = p; i < e; i++) sum += samples[i] * samples[i];
+    rms.push(Math.sqrt(sum / (e - p)));
+  }
+  const sorted = rms.slice().sort((a, b) => a - b);
+  const pct = (q) => {
+    if (!sorted.length) return 0;
+    const idx = Math.min(sorted.length - 1, Math.max(0, Math.round(q * (sorted.length - 1))));
+    return sorted[idx];
+  };
+  const floor = pct(0.1);
+  const peak = pct(0.95);
+  const spread = peak - floor;
+  const threshold = spread > Math.max(floor, 1e-4) ? floor + spread * 0.3 : Math.max(peak * 0.5, 0.002);
+  const minSil = Math.max(0.05, Number(opts.minSilenceSec) || 0.12);
+  const base = s0 / sr;
+  const runs = [];
+  let runStart = -1;
+  for (let i = 0; i <= rms.length; i++) {
+    const silent = i < rms.length && rms[i] < threshold;
+    if (silent && runStart < 0) runStart = i;
+    if (!silent && runStart >= 0) {
+      const a = base + (runStart * win) / sr;
+      const b = Math.min(s1 / sr, base + (i * win) / sr);
+      if (b - a >= minSil) runs.push({ a, b, dur: b - a });
+      runStart = -1;
+    }
+  }
+  const direction = opts.direction === 'start' ? 'start' : 'end';
+  const eligible = runs.filter((r) => r.a <= boundary + 0.02);
+  if (!eligible.length) return { ok: false, reason: 'sessizlik yok', fromSec, toSec };
+  // Sınıra en yakın (en son başlayan) sessizlik: sınır içindeyse o koşu,
+  // değilse sınırdan önceki son sessizlik.
+  const run = eligible.reduce((best, r) => (r.a > best.a ? r : best), eligible[0]);
+  const edge = direction === 'end' ? run.a : run.b;
+  return {
+    ok: true,
+    a: run.a,
+    b: run.b,
+    dur: run.dur,
+    edge,
+    direction,
+    boundary,
+    fromSec,
+    toSec
+  };
 }
 // ---- Seviye ölçümü (elektro-akustik ölçüm katmanı) ----
 // Aşağıdaki ölçümler kaydın kendisinden hesaplanır; hiçbiri tahmin değildir ve
@@ -22674,6 +22741,86 @@ function playBoundaryWindow(m, player) {
   showToast(`Sınır çevresi dinleniyor: ${timecode(L.a)} – ${timecode(L.b)} (K ile durur).`);
   return true;
 }
+// Odak sınırı çevresindeki en son sessizliğin kenarına oturtmayı ÖNERİR.
+// Otomatik uygulanmaz: ölçüm gösterilir, kullanıcı onaylarsa sınır değişir ve
+// işlem geri alınabilir. Ses ölçümü rapora yazılmaz; sınır verisi değişir.
+async function snapBoundaryToSilence(m) {
+  const idx = boundaryModeIndex(m);
+  const s = (m.segments || [])[idx];
+  if (!s) {
+    showToast('Önce Sınır panelini açıp bir bölüm seçin.', true);
+    return false;
+  }
+  const field = boundaryFocusField(m);
+  const cur = secondsFromTimecode(s[field]);
+  const c = currentCase();
+  if (!c || !Number.isFinite(cur)) return false;
+  const blob = await getAudioBlob(c, m);
+  if (!blob) {
+    showToast('Ses dosyası bulunamadı; sessizlik ölçülemedi.', true);
+    return false;
+  }
+  const nativeRate = Number(m.tech?.sampleRate) || 0;
+  const audio = await decodeAnalysisBuffer(blob, m, analysisRateFor(m, nativeRate));
+  if (!audio) {
+    showToast('Ses çözümlenemedi; sessizlik ölçülemedi.', true);
+    return false;
+  }
+  const channels = [];
+  for (let ch = 0; ch < audio.numberOfChannels; ch++) channels.push(audio.getChannelData(ch));
+  const pick = pickActiveChannel(channels);
+  const dur = Number(m.duration) || audio.duration || 0;
+  const fromSec = Math.max(0, field === 'start' ? cur - 0.5 : cur - 2.5);
+  const toSec = Math.min(dur > 0 ? dur : cur + 2.5, field === 'start' ? cur + 2.5 : cur + 0.5);
+  const res = findSilenceAnchor(channels[pick.index], audio.sampleRate, cur, {
+    direction: field,
+    fromSec,
+    toSec,
+    minSilenceSec: 0.12
+  });
+  if (!res.ok) {
+    showToast(
+      `Bu sınırın çevresinde (${timecode(fromSec)}–${timecode(toSec)}) en az 0,12 sn sessizlik bulunamadı; sınır değişmedi.`,
+      true
+    );
+    return false;
+  }
+  const st = secondsFromTimecode(s.start);
+  const en = secondsFromTimecode(s.end);
+  let target = res.edge;
+  if (field === 'end') target = Math.max(st + 0.1, Math.min(dur > 0 ? dur : target, target));
+  else target = Math.max(0, Math.min(en - 0.1, target));
+  if (Math.abs(target - cur) < 0.02) {
+    showToast('Sınır zaten sessizlik kenarında; değişiklik yapılmadı.');
+    return false;
+  }
+  const label = field === 'start' ? 'Başlangıç' : 'Bitiş';
+  const delta = target - cur;
+  const yon = delta < 0 ? `${Math.abs(delta).toFixed(2)} sn geri` : `${delta.toFixed(2)} sn ileri`;
+  const ok = await askConfirm(
+    'Sınırı sessizliğe oturt',
+    `${label}: ${timecode(cur)} → ${timecode(target)} (${yon}). Ölçülen sessizlik: ${timecode(res.a)} – ${timecode(res.b)} (${res.dur.toFixed(2)} sn). ` +
+      'Ses ölçümü yalnız öneridir; son karar sizde. Uygulanınca Ctrl+Z ile geri alınır.'
+  );
+  if (!ok) return false;
+  snapshotForUndo('sınır sessizliğe oturtuldu');
+  s[field] = timecode(target);
+  invalidateSegmentSilence(s);
+  invalidateSpeakerPitchForSegment(m, s);
+  persist();
+  syncSegStopTarget(m, idx);
+  updateSegListItem(m, idx);
+  if (m.__paintWave) m.__paintWave();
+  syncBoundaryPanel(m);
+  scheduleSpectrogramOverlay(m);
+  logEvent(
+    m,
+    'Sınır sessizliğe oturtuldu',
+    `Bölüm ${idx + 1} · ${label}: ${timecode(cur)} → ${timecode(target)} (ölçülen sessizlik ${timecode(res.a)}–${timecode(res.b)})`
+  );
+  showToast(`${label} sessizlik kenarına oturtuldu: ${timecode(target)}. Dinlemek için “Sınır ±1 sn”.`);
+  return true;
+}
 function syncBoundaryPanel(m) {
   const panel = boundaryPanelEl(m);
   if (!panel || panel.hidden) return;
@@ -22694,6 +22841,8 @@ function syncBoundaryPanel(m) {
   }
   const jump = panel.querySelector('[data-bnd-show]');
   if (jump) jump.textContent = boundaryFocusField(m) === 'start' ? '⌖ Başlangıca git' : '⌖ Bitişe git';
+  const snap = panel.querySelector('[data-bnd-snap]');
+  if (snap) snap.textContent = boundaryFocusField(m) === 'start' ? '⌁ Başlangıcı sessizliğe oturt' : '⌁ Bitişi sessizliğe oturt';
   paintLoopIndicators(m);
 }
 function openActiveBoundary(m) {
@@ -43802,6 +43951,10 @@ document.addEventListener('click', (e) => {
         }
       }
       b.blur();
+    } else if (b.dataset.bndSnap !== undefined) {
+      const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (mm) snapBoundaryToSilence(mm);
+      b.blur();
     } else if (b.dataset.loopToggle !== undefined) {
       const card = b.closest('.audio-card') || audioCardEl();
       const mm = c.materials.find((x) => x.id === materialIdFromEl(b));
@@ -47827,6 +47980,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.875': {
+    title: 'Sınırı sessizliğe oturt (öneri + onay)',
+    body:
+      '“Sınır” panelinde “⌁ Bitişi sessizliğe oturt” düğmesi var (odak başlangıçsa “Başlangıcı sessizliğe oturt”). Tıklayınca sınırın ±2,5 sn çevresindeki en son sessizlik ölçülür; öneri ve süre onay penceresinde gösterilir. Onaylamadan sınır değişmez; onaylarsanız sınır sessizlik kenarına oturur ve Ctrl+Z ile geri alınır. Uygun sessizlik yoksa sınır değişmez, nedenini söyler. Ses ölçümü yalnız öneridir; rapora yazılmaz; veri, onay ve üç çıktı değişmez.'
+  },
   '2.874': {
     title: 'Sınır çalışma modu: seçim kilitli, görünüm sabit',
     body:

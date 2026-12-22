@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.874.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.875.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.875 — Sınırı sessizliğe oturt (öneri + onay)
+
+### KULLANICI NE GÖRECEK
+- “Sınır” panelinde **⌁ Bitişi sessizliğe oturt** düğmesi var; odak
+  başlangıçtaysa **⌁ Başlangıcı sessizliğe oturt** olur.
+- Tıklayınca sınırın **±2,5 sn** çevresindeki en son sessizlik ölçülür.
+  Öneri, ölçülen sessizlik aralığı ve kayma miktarı onay penceresinde yazar.
+- **Onaylamadan sınır değişmez.** Onaylarsanız sınır sessizlik kenarına oturur;
+  **Ctrl+Z** ile geri alınır.
+- Uygun sessizlik yoksa sınır değişmez ve nedeni söylenir. Sınır zaten sessizlik
+  kenarındaysa “değişiklik yapılmadı” denir.
+- **Ses ölçümü yalnız öneridir; rapora yazılmaz.** Veri, onay ve üç çıktı
+  (HTML/DOCX/UDF) değişmez.
+
+### TEKNİK
+- `findSilenceAnchor` saf fonksiyonu: sınırdan **önce başlayan** en son sessizlik
+  koşusu seçilir; bitişte koşunun başı, başlangıçta koşunun sonu önerilir.
+  Sınırdan sonra başlayan sessizlik aday değildir (bitiş ileri taşınmaz).
+- `snapBoundaryToSilence`: `askConfirm` → onay → `snapshotForUndo` → sınır →
+  `invalidateSegmentSilence` → `persist` → delil günlüğü.
+- Test: birim **5.442** (+7), akış **473** (+5); gerçek Chromium’da onay
+  penceresi, uygulama ve Ctrl+Z geri alma ölçüldü. Şema 648; UI 0, CSS ölü 0.
 
 ## v2.874 — Sınır çalışma modu: seçim kilitli, görünüm sabit
 
