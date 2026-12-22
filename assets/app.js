@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.875';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.875';
-import { openInUdfEditor } from './udf-editor.js?v=2.875';
-import { HELP_HTML } from './help-content.js?v=2.875';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.875';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.875';
-import { createStorage } from './storage/index.js?v=2.875';
-import { createPlatform } from './platform/index.js?v=2.875';
-import { iconSvg } from './icons.js?v=2.875';
+} from './schema.js?v=2.876';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.876';
+import { openInUdfEditor } from './udf-editor.js?v=2.876';
+import { HELP_HTML } from './help-content.js?v=2.876';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.876';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.876';
+import { createStorage } from './storage/index.js?v=2.876';
+import { createPlatform } from './platform/index.js?v=2.876';
+import { iconSvg } from './icons.js?v=2.876';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.875';
+} from './local-assistant.js?v=2.876';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,16 +285,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.875';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.875';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.875';
+} from './assistant-tasks.js?v=2.876';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.876';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.876';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.875';
+const APP_VERSION = '2.876';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -29801,7 +29801,8 @@ function applyReportMode() {
   }
 }
 // v2.365 — Sağ panel sekmeleri (Kontrol · Alanlar · Biçim · Ekler · Revizyon).
-const REPORT_SIDE_TABS = ['check', 'fields', 'format', 'revision'];
+// v2.876 — Deneysel sekmesi: özet taslağı; rapora girmez.
+const REPORT_SIDE_TABS = ['check', 'fields', 'format', 'revision', 'experimental'];
 function reportSideTabPref() {
   try {
     const v = localStorage.getItem('akis.reportSideTab');
@@ -29823,6 +29824,7 @@ function applyReportSideTab(tab) {
   try {
     localStorage.setItem('akis.reportSideTab', t);
   } catch (e) {}
+  if (t === 'experimental') renderSummaryPanel();
 }
 // v2.512 — Çekmece katmanı: odak içeri alınır, Tab içeride döner, Esc kapatır,
 // kapanınca odak açan düğmeye döner ve arka plan kaymaz. Tek kayıt: kapatıcılar.
@@ -41916,6 +41918,480 @@ function closeAssistantTask() {
   if (body) body.innerHTML = '';
 }
 
+// ---- DENEYSEL ÖZET TASLAĞI (v2.876) --------------------------------------
+// KURAL: Bu bölüm rapora, şemaya veya çıktılara YAZMAZ. Taslak yalnız
+// oturumluk `sessionStorage`'da tutulur; sekme kapanınca silinir. Yerel model
+// yalnız öneri üretir; kabul edilene kadar hiçbir yere yazılmaz.
+const SUMMARY_STORE_PREFIX = 'akis.summaryDraft.';
+let summaryMemory = new Map();
+let summaryRun = { active: false, aborted: false, done: 0, total: 0, kind: '', materialId: '', caseId: '' };
+
+function summaryHash(text) {
+  let h = 2166136261;
+  const s = String(text || '');
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return (h >>> 0).toString(16);
+}
+// Bölüm notları: [B001 · 00:00:00.000–00:00:02.500 · S1] metin
+function summarySectionLines(m) {
+  const segs = (m && m.segments) || [];
+  const lines = [];
+  const byLabel = new Map();
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i];
+    const text = String((s && s.text) || '').replace(/\s+/g, ' ').trim();
+    if (!text || isHallucination(text)) continue;
+    const label = segmentNoLabel(i + 1);
+    const spk = String(s.speaker || '').trim();
+    lines.push(`[${label} · ${s.start || '—'}–${s.end || '—'}${spk ? ` · ${spk}` : ''}] ${text}`);
+    byLabel.set(label, { id: s.id, index: i, time: s.start || '', text });
+  }
+  return { lines, byLabel, sectionCount: byLabel.size, chars: lines.join('\n').length };
+}
+function summaryChunkLines(lines, maxChars = ASSISTANT_MAX_CHARS) {
+  const max = Math.max(200, Math.min(ASSISTANT_HARD_MAX_CHARS, Number(maxChars) || ASSISTANT_MAX_CHARS));
+  const chunks = [];
+  let buf = [];
+  let len = 0;
+  const push = () => {
+    if (!buf.length) return;
+    chunks.push({ text: buf.map((x) => x.text).join('\n'), labels: buf.map((x) => x.label) });
+    buf = [];
+    len = 0;
+  };
+  for (const raw of lines || []) {
+    const text = String(raw || '');
+    if (!text) continue;
+    const label = (text.match(/^\[([^\]\s·]+)/) || [])[1] || '';
+    if (text.length > max) {
+      push();
+      for (let p = 0; p < text.length; p += max) {
+        chunks.push({ text: text.slice(p, p + max), labels: label ? [label] : [] });
+      }
+      continue;
+    }
+    if (len + text.length + 1 > max) push();
+    buf.push({ text, label });
+    len += text.length + 1;
+  }
+  push();
+  return chunks;
+}
+function parseSummaryBullets(text, allowedLabels) {
+  const allowed = allowedLabels instanceof Set ? allowedLabels : new Set(allowedLabels || []);
+  const bullets = [];
+  const dropped = [];
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    let line = String(raw || '').trim().replace(/^[-*•]\s*/, '').trim();
+    if (!line) continue;
+    const labels = [];
+    const re = /\[B\s*0*(\d{1,5})\]/gi;
+    let m;
+    while ((m = re.exec(line))) {
+      const label = `B${String(Number(m[1])).padStart(3, '0')}`;
+      if (allowed.has(label) && !labels.includes(label)) labels.push(label);
+    }
+    const body = line.replace(/\[B\s*0*\d{1,5}\]/gi, '').replace(/\s+/g, ' ').trim();
+    if (!body || !labels.length) {
+      if (body) dropped.push(body);
+      continue;
+    }
+    bullets.push({ text: body, labels });
+  }
+  return { ok: bullets.length > 0, bullets, dropped };
+}
+function dedupeSummaryBullets(bullets) {
+  const map = new Map();
+  for (const b of bullets || []) {
+    const key = String(b.text || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim();
+    if (!key) continue;
+    const cur = map.get(key);
+    if (!cur) map.set(key, { text: b.text, labels: [...new Set(b.labels || [])] });
+    else for (const l of b.labels || []) if (!cur.labels.includes(l)) cur.labels.push(l);
+  }
+  return [...map.values()];
+}
+function parseCaseSummaryBullets(text, allowedIndexes) {
+  const allowed = allowedIndexes instanceof Set ? allowedIndexes : new Set(allowedIndexes || []);
+  const bullets = [];
+  const dropped = [];
+  for (const raw of String(text || '').split(/\r?\n/)) {
+    let line = String(raw || '').trim().replace(/^[-*•]\s*/, '').trim();
+    if (!line) continue;
+    const indexes = [];
+    const re = /\[K\s*(\d{1,3})\]/gi;
+    let m;
+    while ((m = re.exec(line))) {
+      const k = Number(m[1]) - 1;
+      if (allowed.has(k) && !indexes.includes(k)) indexes.push(k);
+    }
+    const body = line.replace(/\[K\s*\d{1,3}\]/gi, '').replace(/\s+/g, ' ').trim();
+    if (!body || !indexes.length) {
+      if (body) dropped.push(body);
+      continue;
+    }
+    bullets.push({ text: body, recordIndexes: indexes });
+  }
+  return { ok: bullets.length > 0, bullets, dropped };
+}
+function summaryMaterials(c) {
+  return ((c && c.materials) || []).filter((m) => m && !m.duplicateOf);
+}
+function summaryStatsFor(m) {
+  const built = summarySectionLines(m);
+  const chunkList = summaryChunkLines(built.lines);
+  return { ...built, chunks: chunkList.length, chunkList };
+}
+function summaryStoreKey(c) {
+  return `${SUMMARY_STORE_PREFIX}${(c && c.id) || ''}`;
+}
+function summaryStoreRead(c) {
+  const empty = { version: 1, records: {}, case: null };
+  if (!c) return empty;
+  const key = summaryStoreKey(c);
+  try {
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return empty;
+    const d = JSON.parse(raw);
+    return d && typeof d === 'object' ? { version: 1, records: d.records || {}, case: d.case || null } : empty;
+  } catch (e) {
+    return summaryMemory.get(key) || empty;
+  }
+}
+function summaryStoreWrite(c, d) {
+  if (!c) return;
+  const key = summaryStoreKey(c);
+  summaryMemory.set(key, d);
+  try {
+    sessionStorage.setItem(key, JSON.stringify(d));
+  } catch (e) {}
+}
+function summarySelectedMaterial() {
+  const c = currentCase();
+  const sel = $('#summaryRecordSelect');
+  const id = sel && sel.value;
+  return summaryMaterials(c).find((m) => m.id === id) || null;
+}
+function summaryConfigReady() {
+  const cfg = localAssistantConfig();
+  return cfg.provider !== 'off' && !!cfg.model;
+}
+function summaryStatus(text, isError = false) {
+  const el = $('#summaryStatus');
+  if (!el) return;
+  el.textContent = text || '';
+  el.classList.toggle('is-error', !!isError);
+}
+function summaryCitationHtml(materialId, labels) {
+  return (labels || [])
+    .map(
+      (l) =>
+        `<button type="button" class="sum-cite" data-sum-jump="${esc(materialId)}|${esc(l)}" title="${esc(l)} bölümüne git">${esc(l)}</button>`
+    )
+    .join(' ');
+}
+function summaryDraftHtml(m, draft) {
+  if (!draft) {
+    return `<p class="dash-note">Bu kayıt için henüz taslak yok. “Başlat” ile yerel modelden taslak isteyin.</p>`;
+  }
+  const stale = draft.sourceHash && draft.sourceHash !== summaryHash(summarySectionLines(m).lines.join('\n'));
+  const status = draft.status === 'accepted' ? 'Kabul edildi' : stale ? 'Kaynak değişti' : 'Taslak';
+  const tone = draft.status === 'accepted' ? 'ok' : stale ? 'warn' : '';
+  return (
+    `<div class="sum-draft-head"><span class="sum-badge ${tone}">${esc(status)}</span>` +
+    `<span class="dash-note">${(draft.bullets || []).length} madde · ${esc(draft.model || '')}</span></div>` +
+    (stale ? `<p class="dash-note">Transkript değişti; bu taslak eski. “Yeniden çıkar” ile tazeleyin.</p>` : '') +
+    (draft.note ? `<p class="dash-note">${esc(draft.note)}</p>` : '') +
+    `<ol class="sum-bullets">` +
+    (draft.bullets || [])
+      .map((b) => `<li>${esc(b.text)} ${summaryCitationHtml(m.id, b.labels)}</li>`)
+      .join('') +
+    `</ol>` +
+    `<div class="sum-actions">` +
+    (draft.status !== 'accepted'
+      ? `<button type="button" class="button button-primary button-small" data-sum-action="accept" data-sum-material="${esc(m.id)}">Kabul et</button>`
+      : '') +
+    `<button type="button" class="mini-button" data-sum-action="rerun" data-sum-material="${esc(m.id)}">Yeniden çıkar</button>` +
+    `<button type="button" class="mini-button danger" data-sum-action="reject" data-sum-material="${esc(m.id)}">Reddet</button>` +
+    `</div>`
+  );
+}
+function summaryCaseDraftHtml(c, d) {
+  const draft = d && d.case;
+  if (!draft) return `<p class="dash-note">Dosya özeti için önce en az bir kayıt özetini kabul edin.</p>`;
+  const mats = summaryMaterials(c);
+  return (
+    `<div class="sum-draft-head"><span class="sum-badge ${draft.status === 'accepted' ? 'ok' : ''}">${
+      draft.status === 'accepted' ? 'Kabul edildi' : 'Taslak'
+    }</span><span class="dash-note">${(draft.bullets || []).length} madde · ${esc(draft.model || '')}</span></div>` +
+    `<ol class="sum-bullets">` +
+    (draft.bullets || [])
+      .map(
+        (b) =>
+          `<li>${esc(b.text)} ${(b.recordIndexes || [])
+            .map((i) => {
+              const m = mats[i];
+              if (!m) return '';
+              return `<button type="button" class="sum-cite" data-sum-record="${i}" title="${esc(uiRecordName(m))} özetine git">K${i + 1}</button>`;
+            })
+            .join(' ')}</li>`
+      )
+      .join('') +
+    `</ol>` +
+    `<div class="sum-actions">` +
+    (draft.status !== 'accepted'
+      ? `<button type="button" class="button button-primary button-small" data-sum-case-action="accept">Kabul et</button>`
+      : '') +
+    `<button type="button" class="mini-button" data-sum-case-action="rerun">Yeniden çıkar</button>` +
+    `<button type="button" class="mini-button danger" data-sum-case-action="reject">Reddet</button>` +
+    `</div>`
+  );
+}
+function renderSummaryPanel() {
+  const c = currentCase();
+  const sel = $('#summaryRecordSelect');
+  if (!c || !sel) return;
+  const mats = summaryMaterials(c);
+  const prev = sel.value;
+  sel.innerHTML = mats.length
+    ? mats.map((m) => `<option value="${esc(m.id)}">${esc(uiRecordName(m))} · ${summaryStatsFor(m).sectionCount} bölüm</option>`).join('')
+    : '<option value="">Kayıt yok</option>';
+  if (mats.some((m) => m.id === prev)) sel.value = prev;
+  const m = summarySelectedMaterial();
+  const scope = $('#summaryScope');
+  if (scope) {
+    if (!m) scope.textContent = 'Özet çıkarılacak kayıt yok.';
+    else {
+      const st = summaryStatsFor(m);
+      const cfg = localAssistantConfig();
+      const model = cfg.provider === 'off' ? 'yerel yardımcı kapalı' : cfg.model || 'model seçilmedi';
+      scope.textContent = `${st.sectionCount} metinli bölüm · ${st.chars.toLocaleString('tr-TR')} karakter · ${st.chunks} parça · ${model}`;
+    }
+  }
+  const ready = summaryConfigReady();
+  const start = $('#summaryStartBtn');
+  if (start) start.disabled = !ready || summaryRun.active || !m;
+  const d = summaryStoreRead(c);
+  const accepted = mats.filter((x) => d.records[x.id] && d.records[x.id].status === 'accepted');
+  const caseBtn = $('#summaryCaseBtn');
+  if (caseBtn) caseBtn.disabled = !ready || summaryRun.active || !accepted.length;
+  const cancel = $('#summaryCancelBtn');
+  if (cancel) cancel.hidden = !summaryRun.active;
+  const prog = $('#summaryProgress');
+  if (prog) {
+    prog.textContent = summaryRun.active
+      ? `${summaryRun.kind === 'case' ? 'Dosya özeti' : 'Kayıt özeti'} · ${summaryRun.done}/${summaryRun.total} parça`
+      : '';
+  }
+  const host = $('#summaryDraft');
+  if (host) host.innerHTML = m ? summaryDraftHtml(m, d.records[m.id]) : '';
+  const caseHost = $('#summaryCaseDraft');
+  if (caseHost) caseHost.innerHTML = summaryCaseDraftHtml(c, d);
+  if (!ready && !String(($('#summaryStatus') || {}).textContent || '').trim()) {
+    summaryStatus('Yerel yardımcı kapalı veya model seçilmedi. Ayarlar → Yardımcı bölümünden Ollama/llama.cpp bağlayın. Taslak yalnız bu cihazda üretilir.', false);
+  }
+}
+async function requestSummaryText(messages, label = '') {
+  const cfg = localAssistantConfig();
+  const st = { config: cfg, tokenNote: '', retryNote: '', renderAssistantDialog: () => {} };
+  const res = await requestAssistantText(st, messages, label);
+  return res.text;
+}
+async function startRecordSummary() {
+  const c = currentCase();
+  const m = summarySelectedMaterial();
+  if (!c || !m) return;
+  const cfg = localAssistantConfig();
+  if (cfg.provider === 'off' || !cfg.model) {
+    summaryStatus('Yerel yardımcı kapalı veya model seçilmedi. Ayarlar → Yardımcı bölümünden bağlayın.', true);
+    return;
+  }
+  const st = summaryStatsFor(m);
+  if (!st.lines.length) {
+    summaryStatus('Bu kayıtta metinli bölüm yok; özet çıkarılamaz.', true);
+    return;
+  }
+  if (summaryRun.active) return;
+  const chunks = st.chunkList;
+  const ok = await askConfirm(
+    'Deneysel özet taslağı',
+    `${uiRecordName(m)} · ${st.sectionCount} bölüm · ${st.chars} karakter · ${chunks.length} parça. Yerel model: ${cfg.model}. Metin bu cihazdan çıkmaz; taslak rapora girmez. Başlatılsın mı?`
+  );
+  if (!ok) return;
+  summaryRun = { active: true, aborted: false, done: 0, total: chunks.length, kind: 'record', materialId: m.id, caseId: c.id };
+  summaryStatus('');
+  renderSummaryPanel();
+  let note = '';
+  try {
+    const mapBullets = [];
+    for (let i = 0; i < chunks.length; i++) {
+      if (summaryRun.aborted) throw { userMessage: 'İptal edildi; taslak kaydedilmedi.' };
+      summaryRun.done = i;
+      renderSummaryPanel();
+      const built = buildAssistantMessages('summary.record.map', chunks[i].text, { recordName: uiRecordName(m) }, { allowLong: true });
+      if (!built.ok) throw { userMessage: built.error };
+      const res = await requestSummaryText(built.messages, `Parça ${i + 1}/${chunks.length}: `);
+      const parsed = parseSummaryBullets(res, st.byLabel.keys());
+      if (!parsed.ok) {
+        throw { userMessage: `Parça ${i + 1}: model atıflı madde üretmedi. ${parsed.dropped.length} atıfsız madde atıldı.` };
+      }
+      mapBullets.push(...parsed.bullets);
+    }
+    let bullets = dedupeSummaryBullets(mapBullets);
+    if (chunks.length > 1 || bullets.length > 8) {
+      const src = bullets.map((b) => `- ${b.text} ${b.labels.map((l) => `[${l}]`).join(' ')}`).join('\n');
+      const built = buildAssistantMessages('summary.record.reduce', src, { recordName: uiRecordName(m) }, { allowLong: true });
+      if (built.ok) {
+        try {
+          const res = await requestSummaryText(built.messages, 'Birleştirme: ');
+          const parsed = parseSummaryBullets(res, st.byLabel.keys());
+          if (parsed.ok) bullets = parsed.bullets;
+          else note = 'Birleştirme atıflı madde üretmedi; parça maddeleri gösteriliyor.';
+        } catch (e) {
+          note = 'Birleştirme yapılamadı; parça maddeleri gösteriliyor.';
+        }
+      }
+    }
+    const d = summaryStoreRead(c);
+    d.records[m.id] = {
+      status: 'draft',
+      bullets,
+      note,
+      sourceHash: summaryHash(st.lines.join('\n')),
+      model: cfg.model,
+      chunkCount: chunks.length,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString()
+    };
+    summaryStoreWrite(c, d);
+    summaryStatus(`Taslak hazır: ${bullets.length} madde. Rapora girmez; kontrol edip kabul edin.`);
+  } catch (e) {
+    summaryStatus((e && e.userMessage) || 'Özet taslağı üretilemedi.', true);
+  } finally {
+    summaryRun = { active: false, aborted: false, done: 0, total: 0, kind: '', materialId: '', caseId: '' };
+    renderSummaryPanel();
+  }
+}
+async function startCaseSummary() {
+  const c = currentCase();
+  if (!c) return;
+  const cfg = localAssistantConfig();
+  if (cfg.provider === 'off' || !cfg.model) {
+    summaryStatus('Yerel yardımcı kapalı veya model seçilmedi. Ayarlar → Yardımcı bölümünden bağlayın.', true);
+    return;
+  }
+  if (summaryRun.active) return;
+  const mats = summaryMaterials(c);
+  const d = summaryStoreRead(c);
+  const accepted = mats
+    .map((m, i) => ({ m, i, draft: d.records[m.id] }))
+    .filter((x) => x.draft && x.draft.status === 'accepted' && (x.draft.bullets || []).length);
+  if (!accepted.length) {
+    summaryStatus('Dosya özeti için önce en az bir kayıt özetini kabul edin.', true);
+    return;
+  }
+  const source = accepted
+    .map((x) => `K${x.i + 1} = ${uiRecordName(x.m)}\n` + x.draft.bullets.map((b) => `- ${b.text} ${(b.labels || []).map((l) => `[${l}]`).join(' ')}`).join('\n'))
+    .join('\n\n');
+  if (source.length > 12000) {
+    summaryStatus('Kabul edilmiş kayıt özetleri çok uzun; dosya özeti için kayıt sayısını azaltın.', true);
+    return;
+  }
+  const ok = await askConfirm(
+    'Deneysel dosya özeti',
+    `${accepted.length} kabul edilmiş kayıt özetinden dosya özeti üretilecek. Yerel model: ${cfg.model}. Taslak rapora girmez. Başlatılsın mı?`
+  );
+  if (!ok) return;
+  summaryRun = { active: true, aborted: false, done: 0, total: 1, kind: 'case', materialId: '', caseId: c.id };
+  summaryStatus('');
+  renderSummaryPanel();
+  try {
+    const built = buildAssistantMessages('summary.case', source, {}, { allowLong: true });
+    if (!built.ok) throw { userMessage: built.error };
+    const res = await requestSummaryText(built.messages, 'Dosya özeti: ');
+    const parsed = parseCaseSummaryBullets(res, accepted.map((x) => x.i));
+    if (!parsed.ok) throw { userMessage: 'Model kayıt atıflı madde üretmedi; dosya özeti oluşturulmadı.' };
+    const store = summaryStoreRead(c);
+    store.case = {
+      status: 'draft',
+      bullets: parsed.bullets.map((b) => ({ ...b, recordIds: b.recordIndexes.map((i) => (mats[i] ? mats[i].id : '')).filter(Boolean) })),
+      model: cfg.model,
+      createdAt: new Date().toISOString()
+    };
+    summaryStoreWrite(c, store);
+    summaryStatus(`Dosya özeti taslağı hazır: ${parsed.bullets.length} madde. Rapora girmez.`);
+  } catch (e) {
+    summaryStatus((e && e.userMessage) || 'Dosya özeti üretilemedi.', true);
+  } finally {
+    summaryRun = { active: false, aborted: false, done: 0, total: 0, kind: '', materialId: '', caseId: '' };
+    renderSummaryPanel();
+  }
+}
+function cancelSummaryRun() {
+  if (!summaryRun.active) return;
+  summaryRun.aborted = true;
+  summaryStatus('İptal istendi; parça bitince durur.');
+}
+function acceptSummaryRecord(materialId) {
+  const c = currentCase();
+  const d = summaryStoreRead(c);
+  const r = d.records[materialId];
+  if (!r) return;
+  r.status = 'accepted';
+  r.updatedAt = new Date().toISOString();
+  summaryStoreWrite(c, d);
+  renderSummaryPanel();
+  summaryStatus('Kayıt özeti kabul edildi. Bu taslak yalnız oturumludur; rapora girmez.');
+}
+function rejectSummaryRecord(materialId) {
+  const c = currentCase();
+  const d = summaryStoreRead(c);
+  if (!d.records[materialId]) return;
+  delete d.records[materialId];
+  summaryStoreWrite(c, d);
+  renderSummaryPanel();
+  summaryStatus('Kayıt özeti reddedildi ve silindi.');
+}
+function acceptSummaryCase() {
+  const c = currentCase();
+  const d = summaryStoreRead(c);
+  if (!d.case) return;
+  d.case.status = 'accepted';
+  summaryStoreWrite(c, d);
+  renderSummaryPanel();
+  summaryStatus('Dosya özeti kabul edildi. Bu taslak yalnız oturumludur; rapora girmez.');
+}
+function rejectSummaryCase() {
+  const c = currentCase();
+  const d = summaryStoreRead(c);
+  if (!d.case) return;
+  d.case = null;
+  summaryStoreWrite(c, d);
+  renderSummaryPanel();
+  summaryStatus('Dosya özeti reddedildi ve silindi.');
+}
+function clearSummaryDrafts() {
+  const c = currentCase();
+  if (!c) return;
+  summaryStoreWrite(c, { version: 1, records: {}, case: null });
+  renderSummaryPanel();
+  summaryStatus('Deneysel özet taslakları temizlendi.');
+}
+function jumpToSummaryCitation(materialId, label) {
+  const c = currentCase();
+  const m = summaryMaterials(c).find((x) => x.id === materialId);
+  if (!m) return;
+  const idx = (m.segments || []).findIndex((s, i) => segmentNoLabel(i + 1) === label);
+  if (idx < 0) {
+    showToast('Bölüm bulunamadı; transkript değişmiş olabilir.', true);
+    return;
+  }
+  jumpToVerificationSegment(m.id, idx);
+}
+
 // Metin alanındaki seçim yalnız o bölüme aitse geçerlidir.
 function segmentEditorSelection(m, index) {
   const ta = document.querySelector(`#seg-detail-${CSS.escape(m.id)} textarea[data-key="text"]`);
@@ -45405,6 +45881,56 @@ $('#reportSideTabs')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rside-tab]');
   if (b) applyReportSideTab(b.dataset.rsideTab);
 });
+// v2.876 — Deneysel özet taslağı: rapora girmez; yalnız oturumluk.
+$('#reportExperimentalBtn')?.addEventListener('click', () => {
+  setReportSettings(true);
+  applyReportSideTab('experimental');
+});
+$('#summaryRecordSelect')?.addEventListener('change', () => renderSummaryPanel());
+$('#summaryPreviewBtn')?.addEventListener('click', () => {
+  renderSummaryPanel();
+  summaryStatus('Kapsam güncellendi. “Başlat” ile yerel modelden taslak isteyin.');
+});
+$('#summaryStartBtn')?.addEventListener('click', () => startRecordSummary());
+$('#summaryCancelBtn')?.addEventListener('click', () => cancelSummaryRun());
+$('#summaryClearBtn')?.addEventListener('click', () => clearSummaryDrafts());
+$('#summaryCaseBtn')?.addEventListener('click', () => startCaseSummary());
+$('#summaryDraft')?.addEventListener('click', (e) => {
+  const jump = e.target.closest('[data-sum-jump]');
+  if (jump) {
+    const [mid, label] = String(jump.dataset.sumJump || '').split('|');
+    jumpToSummaryCitation(mid, label);
+    return;
+  }
+  const act = e.target.closest('[data-sum-action]');
+  if (!act) return;
+  const mid = act.dataset.sumMaterial;
+  if (act.dataset.sumAction === 'accept') acceptSummaryRecord(mid);
+  else if (act.dataset.sumAction === 'reject') rejectSummaryRecord(mid);
+  else if (act.dataset.sumAction === 'rerun') {
+    const sel = $('#summaryRecordSelect');
+    if (sel && mid) sel.value = mid;
+    startRecordSummary();
+  }
+});
+$('#summaryCaseDraft')?.addEventListener('click', (e) => {
+  const rec = e.target.closest('[data-sum-record]');
+  if (rec) {
+    const sel = $('#summaryRecordSelect');
+    if (sel) {
+      const mats = summaryMaterials(currentCase());
+      const m = mats[Number(rec.dataset.sumRecord)];
+      if (m) sel.value = m.id;
+      renderSummaryPanel();
+    }
+    return;
+  }
+  const act = e.target.closest('[data-sum-case-action]');
+  if (!act) return;
+  if (act.dataset.sumCaseAction === 'accept') acceptSummaryCase();
+  else if (act.dataset.sumCaseAction === 'reject') rejectSummaryCase();
+  else if (act.dataset.sumCaseAction === 'rerun') startCaseSummary();
+});
 // v2.762 — Rapor ayarları → Sütunlar içinden Bulgular bölüm ayarlarına geçiş.
 $('#reportSide')?.addEventListener('click', (e) => {
   const ofs = e.target.closest('[data-open-findings-settings]');
@@ -47980,6 +48506,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.876': {
+    title: 'Deneysel özet taslağı (rapora girmez)',
+    body:
+      'Rapor ekranında 🧪 düğmesi veya Rapor ayarları → Deneysel sekmesi. Bir kayıt seçip “Başlat” deyince yerel model kaydı parça parça özetler; her madde [B012] biçiminde bölüm atfı taşır. Atıfsız madde gösterilmez; kaynakta olmayan sayı/isim uyarısı çıkar. “Kabul et” ile kayıt özeti, kabul edilen kayıt özetlerinden de “Dosya özeti” üretilir. Taslak yalnız bu sekmede tutulur; rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez. Yerel model yalnız bu cihazda çalışır.'
+  },
   '2.875': {
     title: 'Sınırı sessizliğe oturt (öneri + onay)',
     body:

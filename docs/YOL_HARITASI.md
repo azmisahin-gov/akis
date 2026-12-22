@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.875.**
+yazılır. **Güncel sürüm: v2.876.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.876 Deneysel özet taslağı (rapora girmez)** (2026-12-22):
+> Rapor ekranında 🧪 / Rapor ayarları → Deneysel. Kayıt seçilir; yerel model parça parça özetler; her madde [B012] atıflıdır. Atıfsız madde gösterilmez; sayı/isim uyarısı çıkar. Kabul edilen kayıt özetlerinden dosya özeti. Taslak yalnız oturumluk; rapora/HTML/DOCX/UDF’ye ve .akis paketine girmez. Birim 5454, şema 648, akış 481; tasarım/duzen yeşil.
 
 > **v2.875 Sınırı sessizliğe oturt (öneri + onay)** (2026-12-22):
 > “Sınır” panelinde “⌁ Bitişi sessizliğe oturt” (odak başlangıçsa “Başlangıcı…”). Sınırın ±2,5 sn çevresindeki en son sessizlik ölçülür; öneri ve kayma onay penceresinde gösterilir. Onaysız değişmez; onayla oturur, Ctrl+Z ile geri alınır; sessizlik yoksa nedenini söyler. Ölçüm rapora yazılmaz. Birim 5442, şema 648, akış 473; UI 0, CSS ölü 0.

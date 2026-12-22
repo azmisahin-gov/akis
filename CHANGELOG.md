@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.875.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.876.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.876 — Deneysel özet taslağı (rapora girmez)
+
+### KULLANICI NE GÖRECEK
+- Rapor ekranında **🧪** düğmesi veya **Rapor ayarları → Deneysel** sekmesi.
+- Kayıt seçilir; kapsam (“N metinli bölüm · X karakter · P parça · model”)
+  görünür. **Başlat** onay ister; metin bu cihazdan çıkmaz.
+- Yerel model kaydı parça parça özetler; her madde **`[B012]`** biçiminde bölüm
+  atfı taşır. Atıfsız madde gösterilmez; kaynakta olmayan sayı/isim uyarısı çıkar.
+- **Kabul et / Reddet / Yeniden çıkar.** Kabul edilen kayıt özetlerinden
+  **Dosya özeti** üretilir; her maddede `[K1]` kayıt atfı olur.
+- **Taslak rapora girmez:** HTML/DOCX/UDF çıktısını değiştirmez; yalnız bu
+  sekmede tutulur, sekme kapanınca silinir. Bilirkişi doğrulaması yoktur.
+
+### TEKNİK
+- `assistant-tasks.js`: `summary.record.map`, `summary.record.reduce`,
+  `summary.case` (atıf zorunlu, yeni bilgi yasağı).
+- `summarySectionLines`, `summaryChunkLines`, `parseSummaryBullets`,
+  `parseCaseSummaryBullets`, `dedupeSummaryBullets`, `summaryHash`.
+- `sessionStorage` (`akis.summaryDraft.<caseId>`); şema/rapor değişmez.
+  `sourceHash` değişirse taslak “Kaynak değişti” olur.
+- Test: birim **5.454** (+12), akış **481** (+8); gerçek Chromium’da sahte yerel
+  uç nokta ile kayıt özeti, kabul, dosya özeti ve “raporda görünmez” ölçüldü.
+  Şema 648; tasarım/duzen yeşil.
 
 ## v2.875 — Sınırı sessizliğe oturt (öneri + onay)
 

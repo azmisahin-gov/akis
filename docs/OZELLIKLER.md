@@ -1,4 +1,4 @@
-# Özellikler (v2.875 — mevcut durum)
+# Özellikler (v2.876 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -3839,3 +3839,12 @@ manifestinde** (`manifest.json`) tutulur. **PDF başlığı nötrdür** (“Bili
 Raporu – Dosya No: …”; üst yazıda “Üst Yazı – Dosya No: …”); ürün adı/sürümü
 metadata’ya düşmez. Dışa giden belge/paket adları **ASCII**’ye çevrilir; belge
 manifestleri ürün sürümü yerine **biçim sürümü** taşır.
+
+## Deneysel özet taslağı (v2.876)
+
+- **Yer:** Rapor ekranı **🧪** düğmesi veya **Rapor ayarları → Deneysel** sekmesi.
+- **Kaynak:** Seçili kaydın metinli bölümleri `[B012 · zaman · konuşmacı] metin` biçiminde paketlenir; 4.000 karakterlik parçalara bölünür.
+- **Model:** Yalnız yerel yardımcı (Ollama / llama.cpp / LM Studio); metin dışarı çıkmaz.
+- **Çıktı:** Her madde en az bir `[B012]` atfı taşır. Atıfsız madde gösterilmez; kaynakta olmayan sayı/isim uyarısı çıkar.
+- **İki seviye:** Kayıt özeti (bölüm atıflı) → kabul edilen kayıt özetlerinden dosya özeti (`[K1]` kayıt atıflı).
+- **Sınır:** Taslak yalnız oturumluk `sessionStorage`’da tutulur; rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez. Bilirkişi doğrulaması olmadan resmî bölüm sayılmaz.

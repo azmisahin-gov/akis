@@ -101,6 +101,55 @@ export const ASSISTANT_TASKS = Object.freeze([
     buildUser(source) {
       return `Aşağıdaki bilirkişi raporu Bulgular giriş metnini yalnız yazım, noktalama, akıcılık ve resmî yazışma dili için düzelt. Yeni bilgi, ölçüm, tarih, ad, mevzuat künyesi, iddia veya uygulama/ayar/ekran/düğme ifadesi ekleme. Yanıt olarak yalnız düzeltilmiş metni ver.\n\n${source}`;
     }
+  }),
+  // v2.876 — DENEYSEL ÖZET TASLAĞI. Rapora otomatik girmez; yalnız öneri
+  // üretir. Her madde bölüm numarası ([B012]) taşımak zorundadır.
+  Object.freeze({
+    id: 'summary.record.map',
+    label: 'Kayıt özeti — parça',
+    purpose: 'Bölüm notlarından atıflı, tarafsız taslak maddeler; yeni bilgi eklenmez.',
+    maxChars: ASSISTANT_MAX_CHARS,
+    target: 'summary.record',
+    guard: 'numbers-names',
+    preserve: 'none',
+    chunk: false,
+    systemPrompt:
+      'Sen bir Türkçe bilirkişi asistanısın. Yalnız verilen bölüm notlarına dayanarak 3–5 maddelik tarafsız bir özet çıkar. Her maddeye, dayandığı bölümün numarasını [B012] biçiminde ekle. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya yorum ekleme. Duyulmayan/boş bölümü tahminle tamamlama. Belirsizliği "belirsiz" diye yaz. Yanıtı yalnız şu biçimde ver: her satır "- metin [B012] [B034]". Açıklama, başlık, JSON veya ek metin yazma.',
+    buildUser(source, context) {
+      const name = String((context && context.recordName) || '—');
+      return `Kayıt: ${name}\n\nBölüm notları:\n${source}\n\nYalnız yukarıdaki bölümlere dayan. Her satır "- metin [B012]" biçiminde olsun. Kaynakta olmayan bilgi ekleme.`;
+    }
+  }),
+  Object.freeze({
+    id: 'summary.record.reduce',
+    label: 'Kayıt özeti — birleştir',
+    purpose: 'Parça maddelerini 5–8 maddede birleştirir; atıflar korunur.',
+    maxChars: 12000,
+    target: 'summary.record',
+    guard: 'numbers-names',
+    preserve: 'none',
+    chunk: false,
+    systemPrompt:
+      'Sen bir Türkçe bilirkişi asistanısın. Verilen parça maddelerini 5–8 maddelik tek bir kayıt özetinde birleştir. Tekrarları at; anlamı koru. Her maddede en az bir [B012] atfı bulunsun. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya yorum ekleme. Yanıtı yalnız "- metin [B012]" biçiminde ver; başlık/açıklama yazma.',
+    buildUser(source, context) {
+      const name = String((context && context.recordName) || '—');
+      return `Kayıt: ${name}\n\nParça maddeleri:\n${source}\n\nBunları 5–8 maddede birleştir. Her maddede en az bir [B012] atfı kalsın. Yeni bilgi ekleme.`;
+    }
+  }),
+  Object.freeze({
+    id: 'summary.case',
+    label: 'Dosya özeti — kayıt özetlerinden',
+    purpose: 'Kabul edilmiş kayıt özetlerini 5–8 maddede birleştirir; kayıt kodu atfı korunur.',
+    maxChars: 12000,
+    target: 'summary.case',
+    guard: 'numbers-names',
+    preserve: 'none',
+    chunk: false,
+    systemPrompt:
+      'Sen bir Türkçe bilirkişi asistanısın. Verilen kabul edilmiş kayıt özetlerini 5–8 maddelik tek bir dosya özetinde birleştir. Her maddede en az bir kayıt kodu [K1] atfı bulunsun. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya hukuki değerlendirme ekleme. Yanıtı yalnız "- metin [K1] [K2]" biçiminde ver; başlık/açıklama yazma.',
+    buildUser(source) {
+      return `Kabul edilmiş kayıt özetleri:\n${source}\n\nBunları 5–8 maddede birleştir. Her maddede en az bir [K1] kayıt atfı olsun. Yeni bilgi ekleme.`;
+    }
   })
 ]);
 

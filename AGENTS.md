@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.875** (`assets/app.js` → `APP_VERSION`); canlıda |
-| Testler | `bash tools/test.sh` → **5442 birim + 648 şema + 35 bağlam + 42 gizlilik** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **473/473**; `ui-denetim --kati` ölçüm hücreleri 0; CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.875`; **v2/2.875** = `60a53dc` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.875**; canlı `APP_VERSION` = 2.875 doğrulandı (2026-12-22) |
-| Açık konu | **Sınırı sessizliğe oturt TAMAM (v2.875):** “Sınır” panelinde “⌁ Bitişi sessizliğe oturt” sınırın ±2,5 sn çevresindeki en son sessizliği ölçer; öneri + kayma onay penceresinde gösterilir; onaysız değişmez, Ctrl+Z ile geri alınır. **Önceki:** sınır çalışma modu (v2.874), ekran gizliliği (v2.870–v2.872), gizli kopya (v2.868–v2.873) tamam. **Kalan ayrı konular:** (1) düzenlenebilir yüzeylerde ekran maskeleme — düzenleme kilidi gerektirir; (2) v2.825–2.827’nin Large modelle canlı doğrulaması — 1,5 GB model + WebGPU gerekir, bu ortamda yapılamaz (uydurulmaz); (3) bellek tepe noktası ölçümü; (4) yerel yardımcı isteğinden önce ASR boşaltma; (5) dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma. |
+| Sürüm | **v2.876** (`assets/app.js` → `APP_VERSION`); yerel, canlıya push bekliyor |
+| Testler | `bash tools/test.sh` → **5454 birim + 648 şema + 35 bağlam + 42 gizlilik** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **481/481**; `ui-denetim --kati` ölçüm hücreleri 0; CSS ölü 0 |
+| Git | `main` = `origin/main` + yerel v2.876 commit'i (push bekliyor); güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.875`; **v2/2.875** = `60a53dc` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.875** (canlı `APP_VERSION` = 2.875 doğrulandı: 2026-12-22). **v2.876 push edilmedi.** |
+| Açık konu | **Deneysel özet taslağı TAMAM (v2.876):** Rapor ekranı 🧪 / Rapor ayarları → Deneysel; yerel modelle kayıt özeti + kabul edilenlerden dosya özeti; her madde [B012]/[K1] atıflı; atıfsız madde yok; yalnız oturumluk, rapora/HTML/DOCX/UDF’ye/.akis’e girmez. **Önceki:** sınırı sessizliğe oturt (v2.875), sınır çalışma modu (v2.874), gizlilik (v2.868–v2.873) tamam. **Kalan ayrı konular:** (1) düzenlenebilir yüzeylerde ekran maskeleme; (2) v2.825–2.827’nin Large modelle canlı doğrulaması (bu ortamda yapılamaz); (3) bellek tepe noktası ölçümü; (4) ASR boşaltma; (5) dengesiz tırnak/tam çözümlemede sessiz kısaltma; (6) deneysel özetin ileride rapor bölümüne terfi kararı. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -105,7 +105,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.875.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.876.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

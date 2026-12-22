@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.875'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.876'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.875">
-  <link rel="stylesheet" href="assets/app.css?v=2.875">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.876">
+  <link rel="stylesheet" href="assets/app.css?v=2.876">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.875">
+  <link rel="stylesheet" href="assets/shell.css?v=2.876">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.875">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.875">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.876">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.876">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.875"></script>
+  <script type="module" src="assets/app.js?v=2.876"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -389,7 +389,7 @@
                 <div class="report-docs" id="reportDocs" role="group" aria-label="Belge seçimi"><button type="button" class="report-doc-btn" data-report-doc="report" aria-pressed="true" title="Bilirkişi raporu — üst yazının EK-1'i">Rapor</button><button type="button" class="report-doc-btn" data-report-doc="letter" aria-pressed="false" title="Mahkemeye sunulan bir sayfalık üst yazı (ayrı belge)">Üst yazı</button></div>
                 <button type="button" class="button button-light button-small" id="reportStructureBtn" title="Belge yapısı: Üst yazı → EK-1 Rapor → EK-2…">Belge yapısı</button>
                 <button type="button" class="button button-light button-small" id="openTextsBtn" title="Rapor metinleri: kendi varsayılan cümleleriniz (ayrı pencerede)">📄 Metinler</button>
-                <span class="report-doc-actions" id="reportDocActions"><button type="button" class="report-outline-btn" id="reportOutlineBtn" aria-expanded="false" title="Bölüm iskeletini aç/kapat">Bölümler</button><button type="button" class="button button-light button-small" id="reportEditorBtn" title="Raporu UDF-JS düzenleyicide açar (UYAP öncesi son rötuş). Belge bu cihazdan çıkmaz; resmî çıktı için UDF indirmeyi kullanın."><span aria-hidden="true">✎</span> Editörde düzenle</button><button type="button" class="button button-light button-small" id="reportSettingsBtn" aria-label="Rapor ayarları" title="Rapor ayarları: alanlar · biçim · ekler · revizyon">⚙</button></span>
+                <span class="report-doc-actions" id="reportDocActions"><button type="button" class="report-outline-btn" id="reportOutlineBtn" aria-expanded="false" title="Bölüm iskeletini aç/kapat">Bölümler</button><button type="button" class="button button-light button-small" id="reportEditorBtn" title="Raporu UDF-JS düzenleyicide açar (UYAP öncesi son rötuş). Belge bu cihazdan çıkmaz; resmî çıktı için UDF indirmeyi kullanın."><span aria-hidden="true">✎</span> Editörde düzenle</button><button type="button" class="button button-light button-small" id="reportSettingsBtn" aria-label="Rapor ayarları" title="Rapor ayarları: alanlar · biçim · ekler · revizyon">⚙</button><button type="button" class="button button-light button-small" id="reportExperimentalBtn" aria-label="Deneysel özet taslağı" title="Deneysel: yerel modelle özet taslağı (rapora girmez)">🧪</button></span>
               </div>
             </div>
             <div class="report-group" id="reportControlGroup" role="group" aria-label="Kontrol">
@@ -464,6 +464,7 @@
                 <button type="button" class="rside-tab" data-rside-tab="format" role="tab" aria-selected="false">Biçim</button>
                 
                 <button type="button" class="rside-tab" data-rside-tab="revision" role="tab" aria-selected="false">Revizyon</button>
+                <button type="button" class="rside-tab" data-rside-tab="experimental" role="tab" aria-selected="false">Deneysel</button>
               </div>
               <div class="rside-panel" data-rside-section="check">
                 <div class="report-warning" id="reportWarning"></div>
@@ -492,6 +493,28 @@
               </div>
               <div class="rside-panel" data-rside-section="revision" hidden>
                 <div class="report-revisions" id="reportRevisions"></div>
+              </div>
+              <div class="rside-panel" data-rside-section="experimental" hidden>
+                <div class="sum-panel">
+                  <div class="sum-head"><b>Özet taslağı</b><span class="sum-badge">DENEYSEL</span><span class="sum-badge warn">Rapora girmez</span></div>
+                  <p class="dash-note">Yerel model yalnız bu cihazda çalışır. Taslak bilirkişi doğrulaması olmadan rapora girmez; HTML/DOCX/UDF çıktısını değiştirmez. Taslak yalnız bu sekmede tutulur; sekme kapanınca silinir.</p>
+                  <label class="sum-field">Kayıt <select id="summaryRecordSelect"></select></label>
+                  <div class="sum-scope" id="summaryScope"></div>
+                  <div class="sum-actions">
+                    <button type="button" class="mini-button" id="summaryPreviewBtn">Önizle</button>
+                    <button type="button" class="button button-primary button-small" id="summaryStartBtn">Başlat</button>
+                    <button type="button" class="mini-button" id="summaryCancelBtn" hidden>İptal</button>
+                    <button type="button" class="mini-button danger" id="summaryClearBtn">Temizle</button>
+                  </div>
+                  <div class="sum-progress" id="summaryProgress" role="status" aria-live="polite"></div>
+                  <div class="sum-draft" id="summaryDraft"></div>
+                  <div class="sum-case">
+                    <div class="sum-case-head"><b>Dosya özeti</b><span class="dash-note">Kabul edilmiş kayıt özetlerinden</span></div>
+                    <button type="button" class="mini-button" id="summaryCaseBtn">Dosya özeti çıkar</button>
+                    <div class="sum-draft" id="summaryCaseDraft"></div>
+                  </div>
+                  <div class="sum-status" id="summaryStatus" role="status" aria-live="polite"></div>
+                </div>
               </div>
             </div>
           </aside>

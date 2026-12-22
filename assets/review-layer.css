@@ -2619,3 +2619,45 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
 @media (prefers-reduced-motion: reduce) {
   .seg-item.just-updated { animation: none; }
 }
+
+/* v2.876 — DENEYSEL ÖZET TASLAĞI (rapora girmez; oturumluk) */
+#reportSide .sum-panel { display: flex; flex-direction: column; gap: 8px; }
+#reportSide .sum-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#reportSide .sum-badge {
+  display: inline-block;
+  padding: 1px 6px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+  letter-spacing: .02em;
+}
+#reportSide .sum-badge.warn { background: var(--gold-soft); border-color: var(--gold); color: var(--gold); }
+#reportSide .sum-badge.ok { background: var(--green-soft, #eaf5ef); border-color: var(--green, #2c8062); color: var(--green, #2c8062); }
+#reportSide .sum-field { display: flex; align-items: center; gap: 6px; font-size: var(--fs-2xs); }
+#reportSide .sum-field select { max-width: 100%; }
+#reportSide .sum-scope { color: var(--ink-3); font-size: var(--fs-2xs); }
+#reportSide .sum-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#reportSide .sum-progress { min-height: 1em; color: var(--ink-2); font-size: var(--fs-2xs); }
+#reportSide .sum-draft-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+#reportSide .sum-bullets { margin: 4px 0; padding-left: 18px; }
+#reportSide .sum-bullets li { margin: 5px 0; }
+#reportSide .sum-cite {
+  display: inline-block;
+  margin: 0 1px;
+  padding: 0 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font: inherit;
+  font-size: var(--fs-2xs);
+  cursor: pointer;
+}
+#reportSide .sum-cite:hover { border-color: var(--gold); color: var(--gold); }
+#reportSide .sum-case { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
+#reportSide .sum-case-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: 4px; }
+#reportSide .sum-status { color: var(--ink-3); font-size: var(--fs-2xs); }
+#reportSide .sum-status.is-error { color: var(--red); }

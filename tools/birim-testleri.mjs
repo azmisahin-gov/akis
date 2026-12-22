@@ -85,6 +85,7 @@ const EXPOSE = [
   'reportTypeSpec', 'questionsFallbackText', 'evaluationFallbackText',
   'paragraphGroups', 'splitSegmentAt', 'quickApproveTargets', 'trLowerCase',
   'detectPitchAmbiguity', 'pitchCellText', 'analyzeSilence', 'findSilenceCuts', 'findSilenceAnchor',
+  'summaryHash', 'summarySectionLines', 'summaryChunkLines', 'parseSummaryBullets', 'dedupeSummaryBullets', 'parseCaseSummaryBullets',
   'zoomedTimelineView',
   'analyzeLevels', 'levelRowsForCase',
   'analyzeStereo', 'spectralRolloff', 'snrText', 'floorText', 'fmtDb',
@@ -569,6 +570,42 @@ console.log('\n[7c-1d] Sınırı sessizliğe oturtma');
   const latest = T.findSilenceAnchor(two, sr, 2.7, { direction: 'end', fromSec: 0, toSec: 3 });
   near('en son sessizlik seçilir', latest.edge, 2.0, 0.06);
   eq('geçersiz sınır sessizlik önermez', T.findSilenceAnchor(s, sr, NaN, {}).ok, false);
+}
+
+// --- 7c-1e. Deneysel özet taslağı -----------------------------------------
+// v2.876: Bölüm notları atıf etiketiyle üretilir; model yanıtından yalnız
+// geçerli [Bxxx] atfı taşıyan maddeler kabul edilir. Rapora yazılmaz.
+console.log('\n[7c-1e] Deneysel özet taslağı');
+{
+  const m = {
+    id: 'm1',
+    segments: [
+      { id: 's1', start: '00:00:00.000', end: '00:00:02.000', speaker: 'S1', text: 'Merhaba dünya.' },
+      { id: 's2', start: '00:00:02.000', end: '00:00:04.000', speaker: 'S2', text: 'Kira artışını kabul etmiyorum.' },
+      { id: 's3', start: '00:00:04.000', end: '00:00:05.000', speaker: '', text: '   ' }
+    ]
+  };
+  const built = T.summarySectionLines(m);
+  eq('metinli bölüm sayısı', built.sectionCount, 2);
+  eq('boş bölüm atlanır', built.lines.length, 2);
+  eq('bölüm notu etiketi taşır', /^\[B001 · 00:00:00\.000–00:00:02\.000 · S1\] Merhaba/.test(built.lines[0]), true);
+  const many = Array.from({ length: 6 }, (_, i) => `[B00${i + 1} · 00:00:0${i}.000–00:00:0${i + 1}.000 · S1] ${'kelime '.repeat(8)}`);
+  const chunks = T.summaryChunkLines(many, 200);
+  eq('parçalama birden çok parça üretir', chunks.length > 1, true);
+  eq('parça etiketi korunur', chunks[0].labels[0], 'B001');
+  const parsed = T.parseSummaryBullets('- Kiracı artışı kabul etmiyor. [B2] [B001]\n- Atıfsız madde', new Set(['B001', 'B002']));
+  eq('atıflı madde sayısı', parsed.bullets.length, 1);
+  eq('atıf normalize edilir', parsed.bullets[0].labels.join(','), 'B002,B001');
+  eq('atıfsız madde atılır', parsed.dropped.length, 1);
+  const dedup = T.dedupeSummaryBullets([
+    { text: 'Aynı madde', labels: ['B001'] },
+    { text: 'aynı madde', labels: ['B002'] }
+  ]);
+  eq('tekrar birleşir', dedup.length, 1);
+  eq('atıflar birleşir', dedup[0].labels.join(','), 'B001,B002');
+  const caseParsed = T.parseCaseSummaryBullets('- Dosya özeti [K1] [K3] [K9]', new Set([0, 2]));
+  eq('geçerli kayıt atfı', caseParsed.bullets[0].recordIndexes.join(','), '0,2');
+  eq('kaynak değişince hash değişir', T.summaryHash('abc') !== T.summaryHash('abd'), true);
 }
 
 // --- 7c-2. Seviye ölçümü ---------------------------------------------------
@@ -13195,7 +13232,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   const AT = __assistantTasksMod;
   eq('görev kaydı dondurulmuş', Object.isFrozen(AT.ASSISTANT_TASKS), true);
   eq('deşifre görevi var', AT.assistantTaskById('transcript.correct').target, 'segment.text');
-  eq('görev kimlikleri', AT.assistantTaskIds(), ['transcript.correct', 'report.method', 'report.limitations', 'question.answer', 'report.conclusion', 'report.findingsIntro']);
+  eq('görev kimlikleri', AT.assistantTaskIds(), ['transcript.correct', 'report.method', 'report.limitations', 'question.answer', 'report.conclusion', 'report.findingsIntro', 'summary.record.map', 'summary.record.reduce', 'summary.case']);
   eq('bilinmeyen görev yok', AT.assistantTaskById('yok.boyle'), null);
   eq('en çok karakter 4000', AT.ASSISTANT_MAX_CHARS, 4000);
   const okMsg = AT.buildAssistantMessages('transcript.correct', 'deneme metni');

@@ -1552,6 +1552,24 @@ console.log('\n[2as4c] Sınırı sessizliğe oturtma (v2.875)');
   check('sınır sessizliğe oturtma yardımda', /sessizliğe oturt/i.test(read('assets/help-content.js')));
 }
 
+console.log('\n[2as4d] Deneysel özet taslağı (v2.876)');
+{
+  const js = read('assets/app.js');
+  const html = read('index.html');
+  const css = read('assets/review-layer.css');
+  check('deneysel rapor sekmesi var', /data-rside-tab="experimental"/.test(html) && /data-rside-section="experimental"/.test(html));
+  check('deneysel sekme kayıtlı', /REPORT_SIDE_TABS = \[[^\]]*'experimental'/.test(js));
+  check('özet paneli düğmesi var', /id="reportExperimentalBtn"/.test(html) && /id="summaryStartBtn"/.test(html));
+  check('özet bölüm notu üretir', /function summarySectionLines\(/.test(js) && /segmentNoLabel\(i \+ 1\)/.test(js));
+  check('özet parçalama ve atıf doğrulaması var', /function summaryChunkLines\(/.test(js) && /function parseSummaryBullets\(/.test(js));
+  check('özet taslağı oturumluk saklanır', /SUMMARY_STORE_PREFIX/.test(js) && /sessionStorage\.setItem\(key/.test(js));
+  check('özet rapora/şemaya yazılmaz', !/c\.summaryDraft|report\.summaryDraft/.test(js) && !/summaryDraft/.test(read('assets/schema.js')));
+  check('özet onay ister', /async function startRecordSummary[\s\S]{0,2200}askConfirm\(/.test(js));
+  check('özet yerel yardımcıyı kullanır', /buildAssistantMessages\('summary\.record\.map'/.test(js) && /requestAssistantText\(/.test(js));
+  check('özet rapora girmez der', /Rapora girmez/.test(html) && /rapora girmez/.test(js));
+  check('özet stili var', /#reportSide \.sum-panel/.test(css) && /#reportSide \.sum-bullets/.test(css));
+}
+
 console.log('\n[2as5] Gözlem etiketi ve onaya hazır (v2.775)');
 {
   const js = read('assets/app.js');
@@ -3529,8 +3547,8 @@ console.log('\n[2dz] Rapor ayarları sekmeleri + tek alan yeri (v2.365)');
   const css = read('assets/reading-layer.css');
   const app = read('assets/app.js');
   check('sekme çubuğu var', /id="reportSideTabs"/.test(html));
-  check('dört sekme var (Ekler kaldırıldı)', (html.match(/data-rside-tab="/g) || []).length === 4);
-  check('dört panel var (Ekler kaldırıldı)', (html.match(/data-rside-section="/g) || []).length === 4);
+  check('beş sekme var (Ekler kaldırıldı; Deneysel eklendi)', (html.match(/data-rside-tab="/g) || []).length === 5);
+  check('beş panel var (Ekler kaldırıldı; Deneysel eklendi)', (html.match(/data-rside-section="/g) || []).length === 5);
   check('sütun paneli (açık) başlar', /id="reportColumnsBox"[^>]*\bopen\b/.test(html) && /Sütun başlıkları · genişlik · sıra/.test(html));
   check('sütun aç/kapat bölüm çekmecesine yönlendirir', /Bölüm ayarları/.test(app) && /Sütun aç\/kapat artık/.test(app));
   check('iskelette alan listesi kalmadı', !/frontFieldsHtml/.test(app) && !/rsec-fields/.test(app));

@@ -80,6 +80,28 @@ const MIME = {
 function serve() {
   const server = http.createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    // v2.876 — Sahte yerel model: deneysel özet taslağı akışını gerçek
+    // Chromium'da sınamak için. Dış ağ yok; yalnız test sunucusu.
+    if (p === '/fake-llm/v1/chat/completions' && req.method === 'POST') {
+      let raw = '';
+      req.on('data', (d) => { raw += d; });
+      req.on('end', () => {
+        let body = {};
+        try { body = JSON.parse(raw); } catch (e) {}
+        const sys = String((body.messages && body.messages[0] && body.messages[0].content) || '');
+        const content = /dosya özeti/i.test(sys)
+          ? '- Dosyada kira uyuşmazlığı öne çıkıyor. [K1]'
+          : '- Kiracı kira artışını kabul etmiyor. [B001]';
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ choices: [{ message: { content }, finish_reason: 'stop' }] }));
+      });
+      return;
+    }
+    if (p === '/fake-llm/v1/models') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ data: [{ id: 'fake-summary' }] }));
+      return;
+    }
     if (p === '/') p = '/index.html';
     const file = path.join(ROOT, p);
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
@@ -1951,6 +1973,43 @@ async function run() {
     await sleep(150);
     await click('#settingsBtn');
     await sleep(200);
+
+    // ---- v2.876 — Deneysel özet taslağı (sahte yerel model) ---------------
+    await ev(
+      `localStorage.setItem('akis.localAssistant', JSON.stringify({provider:'openai',baseUrl:'http://127.0.0.1:${port}/fake-llm',model:'fake-summary',timeoutSec:30,maxTokens:1024,temperature:0.2,localOnly:true,confirmEach:true}))`
+    );
+    await click('[data-view="report"]');
+    await waitFor("document.body.dataset.view==='report'", 6000, 'rapor görünümü');
+    await click('#reportExperimentalBtn');
+    await waitFor("document.querySelector('#reportSide')?.classList.contains('open')", 5000, 'deneysel çekmece');
+    check(
+      'deneysel özet sekmesi açılır',
+      await ev("document.querySelector('#reportSide [data-rside-section=\"experimental\"]')?.hidden === false")
+    );
+    check('özet rapora girmez etiketi', /Rapora girmez/.test(await txt('#reportSide [data-rside-section="experimental"]')));
+    await click('#summaryStartBtn');
+    await waitFor("!!document.querySelector('#confirmDialog')?.open", 5000, 'özet onayı');
+    check('özet kapsamı gösterir', /parça/.test(await txt('#confirmDialog')));
+    await click('#confirmOk');
+    await waitFor("!!document.querySelector('#summaryDraft .sum-bullets li')", 15000, 'özet taslağı');
+    check('özet taslağı atıf taşır', await ev("!!document.querySelector('#summaryDraft .sum-cite')"));
+    check(
+      'özet taslağı raporda görünmez',
+      await ev("!document.querySelector('#reportPreview .sum-bullets') && !document.querySelector('#reportPaper .sum-bullets')")
+    );
+    await click('#summaryDraft [data-sum-action="accept"]');
+    await waitFor("/Kabul edildi/.test(document.querySelector('#summaryDraft')?.textContent||'')", 4000, 'özet kabulü');
+    check('kayıt özeti kabul edilir', true);
+    await click('#summaryCaseBtn');
+    await waitFor("!!document.querySelector('#confirmDialog')?.open", 5000, 'dosya özeti onayı');
+    await click('#confirmOk');
+    await waitFor("!!document.querySelector('#summaryCaseDraft .sum-bullets li')", 15000, 'dosya özeti');
+    check('dosya özeti kayıt atfı taşır', /K1/.test(await txt('#summaryCaseDraft')));
+    check('özet rapor çıktısını değiştirmez', await ev("!document.querySelector('#reportPreview .sum-bullets')"));
+    await click('#closeReportSettings');
+    await sleep(200);
+    await click('[data-view="review"]');
+    await waitFor("document.body.dataset.view==='review'", 6000, 'incelemeye dönüş');
 
     // ---- v2.540 — Çevrimdışı, kalıcı depolama, dinleme oturumu -----------
     check('PWA manifest bağlı', await ev("!!document.querySelector('link[rel=manifest]')"));
