@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.869.**
+yazılır. **Güncel sürüm: v2.870.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.870 Perde: ekranı görenlere karşı tam ekran örtü** (2026-12-22):
+> Rayda kalkan düğmesi; Esc / “İçeriği göster” / Alt+Shift+H; sekme gizlenince ve 5 dk hareketsizlikte otomatik; Ayarlar → Görünüm → Ekran gizliliği’nden kapatılabilir; perde açıkken app-shell inert + aria-hidden; yazdırma yalnız perde metnini basar. Birim 5417, şema 648, akış 458; UI 0, CSS ölü 0.
 
 > **v2.869 Gizli kopya oturumluk; üst şeritten paylaşım** (2026-12-22):
 > Rayda göz düğmesi (tek tıkla aç/kapat) ve “Paylaşım için kopyala” (her zaman maskeli; mod kapalı olsa da çalışır). Gizli kopya artık oturumluk: sayfa yenilenince kapanır; v2.868 kalıcı tercihi açılışta silinir. Paylaşım metni görünür yazı + görünür form değerlerini (mahkeme, dosya no, taraflar, bölüm metni) içerir. Komut paletine “Paylaşım” grubu. Birim 5403, şema 648, akış 458; gizlilik 42; UI 0, CSS ölü 0.

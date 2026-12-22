@@ -1,10 +1,24 @@
-# Özellikler (v2.869 — mevcut durum)
+# Özellikler (v2.870 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Perde: ekranı görenlere karşı tam ekran örtü (v2.870)
+
+- Raydaki **kalkan** düğmesi perdeyi anında açar. Perde tam ekran ve opaktır;
+  arkadaki içerik okunamaz.
+- **Esc**, **“İçeriği göster”** veya **Alt+Shift+H** perdeyi kapatır.
+- **Otomatik perde (varsayılan açık):** sekme gizlenince ve 5 dakika
+  hareketsizlikte kendiliğinden açılır. Ayarlar → Görünüm → **Ekran
+  gizliliği** bölümünden kapatılabilir; “Perdeyi şimdi göster” düğmesi vardır.
+- Perde açıkken uygulama kabuğu **inert** ve **aria-hidden** olur; ekran
+  okuyucu arkadaki içeriği okumaz. Kapanınca odak geldiğiniz yere döner.
+- Perde açıkken **yazdırma içeriği sızdırmaz**: kâğıda yalnız perde metni gider.
+- **Sınır:** Tarayıcı geliştirici araçlarına karşı koruma iddia edilmez.
+  Ekran görüntüsü alınırsa görüntüde perde görünür.
 
 ## Gizli kopya: paylaşırken kişisel veriler maskelenir (v2.868–v2.869)
 

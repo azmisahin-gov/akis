@@ -868,6 +868,26 @@ input::placeholder, textarea::placeholder {
   }
 }
 
+/* ---- v2.870 — Perde: ekranı görenlere karşı tam ekran opak örtü -------- */
+.privacy-curtain {
+  position: fixed; inset: 0; z-index: 300;
+  display: grid; place-items: center;
+  background: var(--bg); color: var(--ink);
+  padding: var(--sp-5);
+}
+.privacy-curtain[hidden] { display: none; }
+.privacy-curtain-card { text-align: center; max-width: 460px; }
+.privacy-curtain-mark { width: 64px; height: 64px; margin: 0 auto var(--sp-3); color: var(--accent); }
+.privacy-curtain-mark svg { width: 64px; height: 64px; }
+.privacy-curtain-card h2 { font: 700 var(--fs-xl) var(--font-ui); margin: 0 0 var(--sp-2); color: var(--ink); }
+.privacy-curtain-card p { color: var(--ink-2); margin: 0 0 var(--sp-4); line-height: var(--lh-body); }
+body.curtain-open { overflow: hidden; }
+/* Perde açıkken yazdırma içeriği sızdırmaz: kâğıda yalnız perde metni gider. */
+@media print {
+  body.curtain-open .app-shell { display: none; }
+  body.curtain-open .privacy-curtain { display: grid; position: static; }
+}
+
 /* ---- v2.73 — Depolama kullanım göstergesi ------------------------------ */
 .usage-state {
   font-size: var(--fs-2xs); padding: 2px var(--sp-2);

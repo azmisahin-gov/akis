@@ -54,7 +54,9 @@ export const ICONS = Object.freeze({
   eyeOff:
     '<path d="m3 3 18 18"/><path d="M10.6 6.2A11 11 0 0 1 12 6c6.5 0 10 6 10 6a18 18 0 0 1-3.1 3.6"/><path d="M6.1 6.1A17.7 17.7 0 0 0 2 12s3.5 6 10 6a10.9 10.9 0 0 0 5.9-1.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
   copy:
-    '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
+    '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  shield:
+    '<path d="M12 3 5 6v5c0 5 3.5 8 7 10 3.5-2 7-5 7-10V6z"/><path d="M9 12l2 2 4-4"/>'
 });
 
 export function iconSvg(name, className = '') {

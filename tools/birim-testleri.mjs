@@ -127,6 +127,7 @@ const EXPOSE = [
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
   'privacyEntriesFor', 'privacyClipboardText', 'privacyPanelHtml', 'privacyCopyPref', 'setPrivacyCopyPref', 'privacyMaskEntries', 'maskShareText', 'privacyCopyPayload', 'shareCopyText', 'maskedShareText', 'initPrivacyCopy', 'shareTextForView', 'shareFieldLabel', 'shareFieldValue',
+  'shouldAutoCurtain', 'privacyCurtainPref', 'setPrivacyCurtainPref', 'screenPrivacyPanelHtml', 'initPrivacyCurtain', 'showPrivacyCurtain', 'hidePrivacyCurtain', 'privacyCurtainVisible',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
@@ -14789,6 +14790,30 @@ console.log('\n[v2.869] Gizli kopya oturumluk; paylaşım için kopyala');
   const panel = T.privacyPanelHtml();
   eq('panelde paylaşım düğmesi', /data-share-copy="1"/.test(panel), true);
   eq('panel oturumluk der', /bu oturum/i.test(panel), true);
+}
+
+console.log('\n[v2.870] Perde: otomatik örtme ve ayar');
+{
+  eq('perde varsayılan açık', T.privacyCurtainPref(), true);
+  eq('perde kararı: kapalı', T.shouldAutoCurtain({ enabled: false, hidden: true }), false);
+  eq('perde kararı: sekme gizli', T.shouldAutoCurtain({ enabled: true, hidden: true }), true);
+  eq('perde kararı: süre dolmadı', T.shouldAutoCurtain({ enabled: true, hidden: false, idleMs: 1000, idleLimitMs: 5000 }), false);
+  eq('perde kararı: süre doldu', T.shouldAutoCurtain({ enabled: true, hidden: false, idleMs: 5000, idleLimitMs: 5000 }), true);
+  eq('perde kararı: sınır 0', T.shouldAutoCurtain({ enabled: true, hidden: false, idleMs: 0, idleLimitMs: 0 }), false);
+  T.setPrivacyCurtainPref(false);
+  eq('perde kapatılır', T.privacyCurtainPref(), false);
+  eq('perde tercihi saklanır', localStorageStub.getItem('akis.privacyCurtain'), '0');
+  T.setPrivacyCurtainPref(true);
+  eq('perde yeniden açılır', T.privacyCurtainPref(), true);
+  const panel = T.screenPrivacyPanelHtml();
+  eq('panelde perde anahtarı', /id="curtainToggle"/.test(panel), true);
+  eq('panelde perdeyi göster', /data-curtain-show="1"/.test(panel), true);
+  eq('panel kısayolu yazar', /Alt\+Shift\+H/.test(panel), true);
+  T.initPrivacyCurtain();
+  T.showPrivacyCurtain();
+  eq('perde açılır', T.privacyCurtainVisible(), true);
+  T.hidePrivacyCurtain();
+  eq('perde kapanır', T.privacyCurtainVisible(), false);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

@@ -120,6 +120,12 @@ export const COMMANDS = Object.freeze([
     label: 'Paylaşım için kopyala (kişisel veriler maskeli)',
     group: 'share',
     selector: '#shareCopyBtn'
+  }),
+  Object.freeze({
+    id: 'share.curtain',
+    label: 'Perdeyi göster (ekranı gizle)',
+    group: 'share',
+    selector: '#privacyCurtainBtn'
   })
 ]);
 

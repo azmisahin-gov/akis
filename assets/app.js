@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.869';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.869';
-import { openInUdfEditor } from './udf-editor.js?v=2.869';
-import { HELP_HTML } from './help-content.js?v=2.869';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.869';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.869';
-import { createStorage } from './storage/index.js?v=2.869';
-import { createPlatform } from './platform/index.js?v=2.869';
-import { iconSvg } from './icons.js?v=2.869';
+} from './schema.js?v=2.870';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.870';
+import { openInUdfEditor } from './udf-editor.js?v=2.870';
+import { HELP_HTML } from './help-content.js?v=2.870';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.870';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.870';
+import { createStorage } from './storage/index.js?v=2.870';
+import { createPlatform } from './platform/index.js?v=2.870';
+import { iconSvg } from './icons.js?v=2.870';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.869';
+} from './local-assistant.js?v=2.870';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,16 +285,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.869';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.869';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.869';
+} from './assistant-tasks.js?v=2.870';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.870';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.870';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.869';
+const APP_VERSION = '2.870';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -20776,6 +20776,144 @@ function privacyPanelHtml() {
     <p class="drawer-note"><b>Sınır:</b> Bilinen kişi/kurum adları ve telefon, TCKN, IBAN, e-posta maskelenir. Deşifredeki <b>tanınmayan özel adlar</b>, adres ve plaka maskelenmez; paylaşmadan önce metni gözden geçirin. Tarih ve sayılar korunur (iş yükü hesabı bozulmasın). <b>Rapor yazdırma/PDF bu moddan etkilenmez</b>; maskeli metin resmî rapora yazılmaz. Tercih yalnız bu oturumda geçerlidir; sayfa yenilenince kapanır.</p>
   </div>`;
 }
+// ---- EKRAN GİZLİLİĞİ: PERDE (v2.870) ------------------------------------
+// Ekranı görenlere karşı tam ekran opak örtü. Veriye ve DOM'a dokunmaz;
+// yalnız uygulama kabuğunu `inert` yapar. Sekme gizlenince ve hareketsizlikte
+// kendiliğinden açılır; Esc veya "İçeriği göster" ile kapanır.
+const PRIVACY_CURTAIN_KEY = 'akis.privacyCurtain';
+const PRIVACY_CURTAIN_IDLE_MS = 5 * 60 * 1000;
+let curtainOpen = false;
+let curtainOpener = null;
+let curtainIdleTimer = null;
+function privacyCurtainPref() {
+  try {
+    return localStorage.getItem(PRIVACY_CURTAIN_KEY) !== '0';
+  } catch (e) {
+    return true;
+  }
+}
+function setPrivacyCurtainPref(on) {
+  try {
+    localStorage.setItem(PRIVACY_CURTAIN_KEY, on ? '1' : '0');
+  } catch (e) {}
+  renderBehaviorPanel();
+  showToast(
+    on
+      ? 'Otomatik perde açık: sekme gizlenince ve 5 dk hareketsizlikte ekran örtülür.'
+      : 'Otomatik perde kapalı. Perdeyi yine düğmeyle açabilirsiniz.'
+  );
+}
+// Saf karar: test edilir. hidden → hemen; idle → süre dolunca.
+function shouldAutoCurtain(opts = {}) {
+  if (!opts.enabled) return false;
+  if (opts.hidden) return true;
+  const idle = Number(opts.idleMs);
+  const limit = Number(opts.idleLimitMs);
+  return Number.isFinite(idle) && Number.isFinite(limit) && limit > 0 && idle >= limit;
+}
+function showPrivacyCurtain() {
+  if (curtainOpen) return;
+  const el = $('#privacyCurtain');
+  if (!el) return;
+  curtainOpen = true;
+  curtainOpener = document.activeElement;
+  el.hidden = false;
+  document.body.classList.add('curtain-open');
+  const shell = document.querySelector('.app-shell');
+  if (shell) {
+    shell.inert = true;
+    shell.setAttribute('aria-hidden', 'true');
+  }
+  const btn = $('#privacyCurtainShow');
+  if (btn) {
+    try {
+      btn.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+}
+function hidePrivacyCurtain() {
+  if (!curtainOpen) return;
+  const el = $('#privacyCurtain');
+  curtainOpen = false;
+  document.body.classList.remove('curtain-open');
+  if (el) el.hidden = true;
+  const shell = document.querySelector('.app-shell');
+  if (shell) {
+    shell.inert = false;
+    shell.removeAttribute('aria-hidden');
+  }
+  const opener = curtainOpener;
+  curtainOpener = null;
+  if (opener && opener.isConnected && typeof opener.focus === 'function') {
+    try {
+      opener.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+}
+function togglePrivacyCurtain() {
+  if (curtainOpen) hidePrivacyCurtain();
+  else showPrivacyCurtain();
+}
+function privacyCurtainVisible() {
+  return curtainOpen;
+}
+function armCurtainIdle() {
+  if (curtainIdleTimer) clearTimeout(curtainIdleTimer);
+  curtainIdleTimer = setTimeout(() => {
+    if (privacyCurtainPref() && !curtainOpen) showPrivacyCurtain();
+  }, PRIVACY_CURTAIN_IDLE_MS);
+}
+function initPrivacyCurtain() {
+  const btn = $('#privacyCurtainBtn');
+  if (btn) btn.innerHTML = iconSvg('shield');
+  const mark = $('#privacyCurtainMark');
+  if (mark) mark.innerHTML = iconSvg('shield');
+  if (document.__akisCurtainBound) return;
+  document.__akisCurtainBound = true;
+  $('#privacyCurtainBtn')?.addEventListener('click', () => togglePrivacyCurtain());
+  $('#privacyCurtainShow')?.addEventListener('click', () => hidePrivacyCurtain());
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (curtainOpen && (e.key === 'Escape' || e.key === 'Esc')) {
+        e.preventDefault();
+        e.stopPropagation();
+        hidePrivacyCurtain();
+        return;
+      }
+      if (e.altKey && e.shiftKey && (e.key === 'H' || e.key === 'h')) {
+        e.preventDefault();
+        togglePrivacyCurtain();
+      }
+    },
+    true
+  );
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && privacyCurtainPref() && !curtainOpen) showPrivacyCurtain();
+    if (!document.hidden) armCurtainIdle();
+  });
+  ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach((ev) => {
+    document.addEventListener(ev, armCurtainIdle, { passive: true });
+  });
+  armCurtainIdle();
+}
+// Ayarlar → Görünüm → "Ekran gizliliği" bölümü.
+function screenPrivacyPanelHtml() {
+  const on = privacyCurtainPref();
+  return `<div class="panel behavior-panel">
+    <div class="panel-heading"><div><div class="eyebrow">EKRAN GİZLİLİĞİ</div>
+      <h3>Ekranı görenlere karşı perde<span class="info-i" tabindex="0" data-tip="Perde, uygulamanın üzerini tam ekran opak bir örtüyle kapatır. Veriye ve kayda dokunmaz. Sekme gizlenince ve 5 dakika hareketsizlikte kendiliğinden açılır. Kapatmak için Esc veya 'İçeriği göster'." role="button" aria-label="Perde, uygulamanın üzerini tam ekran opak bir örtüyle kapatır.">i</span></h3></div></div>
+    <button class="behavior-toggle ${on ? 'on' : ''}" id="curtainToggle" aria-pressed="${on}" title="Sekme gizlenince ve 5 dakika hareketsizlikte perde açılır. Varsayılan: açık.">
+      <span class="behavior-state">${on ? 'AÇIK' : 'KAPALI'}</span>
+      <span class="behavior-text"><b>Otomatik perde</b><small>${on ? 'Sekme gizlenince ve 5 dk hareketsizlikte ekran örtülür.' : 'Perde yalnız düğmeyle açılır.'}</small></span>
+    </button>
+    <div class="behavior-actions">
+      <button type="button" class="button button-light button-small" data-curtain-show="1">Perdeyi şimdi göster</button>
+      <span class="drawer-note">Kısayol: Alt+Shift+H · Kapatmak için Esc.</span>
+    </div>
+    <p class="drawer-note">Perde tam ekran ve opaktır; arkadaki içerik okunamaz. Ekran görüntüsü alınırsa perde görünür. Tarayıcı geliştirici araçlarına karşı koruma iddia edilmez.</p>
+  </div>`;
+}
 // Ayarlar çekmecesindeki "Onay davranışı" bölümü. Metin ve durum TEK KAYNAK.
 function behaviorPanelHtml() {
   const on = nextPendingPref();
@@ -20790,7 +20928,7 @@ function behaviorPanelHtml() {
 }
 function renderBehaviorPanel() {
   const host = $('#behaviorHost');
-  if (host) host.innerHTML = behaviorPanelHtml() + contextPanelHtml() + privacyPanelHtml();
+  if (host) host.innerHTML = behaviorPanelHtml() + contextPanelHtml() + privacyPanelHtml() + screenPrivacyPanelHtml();
 }
 // Ayarlar → Görünüm → "Menü ve seçim" (v2.790). Sağ tık kararı kullanıcıda:
 // AKİS menüsü açık/kapalı; tarayıcının kendi menülerini kapatma rehberi.
@@ -44779,6 +44917,14 @@ if (behaviorHost)
       copyMaskedShare();
       return;
     }
+    if (t.closest('#curtainToggle')) {
+      setPrivacyCurtainPref(!privacyCurtainPref());
+      return;
+    }
+    if (t.closest('[data-curtain-show]')) {
+      showPrivacyCurtain();
+      return;
+    }
     if (t.closest('[data-browser-menu-help]')) openBrowserMenuHelp();
   });
 // v2.417 — Çözümleme sonrası hazırlık tercihleri.
@@ -47431,6 +47577,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.870': {
+    title: 'Perde: ekranı görenlere karşı tam ekran örtü',
+    body:
+      'Raydaki kalkan düğmesi ekranı anında opak bir örtüyle kapatır; Esc, “İçeriği göster” veya Alt+Shift+H ile açılır. Sekme gizlenince ve 5 dakika hareketsizlikte kendiliğinden açılır; Ayarlar → Görünüm → Ekran gizliliği bölümünden kapatılabilir. Perde açıkken ekran okuyucu arkadaki içeriği okumaz ve yazdırma yalnız perde metnini basar. Sınır: tarayıcı geliştirici araçlarına karşı koruma iddia edilmez; ekran görüntüsünde perde görünür.'
+  },
   '2.869': {
     title: 'Gizli kopya oturumluk; üst şeritten paylaşım',
     body:
@@ -50067,6 +50218,7 @@ async function init() {
   renderUndoState();
   initTabGuard();
   initPrivacyCopy();
+  initPrivacyCurtain();
   // Kullanıcıya sürüm notunu göster (bir kez). Kritik düzeltme sessiz geçmez.
   maybeShowVersionNotice();
   // Sürüm şeridi açıldıktan SONRA gecikme şeridini yeniden konumla; aksi

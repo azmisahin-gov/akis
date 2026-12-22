@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.869.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.870.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.870 — Perde: ekranı görenlere karşı tam ekran örtü
+
+### KULLANICI NE GÖRECEK
+- **Rayda kalkan düğmesi:** Perdeyi anında açar. Ekran tamamen opak bir
+  örtüyle kapanır; arkadaki içerik okunamaz.
+- **Esc** veya **“İçeriği göster”** perdeyi kapatır. Kısayol: **Alt+Shift+H**.
+- **Otomatik perde (varsayılan açık):** Sekme gizlenince ve **5 dakika
+  hareketsizlikte** perde kendiliğinden açılır. Ayarlar → Görünüm → **Ekran
+  gizliliği** bölümünden kapatılabilir; “Perdeyi şimdi göster” düğmesi de var.
+- Perde açıkken uygulama kabuğu **inert** ve **aria-hidden** olur; ekran
+  okuyucu arkadaki içeriği okumaz. Kapanınca odak geldiğiniz yere döner.
+- Perde açıkken **yazdırma içeriği sızdırmaz**: kâğıda yalnız perde metni
+  gider. (Perde bir ekran örtüsüdür; resmî rapor yazdırması ayrı konudur.)
+- **Sınır (dürüstçe):** Tarayıcı geliştirici araçlarına karşı koruma iddia
+  edilmez. Ekran görüntüsü alınırsa görüntüde perde görünür; perde açılmadan
+  alınan görüntü korunmaz.
+
+### TEKNİK
+- `shouldAutoCurtain({ enabled, hidden, idleMs, idleLimitMs })` saf karar;
+  `visibilitychange` + 5 dk hareketsizlik zamanlayıcısı.
+- `showPrivacyCurtain()` / `hidePrivacyCurtain()`: `.app-shell` üzerinde
+  `inert` + `aria-hidden`; açan öğeye odak döner.
+- `#privacyCurtain` opak tam ekran katman; `#privacyCurtainBtn` ray düğmesi;
+  `#privacyCurtainShow` kapatma düğmesi. `body.curtain-open` yazdırma CSS’i
+  içeriği gizler.
+- Ayarlar paneli `screenPrivacyPanelHtml`; komut paleti `share.curtain`.
+- Test: birim **5.417**, gizlilik 42, şema 648, akış 458; UI denetimi 0
+  bulgu, CSS ölü 0.
 
 ## v2.869 — Gizli kopya oturumluk; üst şeritten paylaşım
 

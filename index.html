@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.869'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.870'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.869">
-  <link rel="stylesheet" href="assets/app.css?v=2.869">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.870">
+  <link rel="stylesheet" href="assets/app.css?v=2.870">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.869">
+  <link rel="stylesheet" href="assets/shell.css?v=2.870">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.869">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.869">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.870">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.870">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.869"></script>
+  <script type="module" src="assets/app.js?v=2.870"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -136,6 +136,15 @@
     <span class="privacy-copy-dot" aria-hidden="true"></span>
     <span><b>Gizli kopya açık</b> — kopyalanan metinde kişisel veriler maskelenir.</span>
     <button type="button" class="mini-button" id="privacyPillOff">Kapat</button>
+  </div>
+  <!-- v2.870 — Perde: ekranı görenlere karşı tam ekran opak örtü. -->
+  <div id="privacyCurtain" class="privacy-curtain" role="dialog" aria-modal="true" aria-label="İçerik gizlendi" hidden>
+    <div class="privacy-curtain-card">
+      <div class="privacy-curtain-mark" id="privacyCurtainMark" aria-hidden="true"></div>
+      <h2>İçerik gizlendi</h2>
+      <p>Ekranı göstermek için aşağıdaki düğmeye basın veya <b>Esc</b>’ye basın.</p>
+      <button type="button" class="button button-primary" id="privacyCurtainShow">İçeriği göster</button>
+    </div>
   </div>
   <div class="app-shell">
     <aside class="rail" aria-label="Ana gezinme">
@@ -162,6 +171,7 @@
       <div class="rail-bottom">
         <button class="rail-btn" id="privacyCopyBtn" type="button" aria-pressed="false" title="Gizli kopya kapalı — aç" aria-label="Gizli kopya kapalı — aç"></button>
         <button class="rail-btn" id="shareCopyBtn" type="button" title="Paylaşım için kopyala — kişisel veriler maskelenir" aria-label="Paylaşım için kopyala"></button>
+        <button class="rail-btn" id="privacyCurtainBtn" type="button" title="Perde: ekranı gizle (Alt+Shift+H)" aria-label="Perde: ekranı gizle"></button>
         <button class="rail-btn" id="settingsBtn" title="Ayarlar — görünüm, model, depolama" aria-label="Ayarlar" type="button">⚙</button>
         <button class="rail-btn" id="helpBtn" title="Kullanım ve sınırlar" aria-label="Kullanım ve sınırlar" type="button">?</button>
         <button class="rail-btn" id="focusModeBtn" title="Odak modu" aria-label="Odak modu" type="button">⤢</button>
