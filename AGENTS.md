@@ -11,7 +11,7 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 |---|---|
 | Sürüm | **v2.874** (`assets/app.js` → `APP_VERSION`); yerel, canlıya push bekliyor |
 | Testler | `bash tools/test.sh` → **5435 birim + 648 şema + 35 bağlam + 42 gizlilik** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **468/468**; `ui-denetim --kati` ölçüm hücreleri 0; CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.873` (v2.773–v2.873 main'de); **v2/2.873** = `bcb13f9` |
+| Git | `main` = `origin/main` + yerel v2.874 commit'leri (push bekliyor); güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.873` (v2.773–v2.873 main'de); **v2/2.874** = `29c554e` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.873** (Pages `built` = `bcb13f9`; canlı `APP_VERSION` = 2.873 doğrulandı: 2026-12-22). **v2.874 push edilmedi.** |
 | Açık konu | **Sınır çalışma modu TAMAM (v2.874):** “Sınır” paneli açıkken düzenlenen bölüm sabit; oynatma seçimi değiştirmez, görünüm kaymaz; zoom odak sınıra çapalanır; “⌖ Sınıra git” zoom’u bozmaz; “Sınır ±1 sn” çevreyi döngüde dinletir. **Önceki:** ekran gizliliği (v2.870–v2.872) ve gizli kopya (v2.868–v2.873) tamam. **Kalan ayrı konular:** (1) düzenlenebilir yüzeylerde ekran maskeleme — düzenleme kilidi gerektirir; (2) v2.825–2.827’nin Large modelle canlı doğrulaması — 1,5 GB model + WebGPU gerekir, bu ortamda yapılamaz (uydurulmaz); (3) bellek tepe noktası ölçümü; (4) yerel yardımcı isteğinden önce ASR boşaltma; (5) dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma. |
 
