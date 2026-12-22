@@ -9,10 +9,10 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.879** (`assets/app.js` → `APP_VERSION`); yerel, canlıya push bekliyor |
+| Sürüm | **v2.879** (`assets/app.js` → `APP_VERSION`); canlıda |
 | Testler | `bash tools/test.sh` → **5461 birim + 648 şema + 35 bağlam + 42 gizlilik** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **483/483**; `ui-denetim --kati` ölçüm hücreleri 0; CSS ölü 0 |
-| Git | `main` = `origin/main` + yerel v2.879 commit'i (push bekliyor); güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.878`; **v2/2.878** = `1911a23` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.878** (canlı `APP_VERSION` = 2.878 doğrulandı: 2026-12-22). **v2.879 push edilmedi.** |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.879`; **v2/2.879** = `3570dbf` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.879**; canlı `APP_VERSION` = 2.879 doğrulandı (2026-12-22) |
 | Açık konu | **Özet atölyesi TAMAM (v2.879):** tam ekran çalışma alanı (kayıt listesi + taslak + kaynak paneli); **önceki küçük model uyumu (v2.877–v2.878):** atıf artığı temizlenir; model atıf vermezse “otomatik”/“parça” atfı; numaralı liste ve [B12]/(B12)/B12/Bölüm 12/[12] okunur; başarısız taslakta ham yanıt görünür. **Önceki:** deneysel özet (v2.876), sınırı sessizliğe oturt (v2.875), sınır çalışma modu (v2.874), gizlilik (v2.868–v2.873) tamam. **Kalan ayrı konular:** (1) düzenlenebilir yüzeylerde ekran maskeleme; (2) v2.825–2.827 Large model canlı doğrulaması (bu ortamda yapılamaz); (3) bellek tepe noktası ölçümü; (4) ASR boşaltma; (5) dengesiz tırnak/tam çözümlemede sessiz kısaltma; (6) deneysel özetin ileride rapor bölümüne terfi kararı. |
 
 ## Hızlı doğrulama (her oturum başı)
