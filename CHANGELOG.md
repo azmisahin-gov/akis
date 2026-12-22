@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.876.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.877.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.877 — Deneysel özet: küçük model uyumu
+
+### KULLANICI NE GÖRECEK
+- Küçük yerel model atıf vermezse madde **atılmaz**: bölüm metniyle sözcük
+  örtüşmesine göre **“otomatik”** atıf; eşleşme yoksa **“parça”** atfı
+  (`B001–B015`) gösterilir. Atıfın türü maddede yazar.
+- **Numaralı liste** (`1.`, `2)`) ve `[B12]`, `(B12)`, `B12`, `Bölüm 12`,
+  `[12]` biçimleri okunur.
+- Model hiç madde üretmezse **“Başarısız” taslağı** açılır; **ham model
+  yanıtı** ve atıfsız maddeler görünür. “Yeniden çıkar” ile denenir; hata
+  sessizce kaybolmaz.
+- İstemde örnek çıktı vardır: `- Kiracı kira artışını kabul etmiyor. [B012]`.
+- Taslak yine rapora/HTML/DOCX/UDF’ye ve `.akis` paketine girmez.
+
+### TEKNİK
+- `parseSummaryBullets`: numaralı liste, çok biçimli atıf, `summaryAutoCite`
+  (sözcük örtüşmesi), `chunkLabels` yedeği, `citeLevel` (`explicit/auto/chunk`).
+- `parseCaseSummaryBullets`: `[K1]`, `(K1)`, `K1`, `Kayıt 1`; kayıt özeti
+  metniyle otomatik atıf; eşleşme yoksa “dosya geneli”.
+- Başarısız taslak `status:'failed'` + `raw` + `dropped` olarak oturumda tutulur;
+  ham yanıt `<details>` içinde gösterilir.
+- Test: birim **5.460** (+6), akış **481**; sahte model **atıfsız numaralı liste**
+  döndürerek otomatik/parça atıf yolu gerçek Chromium’da ölçüldü.
 
 ## v2.876 — Deneysel özet taslağı (rapora girmez)
 

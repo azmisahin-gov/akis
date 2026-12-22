@@ -605,6 +605,30 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
   eq('atıflar birleşir', dedup[0].labels.join(','), 'B001,B002');
   const caseParsed = T.parseCaseSummaryBullets('- Dosya özeti [K1] [K3] [K9]', new Set([0, 2]));
   eq('geçerli kayıt atfı', caseParsed.bullets[0].recordIndexes.join(','), '0,2');
+  const secs = [
+    { label: 'B001', text: 'kira artışı kabul etmiyor' },
+    { label: 'B002', text: 'tahliye ihtarı gönderdi' }
+  ];
+  const auto = T.parseSummaryBullets(
+    '1. Kiracı kira artışını kabul etmiyor.\n2. Ev sahibi tahliye ihtarı göndermiş.',
+    secs,
+    { chunkLabels: ['B001', 'B002'] }
+  );
+  eq('numaralı liste ayrışır', auto.bullets.length, 2);
+  eq('otomatik atıf', auto.bullets[0].citeLevel, 'auto');
+  eq('otomatik atıf etiketi', auto.bullets[0].labels[0], 'B001');
+  const chunk = T.parseSummaryBullets('1. Alakasız bir cümle.', secs, { chunkLabels: ['B001', 'B002'] });
+  eq('eşleşmeyen madde parça atfı alır', chunk.bullets[0].citeLevel, 'chunk');
+  const caseAuto = T.parseCaseSummaryBullets(
+    '1. Kira uyuşmazlığı var.',
+    [
+      { index: 0, text: 'kira artışı' },
+      { index: 1, text: 'tahliye' }
+    ],
+    { fallbackIndexes: [0, 1] }
+  );
+  eq('dosya özeti otomatik atıf', caseAuto.bullets[0].citeLevel, 'auto');
+  eq('dosya özeti kayıt atfı', caseAuto.bullets[0].recordIndexes[0], 0);
   eq('kaynak değişince hash değişir', T.summaryHash('abc') !== T.summaryHash('abd'), true);
 }
 

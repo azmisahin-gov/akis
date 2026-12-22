@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.876';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.876';
-import { openInUdfEditor } from './udf-editor.js?v=2.876';
-import { HELP_HTML } from './help-content.js?v=2.876';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.876';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.876';
-import { createStorage } from './storage/index.js?v=2.876';
-import { createPlatform } from './platform/index.js?v=2.876';
-import { iconSvg } from './icons.js?v=2.876';
+} from './schema.js?v=2.877';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.877';
+import { openInUdfEditor } from './udf-editor.js?v=2.877';
+import { HELP_HTML } from './help-content.js?v=2.877';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.877';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.877';
+import { createStorage } from './storage/index.js?v=2.877';
+import { createPlatform } from './platform/index.js?v=2.877';
+import { iconSvg } from './icons.js?v=2.877';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.876';
+} from './local-assistant.js?v=2.877';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,16 +285,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.876';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.876';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.876';
+} from './assistant-tasks.js?v=2.877';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.877';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.877';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.876';
+const APP_VERSION = '2.877';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -41947,7 +41947,14 @@ function summarySectionLines(m) {
     const label = segmentNoLabel(i + 1);
     const spk = String(s.speaker || '').trim();
     lines.push(`[${label} · ${s.start || '—'}–${s.end || '—'}${spk ? ` · ${spk}` : ''}] ${text}`);
-    byLabel.set(label, { id: s.id, index: i, time: s.start || '', text });
+    byLabel.set(label, {
+      id: s.id,
+      index: i,
+      time: s.start || '',
+      text,
+      startSec: secondsFromTimecode(s.start),
+      endSec: secondsFromTimecode(s.end)
+    });
   }
   return { lines, byLabel, sectionCount: byLabel.size, chars: lines.join('\n').length };
 }
@@ -41980,26 +41987,82 @@ function summaryChunkLines(lines, maxChars = ASSISTANT_MAX_CHARS) {
   push();
   return chunks;
 }
-function parseSummaryBullets(text, allowedLabels) {
-  const allowed = allowedLabels instanceof Set ? allowedLabels : new Set(allowedLabels || []);
+const SUMMARY_STOP = new Set([
+  've', 'bir', 'bu', 'da', 'de', 'için', 'ile', 'mi', 'mu', 'ne', 'o', 'şu', 'çok',
+  'daha', 'gibi', 'ama', 'fakat', 'ancak', 'ki', 'ise', 'olarak', 'olan', 'var',
+  'yok', 'her', 'en', 'kadar', 'sonra', 'önce', 'üzerine', 'tarafından', 'şey',
+  'diye', 'dedi', 'söyledi', 'buna', 'bunu', 'şeyi', 'kendi', 'diğer', 'aynı',
+  'yine', 'değil', 'evet', 'hayır', 'işte', 'özet', 'madde'
+]);
+function summaryWords(text) {
+  return String(text || '')
+    .toLocaleLowerCase('tr-TR')
+    .match(/[\p{L}\p{N}]{3,}/gu) || [];
+}
+// Model atıf vermediyse: madde ile bölüm metinleri arasındaki sözcük
+// örtüşmesine göre en iyi 1–2 bölümü seçer. Uydurma yok; yalnız eşleşme.
+function summaryAutoCite(text, sections) {
+  const uniq = [...new Set(summaryWords(text).filter((w) => !SUMMARY_STOP.has(w)))];
+  if (!uniq.length) return [];
+  return (sections || [])
+    .map((sec) => {
+      const st = String(sec.text || '').toLocaleLowerCase('tr-TR');
+      let n = 0;
+      for (const w of uniq) if (st.includes(w)) n++;
+      return { label: sec.label, score: n / Math.sqrt(uniq.length) };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2)
+    .map((x) => x.label);
+}
+function parseSummaryBullets(text, sectionsOrLabels, opts = {}) {
+  const sections = Array.isArray(sectionsOrLabels) && sectionsOrLabels[0] && typeof sectionsOrLabels[0] === 'object'
+    ? sectionsOrLabels
+    : null;
+  const allowed = sections
+    ? new Set(sections.map((s) => s.label))
+    : sectionsOrLabels instanceof Set
+      ? sectionsOrLabels
+      : new Set(sectionsOrLabels || []);
+  const chunkLabels = Array.isArray(opts.chunkLabels) ? opts.chunkLabels.filter((l) => allowed.has(l)) : [];
   const bullets = [];
   const dropped = [];
+  const citationRe = /\[B\s*0*\d{1,5}\]|\(B\s*0*\d{1,5}\)|\bB\s*0*\d{1,5}\b|Bölüm\s*0*\d{1,5}|\[\d{1,5}\]/gi;
+  const addLabel = (out, raw) => {
+    const label = `B${String(Number(raw)).padStart(3, '0')}`;
+    if (allowed.has(label) && !out.includes(label)) out.push(label);
+  };
   for (const raw of String(text || '').split(/\r?\n/)) {
-    let line = String(raw || '').trim().replace(/^[-*•]\s*/, '').trim();
+    let line = String(raw || '').trim().replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').trim();
     if (!line) continue;
     const labels = [];
-    const re = /\[B\s*0*(\d{1,5})\]/gi;
     let m;
-    while ((m = re.exec(line))) {
-      const label = `B${String(Number(m[1])).padStart(3, '0')}`;
-      if (allowed.has(label) && !labels.includes(label)) labels.push(label);
+    const patterns = [
+      /\[B\s*0*(\d{1,5})\]/gi,
+      /\(B\s*0*(\d{1,5})\)/gi,
+      /\bB\s*0*(\d{1,5})\b/gi,
+      /Bölüm\s*0*(\d{1,5})/gi,
+      /\[(\d{1,5})\]/g
+    ];
+    for (const re of patterns) {
+      re.lastIndex = 0;
+      while ((m = re.exec(line))) addLabel(labels, m[1]);
     }
-    const body = line.replace(/\[B\s*0*\d{1,5}\]/gi, '').replace(/\s+/g, ' ').trim();
-    if (!body || !labels.length) {
-      if (body) dropped.push(body);
+    const body = line.replace(citationRe, '').replace(/\s+/g, ' ').replace(/[;,]\s*$/, '').trim();
+    if (!body) continue;
+    let citeLevel = 'explicit';
+    let use = labels;
+    if (!use.length && sections) {
+      use = summaryAutoCite(body, sections);
+      citeLevel = use.length ? 'auto' : 'chunk';
+    }
+    if (!use.length) use = chunkLabels;
+    if (!use.length) {
+      dropped.push(body);
       continue;
     }
-    bullets.push({ text: body, labels });
+    bullets.push({ text: body, labels: use, citeLevel });
   }
   return { ok: bullets.length > 0, bullets, dropped };
 }
@@ -42009,31 +42072,69 @@ function dedupeSummaryBullets(bullets) {
     const key = String(b.text || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim();
     if (!key) continue;
     const cur = map.get(key);
-    if (!cur) map.set(key, { text: b.text, labels: [...new Set(b.labels || [])] });
-    else for (const l of b.labels || []) if (!cur.labels.includes(l)) cur.labels.push(l);
+    if (!cur) map.set(key, { text: b.text, labels: [...new Set(b.labels || [])], citeLevel: b.citeLevel || 'explicit' });
+    else {
+      for (const l of b.labels || []) if (!cur.labels.includes(l)) cur.labels.push(l);
+      if (b.citeLevel === 'explicit') cur.citeLevel = 'explicit';
+    }
   }
   return [...map.values()];
 }
-function parseCaseSummaryBullets(text, allowedIndexes) {
-  const allowed = allowedIndexes instanceof Set ? allowedIndexes : new Set(allowedIndexes || []);
+function summaryAutoCiteRecords(text, records) {
+  const uniq = [...new Set(summaryWords(text).filter((w) => !SUMMARY_STOP.has(w)))];
+  if (!uniq.length) return [];
+  return (records || [])
+    .map((r) => {
+      const st = String(r.text || '').toLocaleLowerCase('tr-TR');
+      let n = 0;
+      for (const w of uniq) if (st.includes(w)) n++;
+      return { index: r.index, score: n / Math.sqrt(uniq.length) };
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, 2)
+    .map((x) => x.index);
+}
+function parseCaseSummaryBullets(text, recordsOrIndexes, opts = {}) {
+  const records = Array.isArray(recordsOrIndexes) && recordsOrIndexes[0] && typeof recordsOrIndexes[0] === 'object'
+    ? recordsOrIndexes
+    : null;
+  const allowed = records ? new Set(records.map((r) => r.index)) : new Set(recordsOrIndexes || []);
+  const fallback = Array.isArray(opts.fallbackIndexes) ? opts.fallbackIndexes.filter((i) => allowed.has(i)) : [];
   const bullets = [];
   const dropped = [];
+  const citationRe = /\[K\s*\d{1,3}\]|\(K\s*\d{1,3}\)|\bK\s*\d{1,3}\b|Kayıt\s*\d{1,3}|\[\d{1,3}\]/gi;
+  const addIndex = (out, raw) => {
+    const k = Number(raw) - 1;
+    if (allowed.has(k) && !out.includes(k)) out.push(k);
+  };
   for (const raw of String(text || '').split(/\r?\n/)) {
-    let line = String(raw || '').trim().replace(/^[-*•]\s*/, '').trim();
+    let line = String(raw || '').trim().replace(/^\s*(?:\d+[.)]|[-*•])\s*/, '').trim();
     if (!line) continue;
     const indexes = [];
-    const re = /\[K\s*(\d{1,3})\]/gi;
     let m;
-    while ((m = re.exec(line))) {
-      const k = Number(m[1]) - 1;
-      if (allowed.has(k) && !indexes.includes(k)) indexes.push(k);
+    const patterns = [/\[K\s*(\d{1,3})\]/gi, /\(K\s*(\d{1,3})\)/gi, /\bK\s*(\d{1,3})\b/gi, /Kayıt\s*(\d{1,3})/gi, /\[(\d{1,3})\]/g];
+    for (const re of patterns) {
+      re.lastIndex = 0;
+      while ((m = re.exec(line))) addIndex(indexes, m[1]);
     }
-    const body = line.replace(/\[K\s*\d{1,3}\]/gi, '').replace(/\s+/g, ' ').trim();
-    if (!body || !indexes.length) {
-      if (body) dropped.push(body);
+    const body = line.replace(citationRe, '').replace(/\s+/g, ' ').replace(/[;,]\s*$/, '').trim();
+    if (!body) continue;
+    let citeLevel = 'explicit';
+    let use = indexes;
+    if (!use.length && records) {
+      use = summaryAutoCiteRecords(body, records);
+      citeLevel = use.length ? 'auto' : 'all';
+    }
+    if (!use.length && fallback.length) {
+      use = fallback;
+      citeLevel = 'all';
+    }
+    if (!use.length) {
+      dropped.push(body);
       continue;
     }
-    bullets.push({ text: body, recordIndexes: indexes });
+    bullets.push({ text: body, recordIndexes: use, citeLevel });
   }
   return { ok: bullets.length > 0, bullets, dropped };
 }
@@ -42085,19 +42186,50 @@ function summaryStatus(text, isError = false) {
   el.textContent = text || '';
   el.classList.toggle('is-error', !!isError);
 }
-function summaryCitationHtml(materialId, labels) {
-  return (labels || [])
+function summaryCitationHtml(materialId, labels, citeLevel = 'explicit') {
+  if (citeLevel === 'chunk' && (labels || []).length) {
+    const first = labels[0];
+    const last = labels[labels.length - 1];
+    return (
+      `<button type="button" class="sum-cite" data-sum-jump="${esc(materialId)}|${esc(first)}" title="${esc(first)}–${esc(last)} aralığına git">${esc(first)}${last !== first ? `–${esc(last)}` : ''}</button>` +
+      ` <span class="sum-cite-note">parça</span>`
+    );
+  }
+  const html = (labels || [])
     .map(
       (l) =>
         `<button type="button" class="sum-cite" data-sum-jump="${esc(materialId)}|${esc(l)}" title="${esc(l)} bölümüne git">${esc(l)}</button>`
     )
     .join(' ');
+  return html + (citeLevel === 'auto' ? ` <span class="sum-cite-note">otomatik</span>` : '');
+}
+function summaryRawHtml(draft) {
+  const raw = String((draft && draft.raw) || '');
+  const dropped = Array.isArray(draft && draft.dropped) ? draft.dropped : [];
+  return (
+    (raw ? `<details class="sum-raw"><summary>Ham model yanıtı</summary><pre>${esc(raw)}</pre></details>` : '') +
+    (dropped.length
+      ? `<details class="sum-raw"><summary>Atıfsız maddeler (${dropped.length})</summary><ul>${dropped
+          .map((x) => `<li>${esc(x)}</li>`)
+          .join('')}</ul></details>`
+      : '')
+  );
 }
 function summaryDraftHtml(m, draft) {
   if (!draft) {
     return `<p class="dash-note">Bu kayıt için henüz taslak yok. “Başlat” ile yerel modelden taslak isteyin.</p>`;
   }
   const stale = draft.sourceHash && draft.sourceHash !== summaryHash(summarySectionLines(m).lines.join('\n'));
+  if (draft.status === 'failed') {
+    return (
+      `<div class="sum-draft-head"><span class="sum-badge warn">Başarısız</span>` +
+      `<span class="dash-note">${esc(draft.model || '')}</span></div>` +
+      `<p class="dash-note is-error">${esc(draft.error || 'Taslak üretilemedi.')}</p>` +
+      summaryRawHtml(draft) +
+      `<div class="sum-actions"><button type="button" class="mini-button" data-sum-action="rerun" data-sum-material="${esc(m.id)}">Yeniden çıkar</button>` +
+      `<button type="button" class="mini-button danger" data-sum-action="reject" data-sum-material="${esc(m.id)}">Reddet</button></div>`
+    );
+  }
   const status = draft.status === 'accepted' ? 'Kabul edildi' : stale ? 'Kaynak değişti' : 'Taslak';
   const tone = draft.status === 'accepted' ? 'ok' : stale ? 'warn' : '';
   return (
@@ -42107,9 +42239,10 @@ function summaryDraftHtml(m, draft) {
     (draft.note ? `<p class="dash-note">${esc(draft.note)}</p>` : '') +
     `<ol class="sum-bullets">` +
     (draft.bullets || [])
-      .map((b) => `<li>${esc(b.text)} ${summaryCitationHtml(m.id, b.labels)}</li>`)
+      .map((b) => `<li>${esc(b.text)} ${summaryCitationHtml(m.id, b.labels, b.citeLevel)}</li>`)
       .join('') +
     `</ol>` +
+    summaryRawHtml(draft) +
     `<div class="sum-actions">` +
     (draft.status !== 'accepted'
       ? `<button type="button" class="button button-primary button-small" data-sum-action="accept" data-sum-material="${esc(m.id)}">Kabul et</button>`
@@ -42127,18 +42260,22 @@ function summaryCaseDraftHtml(c, d) {
     `<div class="sum-draft-head"><span class="sum-badge ${draft.status === 'accepted' ? 'ok' : ''}">${
       draft.status === 'accepted' ? 'Kabul edildi' : 'Taslak'
     }</span><span class="dash-note">${(draft.bullets || []).length} madde · ${esc(draft.model || '')}</span></div>` +
+    (draft.note ? `<p class="dash-note">${esc(draft.note)}</p>` : '') +
     `<ol class="sum-bullets">` +
     (draft.bullets || [])
-      .map(
-        (b) =>
-          `<li>${esc(b.text)} ${(b.recordIndexes || [])
-            .map((i) => {
-              const m = mats[i];
-              if (!m) return '';
-              return `<button type="button" class="sum-cite" data-sum-record="${i}" title="${esc(uiRecordName(m))} özetine git">K${i + 1}</button>`;
-            })
-            .join(' ')}</li>`
-      )
+      .map((b) => {
+        const cite =
+          b.citeLevel === 'all'
+            ? `<span class="sum-cite-note">dosya geneli</span>`
+            : (b.recordIndexes || [])
+                .map((i) => {
+                  const m = mats[i];
+                  if (!m) return '';
+                  return `<button type="button" class="sum-cite" data-sum-record="${i}" title="${esc(uiRecordName(m))} özetine git">K${i + 1}</button>`;
+                })
+                .join(' ') + (b.citeLevel === 'auto' ? ` <span class="sum-cite-note">otomatik</span>` : '');
+        return `<li>${esc(b.text)} ${cite}</li>`;
+      })
       .join('') +
     `</ol>` +
     `<div class="sum-actions">` +
@@ -42200,6 +42337,20 @@ async function requestSummaryText(messages, label = '') {
   const res = await requestAssistantText(st, messages, label);
   return res.text;
 }
+function summaryStoreFailure(c, m, cfg, st, error, raw, dropped) {
+  const d = summaryStoreRead(c);
+  d.records[m.id] = {
+    status: 'failed',
+    error: String(error || 'Taslak üretilemedi.'),
+    raw: String(raw || '').slice(0, 8000),
+    dropped: Array.isArray(dropped) ? dropped.slice(0, 40) : [],
+    model: cfg.model,
+    sourceHash: summaryHash(st.lines.join('\n')),
+    chunkCount: 0,
+    updatedAt: new Date().toISOString()
+  };
+  summaryStoreWrite(c, d);
+}
 async function startRecordSummary() {
   const c = currentCase();
   const m = summarySelectedMaterial();
@@ -42216,6 +42367,7 @@ async function startRecordSummary() {
   }
   if (summaryRun.active) return;
   const chunks = st.chunkList;
+  const sections = [...st.byLabel.entries()].map(([label, v]) => ({ label, text: v.text }));
   const ok = await askConfirm(
     'Deneysel özet taslağı',
     `${uiRecordName(m)} · ${st.sectionCount} bölüm · ${st.chars} karakter · ${chunks.length} parça. Yerel model: ${cfg.model}. Metin bu cihazdan çıkmaz; taslak rapora girmez. Başlatılsın mı?`
@@ -42234,9 +42386,13 @@ async function startRecordSummary() {
       const built = buildAssistantMessages('summary.record.map', chunks[i].text, { recordName: uiRecordName(m) }, { allowLong: true });
       if (!built.ok) throw { userMessage: built.error };
       const res = await requestSummaryText(built.messages, `Parça ${i + 1}/${chunks.length}: `);
-      const parsed = parseSummaryBullets(res, st.byLabel.keys());
+      const chunkSections = sections.filter((s) => chunks[i].labels.includes(s.label));
+      const parsed = parseSummaryBullets(res, chunkSections, { chunkLabels: chunks[i].labels });
       if (!parsed.ok) {
-        throw { userMessage: `Parça ${i + 1}: model atıflı madde üretmedi. ${parsed.dropped.length} atıfsız madde atıldı.` };
+        const msg = `Parça ${i + 1}: model madde üretmedi.`;
+        summaryStoreFailure(c, m, cfg, st, msg, res, parsed.dropped);
+        summaryStatus(msg, true);
+        return;
       }
       mapBullets.push(...parsed.bullets);
     }
@@ -42247,13 +42403,16 @@ async function startRecordSummary() {
       if (built.ok) {
         try {
           const res = await requestSummaryText(built.messages, 'Birleştirme: ');
-          const parsed = parseSummaryBullets(res, st.byLabel.keys());
+          const parsed = parseSummaryBullets(res, sections);
           if (parsed.ok) bullets = parsed.bullets;
-          else note = 'Birleştirme atıflı madde üretmedi; parça maddeleri gösteriliyor.';
+          else note = 'Birleştirme madde üretmedi; parça maddeleri gösteriliyor.';
         } catch (e) {
           note = 'Birleştirme yapılamadı; parça maddeleri gösteriliyor.';
         }
       }
+    }
+    if (bullets.some((b) => b.citeLevel && b.citeLevel !== 'explicit')) {
+      note = (note ? `${note} ` : '') + 'Bazı maddeler otomatik veya parça atıflı; kaynağı kontrol edin.';
     }
     const d = summaryStoreRead(c);
     d.records[m.id] = {
@@ -42269,7 +42428,9 @@ async function startRecordSummary() {
     summaryStoreWrite(c, d);
     summaryStatus(`Taslak hazır: ${bullets.length} madde. Rapora girmez; kontrol edip kabul edin.`);
   } catch (e) {
-    summaryStatus((e && e.userMessage) || 'Özet taslağı üretilemedi.', true);
+    const msg = (e && e.userMessage) || 'Özet taslağı üretilemedi.';
+    summaryStoreFailure(c, m, cfg, st, msg, (e && e.raw) || '', (e && e.dropped) || []);
+    summaryStatus(msg, true);
   } finally {
     summaryRun = { active: false, aborted: false, done: 0, total: 0, kind: '', materialId: '', caseId: '' };
     renderSummaryPanel();
@@ -42312,12 +42473,22 @@ async function startCaseSummary() {
     const built = buildAssistantMessages('summary.case', source, {}, { allowLong: true });
     if (!built.ok) throw { userMessage: built.error };
     const res = await requestSummaryText(built.messages, 'Dosya özeti: ');
-    const parsed = parseCaseSummaryBullets(res, accepted.map((x) => x.i));
-    if (!parsed.ok) throw { userMessage: 'Model kayıt atıflı madde üretmedi; dosya özeti oluşturulmadı.' };
+    const records = accepted.map((x) => ({
+      index: x.i,
+      text: (x.draft.bullets || []).map((b) => b.text).join(' ')
+    }));
+    const parsed = parseCaseSummaryBullets(res, records, { fallbackIndexes: accepted.map((x) => x.i) });
+    if (!parsed.ok) throw { userMessage: 'Model madde üretmedi; dosya özeti oluşturulmadı.' };
     const store = summaryStoreRead(c);
     store.case = {
       status: 'draft',
-      bullets: parsed.bullets.map((b) => ({ ...b, recordIds: b.recordIndexes.map((i) => (mats[i] ? mats[i].id : '')).filter(Boolean) })),
+      bullets: parsed.bullets.map((b) => ({
+        ...b,
+        recordIds: b.recordIndexes.map((i) => (mats[i] ? mats[i].id : '')).filter(Boolean)
+      })),
+      note: parsed.bullets.some((b) => b.citeLevel && b.citeLevel !== 'explicit')
+        ? 'Bazı maddeler otomatik veya dosya geneli atıflı; kaynağı kontrol edin.'
+        : '',
       model: cfg.model,
       createdAt: new Date().toISOString()
     };
@@ -48506,6 +48677,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.877': {
+    title: 'Deneysel özet: küçük model uyumu',
+    body:
+      'Deneysel özet taslağı küçük yerel modellerle de çalışır: model atıf vermezse madde atılmaz; bölüm metniyle sözcük örtüşmesine göre “otomatik” atıf, eşleşme yoksa “parça” atfı (B001–B015) gösterilir. Numaralı liste ve [B12], (B12), B12, Bölüm 12, [12] biçimleri okunur. Model hiç madde üretmezse “Başarısız” taslağı açılır; ham model yanıtı ve atıfsız maddeler görünür, “Yeniden çıkar” ile denenir. Taslak yine rapora/HTML/DOCX/UDF’ye ve .akis paketine girmez.'
+  },
   '2.876': {
     title: 'Deneysel özet taslağı (rapora girmez)',
     body:

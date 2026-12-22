@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.876.**
+yazılır. **Güncel sürüm: v2.877.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.877 Deneysel özet: küçük model uyumu** (2026-12-22):
+> Model atıf vermezse madde atılmaz: sözcük örtüşmesiyle “otomatik”, eşleşme yoksa “parça” atfı. Numaralı liste ve [B12]/(B12)/B12/Bölüm 12/[12] okunur. Model madde üretmezse “Başarısız” taslağı + ham yanıt görünür. Taslak yine rapora/.akis’e girmez. Birim 5460, şema 648, akış 481.
 
 > **v2.876 Deneysel özet taslağı (rapora girmez)** (2026-12-22):
 > Rapor ekranında 🧪 / Rapor ayarları → Deneysel. Kayıt seçilir; yerel model parça parça özetler; her madde [B012] atıflıdır. Atıfsız madde gösterilmez; sayı/isim uyarısı çıkar. Kabul edilen kayıt özetlerinden dosya özeti. Taslak yalnız oturumluk; rapora/HTML/DOCX/UDF’ye ve .akis paketine girmez. Birim 5454, şema 648, akış 481; tasarım/duzen yeşil.

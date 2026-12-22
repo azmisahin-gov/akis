@@ -2661,3 +2661,19 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
 #reportSide .sum-case-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: 4px; }
 #reportSide .sum-status { color: var(--ink-3); font-size: var(--fs-2xs); }
 #reportSide .sum-status.is-error { color: var(--red); }
+#reportSide .sum-cite-note {
+  font-size: var(--fs-2xs);
+  color: var(--ink-3);
+  white-space: nowrap;
+}
+#reportSide .sum-raw pre {
+  max-height: 220px;
+  overflow: auto;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: var(--fs-2xs);
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 6px;
+}

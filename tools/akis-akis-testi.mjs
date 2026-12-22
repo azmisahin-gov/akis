@@ -90,8 +90,8 @@ function serve() {
         try { body = JSON.parse(raw); } catch (e) {}
         const sys = String((body.messages && body.messages[0] && body.messages[0].content) || '');
         const content = /dosya özeti/i.test(sys)
-          ? '- Dosyada kira uyuşmazlığı öne çıkıyor. [K1]'
-          : '- Kiracı kira artışını kabul etmiyor. [B001]';
+          ? '1. Dosyada kira uyuşmazlığı öne çıkıyor. [K1]'
+          : '1. Merhaba dünya deniyor.\n2. Kiracı kira artışını kabul etmiyor.';
         res.writeHead(200, { 'content-type': 'application/json' });
         res.end(JSON.stringify({ choices: [{ message: { content }, finish_reason: 'stop' }] }));
       });

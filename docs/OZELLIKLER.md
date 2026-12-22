@@ -1,4 +1,4 @@
-# Özellikler (v2.876 — mevcut durum)
+# Özellikler (v2.877 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -3848,3 +3848,4 @@ manifestleri ürün sürümü yerine **biçim sürümü** taşır.
 - **Çıktı:** Her madde en az bir `[B012]` atfı taşır. Atıfsız madde gösterilmez; kaynakta olmayan sayı/isim uyarısı çıkar.
 - **İki seviye:** Kayıt özeti (bölüm atıflı) → kabul edilen kayıt özetlerinden dosya özeti (`[K1]` kayıt atıflı).
 - **Sınır:** Taslak yalnız oturumluk `sessionStorage`’da tutulur; rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez. Bilirkişi doğrulaması olmadan resmî bölüm sayılmaz.
+- **Küçük model uyumu (v2.877):** Model atıf vermezse madde atılmaz; bölüm metniyle sözcük örtüşmesine göre “otomatik”, eşleşme yoksa “parça” atfı gösterilir. Numaralı liste ve `[B12]`, `(B12)`, `B12`, `Bölüm 12`, `[12]` biçimleri okunur. Model hiç madde üretmezse “Başarısız” taslağında ham yanıt ve atıfsız maddeler görünür.

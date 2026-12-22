@@ -114,10 +114,10 @@ export const ASSISTANT_TASKS = Object.freeze([
     preserve: 'none',
     chunk: false,
     systemPrompt:
-      'Sen bir Türkçe bilirkişi asistanısın. Yalnız verilen bölüm notlarına dayanarak 3–5 maddelik tarafsız bir özet çıkar. Her maddeye, dayandığı bölümün numarasını [B012] biçiminde ekle. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya yorum ekleme. Duyulmayan/boş bölümü tahminle tamamlama. Belirsizliği "belirsiz" diye yaz. Yanıtı yalnız şu biçimde ver: her satır "- metin [B012] [B034]". Açıklama, başlık, JSON veya ek metin yazma.',
+      'Sen bir Türkçe bilirkişi asistanısın. Yalnız verilen bölüm notlarına dayanarak 3–5 maddelik tarafsız bir özet çıkar. Her maddeye, dayandığı bölümün numarasını [B012] biçiminde ekle. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya yorum ekleme. Duyulmayan/boş bölümü tahminle tamamlama. Belirsizliği "belirsiz" diye yaz. Yanıtı yalnız şu biçimde ver; her satır "- metin [B012] [B034]" olsun. Açıklama, başlık, JSON veya ek metin yazma.\nÖrnek:\n- Kiracı kira artışını kabul etmiyor. [B012]\n- Ev sahibi tahliye ihtarı göndermiş. [B018]',
     buildUser(source, context) {
       const name = String((context && context.recordName) || '—');
-      return `Kayıt: ${name}\n\nBölüm notları:\n${source}\n\nYalnız yukarıdaki bölümlere dayan. Her satır "- metin [B012]" biçiminde olsun. Kaynakta olmayan bilgi ekleme.`;
+      return `Kayıt: ${name}\n\nBölüm notları:\n${source}\n\nYalnız yukarıdaki bölümlere dayan. Her satır "- metin [B012]" biçiminde olsun; satır sonunda en az bir [Bxxx] atfı bulunsun. Kaynakta olmayan bilgi ekleme.`;
     }
   }),
   Object.freeze({
@@ -130,10 +130,10 @@ export const ASSISTANT_TASKS = Object.freeze([
     preserve: 'none',
     chunk: false,
     systemPrompt:
-      'Sen bir Türkçe bilirkişi asistanısın. Verilen parça maddelerini 5–8 maddelik tek bir kayıt özetinde birleştir. Tekrarları at; anlamı koru. Her maddede en az bir [B012] atfı bulunsun. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya yorum ekleme. Yanıtı yalnız "- metin [B012]" biçiminde ver; başlık/açıklama yazma.',
+      'Sen bir Türkçe bilirkişi asistanısın. Verilen parça maddelerini 5–8 maddelik tek bir kayıt özetinde birleştir. Tekrarları at; anlamı koru. Her maddede en az bir [B012] atfı bulunsun. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya yorum ekleme. Yanıtı yalnız "- metin [B012]" biçiminde ver; başlık/açıklama yazma.\nÖrnek:\n- Kiracı kira artışını kabul etmiyor. [B012]',
     buildUser(source, context) {
       const name = String((context && context.recordName) || '—');
-      return `Kayıt: ${name}\n\nParça maddeleri:\n${source}\n\nBunları 5–8 maddede birleştir. Her maddede en az bir [B012] atfı kalsın. Yeni bilgi ekleme.`;
+      return `Kayıt: ${name}\n\nParça maddeleri:\n${source}\n\nBunları 5–8 maddede birleştir. Her satırda en az bir [Bxxx] atfı kalsın. Yeni bilgi ekleme.`;
     }
   }),
   Object.freeze({
@@ -146,9 +146,9 @@ export const ASSISTANT_TASKS = Object.freeze([
     preserve: 'none',
     chunk: false,
     systemPrompt:
-      'Sen bir Türkçe bilirkişi asistanısın. Verilen kabul edilmiş kayıt özetlerini 5–8 maddelik tek bir dosya özetinde birleştir. Her maddede en az bir kayıt kodu [K1] atfı bulunsun. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya hukuki değerlendirme ekleme. Yanıtı yalnız "- metin [K1] [K2]" biçiminde ver; başlık/açıklama yazma.',
+      'Sen bir Türkçe bilirkişi asistanısın. Verilen kabul edilmiş kayıt özetlerini 5–8 maddelik tek bir dosya özetinde birleştir. Her maddede en az bir kayıt kodu [K1] atfı bulunsun. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya hukuki değerlendirme ekleme. Yanıtı yalnız "- metin [K1] [K2]" biçiminde ver; başlık/açıklama yazma.\nÖrnek:\n- Kira uyuşmazlığı öne çıkıyor. [K1]',
     buildUser(source) {
-      return `Kabul edilmiş kayıt özetleri:\n${source}\n\nBunları 5–8 maddede birleştir. Her maddede en az bir [K1] kayıt atfı olsun. Yeni bilgi ekleme.`;
+      return `Kabul edilmiş kayıt özetleri:\n${source}\n\nBunları 5–8 maddede birleştir. Her satırda en az bir [K1] kayıt atfı olsun. Yeni bilgi ekleme.`;
     }
   })
 ]);
