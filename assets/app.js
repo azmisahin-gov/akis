@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.877';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.877';
-import { openInUdfEditor } from './udf-editor.js?v=2.877';
-import { HELP_HTML } from './help-content.js?v=2.877';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.877';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.877';
-import { createStorage } from './storage/index.js?v=2.877';
-import { createPlatform } from './platform/index.js?v=2.877';
-import { iconSvg } from './icons.js?v=2.877';
+} from './schema.js?v=2.878';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.878';
+import { openInUdfEditor } from './udf-editor.js?v=2.878';
+import { HELP_HTML } from './help-content.js?v=2.878';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.878';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.878';
+import { createStorage } from './storage/index.js?v=2.878';
+import { createPlatform } from './platform/index.js?v=2.878';
+import { iconSvg } from './icons.js?v=2.878';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.877';
+} from './local-assistant.js?v=2.878';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,16 +285,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.877';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.877';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.877';
+} from './assistant-tasks.js?v=2.878';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.878';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.878';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.877';
+const APP_VERSION = '2.878';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -42049,7 +42049,14 @@ function parseSummaryBullets(text, sectionsOrLabels, opts = {}) {
       re.lastIndex = 0;
       while ((m = re.exec(line))) addLabel(labels, m[1]);
     }
-    const body = line.replace(citationRe, '').replace(/\s+/g, ' ').replace(/[;,]\s*$/, '').trim();
+    const body = line
+      .replace(/[\[(]\s*B\s*0*\d{1,5}\s*[\])]?/gi, ' ')
+      .replace(/\bB\s*0*\d{1,5}\s*[\])]/gi, ' ')
+      .replace(citationRe, '')
+      .replace(/[\[(]\s*$/, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/[;,]\s*$/, '')
+      .trim();
     if (!body) continue;
     let citeLevel = 'explicit';
     let use = labels;
@@ -42118,7 +42125,14 @@ function parseCaseSummaryBullets(text, recordsOrIndexes, opts = {}) {
       re.lastIndex = 0;
       while ((m = re.exec(line))) addIndex(indexes, m[1]);
     }
-    const body = line.replace(citationRe, '').replace(/\s+/g, ' ').replace(/[;,]\s*$/, '').trim();
+    const body = line
+      .replace(/[\[(]\s*K\s*\d{1,3}\s*[\])]?/gi, ' ')
+      .replace(/\bK\s*\d{1,3}\s*[\])]/gi, ' ')
+      .replace(citationRe, '')
+      .replace(/[\[(]\s*$/, ' ')
+      .replace(/\s+/g, ' ')
+      .replace(/[;,]\s*$/, '')
+      .trim();
     if (!body) continue;
     let citeLevel = 'explicit';
     let use = indexes;
@@ -48677,6 +48691,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.878': {
+    title: 'Deneysel özet: atıf artığı temizliği',
+    body:
+      'Küçük modeller “ [B04” gibi kapanmamış atıf bırakırsa bu artık madde metninden temizlenir; madde görünür ve atıfı ayrıca gösterilir. “ [K1” için de aynı. Taslak yine rapora/HTML/DOCX/UDF’ye ve .akis paketine girmez.'
+  },
   '2.877': {
     title: 'Deneysel özet: küçük model uyumu',
     body:

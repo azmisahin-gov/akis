@@ -619,6 +619,8 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
   eq('otomatik atıf etiketi', auto.bullets[0].labels[0], 'B001');
   const chunk = T.parseSummaryBullets('1. Alakasız bir cümle.', secs, { chunkLabels: ['B001', 'B002'] });
   eq('eşleşmeyen madde parça atfı alır', chunk.bullets[0].citeLevel, 'chunk');
+  const half = T.parseSummaryBullets('1. Metin [B04', secs, { chunkLabels: ['B001'] });
+  eq('yarım atıf gövdeden temizlenir', /[\[(]/.test(half.bullets[0].text), false);
   const caseAuto = T.parseCaseSummaryBullets(
     '1. Kira uyuşmazlığı var.',
     [

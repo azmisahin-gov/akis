@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.877.**
+yazılır. **Güncel sürüm: v2.878.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.878 Deneysel özet: atıf artığı temizliği** (2026-12-22):
+> “[B04” gibi kapanmamış atıf madde metninden temizlenir; atıf ayrıca gösterilir. “[K1” için de aynı. Birim 5461, şema 648, akış 481.
 
 > **v2.877 Deneysel özet: küçük model uyumu** (2026-12-22):
 > Model atıf vermezse madde atılmaz: sözcük örtüşmesiyle “otomatik”, eşleşme yoksa “parça” atfı. Numaralı liste ve [B12]/(B12)/B12/Bölüm 12/[12] okunur. Model madde üretmezse “Başarısız” taslağı + ham yanıt görünür. Taslak yine rapora/.akis’e girmez. Birim 5460, şema 648, akış 481.
