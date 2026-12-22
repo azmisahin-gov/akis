@@ -91,7 +91,7 @@ function serve() {
         const sys = String((body.messages && body.messages[0] && body.messages[0].content) || '');
         const content = /dosya özeti/i.test(sys)
           ? '1. Dosyada kira uyuşmazlığı öne çıkıyor. [K1]'
-          : '1. Merhaba dünya deniyor.\n2. Kiracı kira artışını kabul etmiyor.';
+          : '1. Merhaba dünya deniyor.\n2. Kiracı 9.999 TL tazminat ödemelidir.';
         res.writeHead(200, { 'content-type': 'application/json' });
         res.end(JSON.stringify({ choices: [{ message: { content }, finish_reason: 'stop' }] }));
       });
@@ -1985,6 +1985,9 @@ async function run() {
     check('özet atölyesi açılır', await ev("document.querySelector('#summaryWorkspace')?.open === true"));
     check('özet rapora girmez etiketi', /Rapora girmez/.test(await txt('#summaryWorkspace')));
     check('özet atölyesi kayıt listesi taşır', await ev("document.querySelectorAll('#summaryRecordList .sum-record').length >= 1"));
+    check('özet kapsam paneli var', await ev("!!document.querySelector('#summaryScopePanel')"));
+    check('özet kapsamı isteğe bağlı', await ev("document.querySelectorAll('#summaryScopePanel [data-sum-scope]').length >= 10"));
+    check('model adı görünmez', await ev("!document.querySelector('#summaryWorkspace')?.textContent.includes('fake-summary')"));
     await click('#summaryStartBtn');
     await waitFor("!!document.querySelector('#confirmDialog')?.open", 5000, 'özet onayı');
     check('özet kapsamı gösterir', /parça/.test(await txt('#confirmDialog')));
@@ -2014,6 +2017,14 @@ async function run() {
     await ev(
       "document.querySelectorAll('#summaryDraft [data-sum-verify]').forEach(cb=>{cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}))})"
     );
+    check('özet uyarı gösterir', await ev("!!document.querySelector('#summaryDraft .sum-warn')"));
+    check(
+      'uyarı işaretlenmeden kabul kapalı',
+      await ev("document.querySelector('#summaryDraft [data-sum-action=\"accept\"]')?.disabled === true")
+    );
+    await ev(
+      "document.querySelectorAll('#summaryDraft [data-sum-ack]').forEach(cb=>{cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}))})"
+    );
     await waitFor(
       "document.querySelector('#summaryDraft [data-sum-action=\"accept\"]')?.disabled === false",
       4000,
@@ -2034,7 +2045,8 @@ async function run() {
       await ev("document.querySelector('#summaryDraft [data-sum-action=\"accept\"]')?.disabled === true")
     );
     await ev(
-      "document.querySelectorAll('#summaryDraft [data-sum-verify]').forEach(cb=>{cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}))})"
+      "document.querySelectorAll('#summaryDraft [data-sum-verify]').forEach(cb=>{cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}))});" +
+        "document.querySelectorAll('#summaryDraft [data-sum-ack]').forEach(cb=>{cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}))})"
     );
     await waitFor(
       "document.querySelector('#summaryDraft [data-sum-action=\"accept\"]')?.disabled === false",
@@ -2061,7 +2073,8 @@ async function run() {
       await ev("document.querySelector('#summaryCaseDraft [data-sum-case-action=\"accept\"]')?.disabled === true")
     );
     await ev(
-      "document.querySelectorAll('#summaryCaseDraft [data-sum-case-verify]').forEach(cb=>{cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}))})"
+      "document.querySelectorAll('#summaryCaseDraft [data-sum-case-verify]').forEach(cb=>{cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}))});" +
+        "document.querySelectorAll('#summaryCaseDraft [data-sum-case-ack]').forEach(cb=>{cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}))})"
     );
     await waitFor(
       "document.querySelector('#summaryCaseDraft [data-sum-case-action=\"accept\"]')?.disabled === false",

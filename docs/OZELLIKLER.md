@@ -1,10 +1,29 @@
-# Özellikler (v2.881 — mevcut durum)
+# Özellikler (v2.882 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Özet atölyesi: kapsam seçimi ve kişi bağlamı (v2.882)
+
+- **Özet kapsamı paneli:** S1/S2 konuşmacı kodu, A/B/C kişi kodu, etiket,
+  rol etiketi, zaman ve gözlem ayrı açılıp kapatılır; cinsiyet/yaş/perde ve
+  etiket dayanağı varsayılan kapalıdır. **Bütün alanlar isteğe bağlıdır.**
+- **Keşifte onaysız bölümler de özetlenir.** “Yalnız onaylı bölümler”
+  açılırsa yalnız onaylılar girer. Kapsam satırı onaylı/bekleyen sayısını
+  söyler.
+- **Kişi bağlamı:** Bölüm satırı `S1 · A · Kiracı` biçimindedir; kişi anahtarı
+  istemde verilir; belirsiz eşleşme `A?` olur. Etiket yoksa uydurulmaz.
+- **Uyarılar:** Kaynakta olmayan sayı/ad ve hukuki/kişi iddiası işaretlenir;
+  “Uyarıyı gördüm” işaretlenmeden “Kabul et” açılmaz.
+- **Tazelik:** Kaynak veya kapsam değişince taslak “eski” olur; kabul kapalıdır.
+  Dosya özeti, kabul edilmiş kayıt özetlerinin tazeliğini denetler.
+- **Güvenli eylemler:** Temizle, Reddet ve kabul edilmiş taslakta Yeniden çıkar
+  onay ister. Oturumluk saklama başarısızsa kullanıcı görür.
+- **Model kimliği gösterilmez.** Taslak yine rapora, HTML/DOCX/UDF çıktısına
+  ve `.akis` paketine girmez.
 
 ## Maskeli paylaşım kopyası: yazdırma/PDF (v2.872)
 

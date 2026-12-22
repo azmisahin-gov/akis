@@ -1569,8 +1569,14 @@ console.log('\n[2as4d] Deneysel özet taslağı (v2.876)');
   check('özet panoya kopyalama var', /data-sum-copy="record"/.test(js) && /function summaryRecordMarkdown/.test(js));
   check('özet panoya kopyalama gizliliğe uyar', /privacyCopyPref\(\)/.test(js) && /maskShareText\(/.test(js) && /privacyEntriesFor\(/.test(js));
   check('toplu özet var', /id="summaryBatchBtn"/.test(html) && /async function startBatchSummary/.test(js));
-  check('kabul doğrulama kapısı', /summaryAllVerified\(r\.bullets\)/.test(js) && /summaryAllVerified\(d\.case\.bullets\)/.test(js));
-  check('özet yerel yardımcıyı kullanır', /buildAssistantMessages\('summary\.record\.map'/.test(js) && /requestAssistantText\(/.test(js));
+  check('kabul doğrulama kapısı', /summaryAllReady\(r\.bullets\)/.test(js) && /summaryAllReady\(d\.case\.bullets\)/.test(js));
+  check('özet yerel yardımcıyı kullanır', /summary\.record\.map/.test(js) && /requestAssistantText\(/.test(js));
+  check('özet kapsam paneli var', /id="summaryScopePanel"/.test(html) && /data-sum-scope/.test(html));
+  check('özet kapsamı isteğe bağlı', /SUMMARY_SCOPE_DEFAULTS/.test(js) && /normalizeSummaryScope/.test(js) && /data-sum-scope-reset/.test(html));
+  check('özet kişi bağlamı taşır', /function summaryPersonKey/.test(js) && /personCode/.test(js) && /speakerCode/.test(js));
+  check('özet uyarıları var', /function summaryBulletWarnings/.test(js) && /\.sum-warn/.test(css) && /data-sum-ack/.test(js));
+  check('özet model adı göstermez', !/\$\{esc\(draft\.model/.test(js) && !/Yerel model: \$\{cfg\.model\}/.test(js));
+  check('özet tazelik kapısı var', /summarySourceHash\(m, summaryScope\)/.test(js) && /summaryCaseSourceHash/.test(js));
   check('özet rapora girmez der', /Rapora girmez/.test(html) && /rapora girmez/.test(js));
   check('özet stili var', /\.summary-workspace/.test(css) && /\.sum-bullets/.test(css));
 }

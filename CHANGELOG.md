@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.881.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.882.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.882 — Özet atölyesi: kapsam seçimi, kişi bağlamı, uyarı ve tazelik
+
+### KULLANICI NE GÖRECEK
+- **“Özet kapsamı” paneli.** Bütün alanlar isteğe bağlı; bilirkişi seçer.
+  Varsayılan: S1/S2, A/B/C kişi kodu, etiket, rol etiketi, zaman ve gözlem
+  açık; cinsiyet/yaş/perde ve etiket dayanağı kapalı. “Varsayılana dön” vardır.
+- **Keşifte onaysız bölümler de özetlenebilir.** “Yalnız onaylı bölümler”
+  açılırsa yalnız onaylılar girer. Kapsam satırı kaç bölümün onaylı/bekleyen
+  olduğunu söyler.
+- **Özet “kim söyledi” bilgisini taşır.** Bölüm satırı `S1 · A · Kiracı`
+  biçiminde; kişi anahtarı istemde verilir; belirsiz eşleşme `A?` olur.
+- **Uyarılar.** Kaynakta olmayan sayı/ad ve hukuki/kişi iddiası işaretlenir;
+  “Uyarıyı gördüm” işaretlenmeden “Kabul et” açılmaz.
+- **Tazelik kapısı.** Kaynak veya kapsam değişince taslak “eski” olur;
+  kabul kapalıdır; dosya özeti kabul edilmiş kayıtların tazeliğini denetler.
+- **Güvenli eylemler.** Temizle, Reddet ve kabul edilmiş taslakta Yeniden
+  çıkar onay ister. Oturumluk saklama başarısızsa kullanıcı görür.
+- **Yardımcı/model adı gösterilmez.** Atölyede de model kimliği yazılmaz.
+- Taslak hâlâ **rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez**.
+
+### TEKNİK
+- `SUMMARY_SCOPE_DEFAULTS`, `normalizeSummaryScope`, `summaryScopeSig`,
+  `summarySourceHash`, `summaryPersonKey`, `summaryBulletWarnings`,
+  `summaryAllReady`, `summaryCaseSourceHash`.
+- `summarySectionLines` kapsam + kişi bağlamı üretir; kaynak hash’i kapsamı
+  içerir. `summaryStatsFor(..., { countOnly:true })` liste çizimini hızlandırır.
+- Kabul kapısı `summaryAllReady` (doğrulama + uyarı onayı); tazelikte kapalı.
+- Test: birim **5.484**, akış **497**; tasarım/duzen yeşil.
 
 ## v2.881 — Özet atölyesi: gizli kopya ve rapor künyesi
 

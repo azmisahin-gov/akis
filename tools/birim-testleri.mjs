@@ -87,6 +87,8 @@ const EXPOSE = [
   'detectPitchAmbiguity', 'pitchCellText', 'analyzeSilence', 'findSilenceCuts', 'findSilenceAnchor',
   'summaryHash', 'summarySectionLines', 'summaryChunkLines', 'parseSummaryBullets', 'dedupeSummaryBullets', 'parseCaseSummaryBullets',
   'summaryAllVerified', 'summaryVerifiedCount', 'summaryNormalizeStore', 'summaryRecordMarkdown', 'summaryCaseMarkdown',
+  'normalizeSummaryScope', 'summaryScopeLabel', 'summarySourceHash', 'summaryPersonKey', 'summaryBulletWarnings',
+  'summaryAttachWarnings', 'summaryAllReady', 'summaryWarningBullets', 'summaryAckCount', 'summaryCaseSourceHash',
   'zoomedTimelineView',
   'analyzeLevels', 'levelRowsForCase',
   'analyzeStereo', 'spectralRolloff', 'snrText', 'floorText', 'fmtDb',
@@ -642,6 +644,68 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
   const cmd = T.summaryCaseMarkdown({ materials: [{ id: 'm1', name: 'Kayıt 1' }] }, { bullets: [{ text: 'B', recordIndexes: [0] }] });
   eq('dosya markdown kayıt atfı taşır', /\[K1\]/.test(cmd), true);
   eq('kaynak değişince hash değişir', T.summaryHash('abc') !== T.summaryHash('abd'), true);
+
+  // v2.882 — kapsam, kişi bağlamı, uyarı ve tazelik kapısı.
+  const cm = {
+    id: 'm1',
+    segments: [
+      { id: 's1', start: '00:00:00.000', end: '00:00:02.000', speakerId: 'sp1', speaker: 'S1', text: 'Kira artışını kabul etmiyorum.', review: 'approved', obs: { overlap: true } },
+      { id: 's2', start: '00:00:02.000', end: '00:00:04.000', speakerId: 'sp2', speaker: 'S2', text: 'Tutanağı göreceğim.', review: 'pending', obs: {} }
+    ],
+    speakers: [
+      { id: 'sp1', code: 'S1', name: 'Kiracı', label: 'Kiracı', personId: 'p1', match: 'confirmed', roleTag: 'phone', basis: 'expert', role: 'complainant', gender: 'female', ageRange: '30-40', pitchHz: 210 },
+      { id: 'sp2', code: 'S2', name: 'Ev sahibi', label: 'Ev sahibi', personId: 'p2', match: 'uncertain', roleTag: 'none', basis: 'expert', role: 'defendant', gender: 'male', ageRange: '', pitchHz: null }
+    ]
+  };
+  const cc = {
+    speakers: [
+      { id: 'p1', courtCode: 'A', label: 'Kiracı', basis: 'expert' },
+      { id: 'p2', courtCode: 'B', label: 'Ev sahibi', basis: 'none' }
+    ]
+  };
+  const scoped = T.summarySectionLines(cm, {
+    scope: T.normalizeSummaryScope({ gender: true, age: true, pitch: true, role: true, basis: true }),
+    case: cc
+  });
+  eq('kişi kodu satırda', /S1 · A · Kiracı/.test(scoped.lines[0]), true);
+  eq('rol etiketi satırda', /Telefon/.test(scoped.lines[0]), true);
+  eq('gözlem satırda', /eşzamanlı/.test(scoped.lines[0]), true);
+  eq('onaysız bölüm filtrelenir', T.summarySectionLines(cm, { scope: T.normalizeSummaryScope({ approvedOnly: true }), case: cc }).sectionCount, 1);
+  eq('belirsiz eşleşme A? olur', /B\?/.test(scoped.lines[1]), true);
+  const key = T.summaryPersonKey(cc, cm, T.normalizeSummaryScope({ basis: true }));
+  eq('kişi anahtarı A', /A = Kiracı — uzman değerlendirmesi/.test(key), true);
+  eq('kişi anahtarı etiket kapalıyken boş', T.summaryPersonKey(cc, cm, T.normalizeSummaryScope({ label: false })), '');
+  eq(
+    'kişi anahtarı kodlar kapalıyken boş',
+    T.summaryPersonKey(cc, cm, T.normalizeSummaryScope({ personCode: false, speakerCode: false })),
+    ''
+  );
+  const noLabel = T.summarySectionLines(cm, {
+    scope: T.normalizeSummaryScope({ label: false, personCode: false, roleTag: false, obs: false }),
+    case: cc
+  });
+  eq('etiket kapatılınca satırda yok', /Kiracı/.test(noLabel.lines[0]), false);
+  const h1 = T.summarySourceHash(cm, T.normalizeSummaryScope({ speakerCode: true }));
+  const h2 = T.summarySourceHash(cm, T.normalizeSummaryScope({ speakerCode: false }));
+  eq('kapsam hash değiştirir', h1 !== h2, true);
+  const w = T.summaryBulletWarnings(
+    { text: 'Kiracı 5.000 TL tazminat ödemelidir.', labels: ['B001'] },
+    [{ label: 'B001', text: 'Kira artışını kabul etmiyorum.' }]
+  );
+  eq('yeni sayı uyarısı', w.some((x) => /sayı/.test(x)), true);
+  eq('hukuki iddia uyarısı', w.some((x) => /Hukuki/.test(x)), true);
+  const wb = T.summaryAttachWarnings([{ text: 'a', labels: ['B001'] }], [{ label: 'B001', text: 'a' }]);
+  eq('uyarı alanı', Array.isArray(wb[0].warnings), true);
+  eq('uyarı yoksa ack gerekmez', T.summaryAllReady([{ verified: true, warnings: [] }]), true);
+  eq('uyarı varsa ack gerekir', T.summaryAllReady([{ verified: true, warnings: ['x'], ack: false }]), false);
+  eq('uyarı ack ile hazır', T.summaryAllReady([{ verified: true, warnings: ['x'], ack: true }]), true);
+  const ch = { records: { m1: { status: 'accepted', sourceHash: 'abc', bullets: [{ text: 'a' }] } }, case: null };
+  const ch2 = { records: { m1: { status: 'accepted', sourceHash: 'xyz', bullets: [{ text: 'a' }] } }, case: null };
+  eq(
+    'kayıt hash değişince dosya eski',
+    T.summaryCaseSourceHash({ materials: [{ id: 'm1' }] }, ch) !== T.summaryCaseSourceHash({ materials: [{ id: 'm1' }] }, ch2),
+    true
+  );
 }
 
 // --- 7c-2. Seviye ölçümü ---------------------------------------------------

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.881.**
+yazılır. **Güncel sürüm: v2.882.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.882 Özet atölyesi: kapsam seçimi, kişi bağlamı, uyarı ve tazelik** (2026-12-22):
+> “Özet kapsamı” paneli: S1/S2, A/B/C, etiket, rol etiketi, zaman, gözlem ayrı; cinsiyet/yaş/perde ve dayanak varsayılan kapalı; bütün alanlar isteğe bağlı. Keşifte onaysız bölümler de özetlenir; “Yalnız onaylı bölümler” seçilebilir. Özet “kim söyledi” taşır (S1 · A · Kiracı); kişi anahtarı istemde. Kaynakta olmayan sayı/ad ve hukuki/kişi iddiası uyarı; “Uyarıyı gördüm” olmadan kabul yok. Kaynak/kapsam değişince taslak eski; kabul kapalı. Temizle/Reddet/Yeniden çıkar onaylı; oturum hatası görünür. Model adı gösterilmez. Taslak hâlâ rapora/.akis’e girmez. Birim 5484, şema 648, akış 497; tasarım/duzen yeşil.
 
 > **v2.881 Özet atölyesi: gizli kopya ve rapor künyesi** (2026-12-22):
 > “Panoya kopyala” Gizli kopya moduna uyar; bilinen ad/kimlik maskelenir, bilinmeyen özel adlar maskelenmez. Ham için göz kapatılır. Model bilgisi yalnız atölyede; rapora terfi ederse metinde AI/model künyesi olmaz. Birim 5467, şema 648, akış 492.

@@ -2657,6 +2657,57 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
 .sum-case-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: 4px; }
 .sum-status { color: var(--ink-3); font-size: var(--fs-2xs); }
 .sum-status.is-error { color: var(--red); }
+.sum-scope-panel {
+  padding: 8px 18px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+}
+.sum-scope-panel summary {
+  cursor: pointer;
+  font: 700 12px Manrope, sans-serif;
+  color: var(--ink);
+}
+.sum-scope-panel summary .dash-note { font-weight: 400; }
+.sum-scope-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  gap: 4px 14px;
+  margin: 8px 0;
+}
+.sum-scope-grid label {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: var(--fs-2xs);
+  color: var(--ink-2);
+}
+.sum-scope-grid input { width: 15px; height: 15px; accent-color: var(--gold); }
+.sum-warns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 4px 0;
+}
+.sum-warn {
+  display: inline-block;
+  padding: 1px 7px;
+  border: 1px solid var(--gold);
+  border-radius: 999px;
+  background: var(--gold-soft);
+  color: var(--gold);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+.sum-ack {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-right: 8px;
+  font-size: var(--fs-2xs);
+  color: var(--ink-2);
+  white-space: nowrap;
+}
+.sum-ack input { width: 15px; height: 15px; accent-color: var(--gold); }
 .sum-cite-note {
   font-size: var(--fs-2xs);
   color: var(--ink-3);
@@ -2685,7 +2736,7 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
   background: var(--surface);
   color: var(--ink);
   box-shadow: 0 18px 60px #132c4d40;
-  overflow: hidden;
+  overflow: auto;
 }
 .summary-workspace::backdrop { background: #10233a88; }
 .sum-ws-head {
@@ -2758,7 +2809,7 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
 .sum-ws-source p { margin: 0 0 8px; font-size: var(--fs-xs); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 900px) {
   .summary-workspace { width: calc(100vw - 16px); max-height: 94vh; }
-  .sum-ws-body { grid-template-columns: 1fr; max-height: none; overflow: auto; }
+  .sum-ws-body { grid-template-columns: 1fr; max-height: calc(94vh - 150px); overflow: auto; }
   .sum-ws-records, .sum-ws-source { border: 0; border-top: 1px solid var(--line); }
   .sum-ws-source { border-top: 1px solid var(--line); }
 }

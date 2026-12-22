@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.881';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.881';
-import { openInUdfEditor } from './udf-editor.js?v=2.881';
-import { HELP_HTML } from './help-content.js?v=2.881';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.881';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.881';
-import { createStorage } from './storage/index.js?v=2.881';
-import { createPlatform } from './platform/index.js?v=2.881';
-import { iconSvg } from './icons.js?v=2.881';
+} from './schema.js?v=2.882';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.882';
+import { openInUdfEditor } from './udf-editor.js?v=2.882';
+import { HELP_HTML } from './help-content.js?v=2.882';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.882';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.882';
+import { createStorage } from './storage/index.js?v=2.882';
+import { createPlatform } from './platform/index.js?v=2.882';
+import { iconSvg } from './icons.js?v=2.882';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,12 +269,13 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.881';
+} from './local-assistant.js?v=2.882';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
   assistantChangeTokens,
   assistantGuardTokens,
+  assistantGuardWarnings,
   assistantReviewWarnings,
   assistantSourceFromRange,
   assistantSourceFromSelection,
@@ -285,16 +286,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.881';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.881';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.881';
+} from './assistant-tasks.js?v=2.882';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.882';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.882';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.881';
+const APP_VERSION = '2.882';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -41927,6 +41928,54 @@ let summarySelectedId = '';
 let summaryFocus = { materialId: '', label: '' };
 let summaryEditing = { materialId: '', bulletId: '' };
 let summaryBatch = { active: false, aborted: false, index: 0, total: 0, done: 0, failed: 0, skipped: 0 };
+// v2.882 — ÖZET KAPSAMI. Bütün alanlar İSTEĞE BAĞLIDIR; bilirkişi seçer.
+// Kapsam yalnız modele giden bağlamı ve taslakta gösterilen rozetleri
+// değiştirir; vaka verisini değiştirmez. Kapsam kaynak imzasına girer.
+const SUMMARY_SCOPE_DEFAULTS = Object.freeze({
+  approvedOnly: false,
+  speakerCode: true,
+  personCode: true,
+  label: true,
+  roleTag: true,
+  basis: false,
+  role: false,
+  gender: false,
+  age: false,
+  pitch: false,
+  time: true,
+  obs: true
+});
+let summaryScope = { ...SUMMARY_SCOPE_DEFAULTS };
+let summaryScopeCaseId = '';
+let summaryStoreWarned = false;
+
+function normalizeSummaryScope(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const out = {};
+  for (const k of Object.keys(SUMMARY_SCOPE_DEFAULTS)) {
+    out[k] = typeof src[k] === 'boolean' ? src[k] : SUMMARY_SCOPE_DEFAULTS[k];
+  }
+  return out;
+}
+function summaryScopeSig(scope) {
+  return JSON.stringify(normalizeSummaryScope(scope));
+}
+function summaryScopeLabel(scope) {
+  const s = normalizeSummaryScope(scope);
+  const bits = [s.approvedOnly ? 'yalnız onaylı bölümler' : 'tüm metinli bölümler'];
+  if (s.speakerCode) bits.push('konuşmacı kodu');
+  if (s.personCode) bits.push('kişi kodu');
+  if (s.label) bits.push('etiket');
+  if (s.roleTag) bits.push('rol etiketi');
+  if (s.basis) bits.push('dayanak');
+  if (s.role) bits.push('rol');
+  if (s.gender) bits.push('cinsiyet');
+  if (s.age) bits.push('yaş');
+  if (s.pitch) bits.push('perde');
+  if (s.time) bits.push('zaman');
+  if (s.obs) bits.push('gözlem');
+  return bits.join(' · ');
+}
 
 function summaryHash(text) {
   let h = 2166136261;
@@ -41937,8 +41986,12 @@ function summaryHash(text) {
   }
   return (h >>> 0).toString(16);
 }
-// Bölüm notları: [B001 · 00:00:00.000–00:00:02.500 · S1] metin
-function summarySectionLines(m) {
+// Bölüm notları: [B001 · 00:00:00.000–00:00:02.500 · S1 · A · Kiracı] metin
+// v2.882 — Kapsam seçimine göre alan eklenir/çıkarılır. Kapsam yoksa
+// varsayılan (S1/S2 + kişi kodu + etiket + rol etiketi + zaman + gözlem).
+function summarySectionLines(m, opts = {}) {
+  const scope = normalizeSummaryScope(opts.scope || summaryScope);
+  const c = opts.case || (typeof currentCase === 'function' ? currentCase() : null);
   const segs = (m && m.segments) || [];
   const lines = [];
   const byLabel = new Map();
@@ -41946,9 +41999,43 @@ function summarySectionLines(m) {
     const s = segs[i];
     const text = String((s && s.text) || '').replace(/\s+/g, ' ').trim();
     if (!text || isHallucination(text)) continue;
+    const review = typeof segReview === 'function' ? segReview(s) : 'pending';
+    if (scope.approvedOnly && review !== 'approved') continue;
     const label = segmentNoLabel(i + 1);
-    const spk = String(s.speaker || '').trim();
-    lines.push(`[${label} · ${s.start || '—'}–${s.end || '—'}${spk ? ` · ${spk}` : ''}] ${text}`);
+    const sp = typeof speakerForSegment === 'function' ? speakerForSegment(m, s) : null;
+    const person = sp && sp.personId && c ? ((c.speakers || []).find((p) => p.id === sp.personId) || null) : null;
+    const bits = [label];
+    if (scope.time) bits.push(`${s.start || '—'}–${s.end || '—'}`);
+    const speakerCode = (sp && sp.code) || String(s.speaker || '').trim();
+    if (scope.speakerCode && speakerCode) bits.push(speakerCode);
+    const personCode = person ? casePersonCourtCode(person) : '';
+    if (scope.personCode && personCode) {
+      const match = normalizeSpeakerMatch(sp && sp.match, sp && sp.personId);
+      bits.push(`${personCode}${match === 'uncertain' || match === 'different' ? '?' : ''}`);
+    }
+    const personLabel = (person && (person.label || person.name)) || (sp && (sp.label || sp.name)) || '';
+    if (scope.label && personLabel) bits.push(personLabel);
+    const roleTag = normalizeSpeakerRoleTag(sp && sp.roleTag);
+    if (scope.roleTag && roleTag !== 'none') bits.push(SPEAKER_ROLE_TAG_LABEL[roleTag] || roleTag);
+    if (scope.role) {
+      const role = normalizeSpeakerRole((person && person.role) || (sp && sp.role));
+      if (role !== 'unspecified') bits.push(SPEAKER_ROLE_LABEL[role] || role);
+    }
+    if (scope.gender) {
+      const gender = normalizeSpeakerGender((person && person.gender) || (sp && sp.gender));
+      if (gender !== 'unspecified') bits.push(SPEAKER_GENDER_LABEL[gender] || gender);
+    }
+    if (scope.age) {
+      const age = (person && person.ageRange) || (sp && sp.ageRange) || '';
+      if (age) bits.push(`yaş ${age}`);
+    }
+    if (scope.pitch && sp && sp.pitchHz) bits.push(`perde ${Math.round(sp.pitchHz)} Hz`);
+    if (scope.obs) {
+      for (const d of OBS_DEFS) {
+        if (s.obs && s.obs[d.key]) bits.push(d.short || d.label || d.key);
+      }
+    }
+    lines.push(`[${bits.join(' · ')}] ${text}`);
     byLabel.set(label, {
       id: s.id,
       index: i,
@@ -41956,11 +42043,68 @@ function summarySectionLines(m) {
       start: s.start || '',
       end: s.end || '',
       text,
+      review,
+      speakerCode,
+      personCode,
+      personLabel,
+      roleTag,
       startSec: secondsFromTimecode(s.start),
       endSec: secondsFromTimecode(s.end)
     });
   }
   return { lines, byLabel, sectionCount: byLabel.size, chars: lines.join('\n').length };
+}
+function summarySourceHash(m, scope = summaryScope) {
+  const built = summarySectionLines(m, { scope });
+  return summaryHash(`${built.lines.join('\n')}|${summaryScopeSig(scope)}`);
+}
+function summaryPersonKey(c, m, scope = summaryScope) {
+  if (!c || !m) return '';
+  const rows = [];
+  const s = normalizeSummaryScope(scope);
+  for (const sp of m.speakers || []) {
+    if (!speakerSegments(m, sp).length) continue;
+    const person = sp.personId ? (c.speakers || []).find((p) => p.id === sp.personId) : null;
+    const personCode = s.personCode && person ? casePersonCourtCode(person) : '';
+    const speakerCode = s.speakerCode ? sp.code || '' : '';
+    const code = personCode || speakerCode;
+    const label = s.label
+      ? (person && (person.label || person.name)) || sp.label || sp.name || ''
+      : '';
+    if (!code || !label) continue;
+    const match = normalizeSpeakerMatch(sp.match, sp.personId);
+    const codeOut = `${code}${match === 'uncertain' || match === 'different' ? '?' : ''}`;
+    const basis = normalizeSpeakerBasis(person && normalizeSpeakerBasis(person.basis) !== 'none' ? person.basis : sp.basis);
+    const withBasis = s.basis && basis !== 'none' ? ` — ${SPEAKER_BASIS_SHORT[basis] || basis}` : '';
+    rows.push(`${codeOut} = ${label}${withBasis}`);
+  }
+  return rows.length ? `${REPORT_TEXT.speakerKeyPrefix}: ${rows.join('; ')}.` : '';
+}
+const SUMMARY_CLAIM_RE = /\b(haklı|haksız|sorumlu|sorumludur|suçlu|suçsuz|ihlal|tazminat|borçlu|alacaklı|kesin olarak|şüphesiz|aynı kişi|kimliği kesin|ses eşleşmesi|montaj|orijinal|değiştirilmemiş)\b/gi;
+function summaryBulletWarnings(b, sections, extraSource = '') {
+  const labels = Array.isArray(b && b.labels) ? b.labels : [];
+  const source =
+    labels.map((l) => (sections.find((s) => s.label === l) || {}).text || '').join(' ') +
+    ' ' +
+    String(extraSource || '');
+  const warns = [];
+  if (source.trim()) warns.push(...assistantGuardWarnings(source, b && b.text));
+  const claims = [
+    ...new Set((String((b && b.text) || '').match(SUMMARY_CLAIM_RE) || []).map((x) => x.toLocaleLowerCase('tr-TR')))
+  ];
+  if (claims.length) warns.push(`Hukuki/kişi iddiası olabilir: ${claims.join(', ')}`);
+  return warns;
+}
+function summaryAttachWarnings(bullets, sections, extraSource = '') {
+  return (Array.isArray(bullets) ? bullets : []).map((b) => ({
+    ...b,
+    warnings: summaryBulletWarnings(b, sections, extraSource),
+    ack: false
+  }));
+}
+function summaryAllReady(bullets) {
+  const b = Array.isArray(bullets) ? bullets : [];
+  return b.length > 0 && b.every((x) => x && x.verified && (!(x.warnings || []).length || x.ack));
 }
 function summaryChunkLines(lines, maxChars = ASSISTANT_MAX_CHARS) {
   const max = Math.max(200, Math.min(ASSISTANT_HARD_MAX_CHARS, Number(maxChars) || ASSISTANT_MAX_CHARS));
@@ -42176,8 +42320,9 @@ function parseCaseSummaryBullets(text, recordsOrIndexes, opts = {}) {
 function summaryMaterials(c) {
   return ((c && c.materials) || []).filter((m) => m && !m.duplicateOf);
 }
-function summaryStatsFor(m) {
-  const built = summarySectionLines(m);
+function summaryStatsFor(m, opts = {}) {
+  const built = summarySectionLines(m, opts);
+  if (opts.countOnly) return { ...built, chunks: 0, chunkList: [] };
   const chunkList = summaryChunkLines(built.lines);
   return { ...built, chunks: chunkList.length, chunkList };
 }
@@ -42187,6 +42332,8 @@ function summaryNormalizeBullets(bullets) {
     id: (b && b.id) || uid(),
     text: String((b && b.text) || ''),
     verified: !!(b && b.verified),
+    ack: !!(b && b.ack),
+    warnings: Array.isArray(b && b.warnings) ? b.warnings.map((w) => String(w || '')).filter(Boolean) : [],
     sectionIds: Array.isArray(b && b.sectionIds) ? b.sectionIds : [],
     labels: Array.isArray(b && b.labels) ? b.labels : [],
     recordIndexes: Array.isArray(b && b.recordIndexes) ? b.recordIndexes : []
@@ -42200,7 +42347,7 @@ function summaryNormalizeStore(d) {
     records[id] = { ...r, bullets: summaryNormalizeBullets(r.bullets) };
   }
   const cs = src.case && typeof src.case === 'object' ? { ...src.case, bullets: summaryNormalizeBullets(src.case.bullets) } : null;
-  return { version: 2, records, case: cs };
+  return { version: 3, scope: normalizeSummaryScope(src.scope), records, case: cs };
 }
 function summaryAllVerified(bullets) {
   const b = Array.isArray(bullets) ? bullets : [];
@@ -42209,17 +42356,25 @@ function summaryAllVerified(bullets) {
 function summaryVerifiedCount(bullets) {
   return (Array.isArray(bullets) ? bullets : []).filter((x) => x && x.verified).length;
 }
+function summaryWarningBullets(bullets) {
+  return (Array.isArray(bullets) ? bullets : []).filter((x) => x && (x.warnings || []).length);
+}
+function summaryAckCount(bullets) {
+  return summaryWarningBullets(bullets).filter((x) => x.ack).length;
+}
 function summaryRefreshVerifyUi(host, countSel, acceptSel, bullets) {
   if (!host) return;
   const total = (Array.isArray(bullets) ? bullets : []).length;
   const n = summaryVerifiedCount(bullets);
-  const all = summaryAllVerified(bullets);
+  const warns = summaryWarningBullets(bullets).length;
+  const acks = summaryAckCount(bullets);
+  const all = summaryAllReady(bullets);
   const cnt = host.querySelector(countSel);
-  if (cnt) cnt.textContent = `Doğrulanan ${n}/${total}`;
+  if (cnt) cnt.textContent = `Doğrulanan ${n}/${total}${warns ? ` · Uyarı ${acks}/${warns}` : ''}`;
   const acc = host.querySelector(acceptSel);
   if (acc) {
     acc.disabled = !all;
-    acc.title = all ? 'Özeti kabul et' : 'Önce tüm maddeleri doğrulayın';
+    acc.title = all ? 'Özeti kabul et' : 'Önce tüm maddeleri doğrulayın ve uyarıları işaretleyin';
   }
 }
 function summaryRecordMarkdown(m, draft) {
@@ -42227,7 +42382,7 @@ function summaryRecordMarkdown(m, draft) {
   const lines = (draft.bullets || []).map(
     (b) => `- ${b.text}${(b.labels || []).length ? ` ${b.labels.map((l) => `[${l}]`).join(' ')}` : ''}`
   );
-  return `## ${uiRecordName(m)} — Kayıt özeti (taslak)\n\n> Yerel model taslağı; bilirkişi doğrulaması olmadan rapora girmez.\n\n${lines.join('\n')}`;
+  return `## ${uiRecordName(m)} — Kayıt özeti (taslak)\n\n> Yerel yardımcı taslağı; bilirkişi doğrulaması olmadan rapora girmez.\n\n${lines.join('\n')}`;
 }
 function summaryCaseMarkdown(c, draft) {
   if (!draft) return '';
@@ -42236,13 +42391,13 @@ function summaryCaseMarkdown(c, draft) {
     const cites = (b.recordIndexes || []).map((i) => (mats[i] ? `[K${i + 1}]` : '')).filter(Boolean).join(' ');
     return `- ${b.text}${cites ? ` ${cites}` : ''}`;
   });
-  return `## Dosya özeti (taslak)\n\n> Yerel model taslağı; bilirkişi doğrulaması olmadan rapora girmez.\n\n${lines.join('\n')}`;
+  return `## Dosya özeti (taslak)\n\n> Yerel yardımcı taslağı; bilirkişi doğrulaması olmadan rapora girmez.\n\n${lines.join('\n')}`;
 }
 function summaryStoreKey(c) {
   return `${SUMMARY_STORE_PREFIX}${(c && c.id) || ''}`;
 }
 function summaryStoreRead(c) {
-  const empty = { version: 2, records: {}, case: null };
+  const empty = { version: 3, scope: { ...SUMMARY_SCOPE_DEFAULTS }, records: {}, case: null };
   if (!c) return empty;
   const key = summaryStoreKey(c);
   try {
@@ -42254,13 +42409,20 @@ function summaryStoreRead(c) {
   }
 }
 function summaryStoreWrite(c, d) {
-  if (!c) return;
+  if (!c) return { ok: false };
   const key = summaryStoreKey(c);
   const next = summaryNormalizeStore(d);
   summaryMemory.set(key, next);
   try {
     sessionStorage.setItem(key, JSON.stringify(next));
-  } catch (e) {}
+    return { ok: true };
+  } catch (e) {
+    if (!summaryStoreWarned && typeof showToast === 'function') {
+      summaryStoreWarned = true;
+      showToast('Özet taslağı bu sekmede saklanamadı; sekme kapanınca silinir. Tarayıcı depolamasını kontrol edin.', true);
+    }
+    return { ok: false, error: 'Taslak yalnız bellekte; sekme kapanınca silinir.' };
+  }
 }
 function summarySelectedMaterial() {
   const c = currentCase();
@@ -42299,7 +42461,7 @@ function summaryRawHtml(draft) {
   const raw = String((draft && draft.raw) || '');
   const dropped = Array.isArray(draft && draft.dropped) ? draft.dropped : [];
   return (
-    (raw ? `<details class="sum-raw"><summary>Ham model yanıtı</summary><pre>${esc(raw)}</pre></details>` : '') +
+    (raw ? `<details class="sum-raw"><summary>Ham yardımcı yanıtı</summary><pre>${esc(raw)}</pre></details>` : '') +
     (dropped.length
       ? `<details class="sum-raw"><summary>Atıfsız maddeler (${dropped.length})</summary><ul>${dropped
           .map((x) => `<li>${esc(x)}</li>`)
@@ -42309,13 +42471,13 @@ function summaryRawHtml(draft) {
 }
 function summaryDraftHtml(m, draft) {
   if (!draft) {
-    return `<p class="dash-note">Bu kayıt için henüz taslak yok. “Seçili kaydı özetle” ile yerel modelden taslak isteyin.</p>`;
+    return `<p class="dash-note">Bu kayıt için henüz taslak yok. “Seçili kaydı özetle” ile yerel yardımcıdan taslak isteyin.</p>`;
   }
-  const stale = draft.sourceHash && draft.sourceHash !== summaryHash(summarySectionLines(m).lines.join('\n'));
+  const stale = draft.sourceHash && draft.sourceHash !== summarySourceHash(m, summaryScope);
   if (draft.status === 'failed') {
     return (
       `<div class="sum-draft-head"><span class="sum-badge warn">Başarısız</span>` +
-      `<span class="dash-note">${esc(draft.model || '')}</span></div>` +
+      `<span class="dash-note">Yerel yardımcı</span></div>` +
       `<p class="dash-note is-error">${esc(draft.error || 'Taslak üretilemedi.')}</p>` +
       summaryRawHtml(draft) +
       `<div class="sum-actions"><button type="button" class="mini-button" data-sum-action="rerun" data-sum-material="${esc(m.id)}">Yeniden çıkar</button>` +
@@ -42324,7 +42486,7 @@ function summaryDraftHtml(m, draft) {
   }
   const bullets = draft.bullets || [];
   const accepted = draft.status === 'accepted';
-  const allVerified = summaryAllVerified(bullets);
+  const allReady = summaryAllReady(bullets);
   const verified = summaryVerifiedCount(bullets);
   const status = accepted ? 'Kabul edildi' : stale ? 'Kaynak değişti' : 'Taslak';
   const tone = accepted ? 'ok' : stale ? 'warn' : '';
@@ -42337,8 +42499,13 @@ function summaryDraftHtml(m, draft) {
           `<button type="button" class="mini-button" data-sum-cancel-edit="1">İptal</button></div></li>`
         );
       }
+      const warns = Array.isArray(b.warnings) ? b.warnings : [];
       return (
         `<li>${esc(b.text)} ${summaryCitationHtml(m.id, b.labels, b.citeLevel)}` +
+        (warns.length
+          ? `<div class="sum-warns" role="alert">${warns.map((w) => `<span class="sum-warn">${esc(w)}</span>`).join('')}</div>` +
+            `<label class="sum-ack"><input type="checkbox" data-sum-ack="${esc(b.id)}"${b.ack ? ' checked' : ''}${accepted ? ' disabled' : ''}> Uyarıyı gördüm</label>`
+          : '') +
         `<span class="sum-bullet-tools"><label class="sum-verify"><input type="checkbox" data-sum-verify="${esc(b.id)}"${b.verified ? ' checked' : ''}${accepted ? ' disabled' : ''}> Doğruladım</label>` +
         (accepted ? '' : `<button type="button" class="mini-button" data-sum-edit="${esc(b.id)}">Düzenle</button>`) +
         `</span></li>`
@@ -42347,16 +42514,17 @@ function summaryDraftHtml(m, draft) {
     .join('');
   return (
     `<div class="sum-draft-head"><span class="sum-badge ${tone}">${esc(status)}</span>` +
-    `<span class="dash-note">${bullets.length} madde · ${esc(draft.model || '')}</span>` +
+    `<span class="dash-note">${bullets.length} madde</span>` +
     `<span class="dash-note" data-sum-verified>Doğrulanan ${verified}/${bullets.length}</span></div>` +
-    (stale ? `<p class="dash-note">Transkript değişti; bu taslak eski. “Yeniden çıkar” ile tazeleyin.</p>` : '') +
+    `<p class="dash-note">Kapsam: ${esc(summaryScopeLabel(draft.scope || summaryScope))}</p>` +
+    (stale ? `<p class="dash-note is-error">Kaynak veya kapsam değişti; bu taslak eski. “Yeniden çıkar” ile tazeleyin.</p>` : '') +
     (draft.note ? `<p class="dash-note">${esc(draft.note)}</p>` : '') +
     `<ol class="sum-bullets">${rows}</ol>` +
     summaryRawHtml(draft) +
     `<div class="sum-actions">` +
     (accepted
       ? ''
-      : `<button type="button" class="button button-primary button-small" data-sum-action="accept" data-sum-material="${esc(m.id)}"${allVerified ? '' : ' disabled'} title="${allVerified ? 'Özeti kabul et' : 'Önce tüm maddeleri doğrulayın'}">Kabul et</button>`) +
+      : `<button type="button" class="button button-primary button-small" data-sum-action="accept" data-sum-material="${esc(m.id)}"${allReady && !stale ? '' : ' disabled'} title="${stale ? 'Önce yeniden çıkarın' : allReady ? 'Özeti kabul et' : 'Önce tüm maddeleri doğrulayın ve uyarıları işaretleyin'}">Kabul et</button>`) +
     `<button type="button" class="mini-button" data-sum-copy="record">Panoya kopyala</button>` +
     `<button type="button" class="mini-button" data-sum-action="rerun" data-sum-material="${esc(m.id)}">Yeniden çıkar</button>` +
     `<button type="button" class="mini-button danger" data-sum-action="reject" data-sum-material="${esc(m.id)}">Reddet</button>` +
@@ -42365,12 +42533,16 @@ function summaryDraftHtml(m, draft) {
 }
 function summaryCaseDraftHtml(c, d) {
   const draft = d && d.case;
-  if (!draft) return `<p class="dash-note">Dosya özeti için önce en az bir kayıt özetini kabul edin.</p>`;
+  if (!draft) {
+    const accepted = summaryMaterials(c).filter((m) => d && d.records && d.records[m.id] && d.records[m.id].status === 'accepted').length;
+    return `<p class="dash-note">${accepted ? `${accepted} kabul edilmiş kayıt hazır; “Dosya özeti çıkar” ile devam edin.` : 'Dosya özeti için önce en az bir kayıt özetini kabul edin.'}</p>`;
+  }
   const mats = summaryMaterials(c);
   const bullets = draft.bullets || [];
   const accepted = draft.status === 'accepted';
-  const allVerified = summaryAllVerified(bullets);
+  const allReady = summaryAllReady(bullets);
   const verified = summaryVerifiedCount(bullets);
+  const stale = draft.sourceHash && draft.sourceHash !== summaryCaseSourceHash(c, d);
   const rows = bullets
     .map((b) => {
       if (summaryEditing.materialId === 'case' && summaryEditing.bulletId === b.id) {
@@ -42390,8 +42562,13 @@ function summaryCaseDraftHtml(c, d) {
                 return `<button type="button" class="sum-cite" data-sum-record="${i}" title="${esc(uiRecordName(m))} özetine git">K${i + 1}</button>`;
               })
               .join(' ') + (b.citeLevel === 'auto' ? ` <span class="sum-cite-note">otomatik</span>` : '');
+      const warns = Array.isArray(b.warnings) ? b.warnings : [];
       return (
         `<li>${esc(b.text)} ${cite}` +
+        (warns.length
+          ? `<div class="sum-warns" role="alert">${warns.map((w) => `<span class="sum-warn">${esc(w)}</span>`).join('')}</div>` +
+            `<label class="sum-ack"><input type="checkbox" data-sum-case-ack="${esc(b.id)}"${b.ack ? ' checked' : ''}${accepted ? ' disabled' : ''}> Uyarıyı gördüm</label>`
+          : '') +
         `<span class="sum-bullet-tools"><label class="sum-verify"><input type="checkbox" data-sum-case-verify="${esc(b.id)}"${b.verified ? ' checked' : ''}${accepted ? ' disabled' : ''}> Doğruladım</label>` +
         (accepted ? '' : `<button type="button" class="mini-button" data-sum-case-edit="${esc(b.id)}">Düzenle</button>`) +
         `</span></li>`
@@ -42399,19 +42576,31 @@ function summaryCaseDraftHtml(c, d) {
     })
     .join('');
   return (
-    `<div class="sum-draft-head"><span class="sum-badge ${accepted ? 'ok' : ''}">${accepted ? 'Kabul edildi' : 'Taslak'}</span>` +
-    `<span class="dash-note">${bullets.length} madde · ${esc(draft.model || '')}</span>` +
+    `<div class="sum-draft-head"><span class="sum-badge ${accepted ? 'ok' : stale ? 'warn' : ''}">${accepted ? 'Kabul edildi' : stale ? 'Kaynak değişti' : 'Taslak'}</span>` +
+    `<span class="dash-note">${bullets.length} madde</span>` +
     `<span class="dash-note" data-sum-case-verified>Doğrulanan ${verified}/${bullets.length}</span></div>` +
+    (stale ? `<p class="dash-note is-error">Kabul edilmiş kayıt özeti değişti; dosya özeti eski. “Yeniden çıkar” ile tazeleyin.</p>` : '') +
     (draft.note ? `<p class="dash-note">${esc(draft.note)}</p>` : '') +
     `<ol class="sum-bullets">${rows}</ol>` +
     `<div class="sum-actions">` +
     (accepted
       ? ''
-      : `<button type="button" class="button button-primary button-small" data-sum-case-action="accept"${allVerified ? '' : ' disabled'} title="${allVerified ? 'Dosya özetini kabul et' : 'Önce tüm maddeleri doğrulayın'}">Kabul et</button>`) +
+      : `<button type="button" class="button button-primary button-small" data-sum-case-action="accept"${allReady && !stale ? '' : ' disabled'} title="${stale ? 'Önce yeniden çıkarın' : allReady ? 'Dosya özetini kabul et' : 'Önce tüm maddeleri doğrulayın ve uyarıları işaretleyin'}">Kabul et</button>`) +
     `<button type="button" class="mini-button" data-sum-copy="case">Panoya kopyala</button>` +
     `<button type="button" class="mini-button" data-sum-case-action="rerun">Yeniden çıkar</button>` +
     `<button type="button" class="mini-button danger" data-sum-case-action="reject">Reddet</button>` +
     `</div>`
+  );
+}
+function summaryCaseSourceHash(c, d) {
+  const mats = summaryMaterials(c);
+  const accepted = mats
+    .map((m, i) => ({ m, i, draft: d && d.records && d.records[m.id] }))
+    .filter((x) => x.draft && x.draft.status === 'accepted');
+  return summaryHash(
+    accepted
+      .map((x) => `${x.i}:${x.m.id}:${x.draft.sourceHash || ''}:${(x.draft.bullets || []).map((b) => b.text).join('|')}`)
+      .join('\n')
   );
 }
 function summarySourceHtml() {
@@ -42421,10 +42610,13 @@ function summarySourceHtml() {
   }
   const m = summaryMaterials(c).find((x) => x.id === summaryFocus.materialId);
   if (!m) return `<p class="dash-note">Kayıt bulunamadı.</p>`;
-  const sec = summarySectionLines(m).byLabel.get(summaryFocus.label);
+  const sec = summarySectionLines(m, { scope: summaryScope }).byLabel.get(summaryFocus.label);
   if (!sec) return `<p class="dash-note">Bölüm bulunamadı; transkript değişmiş olabilir.</p>`;
+  const meta = [sec.speakerCode, sec.personCode, sec.personLabel].filter(Boolean).join(' · ');
   return (
     `<div class="sum-source-head"><b>${esc(summaryFocus.label)}</b><span>${esc(sec.start)}–${esc(sec.end)}</span></div>` +
+    (meta ? `<p class="dash-note">${esc(meta)}</p>` : '') +
+    (sec.review !== 'approved' ? `<p class="dash-note is-error">Bu bölüm onaylı değil (${esc(sec.review)}).</p>` : '') +
     `<p>${esc(sec.text)}</p>` +
     `<button type="button" class="mini-button" data-sum-goto="${esc(m.id)}|${esc(summaryFocus.label)}">İncelemeye git</button>`
   );
@@ -42452,21 +42644,33 @@ function renderSummaryPanel() {
   if (!mats.some((m) => m.id === summarySelectedId) && mats.length) summarySelectedId = mats[0].id;
   const m = summarySelectedMaterial();
   const d = summaryStoreRead(c);
+  if (summaryScopeCaseId !== c.id) {
+    summaryScope = normalizeSummaryScope(d.scope);
+    summaryScopeCaseId = c.id;
+  }
+  $$('#summaryScopePanel [data-sum-scope]').forEach((cb) => {
+    cb.checked = !!summaryScope[cb.dataset.sumScope];
+  });
   const list = $('#summaryRecordList');
   if (list) {
     list.innerHTML = mats.length
       ? mats
           .map((x) => {
-            const st = summaryStatsFor(x);
+            const st = summaryStatsFor(x, { countOnly: true });
             const rec = d.records[x.id];
+            const stale = rec && rec.sourceHash && rec.sourceHash !== summarySourceHash(x, summaryScope);
             const status = !rec
               ? 'özet yok'
               : rec.status === 'accepted'
-                ? 'kabul edildi'
+                ? stale
+                  ? 'kabul (eski)'
+                  : 'kabul edildi'
                 : rec.status === 'failed'
                   ? 'başarısız'
-                  : 'taslak';
-            const tone = rec && rec.status === 'accepted' ? 'ok' : rec && rec.status === 'failed' ? 'warn' : '';
+                  : stale
+                    ? 'taslak (eski)'
+                    : 'taslak';
+            const tone = rec && rec.status === 'accepted' && !stale ? 'ok' : stale || (rec && rec.status === 'failed') ? 'warn' : '';
             return (
               `<button type="button" class="sum-record${x.id === summarySelectedId ? ' is-active' : ''}" data-sum-record-pick="${esc(x.id)}">` +
               `<b>${esc(uiRecordName(x))}</b><small>${st.sectionCount} bölüm · ${esc(status)}</small>` +
@@ -42481,9 +42685,16 @@ function renderSummaryPanel() {
     if (!m) scope.textContent = 'Özet çıkarılacak kayıt yok.';
     else {
       const st = summaryStatsFor(m);
+      const vals = [...st.byLabel.values()];
+      const approved = vals.filter((v) => v.review === 'approved').length;
+      const pending = vals.filter((v) => v.review === 'pending').length;
+      const other = vals.length - approved - pending;
       const cfg = localAssistantConfig();
-      const model = cfg.provider === 'off' ? 'yerel yardımcı kapalı' : cfg.model || 'model seçilmedi';
-      scope.textContent = `${uiRecordName(m)} · ${st.sectionCount} metinli bölüm · ${st.chars.toLocaleString('tr-TR')} karakter · ${st.chunks} parça · ${model}`;
+      const helper = cfg.provider === 'off' ? 'yerel yardımcı kapalı' : 'yerel yardımcı hazır';
+      scope.textContent =
+        `${uiRecordName(m)} · ${st.sectionCount} metinli bölüm` +
+        ` (${approved} onaylı${pending ? `, ${pending} bekliyor` : ''}${other ? `, ${other} anlaşılmadı/belirsiz` : ''})` +
+        ` · ${st.chars.toLocaleString('tr-TR')} karakter · ${st.chunks} parça · ${helper}`;
     }
   }
   const ready = summaryConfigReady();
@@ -42519,7 +42730,7 @@ function renderSummaryPanel() {
   const source = $('#summarySource');
   if (source) source.innerHTML = summarySourceHtml();
   if (!ready && !String(($('#summaryStatus') || {}).textContent || '').trim()) {
-    summaryStatus('Yerel yardımcı kapalı veya model seçilmedi. Ayarlar → Yardımcı bölümünden Ollama/llama.cpp bağlayın. Taslak yalnız bu cihazda üretilir.', false);
+    summaryStatus('Yerel yardımcı kapalı veya model adı boş. Ayarlar → Yardımcı bölümünden Ollama/llama.cpp bağlayın.', false);
   }
 }
 async function requestSummaryText(messages, label = '') {
@@ -42535,8 +42746,8 @@ function summaryStoreFailure(c, m, cfg, st, error, raw, dropped) {
     error: String(error || 'Taslak üretilemedi.'),
     raw: String(raw || '').slice(0, 8000),
     dropped: Array.isArray(dropped) ? dropped.slice(0, 40) : [],
-    model: cfg.model,
-    sourceHash: summaryHash(st.lines.join('\n')),
+    scope: { ...summaryScope },
+    sourceHash: summarySourceHash(m, summaryScope),
     chunkCount: 0,
     updatedAt: new Date().toISOString()
   };
@@ -42587,18 +42798,31 @@ async function startRecordSummary() {
   if (summaryRun.active || summaryBatch.active) return;
   const cfg = localAssistantConfig();
   if (cfg.provider === 'off' || !cfg.model) {
-    summaryStatus('Yerel yardımcı kapalı veya model seçilmedi. Ayarlar → Yardımcı bölümünden bağlayın.', true);
+    summaryStatus('Yerel yardımcı kapalı veya model adı boş. Ayarlar → Yardımcı bölümünden bağlayın.', true);
     return;
   }
   const st = summaryStatsFor(m);
   if (!st.lines.length) {
-    summaryStatus('Bu kayıtta metinli bölüm yok; özet çıkarılamaz.', true);
+    summaryStatus('Bu kayıtta seçili kapsamda metinli bölüm yok; özet çıkarılamaz.', true);
     return;
   }
+  const d0 = summaryStoreRead(c);
+  const prev = d0.records[m.id];
+  if (prev && prev.status === 'accepted') {
+    const okPrev = await askConfirm(
+      'Kabul edilmiş özeti yeniden çıkar',
+      `${uiRecordName(m)} için kabul edilmiş bir özet var. Yeniden çıkarılırsa eski taslak ve doğrulamalar değişecek. Devam edilsin mi?`
+    );
+    if (!okPrev) return;
+  }
   const chunks = st.chunkList;
+  const localNote = cfg.localOnly
+    ? 'Metin yalnız yerel/özel ağda işlenir.'
+    : 'DİKKAT: “Yalnız yerel/özel ağ” kapalı; metin bu cihazdan çıkabilir.';
   const ok = await askConfirm(
     'Deneysel özet taslağı',
-    `${uiRecordName(m)} · ${st.sectionCount} bölüm · ${st.chars} karakter · ${chunks.length} parça. Yerel model: ${cfg.model}. Metin bu cihazdan çıkmaz; taslak rapora girmez. Başlatılsın mı?`
+    `${uiRecordName(m)} · ${st.sectionCount} bölüm · ${st.chars} karakter · ${chunks.length} parça. ` +
+      `${localNote} Taslak rapora girmez. Başlatılsın mı?`
   );
   if (!ok) return;
   await runRecordSummary(m, { cfg, st, chunks });
@@ -42619,6 +42843,8 @@ async function runRecordSummary(m, { cfg, st, chunks, batch = false } = {}) {
   summaryStatus('');
   renderSummaryPanel();
   const sections = [...st.byLabel.entries()].map(([label, v]) => ({ label, text: v.text, id: v.id }));
+  const personKey = summaryPersonKey(c, m, summaryScope);
+  const scopeNote = `Kapsam: ${summaryScopeLabel(summaryScope)}.`;
   let note = '';
   try {
     const mapBullets = [];
@@ -42626,7 +42852,12 @@ async function runRecordSummary(m, { cfg, st, chunks, batch = false } = {}) {
       if (summaryRun.aborted || summaryBatch.aborted) throw { userMessage: 'İptal edildi; taslak kaydedilmedi.' };
       summaryRun.done = i;
       renderSummaryPanel();
-      const built = buildAssistantMessages('summary.record.map', chunks[i].text, { recordName: uiRecordName(m) }, { allowLong: true });
+      const built = buildAssistantMessages(
+        'summary.record.map',
+        chunks[i].text,
+        { recordName: uiRecordName(m), personKey, scopeNote },
+        { allowLong: true }
+      );
       if (!built.ok) throw { userMessage: built.error };
       const res = await requestSummaryText(built.messages, `Parça ${i + 1}/${chunks.length}: `);
       const chunkSections = sections.filter((s) => chunks[i].labels.includes(s.label));
@@ -42642,7 +42873,12 @@ async function runRecordSummary(m, { cfg, st, chunks, batch = false } = {}) {
     let bullets = dedupeSummaryBullets(mapBullets);
     if (chunks.length > 1 || bullets.length > 8) {
       const src = bullets.map((b) => `- ${b.text} ${b.labels.map((l) => `[${l}]`).join(' ')}`).join('\n');
-      const built = buildAssistantMessages('summary.record.reduce', src, { recordName: uiRecordName(m) }, { allowLong: true });
+      const built = buildAssistantMessages(
+        'summary.record.reduce',
+        src,
+        { recordName: uiRecordName(m), personKey, scopeNote },
+        { allowLong: true }
+      );
       if (built.ok) {
         try {
           const res = await requestSummaryText(built.messages, 'Birleştirme: ');
@@ -42654,22 +42890,25 @@ async function runRecordSummary(m, { cfg, st, chunks, batch = false } = {}) {
         }
       }
     }
+    bullets = summaryAttachWarnings(bullets, sections, personKey);
     if (bullets.some((b) => b.citeLevel && b.citeLevel !== 'explicit')) {
       note = (note ? `${note} ` : '') + 'Bazı maddeler otomatik veya parça atıflı; kaynağı kontrol edin.';
     }
+    const warnCount = summaryWarningBullets(bullets).length;
+    if (warnCount) note = (note ? `${note} ` : '') + `${warnCount} madde uyarı taşıyor; kabul için “Uyarıyı gördüm” işaretlenmeli.`;
     const d = summaryStoreRead(c);
     d.records[m.id] = {
       status: 'draft',
       bullets,
       note,
-      sourceHash: summaryHash(st.lines.join('\n')),
-      model: cfg.model,
+      scope: { ...summaryScope },
+      sourceHash: summarySourceHash(m, summaryScope),
       chunkCount: chunks.length,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString()
     };
     summaryStoreWrite(c, d);
-    summaryStatus(`Taslak hazır: ${bullets.length} madde. Rapora girmez; maddeleri doğrulayıp kabul edin.`);
+    summaryStatus(`Taslak hazır: ${bullets.length} madde${warnCount ? ` · ${warnCount} uyarı` : ''}. Rapora girmez; maddeleri doğrulayıp kabul edin.`);
     return { ok: true };
   } catch (e) {
     if (summaryRun.aborted || summaryBatch.aborted) {
@@ -42691,20 +42930,28 @@ async function startBatchSummary() {
   if (summaryRun.active || summaryBatch.active) return;
   const cfg = localAssistantConfig();
   if (cfg.provider === 'off' || !cfg.model) {
-    summaryStatus('Yerel yardımcı kapalı veya model seçilmedi. Ayarlar → Yardımcı bölümünden bağlayın.', true);
+    summaryStatus('Yerel yardımcı kapalı veya model adı boş. Ayarlar → Yardımcı bölümünden bağlayın.', true);
     return;
   }
   const d = summaryStoreRead(c);
-  const mats = summaryMaterials(c).filter(
-    (m) => summaryStatsFor(m).lines.length && (!d.records[m.id] || d.records[m.id].status !== 'accepted')
-  );
+  const mats = summaryMaterials(c).filter((m) => {
+    const st = summaryStatsFor(m);
+    if (!st.lines.length) return false;
+    const rec = d.records[m.id];
+    const freshAccepted = rec && rec.status === 'accepted' && rec.sourceHash === summarySourceHash(m, summaryScope);
+    return !freshAccepted;
+  });
   if (!mats.length) {
-    summaryStatus('Özetlenecek kayıt yok; kabul edilmiş kayıtlar atlanır.', true);
+    summaryStatus('Özetlenecek kayıt yok; güncel kabul edilmiş kayıtlar atlanır.', true);
     return;
   }
+  const localNote = cfg.localOnly
+    ? 'Metin yalnız yerel/özel ağda işlenir.'
+    : 'DİKKAT: “Yalnız yerel/özel ağ” kapalı; metin bu cihazdan çıkabilir.';
   const ok = await askConfirm(
     'Toplu deneysel özet',
-    `${mats.length} kayıt sırayla özetlenecek. Kabul edilmiş kayıtlar atlanır. Yerel model: ${cfg.model}. Metin bu cihazdan çıkmaz; taslak rapora girmez. Uzun sürebilir; iptal edebilirsiniz. Başlatılsın mı?`
+    `${mats.length} kayıt sırayla özetlenecek. Güncel kabul edilmiş kayıtlar atlanır. ` +
+      `${localNote} Taslak rapora girmez. Uzun sürebilir; iptal edebilirsiniz. Başlatılsın mı?`
   );
   if (!ok) return;
   summaryBatch = { active: true, aborted: false, index: 0, total: mats.length, done: 0, failed: 0, skipped: 0 };
@@ -42738,15 +42985,26 @@ async function startCaseSummary() {
   if (!c) return;
   const cfg = localAssistantConfig();
   if (cfg.provider === 'off' || !cfg.model) {
-    summaryStatus('Yerel yardımcı kapalı veya model seçilmedi. Ayarlar → Yardımcı bölümünden bağlayın.', true);
+    summaryStatus('Yerel yardımcı kapalı veya model adı boş. Ayarlar → Yardımcı bölümünden bağlayın.', true);
     return;
   }
   if (summaryRun.active) return;
   const mats = summaryMaterials(c);
   const d = summaryStoreRead(c);
-  const accepted = mats
+  const allAccepted = mats
     .map((m, i) => ({ m, i, draft: d.records[m.id] }))
     .filter((x) => x.draft && x.draft.status === 'accepted' && (x.draft.bullets || []).length);
+  const staleAccepted = allAccepted.filter(
+    (x) => x.draft.sourceHash && x.draft.sourceHash !== summarySourceHash(x.m, summaryScope)
+  );
+  if (staleAccepted.length) {
+    summaryStatus(
+      `${staleAccepted.length} kabul edilmiş kayıt özeti eski (${staleAccepted.map((x) => uiRecordName(x.m)).join(', ')}); dosya özeti için önce yeniden çıkarın.`,
+      true
+    );
+    return;
+  }
+  const accepted = allAccepted;
   if (!accepted.length) {
     summaryStatus('Dosya özeti için önce en az bir kayıt özetini kabul edin.', true);
     return;
@@ -42758,9 +43016,20 @@ async function startCaseSummary() {
     summaryStatus('Kabul edilmiş kayıt özetleri çok uzun; dosya özeti için kayıt sayısını azaltın.', true);
     return;
   }
+  const prevCase = d.case;
+  if (prevCase && prevCase.status === 'accepted') {
+    const okPrev = await askConfirm(
+      'Kabul edilmiş dosya özetini yeniden çıkar',
+      'Kabul edilmiş bir dosya özeti var. Yeniden çıkarılırsa eski taslak ve doğrulamalar değişecek. Devam edilsin mi?'
+    );
+    if (!okPrev) return;
+  }
+  const localNote = cfg.localOnly
+    ? 'Metin yalnız yerel/özel ağda işlenir.'
+    : 'DİKKAT: “Yalnız yerel/özel ağ” kapalı; metin bu cihazdan çıkabilir.';
   const ok = await askConfirm(
     'Deneysel dosya özeti',
-    `${accepted.length} kabul edilmiş kayıt özetinden dosya özeti üretilecek. Yerel model: ${cfg.model}. Taslak rapora girmez. Başlatılsın mı?`
+    `${accepted.length} kabul edilmiş kayıt özetinden dosya özeti üretilecek. ${localNote} Taslak rapora girmez. Başlatılsın mı?`
   );
   if (!ok) return;
   summaryRun = { active: true, aborted: false, done: 0, total: 1, kind: 'case', materialId: '', caseId: c.id };
@@ -42776,21 +43045,29 @@ async function startCaseSummary() {
     }));
     const parsed = parseCaseSummaryBullets(res, records, { fallbackIndexes: accepted.map((x) => x.i) });
     if (!parsed.ok) throw { userMessage: 'Model madde üretmedi; dosya özeti oluşturulmadı.' };
+    const caseSections = records.map((r) => ({ label: `K${r.index + 1}`, text: r.text }));
+    const withLabels = parsed.bullets.map((b) => ({
+      ...b,
+      labels: (b.recordIndexes || []).map((i) => `K${i + 1}`)
+    }));
+    const bullets = summaryAttachWarnings(withLabels, caseSections).map((b) => ({
+      ...b,
+      recordIds: (b.recordIndexes || []).map((i) => (mats[i] ? mats[i].id : '')).filter(Boolean)
+    }));
     const store = summaryStoreRead(c);
     store.case = {
       status: 'draft',
-      bullets: parsed.bullets.map((b) => ({
-        ...b,
-        recordIds: b.recordIndexes.map((i) => (mats[i] ? mats[i].id : '')).filter(Boolean)
-      })),
-      note: parsed.bullets.some((b) => b.citeLevel && b.citeLevel !== 'explicit')
-        ? 'Bazı maddeler otomatik veya dosya geneli atıflı; kaynağı kontrol edin.'
-        : '',
-      model: cfg.model,
+      bullets,
+      note: bullets.some((b) => b.warnings && b.warnings.length)
+        ? 'Bazı maddeler uyarı taşıyor; kabul için “Uyarıyı gördüm” işaretlenmeli.'
+        : parsed.bullets.some((b) => b.citeLevel && b.citeLevel !== 'explicit')
+          ? 'Bazı maddeler otomatik veya dosya geneli atıflı; kaynağı kontrol edin.'
+          : '',
+      sourceHash: summaryCaseSourceHash(c, store),
       createdAt: new Date().toISOString()
     };
     summaryStoreWrite(c, store);
-    summaryStatus(`Dosya özeti taslağı hazır: ${parsed.bullets.length} madde. Rapora girmez.`);
+    summaryStatus(`Dosya özeti taslağı hazır: ${bullets.length} madde. Rapora girmez.`);
   } catch (e) {
     summaryStatus((e && e.userMessage) || 'Dosya özeti üretilemedi.', true);
   } finally {
@@ -42805,11 +43082,16 @@ function cancelSummaryRun() {
 }
 function acceptSummaryRecord(materialId) {
   const c = currentCase();
+  const m = summaryMaterials(c).find((x) => x.id === materialId);
   const d = summaryStoreRead(c);
   const r = d.records[materialId];
-  if (!r) return;
-  if (!summaryAllVerified(r.bullets)) {
-    summaryStatus('Önce tüm maddeleri doğrulayın; doğrulanmamış özet kabul edilmez.', true);
+  if (!m || !r) return;
+  if (r.sourceHash && r.sourceHash !== summarySourceHash(m, summaryScope)) {
+    summaryStatus('Kaynak veya kapsam değişti; bu taslak eski. Önce “Yeniden çıkar” ile tazeleyin.', true);
+    return;
+  }
+  if (!summaryAllReady(r.bullets)) {
+    summaryStatus('Önce tüm maddeleri doğrulayın ve uyarıları işaretleyin; eksik özet kabul edilmez.', true);
     return;
   }
   r.status = 'accepted';
@@ -42818,10 +43100,16 @@ function acceptSummaryRecord(materialId) {
   renderSummaryPanel();
   summaryStatus('Kayıt özeti kabul edildi. Bu taslak yalnız oturumludur; rapora girmez.');
 }
-function rejectSummaryRecord(materialId) {
+async function rejectSummaryRecord(materialId) {
   const c = currentCase();
   const d = summaryStoreRead(c);
   if (!d.records[materialId]) return;
+  const m = summaryMaterials(c).find((x) => x.id === materialId);
+  const ok = await askConfirm(
+    'Kayıt özetini reddet',
+    `${m ? uiRecordName(m) : 'Kayıt'} özeti silinecek. Bu işlem geri alınamaz. Devam edilsin mi?`
+  );
+  if (!ok) return;
   delete d.records[materialId];
   summaryStoreWrite(c, d);
   renderSummaryPanel();
@@ -42831,8 +43119,12 @@ function acceptSummaryCase() {
   const c = currentCase();
   const d = summaryStoreRead(c);
   if (!d.case) return;
-  if (!summaryAllVerified(d.case.bullets)) {
-    summaryStatus('Önce tüm dosya özeti maddelerini doğrulayın; doğrulanmamış özet kabul edilmez.', true);
+  if (d.case.sourceHash && d.case.sourceHash !== summaryCaseSourceHash(c, d)) {
+    summaryStatus('Kabul edilmiş kayıt özeti değişti; dosya özeti eski. Önce “Yeniden çıkar” ile tazeleyin.', true);
+    return;
+  }
+  if (!summaryAllReady(d.case.bullets)) {
+    summaryStatus('Önce tüm dosya özeti maddelerini doğrulayın ve uyarıları işaretleyin; eksik özet kabul edilmez.', true);
     return;
   }
   d.case.status = 'accepted';
@@ -42840,19 +43132,32 @@ function acceptSummaryCase() {
   renderSummaryPanel();
   summaryStatus('Dosya özeti kabul edildi. Bu taslak yalnız oturumludur; rapora girmez.');
 }
-function rejectSummaryCase() {
+async function rejectSummaryCase() {
   const c = currentCase();
   const d = summaryStoreRead(c);
   if (!d.case) return;
+  const ok = await askConfirm('Dosya özetini reddet', 'Dosya özeti silinecek. Bu işlem geri alınamaz. Devam edilsin mi?');
+  if (!ok) return;
   d.case = null;
   summaryStoreWrite(c, d);
   renderSummaryPanel();
   summaryStatus('Dosya özeti reddedildi ve silindi.');
 }
-function clearSummaryDrafts() {
+async function clearSummaryDrafts() {
   const c = currentCase();
   if (!c) return;
-  summaryStoreWrite(c, { version: 1, records: {}, case: null });
+  const d = summaryStoreRead(c);
+  const count = Object.keys(d.records || {}).length + (d.case ? 1 : 0);
+  if (!count) {
+    summaryStatus('Temizlenecek özet taslağı yok.');
+    return;
+  }
+  const ok = await askConfirm(
+    'Özet taslaklarını temizle',
+    `${count} taslak silinecek. Bu işlem geri alınamaz. Devam edilsin mi?`
+  );
+  if (!ok) return;
+  summaryStoreWrite(c, { version: 3, scope: d.scope, records: {}, case: null });
   renderSummaryPanel();
   summaryStatus('Deneysel özet taslakları temizlendi.');
 }
@@ -46374,30 +46679,65 @@ $('#summaryRecordList')?.addEventListener('click', (e) => {
   renderSummaryPanel();
 });
 $('#summaryDraft')?.addEventListener('change', (e) => {
-  const cb = e.target.closest('[data-sum-verify]');
-  if (!cb) return;
+  const verify = e.target.closest('[data-sum-verify]');
+  const ack = e.target.closest('[data-sum-ack]');
+  if (!verify && !ack) return;
   const c = currentCase();
   const m = summarySelectedMaterial();
   const d = summaryStoreRead(c);
   const r = m && d.records[m.id];
   if (!r) return;
-  const b = (r.bullets || []).find((x) => x.id === cb.dataset.sumVerify);
-  if (!b) return;
-  b.verified = !!cb.checked;
+  if (verify) {
+    const b = (r.bullets || []).find((x) => x.id === verify.dataset.sumVerify);
+    if (!b) return;
+    b.verified = !!verify.checked;
+  } else {
+    const b = (r.bullets || []).find((x) => x.id === ack.dataset.sumAck);
+    if (!b) return;
+    b.ack = !!ack.checked;
+  }
   summaryStoreWrite(c, d);
   summaryRefreshVerifyUi($('#summaryDraft'), '[data-sum-verified]', '[data-sum-action="accept"]', r.bullets);
 });
 $('#summaryCaseDraft')?.addEventListener('change', (e) => {
-  const cb = e.target.closest('[data-sum-case-verify]');
-  if (!cb) return;
+  const verify = e.target.closest('[data-sum-case-verify]');
+  const ack = e.target.closest('[data-sum-case-ack]');
+  if (!verify && !ack) return;
   const c = currentCase();
   const d = summaryStoreRead(c);
   if (!d.case) return;
-  const b = (d.case.bullets || []).find((x) => x.id === cb.dataset.sumCaseVerify);
-  if (!b) return;
-  b.verified = !!cb.checked;
+  if (verify) {
+    const b = (d.case.bullets || []).find((x) => x.id === verify.dataset.sumCaseVerify);
+    if (!b) return;
+    b.verified = !!verify.checked;
+  } else {
+    const b = (d.case.bullets || []).find((x) => x.id === ack.dataset.sumCaseAck);
+    if (!b) return;
+    b.ack = !!ack.checked;
+  }
   summaryStoreWrite(c, d);
   summaryRefreshVerifyUi($('#summaryCaseDraft'), '[data-sum-case-verified]', '[data-sum-case-action="accept"]', d.case.bullets);
+});
+$('#summaryScopePanel')?.addEventListener('change', (e) => {
+  const cb = e.target.closest('[data-sum-scope]');
+  if (!cb) return;
+  const c = currentCase();
+  if (!c) return;
+  const d = summaryStoreRead(c);
+  d.scope = normalizeSummaryScope({ ...d.scope, [cb.dataset.sumScope]: !!cb.checked });
+  summaryScope = d.scope;
+  summaryStoreWrite(c, d);
+  renderSummaryPanel();
+});
+$('#summaryScopePanel')?.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-sum-scope-reset]')) return;
+  const c = currentCase();
+  if (!c) return;
+  const d = summaryStoreRead(c);
+  d.scope = { ...SUMMARY_SCOPE_DEFAULTS };
+  summaryScope = d.scope;
+  summaryStoreWrite(c, d);
+  renderSummaryPanel();
 });
 $('#summaryDraft')?.addEventListener('click', (e) => {
   const edit = e.target.closest('[data-sum-edit]');
@@ -46424,6 +46764,12 @@ $('#summaryDraft')?.addEventListener('click', (e) => {
     }
     b.text = text;
     b.verified = false;
+    b.ack = false;
+    const secs = [...summarySectionLines(m, { scope: summaryScope }).byLabel.entries()].map(([label, v]) => ({
+      label,
+      text: v.text
+    }));
+    b.warnings = summaryBulletWarnings(b, secs, summaryPersonKey(c, m, summaryScope));
     summaryStoreWrite(c, d);
     summaryEditing = { materialId: '', bulletId: '' };
     renderSummaryPanel();
@@ -46494,6 +46840,16 @@ $('#summaryCaseDraft')?.addEventListener('click', (e) => {
     }
     b.text = text;
     b.verified = false;
+    b.ack = false;
+    const mats2 = summaryMaterials(c);
+    const accepted2 = mats2
+      .map((m, i) => ({ m, i, draft: d.records[m.id] }))
+      .filter((x) => x.draft && x.draft.status === 'accepted');
+    const secs = accepted2.map((x) => ({
+      label: `K${x.i + 1}`,
+      text: (x.draft.bullets || []).map((bb) => bb.text).join(' ')
+    }));
+    b.warnings = summaryBulletWarnings({ ...b, labels: (b.recordIndexes || []).map((i) => `K${i + 1}`) }, secs);
     summaryStoreWrite(c, d);
     summaryEditing = { materialId: '', bulletId: '' };
     renderSummaryPanel();
@@ -49100,6 +49456,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.882': {
+    title: 'Özet atölyesi: kapsam seçimi, kişi bağlamı, uyarı ve tazelik',
+    body:
+      'Özet kapsamı artık bilirkişinin seçiminde: S1/S2, A/B/C kişi kodu, etiket, rol etiketi, zaman ve gözlem ayrı açılıp kapatılır; cinsiyet/yaş/perde ve etiket dayanağı varsayılan kapalıdır. Keşifte onaysız bölümler de özetlenebilir; “Yalnız onaylı bölümler” açılabilir; kapsam satırı kaç bölümün onaylı/bekleyen olduğunu söyler. Özet artık “kim söyledi” bilgisini taşır: bölüm satırı S1 · A · Kiracı gibi görünür; kişi anahtarı istemde verilir. Kaynakta olmayan sayı/ad ve hukuki/kişi iddiası uyarı olarak işaretlenir; “Uyarıyı gördüm” işaretlenmeden kabul edilmez. Kaynak veya kapsam değişince taslak “eski” olur ve kabul kapalıdır. Temizle, Reddet ve kabul edilmiş taslakta Yeniden çıkar onay ister. Oturumluk saklama başarısız olursa kullanıcı görür. Yardımcı/model adı atölyede de gösterilmez. Taslak hâlâ rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez.'
+  },
   '2.881': {
     title: 'Özet atölyesi: gizli kopya ve rapor künyesi',
     body:
