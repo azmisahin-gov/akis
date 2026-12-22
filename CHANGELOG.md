@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.879.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.880.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.880 — Özet atölyesi: doğrulama, düzenleme, kopyalama, toplu özet
+
+### KULLANICI NE GÖRECEK
+- Her maddenin yanında **“Doğruladım”** kutusu; üstte **“Doğrulanan X/Y”**.
+  **“Kabul et”** ancak tüm maddeler doğrulanınca açılır.
+- **“Düzenle”** ile madde metni düzeltilir; değişen madde **yeniden doğrulama**
+  ister (doğrulama sıfırlanır).
+- **“Panoya kopyala”**: kayıt/dosya özetini Markdown olarak kopyalar. Taslak
+  rapora girmez; kişisel veriler maskelenmez.
+- **“Tüm kayıtları özetle”**: kayıtları sırayla işler; kabul edilmişleri atlar;
+  ilerleme ve **İptal** sunar; bir kayıt başarısız olsa da devam eder.
+- **Dosya özeti** için de doğrulama ve kabul kapısı vardır.
+
+### TEKNİK
+- Taslak şeması **version 2**: her madde `id`, `sectionIds`, `verified`;
+  `sourceHash`; `summaryStoreRead` eski taslakları normalize eder. Kalıcılığa
+  hazır (henüz `c.summaryDraft`/şema yok; oturumluk).
+- `summaryAllVerified`, `summaryVerifiedCount`, `summaryRefreshVerifyUi`,
+  `summaryRecordMarkdown`, `summaryCaseMarkdown`, `copySummaryText`.
+- `runRecordSummary` + `startBatchSummary`; doğrulama kapısı
+  `acceptSummaryRecord`/`acceptSummaryCase` içinde de zorunlu.
+- Test: birim **5.467** (+6), akış **492** (+9); gerçek Chromium’da toplu özet,
+  doğrulama kapısı, madde düzenleme, pano kopyası ve dosya özeti ölçüldü.
+  UI 0, CSS ölü 0.
 
 ## v2.879 — Özet atölyesi: tam ekran çalışma alanı
 

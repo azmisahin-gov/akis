@@ -86,6 +86,7 @@ const EXPOSE = [
   'paragraphGroups', 'splitSegmentAt', 'quickApproveTargets', 'trLowerCase',
   'detectPitchAmbiguity', 'pitchCellText', 'analyzeSilence', 'findSilenceCuts', 'findSilenceAnchor',
   'summaryHash', 'summarySectionLines', 'summaryChunkLines', 'parseSummaryBullets', 'dedupeSummaryBullets', 'parseCaseSummaryBullets',
+  'summaryAllVerified', 'summaryVerifiedCount', 'summaryNormalizeStore', 'summaryRecordMarkdown', 'summaryCaseMarkdown',
   'zoomedTimelineView',
   'analyzeLevels', 'levelRowsForCase',
   'analyzeStereo', 'spectralRolloff', 'snrText', 'floorText', 'fmtDb',
@@ -631,6 +632,15 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
   );
   eq('dosya özeti otomatik atıf', caseAuto.bullets[0].citeLevel, 'auto');
   eq('dosya özeti kayıt atfı', caseAuto.bullets[0].recordIndexes[0], 0);
+  eq('doğrulanmamış özet kabul edilmez', T.summaryAllVerified([{ text: 'a', verified: true }, { text: 'b', verified: false }]), false);
+  eq('doğrulanan sayısı', T.summaryVerifiedCount([{ text: 'a', verified: true }, { text: 'b', verified: false }]), 1);
+  const norm = T.summaryNormalizeStore({ records: { m1: { bullets: [{ text: 'a' }] } } });
+  eq('eski taslak doğrulama alanı kazanır', norm.records.m1.bullets[0].verified, false);
+  eq('eski taslak kimlik kazanır', !!norm.records.m1.bullets[0].id, true);
+  const rmd = T.summaryRecordMarkdown({ id: 'm1', name: 'Kayıt 1' }, { bullets: [{ text: 'A', labels: ['B001'] }] });
+  eq('kayıt markdown atıf taşır', /\[B001\]/.test(rmd), true);
+  const cmd = T.summaryCaseMarkdown({ materials: [{ id: 'm1', name: 'Kayıt 1' }] }, { bullets: [{ text: 'B', recordIndexes: [0] }] });
+  eq('dosya markdown kayıt atfı taşır', /\[K1\]/.test(cmd), true);
   eq('kaynak değişince hash değişir', T.summaryHash('abc') !== T.summaryHash('abd'), true);
 }
 

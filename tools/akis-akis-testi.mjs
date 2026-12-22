@@ -1998,6 +1998,56 @@ async function run() {
       'özet taslağı raporda görünmez',
       await ev("!document.querySelector('#reportPreview .sum-bullets') && !document.querySelector('#reportPaper .sum-bullets')")
     );
+    // Toplu özet (tek kayıt; sahte model)
+    await click('#summaryBatchBtn');
+    await waitFor("!!document.querySelector('#confirmDialog')?.open", 5000, 'toplu özet onayı');
+    check('toplu özet kapsamı gösterir', /kayıt sırayla/.test(await txt('#confirmDialog')));
+    await click('#confirmOk');
+    await waitFor("/Toplu özet bitti/.test(document.querySelector('#summaryStatus')?.textContent||'')", 20000, 'toplu özet');
+    check('toplu özet tamamlanır', /Toplu özet bitti/.test(await txt('#summaryStatus')));
+    await waitFor("!!document.querySelector('#summaryDraft .sum-bullets li')", 15000, 'toplu sonrası taslak');
+    // Doğrulama kapısı
+    check(
+      'doğrulanmamışken kabul kapalı',
+      await ev("document.querySelector('#summaryDraft [data-sum-action=\"accept\"]')?.disabled === true")
+    );
+    await ev(
+      "document.querySelectorAll('#summaryDraft [data-sum-verify]').forEach(cb=>{cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}))})"
+    );
+    await waitFor(
+      "document.querySelector('#summaryDraft [data-sum-action=\"accept\"]')?.disabled === false",
+      4000,
+      'doğrulama kapısı açılsın'
+    );
+    check('doğrulanınca kabul açılır', true);
+    // Madde düzenleme
+    await click('#summaryDraft [data-sum-edit]');
+    await waitFor("!!document.querySelector('#summaryDraft textarea[data-sum-edit-input]')", 4000, 'madde düzenleme');
+    await ev(
+      "(()=>{const ta=document.querySelector('#summaryDraft textarea[data-sum-edit-input]');if(!ta)return false;ta.value='Düzenlenmiş özet maddesi.';return true})()"
+    );
+    await click('#summaryDraft [data-sum-save-edit]');
+    await waitFor("/Düzenlenmiş özet maddesi/.test(document.querySelector('#summaryDraft')?.textContent||'')", 4000, 'düzenleme kaydı');
+    check('madde düzenlenir', true);
+    check(
+      'düzenleme doğrulamayı sıfırlar',
+      await ev("document.querySelector('#summaryDraft [data-sum-action=\"accept\"]')?.disabled === true")
+    );
+    await ev(
+      "document.querySelectorAll('#summaryDraft [data-sum-verify]').forEach(cb=>{cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}))})"
+    );
+    await waitFor(
+      "document.querySelector('#summaryDraft [data-sum-action=\"accept\"]')?.disabled === false",
+      4000,
+      'yeniden doğrulama'
+    );
+    // Panoya kopyalama
+    await ev(
+      "(()=>{try{navigator.clipboard.writeText=async(t)=>{window.__copied=t;};}catch(e){}document.execCommand=(c)=>{const el=document.activeElement;if(el&&el.value)window.__copied=el.value;return true;};})()"
+    );
+    await click('#summaryDraft [data-sum-copy="record"]');
+    await waitFor("typeof window.__copied==='string' && window.__copied.length>0", 3000, 'pano kopyası');
+    check('özet panoya kopyalanır', /Kayıt özeti/.test(await ev("window.__copied||''")));
     await click('#summaryDraft [data-sum-action="accept"]');
     await waitFor("/Kabul edildi/.test(document.querySelector('#summaryDraft')?.textContent||'')", 4000, 'özet kabulü');
     check('kayıt özeti kabul edilir', true);
@@ -2006,6 +2056,21 @@ async function run() {
     await click('#confirmOk');
     await waitFor("!!document.querySelector('#summaryCaseDraft .sum-bullets li')", 15000, 'dosya özeti');
     check('dosya özeti kayıt atfı taşır', /K1/.test(await txt('#summaryCaseDraft')));
+    check(
+      'dosya özeti doğrulanmadan kabul kapalı',
+      await ev("document.querySelector('#summaryCaseDraft [data-sum-case-action=\"accept\"]')?.disabled === true")
+    );
+    await ev(
+      "document.querySelectorAll('#summaryCaseDraft [data-sum-case-verify]').forEach(cb=>{cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}))})"
+    );
+    await waitFor(
+      "document.querySelector('#summaryCaseDraft [data-sum-case-action=\"accept\"]')?.disabled === false",
+      4000,
+      'dosya özeti doğrulama kapısı'
+    );
+    await click('#summaryCaseDraft [data-sum-case-action="accept"]');
+    await waitFor("/Kabul edildi/.test(document.querySelector('#summaryCaseDraft')?.textContent||'')", 4000, 'dosya özeti kabulü');
+    check('dosya özeti kabul edilir', true);
     check('özet rapor çıktısını değiştirmez', await ev("!document.querySelector('#reportPreview .sum-bullets')"));
     await click('#closeSummaryWorkspace');
     await sleep(200);

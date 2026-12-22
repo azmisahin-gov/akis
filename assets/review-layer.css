@@ -2762,3 +2762,32 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
   .sum-ws-records, .sum-ws-source { border: 0; border-top: 1px solid var(--line); }
   .sum-ws-source { border-top: 1px solid var(--line); }
 }
+.sum-bullet-tools {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-left: 6px;
+}
+.sum-verify {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  color: var(--ink-2);
+  font-size: var(--fs-2xs);
+  white-space: nowrap;
+}
+.sum-verify input { width: 15px; height: 15px; accent-color: var(--green, #2c8062); }
+.sum-bullet-edit textarea {
+  width: 100%;
+  min-height: 54px;
+  margin: 3px 0;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-xs);
+  resize: vertical;
+}
