@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.871'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.872'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.871">
-  <link rel="stylesheet" href="assets/app.css?v=2.871">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.872">
+  <link rel="stylesheet" href="assets/app.css?v=2.872">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.871">
+  <link rel="stylesheet" href="assets/shell.css?v=2.872">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.871">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.871">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.872">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.872">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.871"></script>
+  <script type="module" src="assets/app.js?v=2.872"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -413,6 +413,7 @@
           <button class="button button-light button-small" id="reportBackBtn" type="button">← Çalışmaya dön</button>
           <span class="report-fullbar-title">Rapor önizleme</span>
           <button class="button button-light button-small" id="reportPrintBtn" title="Tarayıcı yazdırma penceresinde Hedef: PDF olarak kaydet. Üst bilgi ve alt bilgi (site adı/URL) KAPALI olsun." type="button">🖨 PDF / Yazdır</button>
+          <button class="button button-light button-small" id="reportShareCopyBtn" title="Maskeli paylaşım kopyası: kişisel veriler maskelenir; resmî rapor değildir. Tarayıcı yazdırma penceresinde Hedef: PDF." type="button">🛡 Maskeli paylaşım kopyası</button>
           <button class="button button-primary button-small" id="deliveryOpenBtn2" title="Belgeler ve Teslim" type="button">Belgeler ve Teslim</button>
         </div>
         <div class="report-mode-note" id="reportModeNote" role="status" hidden>Kontrol paneli açıkken rapor yapısı kilitlidir. Düzenlemek için paneli kapatın.</div>

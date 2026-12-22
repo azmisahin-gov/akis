@@ -127,7 +127,7 @@ const EXPOSE = [
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
   'privacyEntriesFor', 'privacyClipboardText', 'privacyPanelHtml', 'privacyCopyPref', 'setPrivacyCopyPref', 'privacyMaskEntries', 'maskShareText', 'privacyCopyPayload', 'shareCopyText', 'maskedShareText', 'initPrivacyCopy', 'shareTextForView', 'shareFieldLabel', 'shareFieldValue',
-  'shouldAutoCurtain', 'privacyCurtainPref', 'setPrivacyCurtainPref', 'screenPrivacyPanelHtml', 'initPrivacyCurtain', 'showPrivacyCurtain', 'hidePrivacyCurtain', 'privacyCurtainVisible',
+  'shouldAutoCurtain', 'privacyCurtainPref', 'setPrivacyCurtainPref', 'screenPrivacyPanelHtml', 'initPrivacyCurtain', 'showPrivacyCurtain', 'hidePrivacyCurtain', 'privacyCurtainVisible', 'maskedSharePrintHtml', 'printMaskedShare',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
@@ -14822,6 +14822,16 @@ console.log('\n[v2.871] Gizli görünüm: ayar düğmesi');
   eq('panelde gizli görünüm düğmesi', /data-privacy-view="1"/.test(panel), true);
   eq('panel gizli görünümü anlatır', /Gizli görünüm/.test(panel), true);
   eq('panel iki kısayolu yazar', /Alt\+Shift\+H/.test(panel) && /Alt\+Shift\+M/.test(panel), true);
+}
+
+console.log('\n[v2.872] Maskeli paylaşım kopyası (yazdırma)');
+{
+  const html = T.maskedSharePrintHtml('[Paylaşım kopyası — kişisel veriler maskelendi]\n\nK1 0***');
+  eq('paylaşım kopyası başlığı', /Paylaşım kopyası/.test(html), true);
+  eq('resmî rapor değildir der', /resmî rapor değildir/.test(html), true);
+  eq('maskeli metni taşır', /K1 0\*\*\*/.test(html), true);
+  eq('HTML kaçışı yapar', /<script>/.test(T.maskedSharePrintHtml('<script>alert(1)</script>')), false);
+  eq('boş metin boş döner', T.maskedSharePrintHtml('   '), '');
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

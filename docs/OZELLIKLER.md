@@ -1,10 +1,20 @@
-# Özellikler (v2.871 — mevcut durum)
+# Özellikler (v2.872 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Maskeli paylaşım kopyası: yazdırma/PDF (v2.872)
+
+- Rapor tam ekran önizlemesinde **“Maskeli paylaşım kopyası”** düğmesi vardır.
+- Ayrı bir yazdırma penceresi açar; metin maskelidir (`K1`, telefon, TCKN,
+  IBAN, e-posta). Belgede “Kişisel veriler maskelenmiştir; bu belge resmî rapor
+  değildir” yazar. Tarayıcıda **Hedef: PDF olarak kaydet** ile PDF alınır.
+- **Resmî rapor, DOCX, UDF ve paket değişmez**; bu yalnız paylaşım içindir.
+- **Sınır:** Metin tabanlı kopyadır (raporun tam sayfa düzeni değil); tanınmayan
+  özel adlar, adres ve plaka maskelenmez.
 
 ## Gizli görünüm: ekran için maskeli, salt-okunur kopya (v2.871)
 

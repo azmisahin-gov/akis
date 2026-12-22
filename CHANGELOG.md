@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.871.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.872.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.872 — Maskeli paylaşım kopyası (yazdırma/PDF)
+
+### KULLANICI NE GÖRECEK
+- Rapor tam ekran önizlemesinde **“Maskeli paylaşım kopyası”** düğmesi.
+- Tıklayınca ayrı bir yazdırma penceresi açılır; metin maskelidir (`K1`,
+  telefon, TCKN, IBAN, e-posta). Belgede **“Kişisel veriler maskelenmiştir; bu
+  belge resmî rapor değildir”** yazar.
+- Tarayıcı yazdırma penceresinde **Hedef: PDF olarak kaydet** ile PDF alınır.
+- **Resmî rapor, DOCX, UDF ve paket değişmez.** Bu yalnız paylaşım içindir.
+- **Sınır:** Metin tabanlı kopyadır (raporun tam sayfa düzeni değil); tanınmayan
+  özel adlar, adres ve plaka maskelenmez.
+
+### TEKNİK
+- `maskedSharePrintHtml(text)` saf üretici; `esc` ile HTML kaçışı yapar.
+- `printMaskedShare()` ayrı pencereye yazar ve yazdırır; `exportGateInfo`
+  kapısı korunur. Canlı DOM ve resmî çıktılar dokunulmaz.
+- `#reportShareCopyBtn` rapor tam ekran çubuğunda.
+- Test: birim **5.425**, gizlilik 42, şema 648, akış 458; UI denetimi 0
+  bulgu, CSS ölü 0.
 
 ## v2.871 — Gizli görünüm: ekran için maskeli, salt-okunur kopya
 

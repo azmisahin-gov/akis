@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.871';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.871';
-import { openInUdfEditor } from './udf-editor.js?v=2.871';
-import { HELP_HTML } from './help-content.js?v=2.871';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.871';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.871';
-import { createStorage } from './storage/index.js?v=2.871';
-import { createPlatform } from './platform/index.js?v=2.871';
-import { iconSvg } from './icons.js?v=2.871';
+} from './schema.js?v=2.872';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.872';
+import { openInUdfEditor } from './udf-editor.js?v=2.872';
+import { HELP_HTML } from './help-content.js?v=2.872';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.872';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.872';
+import { createStorage } from './storage/index.js?v=2.872';
+import { createPlatform } from './platform/index.js?v=2.872';
+import { iconSvg } from './icons.js?v=2.872';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.871';
+} from './local-assistant.js?v=2.872';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,16 +285,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.871';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.871';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.871';
+} from './assistant-tasks.js?v=2.872';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.872';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.872';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.871';
+const APP_VERSION = '2.872';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -20974,6 +20974,61 @@ function initPrivacyView() {
     },
     true
   );
+}
+// ---- MASKELİ PAYLAŞIM KOPYASI (v2.872) -----------------------------------
+// Resmî raporu değiştirmeden ayrı bir yazdırma belgesi. Metin zaten
+// maskelidir; yeni pencereye yalnız bu metin yazılır. Resmî rapor/DOCX/UDF
+// etkilenmez.
+function maskedSharePrintHtml(text) {
+  const body = String(text == null ? '' : text).trim();
+  if (!body) return '';
+  return `<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>Paylaşım kopyası</title>
+<style>
+@page { margin: 18mm; }
+body { font: 12px/1.6 'Segoe UI', Arial, sans-serif; color: #000; margin: 0; }
+h1 { font-size: 18px; margin: 0 0 4px; }
+.mark { border: 1px solid #999; padding: 6px 9px; margin: 0 0 14px; font-size: 11px; }
+pre { white-space: pre-wrap; word-break: break-word; font: 12px/1.6 'Segoe UI', Arial, sans-serif; margin: 0; }
+</style></head><body>
+<h1>Paylaşım kopyası</h1>
+<p class="mark">Kişisel veriler maskelenmiştir; bu belge resmî rapor değildir.</p>
+<pre>${esc(body)}</pre>
+</body></html>`;
+}
+function printMaskedShare() {
+  if (reportDocMode !== 'letter') {
+    const gate = exportGateInfo(currentCase());
+    if (!gate.allowed) {
+      showToast(`Paylaşım kopyası kilitli: ${gate.reason}`, true);
+      return;
+    }
+  }
+  const text = shareCopyText(shareTextForView(), privacyEntriesFor(currentCase()));
+  if (!text) {
+    showToast('Paylaşılacak metin yok.', true);
+    return;
+  }
+  let win = null;
+  try {
+    win = window.open('', '_blank');
+  } catch (err) {
+    win = null;
+  }
+  if (!win || !win.document) {
+    showToast('Yazdırma penceresi açılamadı; açılır pencereyi engellemeyin.', true);
+    return;
+  }
+  win.document.open();
+  win.document.write(maskedSharePrintHtml(text));
+  win.document.close();
+  setTimeout(() => {
+    try {
+      win.focus();
+      win.print();
+    } catch (err) {
+      showToast('Yazdırma başlatılamadı; tarayıcı iznini kontrol edin.', true);
+    }
+  }, 150);
 }
 // Ayarlar çekmecesindeki "Onay davranışı" bölümü. Metin ve durum TEK KAYNAK.
 function behaviorPanelHtml() {
@@ -46293,6 +46348,7 @@ $('#reportPrintBtn').addEventListener('click', () => {
   }
   window.print();
 });
+$('#reportShareCopyBtn')?.addEventListener('click', printMaskedShare);
 // v2.623 — Belge yapısı diyaloğu: üst yazı → EK-1 → EK-2… ve “Rapora al”.
 $('#reportStructureBtn')?.addEventListener('click', openReportStructure);
 $('#reportStructureDialog')?.addEventListener('click', (e) => {
@@ -47642,6 +47698,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.872': {
+    title: 'Maskeli paylaşım kopyası (yazdırma/PDF)',
+    body:
+      'Rapor tam ekran önizlemesinde “Maskeli paylaşım kopyası” düğmesi eklendi. Ayrı bir yazdırma penceresi açar; metin maskelidir (K1, telefon, TCKN, IBAN, e-posta) ve “resmî rapor değildir” notu taşır. Tarayıcıda Hedef: PDF olarak kaydet ile PDF alınır. Resmî rapor, DOCX, UDF ve paket değişmez. Sınır: metin tabanlı kopyadır; tanınmayan özel adlar, adres ve plaka maskelenmez.'
+  },
   '2.871': {
     title: 'Gizli görünüm: ekran için maskeli, salt-okunur kopya',
     body:

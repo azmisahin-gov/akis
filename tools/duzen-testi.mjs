@@ -187,6 +187,7 @@ check('tek teslim penceresi var', /id="deliveryDialog"/.test(html) && !/id="outp
 check('teslim penceresi belge seti + ZIP taşır', /id="deliveryDocs"/.test(deliveryDialog) && /id="deliveryZipBtn"/.test(deliveryDialog));
 check('teslim penceresi UYAP alındısı taşır', /id="uyapAt"/.test(deliveryDialog) && /id="deliveryChecklist"/.test(deliveryDialog));
 check('bireysel çıktı düğmesi kalmadı', !/id="downloadUdfBtn"/.test(html) && !/id="downloadDocxBtn"/.test(html) && !/id="reportPrintBtn2"/.test(html) && !/id="downloadCombinedUdfBtn"/.test(html));
+check('maskeli paylaşım kopyası düğmesi var', html.includes('id="reportShareCopyBtn"'));
 check('ZIP iki biçimi yazar', /UDF \(UYAP\) ve DOCX \(Word kopyası\)/.test(deliveryDialog));
 check('üst yazı çıktısı rapor ekranında değil', !/letterUdfQuickBtn/.test(html));
 check(

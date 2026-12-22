@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.871.**
+yazılır. **Güncel sürüm: v2.872.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.872 Maskeli paylaşım kopyası (yazdırma/PDF)** (2026-12-22):
+> Rapor tam ekran çubuğunda “Maskeli paylaşım kopyası”; ayrı pencerede maskeli metin + “resmî rapor değildir” notu; PDF olarak kaydedilir. Resmî rapor/DOCX/UDF değişmez. Birim 5425, şema 648, akış 458; UI 0, CSS ölü 0.
 
 > **v2.871 Gizli görünüm: ekran için maskeli, salt-okunur kopya** (2026-12-22):
 > Ayarlar → Görünüm → Ekran gizliliği → “Gizli görünümü aç” veya Alt+Shift+M; aktif sayfanın metni maskeli tam ekran pencerede; opak backdrop; canlı veri ve resmî rapor/DOCX/UDF değişmez; Kopyala/Kapat. Birim 5420, şema 648, akış 458; UI 0, CSS ölü 0.
