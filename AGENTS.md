@@ -9,10 +9,10 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.869** (`assets/app.js` → `APP_VERSION`); canlıya hazır |
+| Sürüm | **v2.869** (`assets/app.js` → `APP_VERSION`); canlıda |
 | Testler | `bash tools/test.sh` → **5403 birim + 648 şema + 35 bağlam + 42 gizlilik** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **458/458**; `ui-denetim --kati` ölçüm hücreleri 0; CSS ölü 0 |
-| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.868` (v2.773–v2.868 main'de); **v2/2.868** = `8c1aaf4` |
-| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.868** (Pages `built` = `8c1aaf4`; canlı `APP_VERSION` = 2.868 doğrulandı: 2026-12-22) |
+| Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.869` (v2.773–v2.869 main'de); **v2/2.869** = `dc94388` |
+| Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.869** (Pages `built` = `dc94388`; canlı `APP_VERSION` = 2.869 doğrulandı: 2026-12-22) |
 | Açık konu | **Gizli kopya TAMAM (v2.868–v2.869):** rayda göz düğmesi (oturumluk aç/kapat), rayda “Paylaşım için kopyala” (her zaman maskeli), kalıcı gösterge, iş yükünde “Gizli yazdır”. Paylaşım metni görünür yazı + görünür form değerlerini taşır. Sınır: tanınmayan özel adlar, adres, plaka ve rapor yazdırma/PDF kapsam dışı. **Sıradaki ayrı konu:** rapor yazdırmasının maskeli kopyası (canlı DOM’a dokunmadan ayrı belge) — resmî rapor etkilenmemeli. **Kalan ayrı konular:** (1) v2.825–2.827’nin Large modelle canlı doğrulaması — 1,5 GB model + WebGPU gerekir, bu ortamda yapılamaz (uydurulmaz); (2) bellek tepe noktası ölçümü; (3) yerel yardımcı isteğinden önce ASR boşaltma; (4) dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma. |
 
 ## Hızlı doğrulama (her oturum başı)
