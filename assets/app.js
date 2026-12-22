@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.870';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.870';
-import { openInUdfEditor } from './udf-editor.js?v=2.870';
-import { HELP_HTML } from './help-content.js?v=2.870';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.870';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.870';
-import { createStorage } from './storage/index.js?v=2.870';
-import { createPlatform } from './platform/index.js?v=2.870';
-import { iconSvg } from './icons.js?v=2.870';
+} from './schema.js?v=2.871';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.871';
+import { openInUdfEditor } from './udf-editor.js?v=2.871';
+import { HELP_HTML } from './help-content.js?v=2.871';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.871';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.871';
+import { createStorage } from './storage/index.js?v=2.871';
+import { createPlatform } from './platform/index.js?v=2.871';
+import { iconSvg } from './icons.js?v=2.871';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.870';
+} from './local-assistant.js?v=2.871';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,16 +285,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.870';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.870';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.870';
+} from './assistant-tasks.js?v=2.871';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.871';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.871';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.870';
+const APP_VERSION = '2.871';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3154,6 +3154,8 @@ function renderRailUtilities() {
 const COMMAND_HANDLERS = Object.fromEntries(
   COMMANDS.filter((c) => c.view).map((c) => [c.id, () => switchView(c.view)])
 );
+// v2.871 — DOM düğmesi olmayan, doğrudan çalışan komut.
+COMMAND_HANDLERS['share.maskedView'] = () => openPrivacyView();
 function runCommand(id) {
   const cmd = commandById(id);
   if (!cmd) return false;
@@ -20909,10 +20911,69 @@ function screenPrivacyPanelHtml() {
     </button>
     <div class="behavior-actions">
       <button type="button" class="button button-light button-small" data-curtain-show="1">Perdeyi şimdi göster</button>
-      <span class="drawer-note">Kısayol: Alt+Shift+H · Kapatmak için Esc.</span>
+      <button type="button" class="button button-light button-small" data-privacy-view="1">Gizli görünümü aç</button>
+      <span class="drawer-note">Kısayol: Alt+Shift+H (perde) · Alt+Shift+M (gizli görünüm) · Kapatmak için Esc.</span>
     </div>
-    <p class="drawer-note">Perde tam ekran ve opaktır; arkadaki içerik okunamaz. Ekran görüntüsü alınırsa perde görünür. Tarayıcı geliştirici araçlarına karşı koruma iddia edilmez.</p>
+    <p class="drawer-note">Perde tam ekran ve opaktır; arkadaki içerik okunamaz. <b>Gizli görünüm</b> ise aktif sayfanın metnini maskeleyerek tam ekran gösterir; ekran paylaşımı ve ekran görüntüsü için güvenli yüzeydir. Resmî rapor/DOCX/UDF değişmez. Tarayıcı geliştirici araçlarına karşı koruma iddia edilmez.</p>
   </div>`;
+}
+// ---- GİZLİ GÖRÜNÜM (v2.871) ---------------------------------------------
+// Aktif sayfanın maskeli, salt-okunur kopyasını tam ekran bir pencerede
+// gösterir. Canlı DOM'a ve veriye DOKUNMAZ; ekran paylaşımı/ekran görüntüsü
+// için güvenli yüzeydir. Resmî rapor/DOCX/UDF değişmez.
+function privacyViewMaskedText() {
+  return maskShareText(shareTextForView(), privacyEntriesFor(currentCase()));
+}
+function openPrivacyView() {
+  const dlg = $('#privacyViewDialog');
+  if (!dlg) return;
+  const body = $('#privacyViewText');
+  if (body) body.textContent = privacyViewMaskedText() || 'Gösterilecek metin yok.';
+  if (typeof dlg.showModal === 'function') {
+    if (!dlg.open) dlg.showModal();
+  } else {
+    dlg.setAttribute('open', '');
+  }
+  const close = $('#privacyViewClose');
+  if (close) {
+    try {
+      close.focus({ preventScroll: true });
+    } catch (e) {}
+  }
+}
+function closePrivacyView() {
+  const dlg = $('#privacyViewDialog');
+  if (!dlg) return;
+  if (typeof dlg.close === 'function') dlg.close();
+  else dlg.removeAttribute('open');
+}
+async function copyPrivacyView() {
+  const text = shareCopyText(shareTextForView(), privacyEntriesFor(currentCase()));
+  if (!text) {
+    showToast('Kopyalanacak metin yok.', true);
+    return;
+  }
+  await copyPlainText(text, {
+    masked: true,
+    toast: 'Gizli görünüm panoya alındı (kişisel veriler maskelendi).'
+  });
+}
+function initPrivacyView() {
+  if (document.__akisPrivacyViewBound) return;
+  document.__akisPrivacyViewBound = true;
+  $('#privacyViewClose')?.addEventListener('click', closePrivacyView);
+  $('#privacyViewClose2')?.addEventListener('click', closePrivacyView);
+  $('#privacyViewCopy')?.addEventListener('click', () => copyPrivacyView());
+  document.addEventListener(
+    'keydown',
+    (e) => {
+      if (e.altKey && e.shiftKey && (e.key === 'M' || e.key === 'm')) {
+        e.preventDefault();
+        openPrivacyView();
+      }
+    },
+    true
+  );
 }
 // Ayarlar çekmecesindeki "Onay davranışı" bölümü. Metin ve durum TEK KAYNAK.
 function behaviorPanelHtml() {
@@ -44925,6 +44986,10 @@ if (behaviorHost)
       showPrivacyCurtain();
       return;
     }
+    if (t.closest('[data-privacy-view]')) {
+      openPrivacyView();
+      return;
+    }
     if (t.closest('[data-browser-menu-help]')) openBrowserMenuHelp();
   });
 // v2.417 — Çözümleme sonrası hazırlık tercihleri.
@@ -47577,6 +47642,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.871': {
+    title: 'Gizli görünüm: ekran için maskeli, salt-okunur kopya',
+    body:
+      'Ayarlar → Görünüm → Ekran gizliliği → “Gizli görünümü aç” veya Alt+Shift+M: aktif sayfanın metni maskelenmiş hâlde tam ekran bir pencerede açılır; arka plan opaktır. Adlar K1, telefon/TCKN/IBAN/e-posta maskeli. “Kopyala” maskeli metni panoya verir; “Kapat” veya Esc kapatır. Canlı veri ve resmî rapor/DOCX/UDF değişmez; yazdırma için değildir. Sınır: tanınmayan özel adlar, adres ve plaka maskelenmez.'
+  },
   '2.870': {
     title: 'Perde: ekranı görenlere karşı tam ekran örtü',
     body:
@@ -50219,6 +50289,7 @@ async function init() {
   initTabGuard();
   initPrivacyCopy();
   initPrivacyCurtain();
+  initPrivacyView();
   // Kullanıcıya sürüm notunu göster (bir kez). Kritik düzeltme sessiz geçmez.
   maybeShowVersionNotice();
   // Sürüm şeridi açıldıktan SONRA gecikme şeridini yeniden konumla; aksi

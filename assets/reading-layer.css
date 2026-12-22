@@ -888,6 +888,27 @@ body.curtain-open { overflow: hidden; }
   body.curtain-open .privacy-curtain { display: grid; position: static; }
 }
 
+/* ---- v2.871 — Gizli görünüm: opak arka planlı maskeli kopya ------------ */
+.privacy-view-dialog {
+  width: min(1100px, calc(100vw - 32px));
+  max-height: 92vh;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-lg);
+  padding: 0;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-lg);
+}
+.privacy-view-dialog::backdrop { background: var(--bg); }
+.privacy-view-note { margin: 0; padding: var(--sp-3) var(--sp-4) 0; color: var(--ink-2); font-size: var(--fs-xs); }
+.privacy-view-body { padding: var(--sp-3) var(--sp-4); max-height: 62vh; overflow: auto; }
+.privacy-view-text {
+  margin: 0; white-space: pre-wrap; word-break: break-word;
+  font: var(--fs-sm)/1.6 var(--font-ui); color: var(--ink);
+  user-select: text;
+}
+.privacy-view-dialog .dialog-actions { padding: 0 var(--sp-4) var(--sp-4); margin-top: 0; }
+
 /* ---- v2.73 — Depolama kullanım göstergesi ------------------------------ */
 .usage-state {
   font-size: var(--fs-2xs); padding: 2px var(--sp-2);

@@ -1,10 +1,23 @@
-# Özellikler (v2.870 — mevcut durum)
+# Özellikler (v2.871 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Gizli görünüm: ekran için maskeli, salt-okunur kopya (v2.871)
+
+- Ayarlar → Görünüm → **Ekran gizliliği** → “Gizli görünümü aç” veya
+  **Alt+Shift+M**: aktif sayfanın metni maskelenmiş hâlde tam ekran bir
+  pencerede açılır. Arka plan opaktır; arkadaki uygulama görünmez.
+- Adlar `K1`, `K2`…; telefon, TCKN, IBAN ve e-posta maskelenir. Aynı kişi her
+  yerde aynı takma adı alır. Metin seçilebilir; **Kopyala** maskeli metni
+  panoya verir.
+- **Canlı veri değişmez:** yalnız ekran yüzeyidir; kayıt, resmî rapor, DOCX ve
+  UDF aynen kalır. Yazdırma için değildir.
+- **Sınır:** Tanınmayan özel adlar, adres ve plaka maskelenmez; paylaşmadan
+  önce metni gözden geçirin.
 
 ## Perde: ekranı görenlere karşı tam ekran örtü (v2.870)
 

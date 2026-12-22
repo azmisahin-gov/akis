@@ -126,6 +126,12 @@ export const COMMANDS = Object.freeze([
     label: 'Perdeyi göster (ekranı gizle)',
     group: 'share',
     selector: '#privacyCurtainBtn'
+  }),
+  Object.freeze({
+    id: 'share.maskedView',
+    label: 'Gizli görünümü aç (ekranı maskele)',
+    group: 'share',
+    handler: true
   })
 ]);
 

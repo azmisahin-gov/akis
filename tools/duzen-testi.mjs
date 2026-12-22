@@ -72,11 +72,13 @@ check('her komutun grubu var', COMMANDS.every((c) => c.group && c.group.trim()))
 check('commandById bilinmeyen komutta null döner', commandById('yok') === null);
 for (const c of COMMANDS) {
   const sel = c.selector || '';
-  const ok = sel.startsWith('#')
-    ? html.includes(`id="${sel.slice(1)}"`)
-    : sel.startsWith('[data-view="')
-      ? html.includes(sel.replace('[', '').replace(']', ''))
-      : false;
+  const ok = c.handler
+    ? true
+    : sel.startsWith('#')
+      ? html.includes(`id="${sel.slice(1)}"`)
+      : sel.startsWith('[data-view="')
+        ? html.includes(sel.replace('[', '').replace(']', ''))
+        : false;
   check(`komut hedefi DOM'da var: ${c.id}`, ok, sel);
 }
 const viewCommands = COMMANDS.filter((c) => c.view);

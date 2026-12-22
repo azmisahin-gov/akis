@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.870.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.871.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,33 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.871 — Gizli görünüm: ekran için maskeli, salt-okunur kopya
+
+### KULLANICI NE GÖRECEK
+- **Ayarlar → Görünüm → Ekran gizliliği → “Gizli görünümü aç”** veya
+  **Alt+Shift+M**: aktif sayfanın metni maskelenmiş hâlde tam ekran bir
+  pencerede açılır. Arka plan opaktır; arkadaki uygulama görünmez.
+- Adlar `K1`, `K2`…; telefon `0*** *** ** **`; TCKN, IBAN ve e-posta
+  maskelenir. Aynı kişi her yerde aynı takma adı alır.
+- **Kopyala** maskeli metni panoya verir; **Kapat** veya **Esc** pencereyi
+  kapatır. Metin seçilebilir; ekran paylaşımı ve ekran görüntüsü için
+  güvenli yüzeydir.
+- **Canlı veri değişmez:** bu yalnız ekran yüzeyidir; kayıt, resmî rapor, DOCX
+  ve UDF aynen kalır. Yazdırma için değildir.
+- **Sınır:** Tanınmayan özel adlar, adres ve plaka maskelenmez; paylaşmadan
+  önce metni gözden geçirin.
+
+### TEKNİK
+- `#privacyViewDialog` (`<dialog>`, `showModal()`, opak `::backdrop`),
+  `openPrivacyView()` / `closePrivacyView()` / `copyPrivacyView()`.
+- `privacyViewMaskedText()` = `maskShareText(shareTextForView(), entries)`.
+  `shareTextForView()` görünür metni ve görünür form değerlerini toplar; canlı
+  DOM’a dokunmaz.
+- Komut paleti `share.maskedView` (handler tabanlı); ayar panelinde düğme;
+  **Alt+Shift+M** kısayolu.
+- Test: birim **5.420**, gizlilik 42, şema 648, akış 458; UI denetimi 0
+  bulgu, CSS ölü 0.
 
 ## v2.870 — Perde: ekranı görenlere karşı tam ekran örtü
 

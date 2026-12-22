@@ -14816,5 +14816,13 @@ console.log('\n[v2.870] Perde: otomatik örtme ve ayar');
   eq('perde kapanır', T.privacyCurtainVisible(), false);
 }
 
+console.log('\n[v2.871] Gizli görünüm: ayar düğmesi');
+{
+  const panel = T.screenPrivacyPanelHtml();
+  eq('panelde gizli görünüm düğmesi', /data-privacy-view="1"/.test(panel), true);
+  eq('panel gizli görünümü anlatır', /Gizli görünüm/.test(panel), true);
+  eq('panel iki kısayolu yazar', /Alt\+Shift\+H/.test(panel) && /Alt\+Shift\+M/.test(panel), true);
+}
+
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

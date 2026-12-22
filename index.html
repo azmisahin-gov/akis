@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.870'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.871'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.870">
-  <link rel="stylesheet" href="assets/app.css?v=2.870">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.871">
+  <link rel="stylesheet" href="assets/app.css?v=2.871">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.870">
+  <link rel="stylesheet" href="assets/shell.css?v=2.871">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.870">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.870">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.871">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.871">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.870"></script>
+  <script type="module" src="assets/app.js?v=2.871"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -146,6 +146,19 @@
       <button type="button" class="button button-primary" id="privacyCurtainShow">İçeriği göster</button>
     </div>
   </div>
+  <!-- v2.871 — Gizli görünüm: aktif sayfanın maskeli, salt-okunur kopyası. -->
+  <dialog id="privacyViewDialog" class="privacy-view-dialog" aria-labelledby="privacyViewTitle">
+    <div class="dialog-head">
+      <div><div class="eyebrow">GİZLİ GÖRÜNÜM</div><h2 id="privacyViewTitle">Ekran için maskeli kopya</h2></div>
+      <button class="icon-button" id="privacyViewClose" type="button" aria-label="Kapat">×</button>
+    </div>
+    <p class="privacy-view-note">Yalnız ekran içindir; kişisel veriler maskelenmiştir. Resmî rapor, DOCX ve UDF değişmez. Yazdırma için değildir.</p>
+    <div class="privacy-view-body"><pre id="privacyViewText" class="privacy-view-text"></pre></div>
+    <div class="dialog-actions">
+      <button class="button button-light" id="privacyViewCopy" type="button">Kopyala</button>
+      <button class="button button-primary" id="privacyViewClose2" type="button">Kapat</button>
+    </div>
+  </dialog>
   <div class="app-shell">
     <aside class="rail" aria-label="Ana gezinme">
       <div class="rail-brand" title="AKİS — Adli Konuşma İnceleme Sistemi">
