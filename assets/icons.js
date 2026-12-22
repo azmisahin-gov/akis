@@ -49,7 +49,12 @@ export const ICONS = Object.freeze({
   volumeOff: '<path d="M11 5 6 9H3v6h3l5 4z"/><path d="m16 9 5 6M21 9l-5 6"/>',
   signal: '<path d="M4 20v-3M9 20v-7M14 20V9M19 20V4"/>',
   alert: '<path d="M12 3 2 21h20z"/><path d="M12 9v5M12 17h.01"/>',
-  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>'
+  globe: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a15 15 0 0 1 0 18M12 3a15 15 0 0 0 0 18"/>',
+  eye: '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  eyeOff:
+    '<path d="m3 3 18 18"/><path d="M10.6 6.2A11 11 0 0 1 12 6c6.5 0 10 6 10 6a18 18 0 0 1-3.1 3.6"/><path d="M6.1 6.1A17.7 17.7 0 0 0 2 12s3.5 6 10 6a10.9 10.9 0 0 0 5.9-1.8"/><path d="M9.9 9.9a3 3 0 0 0 4.2 4.2"/>',
+  copy:
+    '<rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>'
 });
 
 export function iconSvg(name, className = '') {

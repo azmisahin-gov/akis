@@ -1,4 +1,4 @@
-# Özellikler (v2.868 — mevcut durum)
+# Özellikler (v2.869 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -6,21 +6,29 @@ Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
 
-## Gizli kopya: paylaşırken kişisel veriler maskelenir (v2.868)
+## Gizli kopya: paylaşırken kişisel veriler maskelenir (v2.868–v2.869)
 
-- Ayarlar → Görünüm → “Paylaşım gizliliği” → **Gizli kopya** (varsayılan kapalı).
+- **Rayda göz düğmesi** Gizli kopyayı tek tıkla açar/kapatır; açıkken
+  düğme kırmızıdır ve sol altta kalıcı **“Gizli kopya açık”** göstergesi durur.
+- Gizli kopya **oturumluktur**: sayfa yenilenince kapanır. v2.868’te kalmış
+  kalıcı tercih açılışta silinir.
 - Açıkken sayfadan kopyalanan metinde bilinen kişi/kurum adları, telefon,
   TCKN, IBAN ve e-posta maskelenir; aynı kişi her yerde aynı takma adı alır
   (`K1`, `K2`…). Böylece kişiler arası ilişki korunur, gerçek ad görünmez.
+- **Rayda “Paylaşım için kopyala”** aktif görünümün metnini **her zaman**
+  maskeleyerek panoya verir; mod kapalı olsa da çalışır. Metin, görünen yazının
+  yanında görünür form değerlerini (mahkeme, dosya no, taraflar, bölüm metni)
+  de taşır ve “Paylaşım kopyası — kişisel veriler maskelendi” başlığıyla başlar.
 - Uygulamanın kendi kopyalama düğmeleri (iş yükü özeti, çalışma notu, kısa
-  özet, okuma metni, sağ tık **Kopyala**) da maskeler.
-- Mod açıkken kalıcı **“Gizli kopya açık”** göstergesi görünür; **Kapat** ile
-  kapanır. Tercih yalnız bu tarayıcıda saklanır (`akis.privacyCopy`).
+  özet, okuma metni, sağ tık **Kopyala**) da mod açıkken maskeler.
+- Komut paletinde **Paylaşım** grubu: “Gizli kopya aç/kapat” ve “Paylaşım için
+  kopyala (kişisel veriler maskeli)”.
 - İş yükü sayfasında **Gizli yazdır**: mahkeme, dosya no ve kayıt adları
   maskeli tek sayfalık özet; belge “resmî rapor değildir” der.
-- **Sınır:** Deşifre metnindeki tanınmayan özel adlar ve tarih/sayılar
-  maskelenmez; paylaşmadan önce metni gözden geçirin. Maskeli metin kayda ve
-  rapora yazılmaz.
+- **Sınır:** Deşifre metnindeki tanınmayan özel adlar, adres ve plaka
+  maskelenmez; tarih/sayılar korunur. Rapor yazdırma/PDF bu moddan etkilenmez;
+  mod açıkken yazdırılırsa uyarı görünür. Maskeli metin kayda ve rapora
+  yazılmaz.
 
 ## Aktarılan söz tırnakla gösterilir (v2.823)
 

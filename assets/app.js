@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.868';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.868';
-import { openInUdfEditor } from './udf-editor.js?v=2.868';
-import { HELP_HTML } from './help-content.js?v=2.868';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.868';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.868';
-import { createStorage } from './storage/index.js?v=2.868';
-import { createPlatform } from './platform/index.js?v=2.868';
-import { iconSvg } from './icons.js?v=2.868';
+} from './schema.js?v=2.869';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.869';
+import { openInUdfEditor } from './udf-editor.js?v=2.869';
+import { HELP_HTML } from './help-content.js?v=2.869';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.869';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.869';
+import { createStorage } from './storage/index.js?v=2.869';
+import { createPlatform } from './platform/index.js?v=2.869';
+import { iconSvg } from './icons.js?v=2.869';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.868';
+} from './local-assistant.js?v=2.869';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,16 +285,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.868';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.868';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload } from './privacy.js?v=2.868';
+} from './assistant-tasks.js?v=2.869';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.869';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.869';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.868';
+const APP_VERSION = '2.869';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -16463,8 +16463,8 @@ function openAkisMenu(x, y, plan, ctx) {
   }
 }
 // Panoya yazma: güvenli bağlam yoksa sessiz kalmaz, yedeğe düşer.
-async function copyPlainText(text) {
-  const v = privacyClipboardText(text);
+async function copyPlainText(text, opts = {}) {
+  const v = opts.masked ? String(text == null ? '' : text) : privacyClipboardText(text);
   if (!v.trim()) {
     showToast('Kopyalanacak metin yok.', true);
     return false;
@@ -16472,7 +16472,7 @@ async function copyPlainText(text) {
   try {
     if (navigator.clipboard && navigator.clipboard.writeText) {
       await navigator.clipboard.writeText(v);
-      showToast('Panoya kopyalandı.');
+      showToast(opts.toast || 'Panoya kopyalandı.');
       return true;
     }
   } catch (e) {}
@@ -16487,7 +16487,7 @@ async function copyPlainText(text) {
     ta.select();
     const done = document.execCommand ? document.execCommand('copy') : false;
     ta.remove();
-    showToast(done ? 'Panoya kopyalandı.' : 'Kopyalanamadı; metni seçip Ctrl+C kullanın.', !done);
+    showToast(done ? (opts.toast || 'Panoya kopyalandı.') : 'Kopyalanamadı; metni seçip Ctrl+C kullanın.', !done);
     return !!done;
   } catch (e) {
     showToast('Kopyalanamadı; metni seçip Ctrl+C kullanın.', true);
@@ -20583,18 +20583,16 @@ function setNextPending(on) {
   showToast(on ? 'Onaydan sonra sonraki bekleyen bölüme geçilecek.' : 'Onaydan sonra bir sonraki bölümde kalınacak.');
 }
 
-// ---- PAYLAŞIM GİZLİLİĞİ (v2.868) ----------------------------------------
+// ---- PAYLAŞIM GİZLİLİĞİ (v2.869) ----------------------------------------
 // Kullanıcı sayfayı kopyalayıp paylaştığında kişisel veriler de gidiyordu.
 // "Gizli kopya" açıkken panoya yazılan metin GERÇEKTEN değiştirilir; CSS ile
 // gizlemek yetmez (bulanık metnin panoya giden hâli orijinaldir — ölçüldü).
-// Tercih yalnız bu tarayıcıda saklanır; kayda ve rapora yazılmaz.
-const PRIVACY_COPY_KEY = 'akis.privacyCopy';
+// v2.869: tercih OTURUMLUKTUR (sayfa yenilenince kapanır) ve her zaman maskeli
+// "Paylaşım için kopyala" eylemi ayrıdır. İkisi de kayda/rapora yazılmaz.
+const PRIVACY_COPY_LEGACY_KEY = 'akis.privacyCopy'; // v2.868 kalıntısı; açılışta silinir
+let privacyCopyOn = false; // oturumluk; localStorage'a YAZILMAZ
 function privacyCopyPref() {
-  try {
-    return localStorage.getItem(PRIVACY_COPY_KEY) === '1';
-  } catch (e) {
-    return false;
-  }
+  return privacyCopyOn;
 }
 // Kayıt takma adları (KAYIT-01…) rapordaki eşlemenin AYNISI olsun: kopyada
 // görünen ad ile ekrandaki ad çelişmesin.
@@ -20621,18 +20619,23 @@ function applyPrivacyCopyState() {
   const on = privacyCopyPref();
   const pill = $('#privacyPill');
   if (pill) pill.hidden = !on;
+  const btn = $('#privacyCopyBtn');
+  if (btn) {
+    btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    btn.innerHTML = iconSvg(on ? 'eyeOff' : 'eye');
+    btn.title = on ? 'Gizli kopya açık — kapat' : 'Gizli kopya kapalı — aç';
+    btn.setAttribute('aria-label', btn.title);
+  }
   const root = document.documentElement;
   if (root && root.dataset) root.dataset.privacyCopy = on ? '1' : '0';
 }
 function setPrivacyCopyPref(on) {
-  try {
-    localStorage.setItem(PRIVACY_COPY_KEY, on ? '1' : '0');
-  } catch (e) {}
+  privacyCopyOn = !!on;
   renderBehaviorPanel();
   applyPrivacyCopyState();
   showToast(
     on
-      ? 'Gizli kopya açık: kopyalanan metin maskelenecek. Rapor yazdırma/PDF bu moda dâhil değildir.'
+      ? 'Gizli kopya açık (bu oturum): kopyalanan metin maskelenecek. Rapor yazdırma/PDF bu moda dâhil değildir.'
       : 'Gizli kopya kapalı: kopyalanan metin olduğu gibi aktarılacak.'
   );
 }
@@ -20651,12 +20654,94 @@ function privacySelectedText() {
   const sel = typeof window.getSelection === 'function' ? window.getSelection() : null;
   return sel ? String(sel.toString() || '') : '';
 }
+// Görünür alan etiketi: aria-label → <label> metni → önceki <span> → name/id.
+function shareFieldLabel(el) {
+  const aria = el.getAttribute && el.getAttribute('aria-label');
+  if (aria && aria.trim()) return aria.trim();
+  const lab = el.closest && el.closest('label');
+  if (lab) {
+    const copy = lab.cloneNode(true);
+    copy.querySelectorAll('input, select, textarea, button, .icon').forEach((n) => n.remove());
+    const t = String(copy.textContent || '').replace(/\s+/g, ' ').trim();
+    if (t) return t.replace(/\s*\*+\s*$/, '').trim();
+  }
+  const prev = el.previousElementSibling;
+  if (prev && /^(SPAN|LABEL)$/.test(prev.tagName)) {
+    const t = String(prev.textContent || '').replace(/\s+/g, ' ').trim();
+    if (t) return t.replace(/\s*\*+\s*$/, '').trim();
+  }
+  return el.getAttribute('name') || el.id || el.tagName.toLowerCase();
+}
+// Görünür form değeri; gizli/pasif/boş alanlar ve işaretsiz onay kutuları atlanır.
+function shareFieldValue(el) {
+  if (!el || el.disabled) return '';
+  const type = String(el.type || '').toLowerCase();
+  if (type === 'hidden' || type === 'file' || type === 'password') return '';
+  if (el.closest && el.closest('[hidden]')) return '';
+  if (typeof el.getClientRects === 'function' && el.getClientRects().length === 0) return '';
+  if (type === 'checkbox' || type === 'radio') return el.checked ? 'evet' : '';
+  if (el.tagName === 'SELECT') {
+    const opt = el.selectedOptions && el.selectedOptions[0];
+    return opt ? String(opt.textContent || '').trim() : String(el.value || '').trim();
+  }
+  return String(el.value == null ? '' : el.value).trim();
+}
+// Aktif görünümün paylaşılabilir metni: görünür metin + görünür form değerleri.
+// Form denetimleri kopyada İKİ KEZ görünmesin diye klondan çıkarılır; değerleri
+// ayrı satırlarda verilir. Klonun kimlikleri silinir (çakışma olmasın).
+function shareTextForView() {
+  const view = document.querySelector('.view.active');
+  if (!view) return document.body ? String(document.body.innerText || '') : '';
+  const clone = view.cloneNode(true);
+  clone.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+  clone.querySelectorAll('input, select, textarea, button, script, style, canvas, video, audio, [hidden], .sr-only, .icon').forEach((n) => n.remove());
+  clone.style.position = 'fixed';
+  clone.style.left = '-10000px';
+  clone.style.top = '0';
+  clone.style.width = `${Math.max(320, Math.round(view.getBoundingClientRect().width || 800))}px`;
+  clone.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(clone);
+  let text = '';
+  try {
+    text = String(clone.innerText || '').replace(/\r/g, '').trim();
+  } finally {
+    clone.remove();
+  }
+  const rows = [];
+  view.querySelectorAll('input, select, textarea').forEach((el) => {
+    const value = shareFieldValue(el);
+    if (!value) return;
+    rows.push(`${shareFieldLabel(el)}: ${value}`);
+  });
+  return [text, rows.join('\n')].filter(Boolean).join('\n\n');
+}
+function maskedShareText(raw, c) {
+  return shareCopyText(raw, privacyEntriesFor(c));
+}
+async function copyMaskedShare() {
+  const text = maskedShareText(shareTextForView(), currentCase());
+  if (!text) {
+    showToast('Paylaşılacak metin yok.', true);
+    return;
+  }
+  await copyPlainText(text, {
+    masked: true,
+    toast: 'Paylaşım kopyası panoya alındı (kişisel veriler maskelendi).'
+  });
+}
 function initPrivacyCopy() {
   applyPrivacyCopyState();
-  const off = $('#privacyPillOff');
-  if (off) off.addEventListener('click', () => setPrivacyCopyPref(false));
   if (document.__akisPrivacyCopyBound) return;
   document.__akisPrivacyCopyBound = true;
+  // v2.868'de tercih kalıcıydı; v2.869 oturumluk. Eski anahtar kalmasın.
+  try {
+    localStorage.removeItem(PRIVACY_COPY_LEGACY_KEY);
+  } catch (e) {}
+  const shareBtn = $('#shareCopyBtn');
+  if (shareBtn) shareBtn.innerHTML = iconSvg('copy');
+  $('#privacyPillOff')?.addEventListener('click', () => setPrivacyCopyPref(false));
+  $('#privacyCopyBtn')?.addEventListener('click', () => setPrivacyCopyPref(!privacyCopyPref()));
+  $('#shareCopyBtn')?.addEventListener('click', () => copyMaskedShare());
   document.addEventListener('copy', (e) => {
     if (!privacyCopyPref()) return;
     const c = currentCase();
@@ -20679,12 +20764,16 @@ function privacyPanelHtml() {
   const on = privacyCopyPref();
   return `<div class="panel behavior-panel">
     <div class="panel-heading"><div><div class="eyebrow">PAYLAŞIM GİZLİLİĞİ</div>
-      <h3>Kopyalarken kişisel verileri gizle<span class="info-i" tabindex="0" data-tip="Açıkken sayfadan kopyaladığınız metinde bilinen kişi/kurum adları, telefon, TCKN, IBAN ve e-posta maskelenir. Deşifre metnindeki tanınmayan özel adlar maskelenmez; paylaşmadan önce kontrol edin. Yalnız bu tarayıcıda saklanır; kayda ve rapora yazılmaz." role="button" aria-label="Açıkken kopyalanan metinde bilinen kişi/kurum adları ve iletişim bilgileri maskelenir.">i</span></h3></div></div>
-    <button class="behavior-toggle ${on ? 'on' : ''}" id="privacyCopyToggle" aria-pressed="${on}" title="Açıkken kopyalanan metinde bilinen kişi/kurum adları ve iletişim bilgileri maskelenir. Varsayılan: kapalı.">
+      <h3>Kopyalarken kişisel verileri gizle<span class="info-i" tabindex="0" data-tip="Gizli kopya yalnız bu oturumda geçerlidir; sayfa yenilenince kapanır. Açıkken sayfadan kopyaladığınız metinde bilinen kişi/kurum adları, telefon, TCKN, IBAN ve e-posta maskelenir. Deşifre metnindeki tanınmayan özel adlar maskelenmez; paylaşmadan önce kontrol edin. Kayda ve rapora yazılmaz." role="button" aria-label="Gizli kopya bu oturumda geçerlidir; kopyalanan metinde bilinen kişi/kurum adları ve iletişim bilgileri maskelenir.">i</span></h3></div></div>
+    <button class="behavior-toggle ${on ? 'on' : ''}" id="privacyCopyToggle" aria-pressed="${on}" title="Açıkken kopyalanan metinde bilinen kişi/kurum adları ve iletişim bilgileri maskelenir. Yalnız bu oturumda geçerlidir.">
       <span class="behavior-state">${on ? 'AÇIK' : 'KAPALI'}</span>
-      <span class="behavior-text"><b>Gizli kopya</b><small>${on ? 'Kopyalanan metinde kişisel veriler maskelenir.' : 'Kopyalanan metin olduğu gibi aktarılır.'}</small></span>
+      <span class="behavior-text"><b>Gizli kopya (bu oturum)</b><small>${on ? 'Kopyalanan metinde kişisel veriler maskelenir.' : 'Kopyalanan metin olduğu gibi aktarılır.'}</small></span>
     </button>
-    <p class="drawer-note"><b>Sınır:</b> Bilinen kişi/kurum adları ve telefon, TCKN, IBAN, e-posta maskelenir. Deşifredeki <b>tanınmayan özel adlar</b>, adres ve plaka maskelenmez; paylaşmadan önce metni gözden geçirin. Tarih ve sayılar korunur (iş yükü hesabı bozulmasın). <b>Rapor yazdırma/PDF bu moddan etkilenmez</b>; maskeli metin resmî rapora yazılmaz.</p>
+    <div class="behavior-actions">
+      <button type="button" class="button button-light button-small" data-share-copy="1" title="Aktif görünümün metnini her zaman maskeleyerek panoya kopyalar. Mod kapalı olsa da çalışır.">Paylaşım için kopyala</button>
+      <span class="drawer-note">Her zaman maskeler; mod kapalı olsa da çalışır.</span>
+    </div>
+    <p class="drawer-note"><b>Sınır:</b> Bilinen kişi/kurum adları ve telefon, TCKN, IBAN, e-posta maskelenir. Deşifredeki <b>tanınmayan özel adlar</b>, adres ve plaka maskelenmez; paylaşmadan önce metni gözden geçirin. Tarih ve sayılar korunur (iş yükü hesabı bozulmasın). <b>Rapor yazdırma/PDF bu moddan etkilenmez</b>; maskeli metin resmî rapora yazılmaz. Tercih yalnız bu oturumda geçerlidir; sayfa yenilenince kapanır.</p>
   </div>`;
 }
 // Ayarlar çekmecesindeki "Onay davranışı" bölümü. Metin ve durum TEK KAYNAK.
@@ -44686,6 +44775,10 @@ if (behaviorHost)
       setPrivacyCopyPref(!privacyCopyPref());
       return;
     }
+    if (t.closest('[data-share-copy]')) {
+      copyMaskedShare();
+      return;
+    }
     if (t.closest('[data-browser-menu-help]')) openBrowserMenuHelp();
   });
 // v2.417 — Çözümleme sonrası hazırlık tercihleri.
@@ -47338,6 +47431,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.869': {
+    title: 'Gizli kopya oturumluk; üst şeritten paylaşım',
+    body:
+      'Gizli kopya artık raydaki göz düğmesiyle tek tıkla açılıp kapanıyor ve yalnız bu oturumda geçerli: sayfa yenilenince kapanır. Böylece bir gün açık unutup kendi kopyanızı maskeleme riski kalkar. Rayda “Paylaşım için kopyala” düğmesi geldi: aktif görünümün metnini her zaman maskeleyerek panoya verir; mod kapalı olsa da çalışır. Metin, görünen yazının yanında mahkeme, dosya no, taraflar ve bölüm metni gibi görünür form değerlerini de taşır. Komut paletine “Paylaşım” grubu eklendi. Sınır: tanınmayan özel adlar, adres ve plaka maskelenmez; rapor yazdırma/PDF bu moddan etkilenmez.'
+  },
   '2.868': {
     title: 'Gizli kopya: paylaşırken kişisel veriler maskelenir',
     body:

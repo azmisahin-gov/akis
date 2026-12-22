@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.868.**
+yazılır. **Güncel sürüm: v2.869.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.869 Gizli kopya oturumluk; üst şeritten paylaşım** (2026-12-22):
+> Rayda göz düğmesi (tek tıkla aç/kapat) ve “Paylaşım için kopyala” (her zaman maskeli; mod kapalı olsa da çalışır). Gizli kopya artık oturumluk: sayfa yenilenince kapanır; v2.868 kalıcı tercihi açılışta silinir. Paylaşım metni görünür yazı + görünür form değerlerini (mahkeme, dosya no, taraflar, bölüm metni) içerir. Komut paletine “Paylaşım” grubu. Birim 5403, şema 648, akış 458; gizlilik 42; UI 0, CSS ölü 0.
 
 > **v2.868 Gizli kopya: paylaşırken kişisel veriler maskelenir** (2026-12-22):
 > Ayarlar → Görünüm → “Paylaşım gizliliği” → “Gizli kopya”. Açıkken kopyalanan metinde bilinen kişi/kurum adları, telefon, TCKN, IBAN ve e-posta maskelenir; aynı kişi her yerde aynı takma adı alır (K1, K2…). Kalıcı “Gizli kopya açık” göstergesi + Kapat. Uygulama içi kopyalama düğmeleri de maskeler. İş yükü sayfasına “Gizli yazdır” (mahkeme, dosya no ve kayıt adları maskeli; resmî rapor değildir). Sınır: tanınmayan özel adlar ve tarih/sayılar korunur; maskeli metin kayda/rapora yazılmaz. Birim 5391, şema 648, akış 458; gizlilik testi 38.

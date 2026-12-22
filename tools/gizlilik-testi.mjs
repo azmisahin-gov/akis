@@ -12,6 +12,7 @@ import {
   privacyMaskEntries,
   maskShareText,
   privacyCopyPayload,
+  shareCopyText,
   isTckn
 } from '../assets/privacy.js';
 
@@ -119,6 +120,13 @@ check('tanınmayan özel ad korunur (sınır belgelenir)', unknown.includes('Ser
 // 8) Tarih ve sayılar korunur
 const numbers = maskShareText('Bugün 22.12.2026 · 26 sa 55 dk · 101 bölüm', e1);
 eq('tarih ve sayılar değişmez', numbers, 'Bugün 22.12.2026 · 26 sa 55 dk · 101 bölüm');
+
+// 9) Paylaşım için kopyala: mod kapalı olsa da maskeler + başlık taşır.
+const share = shareCopyText('Ahmet Yılmaz 0532 123 45 67', e1);
+check('paylaşım metni başlık taşır', share.startsWith('[Paylaşım kopyası — kişisel veriler maskelendi]'));
+check('paylaşım metni adı maskeler', share.includes('K1') && !share.includes('Ahmet Yılmaz'));
+check('paylaşım metni telefonu maskeler', share.includes('0*** *** ** **'));
+eq('boş paylaşım metni boş döner', shareCopyText('   ', e1), '');
 
 console.log(`\n== Sonuç: ${failures === 0 ? 'tüm testler geçti' : failures + ' test kaldı'} ==`);
 process.exit(failures === 0 ? 0 : 1);

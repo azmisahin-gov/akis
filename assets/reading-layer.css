@@ -210,7 +210,7 @@ input::placeholder, textarea::placeholder {
 /* --- G. Kabuk: ray, üst bar, durum çubuğu -------------------------------- */
 .rail { background: linear-gradient(180deg, var(--rail-bg), var(--rail-bg-2)); }
 .rail .nav-item { color: var(--rail-ink); }
-.rail .nav-item:hover, .rail .nav-item.active { background: rgba(255,255,255,.12); color: #fff; }
+.rail .nav-item:hover, .rail .nav-item.active { background: rgba(255,255,255,.12); color: var(--rail-ink); }
 .rail-label { font-size: var(--fs-2xs); }
 .rail .version, .rail-btn { color: var(--rail-ink-dim); }
 .rail-btn { border-color: rgba(255,255,255,.18); }
@@ -1068,6 +1068,16 @@ input::placeholder, textarea::placeholder {
 .topbar { gap: 10px; }
 .top-actions { gap: 6px; }
 .top-actions .button { padding: 6px 9px; }
+/* v2.869 — Ray altındaki gizli kopya / paylaşım düğmeleri.
+   Üst şerit tek satır (≤70 px) kalsın diye üst şeride KONMAZ; ray zaten
+   genel eylemlerin yeridir (ayarlar, yardım, odak). Dar ekranda ray yataydır
+   ve kayar; belge taşmaz. */
+.rail-btn[aria-pressed="true"] {
+  background: var(--red);
+  border-color: var(--red);
+  color: var(--rail-ink);
+}
+.rail-btn[aria-pressed="true"]:hover { background: var(--red); color: var(--rail-ink); filter: brightness(1.08); }
 
 /* --- J. v2.106 — Otomatik çözümleme rozeti -------------------------------
    `machine` durumu BİLİRKİŞİ ONAYI DEĞİLDİR. "Onaylandı" ile aynı yeşili
@@ -1809,6 +1819,12 @@ input::placeholder, textarea::placeholder {
 .behavior-text { display: flex; flex-direction: column; gap: 2px; }
 .behavior-text b { font-size: var(--fs-xs); color: var(--ink); }
 .behavior-text small { font-size: var(--fs-2xs); color: var(--ink-3); }
+/* v2.869 — Paylaşım gizliliği panelindeki eylem satırı. */
+.behavior-actions {
+  display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap;
+  margin-top: var(--sp-2);
+}
+.behavior-actions .drawer-note { margin: 0; }
 
 /* ============================================================================
    v2.152 — LİSTEDE BİTİŞ ZAMANI

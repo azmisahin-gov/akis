@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.868.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.869.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,44 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.869 — Gizli kopya oturumluk; üst şeritten paylaşım
+
+### KULLANICI NE GÖRECEK
+- **Rayda göz düğmesi:** Gizli kopyayı tek tıkla açar/kapatır. Açıkken
+  düğme kırmızı olur ve “gizli” ikonuna döner; ekranın sol altındaki kalıcı
+  gösterge de görünür.
+- **Gizli kopya artık oturumluk:** Sayfa yenilenince kapanır. Böylece bir gün
+  açık unutup kendi iç kopyanızı (rapora alıntı, not, Word) maskeleme riski
+  kalkar.
+- **Rayda “Paylaşım için kopyala”:** Aktif görünümün metnini **her zaman
+  maskeleyerek** panoya verir; Gizli kopya kapalı olsa da çalışır. Metnin
+  başında “Paylaşım kopyası — kişisel veriler maskelendi” başlığı olur.
+- Paylaşım metni yalnız görünen yazıyı değil, **görünür form değerlerini** de
+  içerir: mahkeme, dosya no, taraflar, bilirkişi, bölüm metni. Böylece Dosya ve
+  İnceleme sayfaları da eksiksiz paylaşılır.
+- Ayarlar → Görünüm → Paylaşım gizliliği panelinde de **Paylaşım için kopyala**
+  düğmesi ve “bu oturum” açıklaması vardır.
+- Komut paletine **Paylaşım** grubu geldi: “Gizli kopya aç/kapat” ve “Paylaşım
+  için kopyala (kişisel veriler maskeli)”.
+- v2.868’te kalmış **kalıcı tercih açılışta silinir**; eski ayar sürpriz yapmaz.
+
+### TEKNİK
+- `privacyCopyOn` artık **bellek içi** (oturumluk); `localStorage`’a yazılmaz,
+  eski `akis.privacyCopy` anahtarı açılışta temizlenir.
+- `assets/privacy.js` → `shareCopyText(raw, entries)`: her zaman maskeli paylaşım
+  metni + başlık. Saf; test edilir.
+- `shareTextForView()`: aktif görünümün klonundan görünür metni alır; form
+  denetimleri klondan çıkarılır, değerleri etiketli satır olarak eklenir.
+  Klonun kimlikleri silinir (DOM çakışması olmaz).
+- `copyPlainText(text, { masked, toast })`: önceden maskelenmiş metni yeniden
+  maskelemeden yazar; pano yoksa yedeğe düşer.
+- `assets/icons.js` → `eye`, `eyeOff`, `copy`; `assets/commands.js` → `share`
+  grubu ve iki komut. Ray düğmeleri `#privacyCopyBtn`, `#shareCopyBtn`.
+- Test: birim **5.403**, gizlilik **42**, şema 648, akış 458; UI denetimi 0
+  bulgu, CSS ölü 0.
+- **Sınır değişmedi:** Tanınmayan özel adlar, adres ve plaka maskelenmez;
+  rapor yazdırma/PDF bu moddan etkilenmez (mod açıkken uyarı görünür).
 
 ## v2.868 — Gizli kopya: paylaşırken kişisel veriler maskelenir
 

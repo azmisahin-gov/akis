@@ -1304,7 +1304,7 @@ async function run() {
       )
     );
     check('ray ikonlarında metin glif yok', await ev("[...document.querySelectorAll('#railNav .nav-icon')].every((e) => !e.textContent.trim())"));
-    check('ray araç ikonları SVG', await ev("document.querySelectorAll('.rail-bottom .rail-btn svg').length === 3"));
+    check('ray araç ikonları SVG', await ev("document.querySelectorAll('.rail-bottom .rail-btn svg').length === 5"));
     // v2.853 — İş yükü sayfası kendi içinde KAYAR (alt kısmı erişilebilir).
     await click('[data-view="workload"]');
     await waitFor("document.body.dataset.view==='workload'", 5000, 'iş yükü görünümü');

@@ -126,7 +126,7 @@ const EXPOSE = [
   'speakerSegments', 'removeSpeaker', 'clearSpeakerAssignments', 'unusedSpeakers', 'speakerRows', 'speakerNotes', 'speakerRoleText',
   'readingStatusLabel', 'materialShortLabel', 'speakerReportRows', 'recordSpeakerReportRows', 'speakerDurationReportRows', 'reportGraphNoteOn', 'segmentHiddenColumns', 'segmentObsNotes', 'segmentStatusNotes', 'speakerRecordLegend',
   'reviewTableText', 'ambiguousTableModel', 'xesc',
-  'privacyEntriesFor', 'privacyClipboardText', 'privacyPanelHtml', 'privacyCopyPref', 'setPrivacyCopyPref', 'privacyMaskEntries', 'maskShareText', 'privacyCopyPayload',
+  'privacyEntriesFor', 'privacyClipboardText', 'privacyPanelHtml', 'privacyCopyPref', 'setPrivacyCopyPref', 'privacyMaskEntries', 'maskShareText', 'privacyCopyPayload', 'shareCopyText', 'maskedShareText', 'initPrivacyCopy', 'shareTextForView', 'shareFieldLabel', 'shareFieldValue',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
@@ -14759,6 +14759,36 @@ console.log('\n[v2.868] Gizli kopya: maskeleme, ayar paneli, gizli yazdırma');
   const plain = T.workloadPrintHtml(c);
   eq('normal yazdırma mahkemeyi korur', plain.includes('İstanbul 1. Asliye Hukuk Mahkemesi'), true);
   eq('normal yazdırma gizli kopya demez', /gizli kopya/i.test(plain), false);
+}
+
+console.log('\n[v2.869] Gizli kopya oturumluk; paylaşım için kopyala');
+{
+  eq('gizli kopya varsayılan kapalı', T.privacyCopyPref(), false);
+  T.setPrivacyCopyPref(true);
+  eq('gizli kopya açılır', T.privacyCopyPref(), true);
+  eq('gizli kopya localStorage yazmaz', localStorageStub.getItem('akis.privacyCopy'), null);
+  T.setPrivacyCopyPref(false);
+  eq('gizli kopya kapanır', T.privacyCopyPref(), false);
+
+  // v2.868 kalıntısı: eski kalıcı tercih açılışta silinir.
+  localStorageStub.setItem('akis.privacyCopy', '1');
+  T.initPrivacyCopy();
+  eq('eski kalıcı tercih silinir', localStorageStub.getItem('akis.privacyCopy'), null);
+
+  const c = T.createCase();
+  c.parties.plaintiff = 'Ahmet Yılmaz';
+  c.court = 'İstanbul 1. Asliye Hukuk Mahkemesi';
+  const raw = 'Ahmet Yılmaz 0532 123 45 67 · İstanbul 1. Asliye Hukuk Mahkemesi';
+  const text = T.maskedShareText(raw, c);
+  eq('paylaşım başlığı', /^\[Paylaşım kopyası — kişisel veriler maskelendi\]/.test(text), true);
+  eq('paylaşım adı maskeler', text.includes('K1') && !text.includes('Ahmet Yılmaz'), true);
+  eq('paylaşım telefonu maskeler', text.includes('0*** *** ** **') && !text.includes('0532 123 45 67'), true);
+  eq('paylaşım mahkemeyi maskeler', text.includes('MAHKEME-1') && !text.includes('İstanbul 1. Asliye Hukuk Mahkemesi'), true);
+  eq('boş paylaşım metni boş döner', T.maskedShareText('   ', c), '');
+
+  const panel = T.privacyPanelHtml();
+  eq('panelde paylaşım düğmesi', /data-share-copy="1"/.test(panel), true);
+  eq('panel oturumluk der', /bu oturum/i.test(panel), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

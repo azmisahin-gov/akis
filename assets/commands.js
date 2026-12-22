@@ -10,6 +10,7 @@
 
 export const COMMAND_GROUPS = Object.freeze({
   view: Object.freeze({ label: 'Görünüm', order: 10 }),
+  share: Object.freeze({ label: 'Paylaşım', order: 15 }),
   file: Object.freeze({ label: 'Dosya', order: 20 })
 });
 
@@ -107,6 +108,18 @@ export const COMMANDS = Object.freeze([
     label: 'Dosya bilgileri',
     group: 'file',
     selector: '#caseInfoBtn'
+  }),
+  Object.freeze({
+    id: 'share.privacyToggle',
+    label: 'Gizli kopya aç/kapat',
+    group: 'share',
+    selector: '#privacyCopyBtn'
+  }),
+  Object.freeze({
+    id: 'share.copyMasked',
+    label: 'Paylaşım için kopyala (kişisel veriler maskeli)',
+    group: 'share',
+    selector: '#shareCopyBtn'
   })
 ]);
 

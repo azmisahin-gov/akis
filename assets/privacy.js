@@ -152,6 +152,17 @@ export function escapeHtmlText(s) {
 }
 
 /**
+ * "Paylaşım için kopyala" metni: her zaman maskelenir ve başlık taşır.
+ * Mod kapalı olsa da kullanılır; niyeti dışarıya göndermek olan eylemde
+ * maskeleme varsayılandır. Boş metinde boş dize döner.
+ */
+export function shareCopyText(raw, entries) {
+  const body = String(raw == null ? '' : raw).replace(/\r/g, '').trim();
+  if (!body) return '';
+  return `[Paylaşım kopyası — kişisel veriler maskelendi]\n\n${maskShareText(body, entries)}`;
+}
+
+/**
  * Panoya yazılacak güvenli paket. Değişiklik yoksa null döner; böylece
  * tarayıcının varsayılan kopyası gereksiz yere bozulmaz.
  */
