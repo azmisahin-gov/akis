@@ -1,4 +1,4 @@
-# Özellikler (v2.872 — mevcut durum)
+# Özellikler (v2.873 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -47,8 +47,9 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 
 - **Rayda göz düğmesi** Gizli kopyayı tek tıkla açar/kapatır; açıkken
   düğme kırmızıdır ve sol altta kalıcı **“Gizli kopya açık”** göstergesi durur.
-- Gizli kopya **oturumluktur**: sayfa yenilenince kapanır. v2.868’te kalmış
-  kalıcı tercih açılışta silinir.
+- Gizli kopya **varsayılan olarak AÇIKtır** (güvenli varsayılan). Hiçbir şey
+  yapmadan Ctrl+A/Ctrl+C yapınca panoya maskeli metin gider. Ham metin için göz
+  düğmesini kapatın; sayfa yenilenince güvenli varsayılan **yeniden açılır**.
 - Açıkken sayfadan kopyalanan metinde bilinen kişi/kurum adları, telefon,
   TCKN, IBAN ve e-posta maskelenir; aynı kişi her yerde aynı takma adı alır
   (`K1`, `K2`…). Böylece kişiler arası ilişki korunur, gerçek ad görünmez.

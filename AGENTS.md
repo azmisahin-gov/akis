@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.872** (`assets/app.js` → `APP_VERSION`); canlıda |
+| Sürüm | **v2.873** (`assets/app.js` → `APP_VERSION`); canlıya hazır |
 | Testler | `bash tools/test.sh` → **5425 birim + 648 şema + 35 bağlam + 42 gizlilik** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **458/458**; `ui-denetim --kati` ölçüm hücreleri 0; CSS ölü 0 |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.872` (v2.773–v2.872 main'de); **v2/2.872** = `434c6f0` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.872** (Pages `built` = `434c6f0`; canlı `APP_VERSION` = 2.872 doğrulandı: 2026-12-22) |
-| Açık konu | **Ekran gizliliği TAMAM (v2.870–v2.872):** rayda kalkan düğmesi + otomatik perde; “Gizli görünüm” (Alt+Shift+M) maskeli tam ekran kopya; raporda “Maskeli paylaşım kopyası” (yazdırma/PDF). **Gizli kopya TAMAM (v2.868–v2.869):** rayda göz + “Paylaşım için kopyala”. **Sıradaki ayrı konu:** düzenlenebilir yüzeylerde (İnceleme/Dosya formu) ekran maskeleme — düzenleme kilidi gerektirir. **Kalan ayrı konular:** (1) v2.825–2.827’nin Large modelle canlı doğrulaması — 1,5 GB model + WebGPU gerekir, bu ortamda yapılamaz (uydurulmaz); (2) bellek tepe noktası ölçümü; (3) yerel yardımcı isteğinden önce ASR boşaltma; (4) dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma. |
+| Açık konu | **Ekran gizliliği TAMAM (v2.870–v2.872):** rayda kalkan düğmesi + otomatik perde; “Gizli görünüm” (Alt+Shift+M) maskeli tam ekran kopya; raporda “Maskeli paylaşım kopyası” (yazdırma/PDF). **Gizli kopya TAMAM (v2.868–v2.873):** varsayılan AÇIK; hiçbir şey yapmadan Ctrl+A/Ctrl+C maskeli; rayda göz + “Paylaşım için kopyala”. **Sıradaki ayrı konu:** düzenlenebilir yüzeylerde (İnceleme/Dosya formu) ekran maskeleme — düzenleme kilidi gerektirir. **Kalan ayrı konular:** (1) v2.825–2.827’nin Large modelle canlı doğrulaması — 1,5 GB model + WebGPU gerekir, bu ortamda yapılamaz (uydurulmaz); (2) bellek tepe noktası ölçümü; (3) yerel yardımcı isteğinden önce ASR boşaltma; (4) dengesiz tırnak uyarısı ve tam çözümlemede sessiz kısaltma. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -105,7 +105,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.872.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.873.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

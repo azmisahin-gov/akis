@@ -14715,6 +14715,11 @@ console.log('\n[v2.867] En uzun bölümler, özet metni, kısayol, geriye dönü
   eq('yazdırma kaçış yapar', /<script>/.test(T.workloadPrintHtml(cX)), false);
 }
 
+console.log('\n[v2.873] Gizli kopya güvenli varsayılan');
+{
+  eq('gizli kopya varsayılan açık', T.privacyCopyPref(), true);
+}
+
 console.log('\n[v2.868] Gizli kopya: maskeleme, ayar paneli, gizli yazdırma');
 {
   const c = T.createCase();
@@ -14764,7 +14769,6 @@ console.log('\n[v2.868] Gizli kopya: maskeleme, ayar paneli, gizli yazdırma');
 
 console.log('\n[v2.869] Gizli kopya oturumluk; paylaşım için kopyala');
 {
-  eq('gizli kopya varsayılan kapalı', T.privacyCopyPref(), false);
   T.setPrivacyCopyPref(true);
   eq('gizli kopya açılır', T.privacyCopyPref(), true);
   eq('gizli kopya localStorage yazmaz', localStorageStub.getItem('akis.privacyCopy'), null);

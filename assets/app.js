@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.872';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.872';
-import { openInUdfEditor } from './udf-editor.js?v=2.872';
-import { HELP_HTML } from './help-content.js?v=2.872';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.872';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.872';
-import { createStorage } from './storage/index.js?v=2.872';
-import { createPlatform } from './platform/index.js?v=2.872';
-import { iconSvg } from './icons.js?v=2.872';
+} from './schema.js?v=2.873';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.873';
+import { openInUdfEditor } from './udf-editor.js?v=2.873';
+import { HELP_HTML } from './help-content.js?v=2.873';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.873';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.873';
+import { createStorage } from './storage/index.js?v=2.873';
+import { createPlatform } from './platform/index.js?v=2.873';
+import { iconSvg } from './icons.js?v=2.873';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.872';
+} from './local-assistant.js?v=2.873';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,16 +285,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.872';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.872';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.872';
+} from './assistant-tasks.js?v=2.873';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.873';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.873';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.872';
+const APP_VERSION = '2.873';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -20585,14 +20585,16 @@ function setNextPending(on) {
   showToast(on ? 'Onaydan sonra sonraki bekleyen bölüme geçilecek.' : 'Onaydan sonra bir sonraki bölümde kalınacak.');
 }
 
-// ---- PAYLAŞIM GİZLİLİĞİ (v2.869) ----------------------------------------
+// ---- PAYLAŞIM GİZLİLİĞİ (v2.873) ----------------------------------------
 // Kullanıcı sayfayı kopyalayıp paylaştığında kişisel veriler de gidiyordu.
 // "Gizli kopya" açıkken panoya yazılan metin GERÇEKTEN değiştirilir; CSS ile
 // gizlemek yetmez (bulanık metnin panoya giden hâli orijinaldir — ölçüldü).
-// v2.869: tercih OTURUMLUKTUR (sayfa yenilenince kapanır) ve her zaman maskeli
-// "Paylaşım için kopyala" eylemi ayrıdır. İkisi de kayda/rapora yazılmaz.
+// v2.873: GÜVENLİ VARSAYILAN — her oturumda AÇIK başlar; ham metin isteyen
+// kapatır. Oturumluk: localStorage'a yazılmaz; sayfa yenilenince yeniden açılır.
+// Her zaman maskeli "Paylaşım için kopyala" eylemi ayrıdır. İkisi de kayda ve
+// rapora yazılmaz.
 const PRIVACY_COPY_LEGACY_KEY = 'akis.privacyCopy'; // v2.868 kalıntısı; açılışta silinir
-let privacyCopyOn = false; // oturumluk; localStorage'a YAZILMAZ
+let privacyCopyOn = true; // oturumluk; güvenli varsayılan AÇIK; localStorage'a YAZILMAZ
 function privacyCopyPref() {
   return privacyCopyOn;
 }
@@ -20637,8 +20639,8 @@ function setPrivacyCopyPref(on) {
   applyPrivacyCopyState();
   showToast(
     on
-      ? 'Gizli kopya açık (bu oturum): kopyalanan metin maskelenecek. Rapor yazdırma/PDF bu moda dâhil değildir.'
-      : 'Gizli kopya kapalı: kopyalanan metin olduğu gibi aktarılacak.'
+      ? 'Gizli kopya açık (varsayılan): kopyalanan metin maskelenecek. Ham metin için göz düğmesini kapatın.'
+      : 'Gizli kopya kapalı: kopyalanan metin olduğu gibi aktarılacak. Ham metin için bu mod kapalı kalır.'
   );
 }
 // Seçimden ham metni alır: yazı alanında seçim varsa oradan, yoksa sayfa
@@ -20766,16 +20768,16 @@ function privacyPanelHtml() {
   const on = privacyCopyPref();
   return `<div class="panel behavior-panel">
     <div class="panel-heading"><div><div class="eyebrow">PAYLAŞIM GİZLİLİĞİ</div>
-      <h3>Kopyalarken kişisel verileri gizle<span class="info-i" tabindex="0" data-tip="Gizli kopya yalnız bu oturumda geçerlidir; sayfa yenilenince kapanır. Açıkken sayfadan kopyaladığınız metinde bilinen kişi/kurum adları, telefon, TCKN, IBAN ve e-posta maskelenir. Deşifre metnindeki tanınmayan özel adlar maskelenmez; paylaşmadan önce kontrol edin. Kayda ve rapora yazılmaz." role="button" aria-label="Gizli kopya bu oturumda geçerlidir; kopyalanan metinde bilinen kişi/kurum adları ve iletişim bilgileri maskelenir.">i</span></h3></div></div>
-    <button class="behavior-toggle ${on ? 'on' : ''}" id="privacyCopyToggle" aria-pressed="${on}" title="Açıkken kopyalanan metinde bilinen kişi/kurum adları ve iletişim bilgileri maskelenir. Yalnız bu oturumda geçerlidir.">
+      <h3>Kopyalarken kişisel verileri gizle<span class="info-i" tabindex="0" data-tip="Gizli kopya VARSAYILAN OLARAK AÇIKtır; sayfa yenilenince yeniden açılır. Ham metin gerekiyorsa kapatın. Açıkken sayfadan kopyaladığınız metinde bilinen kişi/kurum adları, telefon, TCKN, IBAN ve e-posta maskelenir. Deşifre metnindeki tanınmayan özel adlar maskelenmez; paylaşmadan önce kontrol edin. Kayda ve rapora yazılmaz." role="button" aria-label="Gizli kopya varsayılan olarak açıktır; kopyalanan metinde bilinen kişi/kurum adları ve iletişim bilgileri maskelenir.">i</span></h3></div></div>
+    <button class="behavior-toggle ${on ? 'on' : ''}" id="privacyCopyToggle" aria-pressed="${on}" title="Açıkken kopyalanan metinde bilinen kişi/kurum adları ve iletişim bilgileri maskelenir. Varsayılan: açık; yalnız bu oturumda geçerlidir.">
       <span class="behavior-state">${on ? 'AÇIK' : 'KAPALI'}</span>
-      <span class="behavior-text"><b>Gizli kopya (bu oturum)</b><small>${on ? 'Kopyalanan metinde kişisel veriler maskelenir.' : 'Kopyalanan metin olduğu gibi aktarılır.'}</small></span>
+      <span class="behavior-text"><b>Gizli kopya (varsayılan açık)</b><small>${on ? 'Kopyalanan metinde kişisel veriler maskelenir.' : 'Kopyalanan metin olduğu gibi aktarılır.'}</small></span>
     </button>
     <div class="behavior-actions">
       <button type="button" class="button button-light button-small" data-share-copy="1" title="Aktif görünümün metnini her zaman maskeleyerek panoya kopyalar. Mod kapalı olsa da çalışır.">Paylaşım için kopyala</button>
       <span class="drawer-note">Her zaman maskeler; mod kapalı olsa da çalışır.</span>
     </div>
-    <p class="drawer-note"><b>Sınır:</b> Bilinen kişi/kurum adları ve telefon, TCKN, IBAN, e-posta maskelenir. Deşifredeki <b>tanınmayan özel adlar</b>, adres ve plaka maskelenmez; paylaşmadan önce metni gözden geçirin. Tarih ve sayılar korunur (iş yükü hesabı bozulmasın). <b>Rapor yazdırma/PDF bu moddan etkilenmez</b>; maskeli metin resmî rapora yazılmaz. Tercih yalnız bu oturumda geçerlidir; sayfa yenilenince kapanır.</p>
+    <p class="drawer-note"><b>Sınır:</b> Bilinen kişi/kurum adları ve telefon, TCKN, IBAN, e-posta maskelenir. Deşifredeki <b>tanınmayan özel adlar</b>, adres ve plaka maskelenmez; paylaşmadan önce metni gözden geçirin. Tarih ve sayılar korunur (iş yükü hesabı bozulmasın). <b>Rapor yazdırma/PDF bu moddan etkilenmez</b>; maskeli metin resmî rapora yazılmaz. Tercih yalnız bu oturumda geçerlidir; sayfa yenilenince <b>yeniden açılır</b>. Ham metin için göz düğmesini kapatın.</p>
   </div>`;
 }
 // ---- EKRAN GİZLİLİĞİ: PERDE (v2.870) ------------------------------------
@@ -47698,6 +47700,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.873': {
+    title: 'Gizli kopya varsayılan açık',
+    body:
+      'Sayfa açıldığında “Gizli kopya” artık AÇIK başlar. Hiçbir şey yapmadan Ctrl+A → Ctrl+C yapınca panoya maskeli metin gider; sol altta “Gizli kopya açık” göstergesi görünür. Ham metin gerekiyorsa raydaki göz düğmesini kapatın; sayfa yenilenince güvenli varsayılan geri gelir. “Paylaşım için kopyala” her zaman maskeler. Sınır: tanınmayan özel adlar, adres ve plaka maskelenmez; rapor yazdırma/PDF bu moddan etkilenmez.'
+  },
   '2.872': {
     title: 'Maskeli paylaşım kopyası (yazdırma/PDF)',
     body:

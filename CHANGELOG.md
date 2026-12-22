@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.872.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.873.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.873 — Gizli kopya varsayılan açık (güvenli varsayılan)
+
+### KULLANICI NE GÖRECEK
+- Sayfa açıldığında **Gizli kopya AÇIK** başlar. Hiçbir şey yapmadan
+  **Ctrl+A → Ctrl+C** yapınca panoya **maskeli** metin gider.
+- Sol altta **“Gizli kopya açık”** göstergesi görünür; raydaki göz düğmesi
+  kırmızıdır.
+- **Ham metin** gerekiyorsa göz düğmesini kapatın; o oturumda ham kopyalanır.
+  Sayfa yenilenince güvenli varsayılan geri gelir.
+- **“Paylaşım için kopyala”** her zaman maskeler; mod kapalı olsa da çalışır.
+- **Sınır:** Tanınmayan özel adlar, adres ve plaka maskelenmez; rapor
+  yazdırma/PDF bu moddan etkilenmez.
+
+### TEKNİK
+- `privacyCopyOn = true` (oturumluk; `localStorage`’a yazılmaz). Böylece
+  kullanıcı hiçbir şey yapmadan kopyalasa da kişisel veri gitmez; ham metin
+  isteyen bilinçli olarak kapatır.
+- Test: birim **5.425**, gizlilik 42, şema 648, akış 458; UI denetimi 0
+  bulgu, CSS ölü 0. Gerçek Chromium: hiçbir şey yapmadan Ctrl+A/Ctrl+C →
+  `K1`/telefon maskeli; göz kapat → ham; yenile → yeniden açık.
 
 ## v2.872 — Maskeli paylaşım kopyası (yazdırma/PDF)
 
