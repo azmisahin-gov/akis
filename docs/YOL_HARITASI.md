@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.884.**
+yazılır. **Güncel sürüm: v2.885.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.885 Özet atölyesi: büyük istek zaman aşımı ve gruplu atıf** (2026-12-23):
+> Özet isteği zaman aşımı ayarlanır (varsayılan 120 sn; 10–600). 97.913 karakterlik kayıt 30 sn’de kesilebiliyordu; artık 120 sn. Zaman aşımında neden yazılır; HTTP hatası görünür. “[B015, B020]” ve “[K1, K3]” gruplu atıflar doğru okunur ve metinden temizlenir. Kapsam satırı “tek istek (N parça yedek)” der; gönderimde “yanıt bekleniyor (en çok X sn)” görünür. Taslak hâlâ rapora/.akis’e girmez; model adı gösterilmez. Birim 5503, akış 507; tasarım/duzen yeşil.
 
 > **v2.884 Özet atölyesi: tek istek sınırı ve kayıt başına temiz bağlam** (2026-12-23):
 > Tek istek sınırı ayarlanır (4.000–200.000; varsayılan 24.000). 37.140 karakterlik kayıt için sınır yükseltilip tek istekte gönderilebilir; sınır aşılırsa parçalı. Önizleme “X / Y karakter” gösterir. Manuel sohbet arayüzünde her kayıt için yeni sohbet açılmalı; uygulamanın istekleri geçmişsizdir. Taslak hâlâ rapora/.akis’e girmez; model adı gösterilmez. Birim 5495, akış 505; tasarım/duzen yeşil.

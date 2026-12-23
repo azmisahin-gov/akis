@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.884.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.885.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.885 — Özet atölyesi: büyük istek zaman aşımı ve gruplu atıf
+
+### KULLANICI NE GÖRECEK
+- **İstek zaman aşımı ayarlanır:** varsayılan **120 sn**, 10–600 arası.
+  97.913 karakterlik kayıt 30 sn’de kesilebiliyordu; artık 120 sn varsayılan.
+- **Zaman aşımında neden açıkça yazılır:** “Sunucu 30 sn içinde yanıt vermedi;
+  zaman aşımını artırın veya parçalı gönderin.” HTTP hatası da görünür.
+- **Gruplu atıflar** (`[B015, B020]`, `[K1, K3]`) doğru okunur ve madde
+  metninden temizlenir.
+- Kapsam satırı tek istek seçiliyken **“tek istek (N parça yedek)”** der;
+  gönderim sırasında **“yanıt bekleniyor (en çok X sn)”** görünür.
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez.
+
+### TEKNİK
+- `summaryTimeoutSec` / `summarySetTimeoutSec`; değer
+  `akis.summaryTimeoutSec` altında saklanır (10–600).
+- `requestSummaryText` bu zaman aşımını kullanır; `requestAssistantText`
+  zaman aşımı ve HTTP hatasını kullanıcıya söyler.
+- `parseSummaryBullets` / `parseCaseSummaryBullets` gruplu atıf bloğunu tek
+  parçada temizler; uyarı kaynağı bölüm etiketlerini de içerir.
+- Test: birim **5.503**, akış **507**; tasarım/duzen yeşil.
 
 ## v2.884 — Özet atölyesi: tek istek sınırı ve kayıt başına temiz bağlam
 

@@ -2002,6 +2002,11 @@ async function run() {
       "(()=>{const el=document.querySelector('#summarySingleMaxChars');if(!el)return false;el.value='50000';el.dispatchEvent(new Event('change',{bubbles:true}));return true})()"
     );
     check('tek istek sınırı saklanır', await ev("localStorage.getItem('akis.summarySingleMaxChars')==='50000'"));
+    check('özet zaman aşımı alanı', await ev("!!document.querySelector('#summaryTimeoutSec')"));
+    await ev(
+      "(()=>{const el=document.querySelector('#summaryTimeoutSec');if(!el)return false;el.value='180';el.dispatchEvent(new Event('change',{bubbles:true}));return true})()"
+    );
+    check('zaman aşımı saklanır', await ev("localStorage.getItem('akis.summaryTimeoutSec')==='180'"));
     check('özet tek istek seçilir', await ev("/Tek istek/.test(document.querySelector('#summaryPayload')?.textContent||'')"));
     await click('#summaryStartBtn');
     await waitFor("!!document.querySelector('#confirmDialog')?.open", 5000, 'özet onayı');

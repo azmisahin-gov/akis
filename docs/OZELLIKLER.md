@@ -1,10 +1,20 @@
-# Özellikler (v2.884 — mevcut durum)
+# Özellikler (v2.885 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Özet atölyesi: zaman aşımı ve gruplu atıf (v2.885)
+
+- **İstek zaman aşımı** ayarlanır: varsayılan 120 sn, 10–600. 97.913 karakterlik
+  kayıt 30 sn’de kesilebiliyordu; artık 120 sn.
+- Zaman aşımında **neden** yazılır; HTTP hatası da görünür.
+- **Gruplu atıflar** (`[B015, B020]`, `[K1, K3]`) doğru okunur ve metinden
+  temizlenir.
+- Kapsam satırı **“tek istek (N parça yedek)”** der; gönderimde
+  **“yanıt bekleniyor (en çok X sn)”** görünür.
 
 ## Özet atölyesi: tek istek sınırı ve temiz bağlam (v2.884)
 

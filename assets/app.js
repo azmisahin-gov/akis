@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.884';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.884';
-import { openInUdfEditor } from './udf-editor.js?v=2.884';
-import { HELP_HTML } from './help-content.js?v=2.884';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.884';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.884';
-import { createStorage } from './storage/index.js?v=2.884';
-import { createPlatform } from './platform/index.js?v=2.884';
-import { iconSvg } from './icons.js?v=2.884';
+} from './schema.js?v=2.885';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.885';
+import { openInUdfEditor } from './udf-editor.js?v=2.885';
+import { HELP_HTML } from './help-content.js?v=2.885';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.885';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.885';
+import { createStorage } from './storage/index.js?v=2.885';
+import { createPlatform } from './platform/index.js?v=2.885';
+import { iconSvg } from './icons.js?v=2.885';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.884';
+} from './local-assistant.js?v=2.885';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -286,16 +286,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.884';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.884';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.884';
+} from './assistant-tasks.js?v=2.885';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.885';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.885';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.884';
+const APP_VERSION = '2.885';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -41764,7 +41764,13 @@ async function requestAssistantText(st, messages, label = '') {
     const req = buildChatRequest(cfg, localAssistantApiKey, messages);
     if (!req.ok) throw { userMessage: `${label}${req.error}` };
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timer = ctrl ? setTimeout(() => ctrl.abort(), Math.max(1, st.config.timeoutSec) * 1000) : null;
+    let timedOut = false;
+    const timer = ctrl
+      ? setTimeout(() => {
+          timedOut = true;
+          ctrl.abort();
+        }, Math.max(1, st.config.timeoutSec) * 1000)
+      : null;
     let data;
     try {
       const res = await fetch(req.request.url, {
@@ -41774,12 +41780,22 @@ async function requestAssistantText(st, messages, label = '') {
         signal: ctrl ? ctrl.signal : undefined,
         cache: 'no-store'
       });
-      if (!res.ok) throw { status: res.status };
+      if (!res.ok) throw { userMessage: `${label}Sunucu HTTP ${res.status} döndü. Adresi, modeli ve bağlam sınırını kontrol edin.` };
       try {
         data = await res.json();
       } catch (e) {
         throw { userMessage: `${label}Sunucu JSON yanıtı vermedi. Adresin sohbet uç noktası olduğunu kontrol edin.` };
       }
+    } catch (e) {
+      if (timedOut) {
+        throw {
+          userMessage: `${label}Sunucu ${Math.max(1, st.config.timeoutSec)} sn içinde yanıt vermedi. Ayarlar → Yardımcı → Zaman aşımı'nı artırın (ör. 120 sn) veya parçalı gönderin.`
+        };
+      }
+      if (e && e.userMessage) throw e;
+      throw {
+        userMessage: `${label}Sunucuya ulaşılamadı veya istek reddedildi. Adresi, modeli ve bağlam sınırını kontrol edin.`
+      };
     } finally {
       if (timer) clearTimeout(timer);
     }
@@ -42102,6 +42118,10 @@ const SUMMARY_SINGLE_MAX_CHARS_KEY = 'akis.summarySingleMaxChars';
 const SUMMARY_SINGLE_MAX_CHARS_DEFAULT = 24000;
 const SUMMARY_SINGLE_MAX_CHARS_MIN = 4000;
 const SUMMARY_SINGLE_MAX_CHARS_MAX = 200000;
+const SUMMARY_TIMEOUT_KEY = 'akis.summaryTimeoutSec';
+const SUMMARY_TIMEOUT_DEFAULT = 120;
+const SUMMARY_TIMEOUT_MIN = 10;
+const SUMMARY_TIMEOUT_MAX = 600;
 function summarySingleMaxChars() {
   let raw = null;
   try {
@@ -42119,6 +42139,23 @@ function summarySetSingleMaxChars(n) {
   );
   try {
     localStorage.setItem(SUMMARY_SINGLE_MAX_CHARS_KEY, String(v));
+  } catch (e) {}
+  return v;
+}
+function summaryTimeoutSec() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(SUMMARY_TIMEOUT_KEY);
+  } catch (e) {}
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= SUMMARY_TIMEOUT_MIN && n <= SUMMARY_TIMEOUT_MAX
+    ? Math.round(n)
+    : SUMMARY_TIMEOUT_DEFAULT;
+}
+function summarySetTimeoutSec(n) {
+  const v = Math.max(SUMMARY_TIMEOUT_MIN, Math.min(SUMMARY_TIMEOUT_MAX, Math.round(Number(n) || SUMMARY_TIMEOUT_DEFAULT)));
+  try {
+    localStorage.setItem(SUMMARY_TIMEOUT_KEY, String(v));
   } catch (e) {}
   return v;
 }
@@ -42170,7 +42207,14 @@ const SUMMARY_CLAIM_RE = /\b(haklı|haksız|sorumlu|sorumludur|suçlu|suçsuz|ih
 function summaryBulletWarnings(b, sections, extraSource = '') {
   const labels = Array.isArray(b && b.labels) ? b.labels : [];
   const source =
-    labels.map((l) => (sections.find((s) => s.label === l) || {}).text || '').join(' ') +
+    labels
+      .map((l) => {
+        const sec = sections.find((s) => s.label === l) || {};
+        return [sec.text, sec.speakerLabel, sec.personLabel, sec.speakerCode, sec.personCode, sec.roleTag]
+          .filter(Boolean)
+          .join(' ');
+      })
+      .join(' ') +
     ' ' +
     String(extraSource || '');
   const warns = [];
@@ -42283,7 +42327,9 @@ function parseSummaryBullets(text, sectionsOrLabels, opts = {}) {
       re.lastIndex = 0;
       while ((m = re.exec(line))) addLabel(labels, m[1]);
     }
+    const groupedCiteRe = /[\[(]\s*B\s*0*\d{1,5}(?:\s*[,;]\s*B\s*0*\d{1,5})*\s*[\])]/gi;
     const body = line
+      .replace(groupedCiteRe, ' ')
       .replace(/[\[(]\s*B\s*0*\d{1,5}\s*[\])]?/gi, ' ')
       .replace(/\bB\s*0*\d{1,5}\s*[\])]/gi, ' ')
       .replace(citationRe, '')
@@ -42376,7 +42422,9 @@ function parseCaseSummaryBullets(text, recordsOrIndexes, opts = {}) {
       re.lastIndex = 0;
       while ((m = re.exec(line))) addIndex(indexes, m[1]);
     }
+    const groupedCiteRe = /[\[(]\s*K\s*\d{1,3}(?:\s*[,;]\s*K\s*\d{1,3})*\s*[\])]/gi;
     const body = line
+      .replace(groupedCiteRe, ' ')
       .replace(/[\[(]\s*K\s*\d{1,3}\s*[\])]?/gi, ' ')
       .replace(/\bK\s*\d{1,3}\s*[\])]/gi, ' ')
       .replace(citationRe, '')
@@ -42740,7 +42788,9 @@ function renderSummaryPanel() {
   const singleCb = $('#summaryScopePanel [data-sum-scope="singleRequest"]');
   const singleNote = $('#summarySingleNote');
   const singleInput = $('#summarySingleMaxChars');
+  const timeoutInput = $('#summaryTimeoutSec');
   if (singleInput) singleInput.value = String(summarySingleMaxChars());
+  if (timeoutInput) timeoutInput.value = String(summaryTimeoutSec());
   if (singleCb) {
     const st = m ? summaryStatsFor(m) : null;
     const eligible = st ? summarySingleEligible(st) : false;
@@ -42795,10 +42845,12 @@ function renderSummaryPanel() {
       const other = vals.length - approved - pending;
       const cfg = localAssistantConfig();
       const helper = cfg.provider === 'off' ? 'yerel yardımcı kapalı' : 'yerel yardımcı hazır';
+      const single = summaryScope.singleRequest && summarySingleEligible(st);
+      const mode = single ? `tek istek (${st.chunks} parça yedek)` : `${st.chunks} parça`;
       scope.textContent =
         `${uiRecordName(m)} · ${st.sectionCount} metinli bölüm` +
         ` (${approved} onaylı${pending ? `, ${pending} bekliyor` : ''}${other ? `, ${other} anlaşılmadı/belirsiz` : ''})` +
-        ` · ${st.chars.toLocaleString('tr-TR')} karakter · ${st.chunks} parça · ${helper}`;
+        ` · ${st.chars.toLocaleString('tr-TR')} karakter · ${mode} · ${helper}`;
     }
   }
   const ready = summaryConfigReady();
@@ -42841,7 +42893,7 @@ function renderSummaryPanel() {
 }
 async function requestSummaryText(messages, label = '') {
   const cfg = localAssistantConfig();
-  const st = { config: cfg, tokenNote: '', retryNote: '', renderAssistantDialog: () => {} };
+  const st = { config: { ...cfg, timeoutSec: summaryTimeoutSec() }, tokenNote: '', retryNote: '', renderAssistantDialog: () => {} };
   const res = await requestAssistantText(st, messages, label);
   return res.text;
 }
@@ -42931,7 +42983,7 @@ async function startRecordSummary() {
   const ok = await askConfirm(
     'Deneysel özet taslağı',
     `${uiRecordName(m)} · ${st.sectionCount} bölüm · ${st.chars} karakter · ${mode}. ` +
-      `${localNote}${singleWarn} Taslak rapora girmez. Başlatılsın mı?`
+      `Zaman aşımı ${summaryTimeoutSec()} sn. ${localNote}${singleWarn} Taslak rapora girmez. Başlatılsın mı?`
   );
   if (!ok) return;
   await runRecordSummary(m, { cfg, st, chunks });
@@ -42949,9 +43001,23 @@ async function runRecordSummary(m, { cfg, st, chunks, batch = false } = {}) {
     caseId: c.id,
     batch: !!batch
   };
-  summaryStatus('');
+  const single = chunks.length === 1 && summaryScope.singleRequest && summarySingleEligible(st);
+  summaryStatus(
+    single
+      ? `Tek istek gönderildi; yanıt bekleniyor (en çok ${summaryTimeoutSec()} sn)…`
+      : `Parçalı özet başladı; yanıt bekleniyor (en çok ${summaryTimeoutSec()} sn/parça)…`
+  );
   renderSummaryPanel();
-  const sections = [...st.byLabel.entries()].map(([label, v]) => ({ label, text: v.text, id: v.id }));
+  const sections = [...st.byLabel.entries()].map(([label, v]) => ({
+    label,
+    text: v.text,
+    id: v.id,
+    speakerLabel: v.speakerLabel,
+    personLabel: v.personLabel,
+    speakerCode: v.speakerCode,
+    personCode: v.personCode,
+    roleTag: v.roleTag
+  }));
   const personKey = summaryPersonKey(c, m, summaryScope);
   const scopeNote = `Kapsam: ${summaryScopeLabel(summaryScope)}.`;
   let note = '';
@@ -46875,6 +46941,12 @@ $('#summarySingleMaxChars')?.addEventListener('change', (e) => {
   renderSummaryPanel();
   summaryStatus(`Tek istek sınırı ${v.toLocaleString('tr-TR')} karaktere ayarlandı.`);
 });
+$('#summaryTimeoutSec')?.addEventListener('change', (e) => {
+  const v = summarySetTimeoutSec(e.target.value);
+  e.target.value = String(v);
+  renderSummaryPanel();
+  summaryStatus(`İstek zaman aşımı ${v} saniyeye ayarlandı.`);
+});
 $('#summaryDraft')?.addEventListener('click', (e) => {
   const edit = e.target.closest('[data-sum-edit]');
   if (edit) {
@@ -46903,7 +46975,12 @@ $('#summaryDraft')?.addEventListener('click', (e) => {
     b.ack = false;
     const secs = [...summarySectionLines(m, { scope: summaryScope }).byLabel.entries()].map(([label, v]) => ({
       label,
-      text: v.text
+      text: v.text,
+      speakerLabel: v.speakerLabel,
+      personLabel: v.personLabel,
+      speakerCode: v.speakerCode,
+      personCode: v.personCode,
+      roleTag: v.roleTag
     }));
     b.warnings = summaryBulletWarnings(b, secs, summaryPersonKey(c, m, summaryScope));
     summaryStoreWrite(c, d);
@@ -49592,6 +49669,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.885': {
+    title: 'Özet atölyesi: büyük istek zaman aşımı ve gruplu atıf',
+    body:
+      'Özet istekleri için zaman aşımı ayarlanır: varsayılan 120 sn, 10–600 arası. 97.913 karakterlik kayıt 30 sn’de kesilebiliyordu; artık 120 sn varsayılan. Zaman aşımında nedeni açıkça yazılır; HTTP hatası da görünür. Modelin “[B015, B020]” gibi gruplu atıfları doğru okunur ve madde metninden temizlenir; “[K1, K3]” için de aynı. Kapsam satırı tek istek seçiliyken “tek istek (N parça yedek)” der; gönderim sırasında “yanıt bekleniyor (en çok X sn)” görünür. Taslak yine rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez; yardımcı/model adı gösterilmez.'
+  },
   '2.884': {
     title: 'Özet atölyesi: tek istek sınırı ve kayıt başına temiz bağlam',
     body:

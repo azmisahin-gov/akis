@@ -90,7 +90,7 @@ const EXPOSE = [
   'normalizeSummaryScope', 'summaryScopeLabel', 'summarySourceHash', 'summaryPersonKey', 'summaryBulletWarnings',
   'summaryAttachWarnings', 'summaryAllReady', 'summaryWarningBullets', 'summaryAckCount', 'summaryCaseSourceHash',
   'summarySingleEligible', 'summaryChunksFor', 'summaryPromptText', 'summaryPayloadHtml',
-  'summarySingleMaxChars', 'summarySetSingleMaxChars',
+  'summarySingleMaxChars', 'summarySetSingleMaxChars', 'summaryTimeoutSec', 'summarySetTimeoutSec',
   'zoomedTimelineView',
   'analyzeLevels', 'levelRowsForCase',
   'analyzeStereo', 'spectralRolloff', 'snrText', 'floorText', 'fmtDb',
@@ -705,6 +705,21 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
   eq('37k 50k sınırına sığar', T.summarySingleEligible(big), true);
   eq('tek istek sınırı üst sınırda kırpılır', T.summarySetSingleMaxChars(999999), 200000);
   T.summarySetSingleMaxChars(24000);
+  eq('varsayılan zaman aşımı 120', T.summaryTimeoutSec(), 120);
+  eq('zaman aşımı 180 yapılır', T.summarySetTimeoutSec(180), 180);
+  eq('zaman aşımı alt sınırda kırpılır', T.summarySetTimeoutSec(1), 10);
+  T.summarySetTimeoutSec(120);
+  const grouped = T.parseSummaryBullets('- Serkan evden çıkması gerektiğini söyler. [B015, B020]', new Set(['B015', 'B020']));
+  eq('gruplu atıf iki etiket', grouped.bullets[0].labels.join(','), 'B015,B020');
+  eq('gruplu atıf gövdeden temizlenir', /[\[\]]/.test(grouped.bullets[0].text), false);
+  const groupedCase = T.parseCaseSummaryBullets('- Dosya özeti. [K1, K3]', new Set([0, 2]));
+  eq('gruplu kayıt atfı', groupedCase.bullets[0].recordIndexes.join(','), '0,2');
+  eq('gruplu kayıt atfı gövdeden temizlenir', /[\[\]]/.test(groupedCase.bullets[0].text), false);
+  const labelWarn = T.summaryBulletWarnings(
+    { text: 'Serkan evden çıkması gerektiğini söyler.', labels: ['B001'] },
+    [{ label: 'B001', text: 'Senin ev sahibi aradı?', speakerLabel: 'Arayan (Serkan)', personLabel: 'Ağabey (kardeş)' }]
+  );
+  eq('etiket adı yeni özel ad sayılmaz', labelWarn.some((x) => /özel ad/.test(x)), false);
   const h1 = T.summarySourceHash(cm, T.normalizeSummaryScope({ speakerCode: true }));
   const h2 = T.summarySourceHash(cm, T.normalizeSummaryScope({ speakerCode: false }));
   eq('kapsam hash değiştirir', h1 !== h2, true);
