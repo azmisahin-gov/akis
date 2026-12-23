@@ -2654,8 +2654,50 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
   cursor: pointer;
 }
 .sum-cite:hover { border-color: var(--gold); color: var(--gold); }
-.sum-case { border-top: 1px solid var(--line); padding-top: 8px; margin-top: 4px; }
-.sum-case-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; margin-bottom: 4px; }
+.sum-mode {
+  display: flex;
+  gap: 4px;
+  margin: 8px 0;
+  padding: 4px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-2);
+}
+.sum-mode-btn {
+  flex: 1 1 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--ink-2);
+  font: 600 var(--fs-xs) 'Segoe UI', sans-serif;
+  cursor: pointer;
+}
+.sum-mode-btn:hover { color: var(--ink); }
+.sum-mode-btn[aria-selected="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 2px #132c4d1a;
+}
+.sum-mode-btn .sum-badge { margin-left: 2px; }
+.sum-panel { min-width: 0; }
+.sum-panel[hidden] { display: none; }
+.sum-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0;
+}
+.sum-panel-head b { font: 700 var(--fs-sm) Manrope, sans-serif; color: var(--ink); }
+.sum-panel-head .dash-note { font-weight: 400; }
+.sum-tech { margin-top: 8px; }
 .sum-status { color: var(--ink-3); font-size: var(--fs-2xs); }
 .sum-status.is-error { color: var(--red); }
 .sum-scope-row {

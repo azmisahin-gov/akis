@@ -1586,6 +1586,30 @@ console.log('\n[2as4d] Deneysel özet taslağı (v2.876)');
       /id="summaryScopeBtn"/.test(html) &&
       !/<details[^>]*id="summaryScopePanel"/.test(html)
   );
+  check(
+    'atölye kayıt/dosya mod seçici',
+    /id="summaryMode"/.test(html) && /data-sum-mode="record"/.test(html) && /data-sum-mode="case"/.test(html)
+  );
+  const recordPanelHtml = html.slice(
+    html.indexOf('<section class="sum-panel" id="summaryRecordPanel"'),
+    html.indexOf('<section class="sum-panel" id="summaryCasePanel"')
+  );
+  const casePanelHtml = html.slice(
+    html.indexOf('<section class="sum-panel" id="summaryCasePanel"'),
+    html.indexOf('id="summarySource"')
+  );
+  check(
+    'dosya özeti ayrı panelde',
+    /id="summaryDraft"/.test(recordPanelHtml) &&
+      !/id="summaryCaseDraft"/.test(recordPanelHtml) &&
+      /id="summaryCaseDraft"/.test(casePanelHtml) &&
+      /id="summaryCaseBtn"/.test(casePanelHtml)
+  );
+  check(
+    'gönderilecek istem taslağın altında',
+    recordPanelHtml.indexOf('id="summaryDraft"') > -1 &&
+      recordPanelHtml.indexOf('id="summaryPayload"') > recordPanelHtml.indexOf('id="summaryDraft"')
+  );
   check('özet kapsamı isteğe bağlı', /SUMMARY_SCOPE_DEFAULTS/.test(js) && /normalizeSummaryScope/.test(js) && /data-sum-scope-reset/.test(html));
   check('özet etiketleri ayrı', /data-sum-scope="speakerLabel"/.test(html) && /data-sum-scope="personLabel"/.test(html));
   check('özet ek kapsam alanları', /data-sum-scope="match"/.test(html) && /data-sum-scope="review"/.test(html) && /data-sum-scope="parentRow"/.test(html));

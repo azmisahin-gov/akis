@@ -1,10 +1,22 @@
-# Özellikler (v2.888 — mevcut durum)
+# Özellikler (v2.889 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Atölye: kayıt ve dosya özeti ayrı modlarda (v2.889)
+
+- Orta sütunda **“Kayıt taslağı” / “Dosya özeti (N)”** mod seçici vardır.
+- **Dosya özeti her kaydın altında görünmez**; yalnız kendi modunda açılır.
+- Sekmedeki **N**, kabul edilmiş kayıt özeti sayısıdır.
+- Kayıt listesine veya dosya özetindeki **K1/K2** atfına tıklayınca **kayıt
+  moduna** dönülür.
+- **“Gönderilecek metni göster”** taslağın altında, teknik ayrıntı olarak
+  katlanır.
+- “Seçili kaydı özetle” kayıt panelinde; “Tüm kayıtları özetle” ve “Temizle”
+  üst araç çubuğunda kalır. Taslak rapora/.akis’e girmez.
 
 ## Atölye: özet kapsamı sağ çekmecede (v2.888)
 

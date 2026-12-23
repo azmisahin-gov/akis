@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.888';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.888';
-import { openInUdfEditor } from './udf-editor.js?v=2.888';
-import { HELP_HTML } from './help-content.js?v=2.888';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.888';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.888';
-import { createStorage } from './storage/index.js?v=2.888';
-import { createPlatform } from './platform/index.js?v=2.888';
-import { iconSvg } from './icons.js?v=2.888';
+} from './schema.js?v=2.889';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.889';
+import { openInUdfEditor } from './udf-editor.js?v=2.889';
+import { HELP_HTML } from './help-content.js?v=2.889';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.889';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.889';
+import { createStorage } from './storage/index.js?v=2.889';
+import { createPlatform } from './platform/index.js?v=2.889';
+import { iconSvg } from './icons.js?v=2.889';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.888';
+} from './local-assistant.js?v=2.889';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -286,16 +286,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.888';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.888';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.888';
+} from './assistant-tasks.js?v=2.889';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.889';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.889';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.888';
+const APP_VERSION = '2.889';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -41952,6 +41952,7 @@ const SUMMARY_STORE_PREFIX = 'akis.summaryDraft.';
 let summaryMemory = new Map();
 let summaryRun = { active: false, aborted: false, done: 0, total: 0, kind: '', materialId: '', caseId: '' };
 let summarySelectedId = '';
+let summaryMode = 'record';
 let summaryFocus = { materialId: '', label: '' };
 let summaryEditing = { materialId: '', bulletId: '' };
 let summaryBatch = { active: false, aborted: false, index: 0, total: 0, done: 0, failed: 0, skipped: 0 };
@@ -42894,6 +42895,23 @@ function setSummaryScopeDrawer(open) {
     closeDrawerLayer(d);
   }
 }
+function summarySetModeUi(m, acceptedCount = 0) {
+  const mode = summaryMode === 'case' ? 'case' : 'record';
+  $$('#summaryMode [data-sum-mode]').forEach((b) => {
+    const on = b.dataset.sumMode === mode;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.classList.toggle('is-active', on);
+    b.tabIndex = on ? 0 : -1;
+  });
+  const recordPanel = $('#summaryRecordPanel');
+  const casePanel = $('#summaryCasePanel');
+  if (recordPanel) recordPanel.hidden = mode !== 'record';
+  if (casePanel) casePanel.hidden = mode !== 'case';
+  const count = $('#summaryCaseCount');
+  if (count) count.textContent = String(acceptedCount);
+  const title = $('#summaryRecordTitle');
+  if (title) title.textContent = m ? uiRecordName(m) : 'Kayıt seçin';
+}
 function renderAtolyePage() {
   const c = currentCase();
   if (!c) return;
@@ -42911,6 +42929,7 @@ function renderSummaryPanel() {
   if (summaryScopeCaseId !== c.id) {
     summaryScope = normalizeSummaryScope(d.scope);
     summaryScopeCaseId = c.id;
+    summaryMode = 'record';
   }
   $$('#summaryScopePanel [data-sum-scope]').forEach((cb) => {
     cb.checked = !!summaryScope[cb.dataset.sumScope];
@@ -42995,6 +43014,7 @@ function renderSummaryPanel() {
   const batchBtn = $('#summaryBatchBtn');
   if (batchBtn) batchBtn.disabled = !ready || busy;
   const accepted = mats.filter((x) => d.records[x.id] && d.records[x.id].status === 'accepted');
+  summarySetModeUi(m, accepted.length);
   const caseBtn = $('#summaryCaseBtn');
   if (caseBtn) caseBtn.disabled = !ready || busy || !accepted.length;
   const cancel = $('#summaryCancelBtn');
@@ -43274,6 +43294,7 @@ async function startBatchSummary() {
       `${localNote} Taslak rapora girmez. Uzun sürebilir; iptal edebilirsiniz. Başlatılsın mı?`
   );
   if (!ok) return;
+  summaryMode = 'record';
   summaryBatch = { active: true, aborted: false, index: 0, total: mats.length, done: 0, failed: 0, skipped: 0 };
   summaryStartMetrics(mats.length);
   summaryStatus(`Toplu özet başladı: ${mats.length} kayıt.`);
@@ -43354,6 +43375,7 @@ async function startCaseSummary() {
     `${accepted.length} kabul edilmiş kayıt özetinden dosya özeti üretilecek. ${localNote} Taslak rapora girmez. Başlatılsın mı?`
   );
   if (!ok) return;
+  summaryMode = 'case';
   summaryRun = { active: true, aborted: false, done: 0, total: 1, kind: 'case', materialId: '', caseId: c.id };
   summaryStartMetrics(1);
   summaryStatus(`Dosya özeti gönderildi; yanıt bekleniyor (en çok ${summaryTimeoutSec()} sn)…`);
@@ -46989,6 +47011,24 @@ $('#reportSideTabs')?.addEventListener('click', (e) => {
   if (b) applyReportSideTab(b.dataset.rsideTab);
 });
 // v2.879 — Özet atölyesi: tam ekran, rapora girmez; yalnız oturumluk.
+$('#summaryMode')?.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-sum-mode]');
+  if (!b) return;
+  const next = b.dataset.sumMode === 'case' ? 'case' : 'record';
+  if (summaryMode === next) return;
+  summaryMode = next;
+  summaryFocus = { materialId: '', label: '' };
+  renderSummaryPanel();
+});
+$('#summaryMode')?.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  summaryMode = summaryMode === 'record' ? 'case' : 'record';
+  summaryFocus = { materialId: '', label: '' };
+  renderSummaryPanel();
+  const active = document.querySelector(`#summaryMode [data-sum-mode="${summaryMode}"]`);
+  if (active) active.focus();
+});
 $('#summaryScopeBtn')?.addEventListener('click', () => setSummaryScopeDrawer(true));
 $('#closeSummaryScope')?.addEventListener('click', () => setSummaryScopeDrawer(false));
 $('#summaryScopeBackdrop')?.addEventListener('click', () => setSummaryScopeDrawer(false));
@@ -47001,6 +47041,7 @@ $('#summaryRecordList')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-sum-record-pick]');
   if (!b) return;
   summarySelectedId = b.dataset.sumRecordPick;
+  summaryMode = 'record';
   summaryFocus = { materialId: '', label: '' };
   summaryEditing = { materialId: '', bulletId: '' };
   renderSummaryPanel();
@@ -47183,6 +47224,7 @@ $('#summaryCaseDraft')?.addEventListener('click', (e) => {
     const m = mats[Number(rec.dataset.sumRecord)];
     if (m) {
       summarySelectedId = m.id;
+      summaryMode = 'record';
       summaryFocus = { materialId: '', label: '' };
       summaryEditing = { materialId: '', bulletId: '' };
       renderSummaryPanel();
@@ -49825,6 +49867,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.889': {
+    title: 'Atölye: kayıt ve dosya özeti ayrı modlarda',
+    body:
+      'Atölye’de “Kayıt taslağı” ve “Dosya özeti” artık iki ayrı mod. Dosya özeti her kaydın altında görünmez; kendi modunda açılır ve kabul edilmiş kayıt sayısı sekmede görünür. Kayıt listesine veya dosya özetindeki K1/K2 atfına tıklayınca kayıt moduna dönülür. “Gönderilecek metni göster” taslağın altına, teknik ayrıntı olarak alındı. Taslak rapora/.akis’e girmez.'
+  },
   '2.888': {
     title: 'Atölye: özet kapsamı sağ çekmecede',
     body:

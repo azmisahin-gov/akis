@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.888.**
+yazılır. **Güncel sürüm: v2.889.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.889 Atölye: kayıt ve dosya özeti ayrı modlarda** (2026-12-23):
+> Orta sütunda “Kayıt taslağı / Dosya özeti (N)” mod seçici. Dosya özeti her kaydın altından kaldırıldı; kendi modunda. Sekmede kabul edilmiş kayıt sayısı. Kayıt listesine veya K1/K2 atfına tıklayınca kayıt moduna dönülür. “Gönderilecek metni göster” taslağın altında, kapalı teknik ayrıntı. Taslak rapora/.akis’e girmez. Birim 5508, şema 648, akış 518; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.888 Atölye: özet kapsamı sağ çekmecede** (2026-12-23):
 > Kapsam paneli sayfanın üstünden çıktı; araç çubuğundaki “Kapsam” düğmesi sağdan çekmece açar. Açmak sayfayı itmez; taslak/kaynak yerinde kalır. ×, Esc veya dışarı tıklama kapatır; odak düğmeye döner. Kapsam özeti araç çubuğunda kalır. Ayar değişince taslak yine “eski” olur. Taslak rapora/.akis’e girmez. Birim 5508, şema 648, akış 514; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

@@ -1,9 +1,13 @@
 # Özet Atölyesi — Değerlendirme, Araştırma ve Yol Haritası
 
-> **Durum:** v2.888. Bu belge **karar belgesidir**; ürün davranışını değiştirmez.
+> **Durum:** v2.889. Bu belge **karar belgesidir**; ürün davranışını değiştirmez.
 > Özet atölyesinin bugünkü durumunu, rapora terfi için hazırlığını, kişi/etiket
 > politikasını ve hukuki çerçeveyi kaydeder. Yeni oturumda bu konu açıldığında
 > önce bu belge, sonra `AGENTS.md` okunur.
+>
+> **v2.889 uygulandı:** Kayıt ve dosya özeti ayrı modlarda. Dosya özeti her
+> kaydın altından kaldırıldı; “Kayıt taslağı / Dosya özeti (N)” mod seçici
+> geldi. Gönderilecek istem taslağın altında, kapalı teknik ayrıntı.
 >
 > **v2.888 uygulandı:** Özet kapsamı sayfanın üstünden çıktı; araç
 > çubuğundaki “Kapsam” düğmesi sağdan çekmece açar. Açmak sayfayı itmez;

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.888.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.889.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,33 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.889 — Atölye: kayıt ve dosya özeti ayrı modlarda
+
+### KULLANICI NE GÖRECEK
+- Atölye’nin ortasında **“Kayıt taslağı” / “Dosya özeti (N)”** mod seçici
+  vardır.
+- **Dosya özeti artık her kaydın altında görünmez.** Yalnız “Dosya özeti”
+  modunda açılır; sekmedeki **N** kabul edilmiş kayıt sayısıdır.
+- Kayıt listesine tıklayınca **kayıt moduna** dönülür. Dosya özetindeki
+  **K1/K2** atfına tıklayınca o kaydın taslağı açılır.
+- **“Gönderilecek metni göster”** taslağın altına, “Teknik ayrıntı” olarak
+  alındı; varsayılan kapalıdır.
+- “Seçili kaydı özetle” kayıt panelinin başında; “Tüm kayıtları özetle” ve
+  “Temizle” üst araç çubuğunda kalır.
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez;
+  yalnız oturumluk.
+
+### TEKNİK
+- `summaryMode` (`record`/`case`), `summarySetModeUi()`; `#summaryMode`,
+  `#summaryRecordPanel`, `#summaryCasePanel`, `#summaryCaseCount`,
+  `#summaryRecordTitle`.
+- Dosya özeti `#summaryCasePanel` içinde; kayıt özeti `#summaryRecordPanel`
+  içinde. `data-sum-record` ve kayıt seçimi kayıt moduna döner.
+- `#summaryPayload` kayıt panelinde taslağın altına taşındı; `.sum-case`
+  kaldırıldı.
+- Test: birim **5.508**, şema **648**, akış **518/518**; tasarım/duzen yeşil;
+  UI denetimi `--kati` 0; CSS ölü 0.
 
 ## v2.888 — Atölye: özet kapsamı sağ çekmecede
 

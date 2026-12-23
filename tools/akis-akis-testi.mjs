@@ -1983,6 +1983,24 @@ async function run() {
     check('özet atölyesi ayrı sayfa açılır', await ev("document.querySelector('#view-atolye')?.classList.contains('active')"));
     check('özet atölyesi popup değil', await ev("document.querySelector('#summaryWorkspace')?.tagName === 'DIV'"));
     check('özet rapora girmez etiketi', /Rapora girmez/.test(await txt('#view-atolye')));
+    check(
+      'atölye mod seçici var',
+      await ev("!!document.querySelector('#summaryMode [data-sum-mode=\"record\"]') && !!document.querySelector('#summaryMode [data-sum-mode=\"case\"]')")
+    );
+    check(
+      'dosya özeti kayıt altında değil',
+      await ev("!document.querySelector('#summaryRecordPanel #summaryCaseDraft') && !!document.querySelector('#summaryCasePanel #summaryCaseDraft')")
+    );
+    await click('#summaryModeCaseBtn');
+    await waitFor(
+      "document.querySelector('#summaryCasePanel')?.hidden === false && document.querySelector('#summaryRecordPanel')?.hidden === true",
+      4000,
+      'dosya modu'
+    );
+    check('dosya modu açılır', await ev("document.querySelector('#summaryModeCaseBtn')?.getAttribute('aria-selected') === 'true'"));
+    await click('#summaryModeRecordBtn');
+    await waitFor("document.querySelector('#summaryRecordPanel')?.hidden === false", 4000, 'kayıt modu');
+    check('kayıt moduna dönülür', await ev("document.querySelector('#summaryModeRecordBtn')?.getAttribute('aria-selected') === 'true'"));
     await click('#summaryScopeBtn');
     await waitFor("document.querySelector('#summaryScopeDrawer')?.classList.contains('open')", 4000, 'kapsam çekmecesi');
     check(
@@ -2101,6 +2119,8 @@ async function run() {
     await click('#summaryDraft [data-sum-action="accept"]');
     await waitFor("/Kabul edildi/.test(document.querySelector('#summaryDraft')?.textContent||'')", 4000, 'özet kabulü');
     check('kayıt özeti kabul edilir', true);
+    await click('#summaryModeCaseBtn');
+    await waitFor("document.querySelector('#summaryCasePanel')?.hidden === false", 4000, 'dosya özeti modu');
     await click('#summaryCaseBtn');
     await waitFor("!!document.querySelector('#confirmDialog')?.open", 5000, 'dosya özeti onayı');
     await click('#confirmOk');
