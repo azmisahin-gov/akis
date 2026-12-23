@@ -2188,13 +2188,11 @@ async function run() {
     await click('#summaryDraft [data-sum-copy="record"]');
     await waitFor("typeof window.__copied==='string' && window.__copied.length>0", 3000, 'pano kopyası');
     check('özet panoya kopyalanır', /Kayıt özeti/.test(await ev("window.__copied||''")));
-    await click('#summaryDraft [data-sum-action="accept"]');
-    await waitFor("/Kabul edildi/.test(document.querySelector('#summaryDraft')?.textContent||'')", 4000, 'özet kabulü');
-    check('kayıt özeti kabul edilir', true);
-    check('dosyayı oku düğmesi açılır', await ev("document.querySelector('#summaryReadingBtn')?.disabled === false"));
-    await click('#summaryDraft [data-sum-read="record"]');
-    await waitFor("!!document.querySelector('#summaryReadingDialog[open]')", 3000, 'kayıt okuma notu');
+    await click('#summaryDraft [data-sum-accept-read="record"]');
+    await waitFor("!!document.querySelector('#summaryReadingDialog[open]')", 4000, 'kayıt okuma notu');
     await shot('atolye-okuma-notu');
+    check('kayıt özeti kabul edilir', /Kabul edildi/.test(await txt('#summaryDraft')));
+    check('dosyayı oku düğmesi açılır', await ev("document.querySelector('#summaryReadingBtn')?.disabled === false"));
     check('okuma notu damgası', /RAPORA GİRMEZ/.test(await txt('#summaryReadingDialog')));
     check('okuma notu atıf taşır', /\[B\d{3}\]/.test(await txt('#summaryReadingDialog')));
     await click('#summaryReadingClose');
@@ -2233,12 +2231,13 @@ async function run() {
       4000,
       'dosya özeti doğrulama kapısı'
     );
-    await click('#summaryCaseDraft [data-sum-case-action="accept"]');
-    await waitFor("/Kabul edildi/.test(document.querySelector('#summaryCaseDraft')?.textContent||'')", 4000, 'dosya özeti kabulü');
-    check('dosya özeti kabul edilir', true);
-    await click('#summaryCaseDraft [data-sum-read="case"]');
-    await waitFor("!!document.querySelector('#summaryReadingDialog[open]')", 3000, 'dosya okuma notu');
+    await click('#summaryAcceptReadBtn');
+    await waitFor("!!document.querySelector('#confirmDialog')?.open", 5000, 'hazırları kabul et onayı');
+    check('hazırları kabul et kapsamı', /dosya özeti/.test(await txt('#confirmDialog')));
+    await click('#confirmOk');
+    await waitFor("!!document.querySelector('#summaryReadingDialog[open]')", 5000, 'dosya okuma notu');
     await shot('atolye-dosya-okuma-notu');
+    check('dosya özeti kabul edilir', /Kabul edildi/.test(await txt('#summaryCaseDraft')));
     check('dosya okuma notu K1 taşır', /K1/.test(await txt('#summaryReadingDialog')));
     check('dosya okuma notu dosya özetini taşır', /Dosya geneli değerlendirme/.test(await txt('#summaryReadingDialog')));
     await click('#summaryReadingClose');

@@ -5,6 +5,13 @@
 > politikasını ve hukuki çerçeveyi kaydeder. Yeni oturumda bu konu açıldığında
 > önce bu belge, sonra `AGENTS.md` okunur.
 >
+> **v2.897 uygulandı:** Adımlar azaldı: taslakta “Kabul et ve oku” tek tıkla
+> kabul + okuma; “Yalnız kabul et” ayrı. Üst çubukta “Kabul et ve oku” hazır
+> kayıt/dosya özetlerini tek onayla kabul edip dosya okuma notunu açar. Okuma
+> yüzeyi rapor kâğıdı gibi: beyaz sayfa, geniş kenar, Arial 13 px/1,65,
+> ortalanmış başlık, iki yana yaslı maddeler, bölüm çizgileri, “RAPORA GİRMEZ”
+> damgası. Rapor gövdesine/.akis’e yazmaz; rapora terfi kararı beklemede.
+>
 > **v2.896 uygulandı:** Önerilen kapsam varsayılanı: dosya geneli kişi etiketi
 > açık, kayıt içi konuşmacı etiketi kapalı, eşleştirme (A?) açık. Kayıt içi
 > etiket kimlik değildir; özet ve rapor dosya geneli kişi etiketini kullanır.

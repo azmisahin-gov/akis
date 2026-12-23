@@ -1676,6 +1676,9 @@ console.log('\n[2as4d] Deneysel özet taslağı (v2.876)');
   check('okuma notu rapora girmez der', /ÇALIŞMA NOTU — RAPORA GİRMEZ/.test(js) && /reading-stamp/.test(css));
   check('okuma notu yazdırılır', /printing-summary/.test(js) && /body\.printing-summary/.test(css));
   check('okuma görünümü düğmesi', /id="summaryReadingBtn"/.test(html) && /data-sum-read/.test(js));
+  // v2.897 — kabul et ve oku + rapor benzeri okuma yüzeyi.
+  check('kabul et ve oku var', /data-sum-accept-read/.test(js) && /data-sum-case-accept-read/.test(js) && /id="summaryAcceptReadBtn"/.test(html) && /function acceptReadyAndRead/.test(js));
+  check('okuma notu rapor gibi', /reading-sheet/.test(css) && /font: 13px\/1\.65 Arial/.test(css) && /text-align: justify/.test(css));
 }
 
 console.log('\n[2as5] Gözlem etiketi ve onaya hazır (v2.775)');

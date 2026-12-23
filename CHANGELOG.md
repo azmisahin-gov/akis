@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.896.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.897.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.897 — Atölye: kabul et ve oku + rapor gibi okuma
+
+### KULLANICI NE GÖRECEK
+- **Taslakta “Kabul et ve oku”:** tek tıkla özeti kabul eder ve okuma notunu
+  açar. “Yalnız kabul et” ayrı düğme olarak durur.
+- **Üst araç çubuğunda “Kabul et ve oku”:** hazır (doğrulanmış ve uyarıları
+  işaretlenmiş) kayıt/dosya özetlerini tek onayla kabul eder ve **dosya okuma
+  notunu** açar.
+- **Okuma görünümü rapor kâğıdına benziyor:** beyaz sayfa, geniş kenar,
+  Arial 13 px/1,65 satır aralığı, ortalanmış başlık, iki yana yaslı maddeler,
+  bölüm altı çizgileri ve “ÇALIŞMA NOTU — RAPORA GİRMEZ” damgası.
+- Yazdır ve panoya kopyala duruyor; rapora/HTML/DOCX/UDF/.akis’e yazmaz,
+  oturumluktur.
+
+### TEKNİK
+- `acceptSummaryRecord(materialId, { read })`, `acceptSummaryCase({ read })`;
+  `acceptReadyAndRead()` (hazır taslakları tek onayla kabul + dosya okuma).
+- `data-sum-accept-read`, `data-sum-case-accept-read`, `#summaryAcceptReadBtn`.
+- `.reading-sheet` rapor kâğıdı ölçülerine çekildi; `.reading-meta-section`.
+- Test: birim **5.582**, şema **648**, akış **550/550**; tasarım/duzen yeşil;
+  UI denetimi `--kati` 0; CSS ölü 0.
 
 ## v2.896 — Atölye: önerilen kapsam ve tutarlı kişi etiketi
 

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.896.**
+yazılır. **Güncel sürüm: v2.897.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.897 Atölye: kabul et ve oku + rapor gibi okuma** (2026-12-23):
+> Taslakta “Kabul et ve oku” tek tıkla kabul + okuma; “Yalnız kabul et” ayrı. Üst çubukta “Kabul et ve oku” hazır kayıt/dosya özetlerini tek onayla kabul edip dosya okuma notunu açar. Okuma yüzeyi rapor kâğıdı gibi: beyaz sayfa, geniş kenar, Arial 13 px/1,65, ortalanmış başlık, iki yana yaslı maddeler, bölüm çizgileri, “RAPORA GİRMEZ” damgası. Rapora/.akis’e yazmaz. Birim 5582, şema 648, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.896 Atölye: önerilen kapsam ve tutarlı kişi etiketi** (2026-12-23):
 > Varsayılan: dosya geneli kişi etiketi açık, kayıt içi konuşmacı etiketi kapalı, eşleştirme (A?) açık. Kapsam çekmecesinde “Önerilen kapsam” notu; iki etiket birlikte açılırsa karışma uyarısı. Dosya özeti istemi yalnız dayandığı K kaydını yazar (en çok iki, yinelenmez). Okuma notunda onaylı/bekleyen sayısı ve yinelenen atıf temizliği. Taslak rapora/.akis’e girmez. Birim 5582, şema 648, akış 549; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

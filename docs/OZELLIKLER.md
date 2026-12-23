@@ -1,10 +1,22 @@
-# Özellikler (v2.896 — mevcut durum)
+# Özellikler (v2.897 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Atölye: kabul et ve oku + rapor gibi okuma (v2.897)
+
+- Taslakta **“Kabul et ve oku”** tek tıkla kabul + okuma; “Yalnız kabul et”
+  ayrı düğme.
+- Üst araç çubuğunda **“Kabul et ve oku”** hazır (doğrulanmış ve uyarıları
+  işaretlenmiş) kayıt/dosya özetlerini tek onayla kabul edip dosya okuma notunu
+  açar.
+- **Okuma görünümü rapor kâğıdı gibi:** beyaz sayfa, geniş kenar, Arial
+  13 px/1,65, ortalanmış başlık, iki yana yaslı maddeler, bölüm çizgileri,
+  “ÇALIŞMA NOTU — RAPORA GİRMEZ” damgası.
+- Yazdır ve panoya kopyala; rapora/HTML/DOCX/UDF/.akis’e yazmaz; oturumluk.
 
 ## Atölye: önerilen kapsam ve tutarlı kişi etiketi (v2.896)
 
