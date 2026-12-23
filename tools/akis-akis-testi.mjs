@@ -2112,6 +2112,14 @@ async function run() {
     await shot('atolye-mobil');
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await sleep(300);
+    await click('#summaryDraft [data-sum-bulk="verify"]');
+    check('toplu doğrula tümünü işaretler', await ev("[...document.querySelectorAll('#summaryDraft [data-sum-verify]')].every(cb=>cb.checked)"));
+    await click('#summaryDraft [data-sum-bulk="unverify"]');
+    check('toplu geri al temizler', await ev("[...document.querySelectorAll('#summaryDraft [data-sum-verify]')].every(cb=>!cb.checked)"));
+    await click('#summaryDraft [data-sum-bulk="ack"]');
+    check('toplu uyarı işaretler', await ev("[...document.querySelectorAll('#summaryDraft [data-sum-ack]')].every(cb=>cb.checked)"));
+    await click('#summaryDraft [data-sum-bulk="unack"]');
+    check('toplu uyarı geri alır', await ev("[...document.querySelectorAll('#summaryDraft [data-sum-ack]')].every(cb=>!cb.checked)"));
     check('özet taslağı atıf taşır', await ev("!!document.querySelector('#summaryDraft .sum-cite')"));
     check('özet kullanım ölçümü görünür', /Son yanıt|Bağlam/.test(await txt('#summaryMetrics')));
     await click('#summaryDraft .sum-cite');
@@ -2190,6 +2198,16 @@ async function run() {
     await click('#confirmOk');
     await waitFor("!!document.querySelector('#summaryCaseDraft .sum-bullets li')", 15000, 'dosya özeti');
     await shot('atolye-dosya-ozeti');
+    await click('#summaryCaseDraft [data-sum-case-bulk="verify"]');
+    check(
+      'dosya özeti toplu doğrulanır',
+      await ev("[...document.querySelectorAll('#summaryCaseDraft [data-sum-case-verify]')].every(cb=>cb.checked)")
+    );
+    await click('#summaryCaseDraft [data-sum-case-bulk="unverify"]');
+    check(
+      'dosya özeti toplu geri alınır',
+      await ev("[...document.querySelectorAll('#summaryCaseDraft [data-sum-case-verify]')].every(cb=>!cb.checked)")
+    );
     check('dosya özeti kayıt atfı taşır', /K1/.test(await txt('#summaryCaseDraft')));
     check('dosya özeti istemi görünür', await ev("!!document.querySelector('#summaryCasePayload .sum-payload')"));
     check('dosya özeti istemi sistem taşır', await ev("/\\[SİSTEM\\]/.test(document.querySelector('#summaryCasePayload')?.textContent||'')"));

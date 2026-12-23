@@ -92,6 +92,7 @@ const EXPOSE = [
   'summarySingleEligible', 'summaryChunksFor', 'summaryPromptText', 'summaryPayloadHtml',
   'summaryBulletMode', 'summarySetBulletMode', 'summaryBulletContext', 'summaryBulletPresetLabel',
   'summaryEstimateTokens', 'summaryContextFit', 'summaryContextNote', 'summaryScopeRiskNote',
+  'summaryApplyBulk', 'summaryBulkBarHtml', 'summaryAcceptHint',
   'summaryCaseSource', 'summaryCasePromptText', 'summaryCasePayloadHtml',
   'summarySingleMaxChars', 'summarySetSingleMaxChars', 'summaryTimeoutSec', 'summarySetTimeoutSec',
   'summaryContextTokens', 'summarySetContextTokens', 'summaryContextKind', 'summarySetContextKind',
@@ -746,6 +747,24 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
   eq('uyarı yoksa ack gerekmez', T.summaryAllReady([{ verified: true, warnings: [] }]), true);
   eq('uyarı varsa ack gerekir', T.summaryAllReady([{ verified: true, warnings: ['x'], ack: false }]), false);
   eq('uyarı ack ile hazır', T.summaryAllReady([{ verified: true, warnings: ['x'], ack: true }]), true);
+  const bulkB = [
+    { text: 'a', verified: false, warnings: ['x'], ack: false },
+    { text: 'b', verified: false, warnings: [], ack: false }
+  ];
+  T.summaryApplyBulk(bulkB, 'verify');
+  eq('toplu doğrula', bulkB.every((b) => b.verified), true);
+  T.summaryApplyBulk(bulkB, 'unverify');
+  eq('toplu doğrulama geri alınır', bulkB.every((b) => !b.verified), true);
+  T.summaryApplyBulk(bulkB, 'ack');
+  eq('toplu uyarı işaretlenir', bulkB[0].ack, true);
+  eq('uyarısız madde etkilenmez', bulkB[1].ack, false);
+  T.summaryApplyBulk(bulkB, 'unack');
+  eq('toplu uyarı geri alınır', bulkB[0].ack, false);
+  const citeWarn = T.summaryBulletWarnings(
+    { text: 'Kira uyuşmazlığı. [B114] [B042]', labels: ['B114'] },
+    [{ label: 'B114', text: 'Kira uyuşmazlığı.' }]
+  );
+  eq('atıf etiketi sayı uyarısı üretmez', citeWarn.some((w) => /sayı/.test(w)), false);
   const ch = { records: { m1: { status: 'accepted', sourceHash: 'abc', bullets: [{ text: 'a' }] } }, case: null };
   const ch2 = { records: { m1: { status: 'accepted', sourceHash: 'xyz', bullets: [{ text: 'a' }] } }, case: null };
   eq(

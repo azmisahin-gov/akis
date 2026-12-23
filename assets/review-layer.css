@@ -3065,3 +3065,16 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
 .sum-panel-head b + .dash-note { margin-left: 6px; }
 .sum-actionbar-buttons .button[disabled],
 .sum-actionbar-buttons .mini-button[disabled] { opacity: .55; cursor: not-allowed; }
+
+/* v2.894 — toplu doğrulama / uyarı işaretleme çubuğu. */
+.sum-bulkbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 12px;
+  padding: 7px 9px;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+}

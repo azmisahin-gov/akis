@@ -1,10 +1,22 @@
-# Özellikler (v2.893 — mevcut durum)
+# Özellikler (v2.894 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Atölye: toplu doğrulama ve temiz uyarılar (v2.894)
+
+- Taslak sayfasında **“Toplu işlem”**: Tümünü doğrula, Doğrulamayı geri al,
+  Tüm uyarıları işaretle, Uyarı işaretlerini geri al. Yalnız kabul edilmemiş
+  taslakta görünür.
+- **Atıf etiketleri uyarı üretmez:** `[B114]`, `[B042]` gibi etiketler
+  “kaynakta olmayan sayı” sayılmaz; uyarı gerçek sayı/ad ve hukuki/kişi
+  iddiası için çıkar.
+- Dosya özeti başlığı “Dosya özeti · Kabul edilmiş kayıt özetlerinden”
+  biçiminde düzeltildi.
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez.
 
 ## Atölye: taslak sayfası ve dosya özeti ayrı düzende (v2.893)
 

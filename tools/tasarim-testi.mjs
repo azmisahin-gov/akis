@@ -1668,6 +1668,9 @@ console.log('\n[2as4d] Deneysel özet taslağı (v2.876)');
   check('mod seçici araç çubuğunda', html.indexOf('id="summaryMode"') > -1 && html.indexOf('id="summaryMode"') < html.indexOf('class="sum-ws-body"'));
   check('kabul edilmiş kayıt listesi', /summaryRecordsHeading/.test(html) && /data-sum-mode-switch/.test(js));
   check('kaynak başlığı moda göre', /summarySourceHeading/.test(html) && /summarySourceHeading/.test(js));
+  // v2.894 — toplu doğrulama ve atıf etiketi uyarı temizliği.
+  check('toplu doğrulama var', /function summaryApplyBulk/.test(js) && /function summaryBulkBarHtml/.test(js) && /data-sum-bulk/.test(js) && /data-sum-case-bulk/.test(js));
+  check('atıf etiketi uyarı üretmez', /checkedText/.test(js) && /assistantGuardWarnings\(source, checkedText\)/.test(js));
 }
 
 console.log('\n[2as5] Gözlem etiketi ve onaya hazır (v2.775)');

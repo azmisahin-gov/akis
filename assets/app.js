@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.893';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.893';
-import { openInUdfEditor } from './udf-editor.js?v=2.893';
-import { HELP_HTML } from './help-content.js?v=2.893';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.893';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.893';
-import { createStorage } from './storage/index.js?v=2.893';
-import { createPlatform } from './platform/index.js?v=2.893';
-import { iconSvg } from './icons.js?v=2.893';
+} from './schema.js?v=2.894';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.894';
+import { openInUdfEditor } from './udf-editor.js?v=2.894';
+import { HELP_HTML } from './help-content.js?v=2.894';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.894';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.894';
+import { createStorage } from './storage/index.js?v=2.894';
+import { createPlatform } from './platform/index.js?v=2.894';
+import { iconSvg } from './icons.js?v=2.894';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -270,7 +270,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.893';
+} from './local-assistant.js?v=2.894';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -292,16 +292,16 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.893';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.893';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.893';
+} from './assistant-tasks.js?v=2.894';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.894';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.894';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.893';
+const APP_VERSION = '2.894';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -42570,9 +42570,12 @@ function summaryBulletWarnings(b, sections, extraSource = '') {
     ' ' +
     String(extraSource || '');
   const warns = [];
-  if (source.trim()) warns.push(...assistantGuardWarnings(source, b && b.text));
+  // Atıf etiketleri ([B012], [K1]) kaynak metni değildir; sayı/ad denetimine
+  // girmez. Aksi hâlde dosya özetinde her atıf "kaynakta olmayan sayı" olur.
+  const checkedText = String((b && b.text) || '').replace(/\[B\s*0*\d{1,5}\]|\[K\s*\d{1,3}\]/gi, ' ');
+  if (source.trim()) warns.push(...assistantGuardWarnings(source, checkedText));
   const claims = [
-    ...new Set((String((b && b.text) || '').match(SUMMARY_CLAIM_RE) || []).map((x) => x.toLocaleLowerCase('tr-TR')))
+    ...new Set((checkedText.match(SUMMARY_CLAIM_RE) || []).map((x) => x.toLocaleLowerCase('tr-TR')))
   ];
   if (claims.length) warns.push(`Hukuki/kişi iddiası olabilir: ${claims.join(', ')}`);
   return warns;
@@ -43015,6 +43018,28 @@ function summaryProgressHtml(counts) {
     `</div>`
   );
 }
+function summaryApplyBulk(bullets, action) {
+  const list = Array.isArray(bullets) ? bullets : [];
+  for (const b of list) {
+    if (!b) continue;
+    if (action === 'verify') b.verified = true;
+    else if (action === 'unverify') b.verified = false;
+    else if (action === 'ack') {
+      if ((b.warnings || []).length) b.ack = true;
+    } else if (action === 'unack') b.ack = false;
+  }
+  return list;
+}
+function summaryBulkBarHtml(counts, prefix) {
+  const attr = prefix === 'case' ? 'data-sum-case-bulk' : 'data-sum-bulk';
+  const buttons = [];
+  if (counts.verified < counts.total) buttons.push(`<button type="button" class="mini-button" ${attr}="verify">Tümünü doğrula</button>`);
+  if (counts.verified > 0) buttons.push(`<button type="button" class="mini-button" ${attr}="unverify">Doğrulamayı geri al</button>`);
+  if (counts.acks < counts.warnings) buttons.push(`<button type="button" class="mini-button" ${attr}="ack">Tüm uyarıları işaretle</button>`);
+  if (counts.acks > 0) buttons.push(`<button type="button" class="mini-button" ${attr}="unack">Uyarı işaretlerini geri al</button>`);
+  if (!buttons.length) return '';
+  return `<div class="sum-bulkbar"><span class="dash-note">Toplu işlem:</span>${buttons.join('')}</div>`;
+}
 function summaryDraftHtml(m, draft) {
   if (!draft) {
     return (
@@ -43088,6 +43113,7 @@ function summaryDraftHtml(m, draft) {
     (stale ? `<p class="sum-alert is-error">Kaynak veya kapsam değişti; bu taslak eski. “Yeniden çıkar” ile tazeleyin.</p>` : '') +
     (draft.note ? `<p class="sum-alert is-info">${esc(draft.note)}</p>` : '') +
     summaryProgressHtml(counts) +
+    (accepted ? '' : summaryBulkBarHtml(counts, 'sum')) +
     `<ol class="sum-bullets">${rows}</ol>` +
     summaryRawHtml(draft) +
     `<footer class="sum-actionbar">` +
@@ -43170,6 +43196,7 @@ function summaryCaseDraftHtml(c, d) {
     (stale ? `<p class="sum-alert is-error">Kabul edilmiş kayıt özeti değişti; dosya özeti eski. “Yeniden çıkar” ile tazeleyin.</p>` : '') +
     (draft.note ? `<p class="sum-alert is-info">${esc(draft.note)}</p>` : '') +
     summaryProgressHtml(counts) +
+    (accepted ? '' : summaryBulkBarHtml(counts, 'case')) +
     `<ol class="sum-bullets">${rows}</ol>` +
     `<footer class="sum-actionbar">` +
     `<div class="sum-actionbar-info"><span class="dash-note" data-sum-accept-hint>${esc(summaryAcceptHint(counts, stale))}</span></div>` +
@@ -47651,6 +47678,28 @@ $('#summaryDraft')?.addEventListener('click', (e) => {
     startRecordSummary();
     return;
   }
+  const bulk = e.target.closest('[data-sum-bulk]');
+  if (bulk) {
+    const c = currentCase();
+    const m = summarySelectedMaterial();
+    const d = summaryStoreRead(c);
+    const r = m && d.records[m.id];
+    if (!r || r.status === 'accepted') return;
+    const action = bulk.dataset.sumBulk;
+    summaryApplyBulk(r.bullets, action);
+    summaryStoreWrite(c, d);
+    renderSummaryPanel();
+    summaryStatus(
+      action === 'verify'
+        ? 'Tüm maddeler doğrulandı.'
+        : action === 'unverify'
+          ? 'Doğrulama geri alındı.'
+          : action === 'ack'
+            ? 'Tüm uyarılar işaretlendi.'
+            : 'Uyarı işaretleri geri alındı.'
+    );
+    return;
+  }
   const edit = e.target.closest('[data-sum-edit]');
   if (edit) {
     const m = summarySelectedMaterial();
@@ -47725,6 +47774,26 @@ $('#summaryDraft')?.addEventListener('click', (e) => {
 $('#summaryCaseDraft')?.addEventListener('click', (e) => {
   if (e.target.closest('[data-sum-case-start]')) {
     startCaseSummary();
+    return;
+  }
+  const bulk = e.target.closest('[data-sum-case-bulk]');
+  if (bulk) {
+    const c = currentCase();
+    const d = summaryStoreRead(c);
+    if (!d.case || d.case.status === 'accepted') return;
+    const action = bulk.dataset.sumCaseBulk;
+    summaryApplyBulk(d.case.bullets, action);
+    summaryStoreWrite(c, d);
+    renderSummaryPanel();
+    summaryStatus(
+      action === 'verify'
+        ? 'Tüm dosya özeti maddeleri doğrulandı.'
+        : action === 'unverify'
+          ? 'Doğrulama geri alındı.'
+          : action === 'ack'
+            ? 'Tüm uyarılar işaretlendi.'
+            : 'Uyarı işaretleri geri alındı.'
+    );
     return;
   }
   const modeSwitch = e.target.closest('[data-sum-mode-switch]');
@@ -50395,6 +50464,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.894': {
+    title: 'Atölye: toplu doğrulama ve temiz uyarılar',
+    body:
+      'Taslak sayfasına “Toplu işlem” çubuğu geldi: “Tümünü doğrula”, “Doğrulamayı geri al”, “Tüm uyarıları işaretle” ve “Uyarı işaretlerini geri al”. 19 maddelik bir özeti tek tek işaretlemek yerine bir tıkla hazırlayabilirsiniz; istediğiniz maddeyi yine tek tek geri alabilirsiniz. Ayrıca dosya özetindeki [B114] gibi atıf etiketleri artık “kaynakta olmayan sayı” uyarısı üretmiyor; uyarı yalnız gerçekten kaynakta olmayan sayı/ad ve hukuki/kişi iddiası için çıkıyor. Dosya özeti başlığındaki “Dosya özeti · Kabul edilmiş kayıt özetlerinden” ayrımı da düzeltildi. Taslak yine rapora/.akis’e girmez.'
+  },
   '2.893': {
     title: 'Atölye: taslak sayfası ve dosya özeti ayrı düzende',
     body:

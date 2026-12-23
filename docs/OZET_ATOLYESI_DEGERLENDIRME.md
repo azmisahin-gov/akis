@@ -5,6 +5,12 @@
 > politikasını ve hukuki çerçeveyi kaydeder. Yeni oturumda bu konu açıldığında
 > önce bu belge, sonra `AGENTS.md` okunur.
 >
+> **v2.894 uygulandı:** Taslak sayfasına toplu işlem çubuğu geldi: Tümünü
+> doğrula / Doğrulamayı geri al / Tüm uyarıları işaretle / Uyarı işaretlerini
+> geri al. Dosya özetindeki `[B114]` gibi atıf etiketleri artık “kaynakta
+> olmayan sayı” uyarısı üretmiyor; uyarı yalnız gerçek sayı/ad ve hukuki/kişi
+> iddiası için. Dosya özeti başlık ayrımı düzeltildi.
+>
 > **v2.893 uygulandı:** Kayıt taslağı düzenli özet sayfasına dönüştü: numaralı
 > madde kartları, doğrulama ilerleme çubuğu, uyarı/ack aynı kartta, kabul için
 > eksikleri yazan alt eylem çubuğu. Dosya özeti kayıtların içinden çıktı: mod
