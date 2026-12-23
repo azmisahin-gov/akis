@@ -2191,6 +2191,14 @@ async function run() {
     await click('#summaryDraft [data-sum-action="accept"]');
     await waitFor("/Kabul edildi/.test(document.querySelector('#summaryDraft')?.textContent||'')", 4000, 'özet kabulü');
     check('kayıt özeti kabul edilir', true);
+    check('dosyayı oku düğmesi açılır', await ev("document.querySelector('#summaryReadingBtn')?.disabled === false"));
+    await click('#summaryDraft [data-sum-read="record"]');
+    await waitFor("!!document.querySelector('#summaryReadingDialog[open]')", 3000, 'kayıt okuma notu');
+    await shot('atolye-okuma-notu');
+    check('okuma notu damgası', /RAPORA GİRMEZ/.test(await txt('#summaryReadingDialog')));
+    check('okuma notu atıf taşır', /\[B\d{3}\]/.test(await txt('#summaryReadingDialog')));
+    await click('#summaryReadingClose');
+    await waitFor("!document.querySelector('#summaryReadingDialog')?.open", 3000, 'okuma notu kapanır');
     await click('#summaryModeCaseBtn');
     await waitFor("document.querySelector('#summaryCasePanel')?.hidden === false", 4000, 'dosya özeti modu');
     await click('#summaryCaseBtn');
@@ -2228,6 +2236,13 @@ async function run() {
     await click('#summaryCaseDraft [data-sum-case-action="accept"]');
     await waitFor("/Kabul edildi/.test(document.querySelector('#summaryCaseDraft')?.textContent||'')", 4000, 'dosya özeti kabulü');
     check('dosya özeti kabul edilir', true);
+    await click('#summaryCaseDraft [data-sum-read="case"]');
+    await waitFor("!!document.querySelector('#summaryReadingDialog[open]')", 3000, 'dosya okuma notu');
+    await shot('atolye-dosya-okuma-notu');
+    check('dosya okuma notu K1 taşır', /K1/.test(await txt('#summaryReadingDialog')));
+    check('dosya okuma notu dosya özetini taşır', /Dosya geneli değerlendirme/.test(await txt('#summaryReadingDialog')));
+    await click('#summaryReadingClose');
+    await waitFor("!document.querySelector('#summaryReadingDialog')?.open", 3000, 'dosya okuma notu kapanır');
     check('özet rapor çıktısını değiştirmez', await ev("!document.querySelector('#reportPreview .sum-bullets')"));
     await click('[data-view="review"]');
     await waitFor("document.body.dataset.view==='review'", 6000, 'incelemeye dönüş');

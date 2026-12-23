@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.894.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.895.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.895 — Atölye: okuma görünümü (çalışma notu)
+
+### KULLANICI NE GÖRECEK
+- Kabul edilmiş özetler için **okuma görünümü**:
+  - Üst araç çubuğunda **“Dosyayı oku”**: dosya geneli değerlendirme +
+    tüm kabul edilmiş kayıt özetleri.
+  - Kayıt taslağında **“Bu kaydı oku”**.
+  - Dosya özetinde **“Dosya okuma görünümü”**.
+- Sade sayfa: başlık, kapsam, doğrulama sayısı ve atıflı maddeler.
+- Her sayfada **“ÇALIŞMA NOTU — RAPORA GİRMEZ”** damgası.
+- **Yazdır** çalışır; çıktı rapor değil, çalışma notudur.
+- **Panoya kopyala** Gizli kopya moduna uyar.
+- Bu görünüm rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine **yazmaz**;
+  yalnız bu oturumda açılır. Amaç: bilirkişinin dosyayı kendi gözüyle okuması.
+
+### TEKNİK
+- `#summaryReadingDialog`; `summaryReadingHtml()`, `openSummaryReading()`,
+  `summaryReadingCopy()`, `summaryPrintReading()`.
+- `summaryReadingBtn` (araç çubuğu), `data-sum-read` (kayıt/dosya taslağı).
+- `assets/review-layer.css`: `.reading-sheet`, `.reading-stamp`,
+  `.reading-bullets`, `.reading-cite`; `body.printing-summary` yazdırma düzeni.
+- Test: birim **5.577**, şema **648**, akış **549/549**; tasarım/duzen yeşil;
+  UI denetimi `--kati` 0; CSS ölü 0.
 
 ## v2.894 — Atölye: toplu doğrulama ve temiz uyarılar
 

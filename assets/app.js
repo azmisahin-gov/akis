@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.894';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.894';
-import { openInUdfEditor } from './udf-editor.js?v=2.894';
-import { HELP_HTML } from './help-content.js?v=2.894';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.894';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.894';
-import { createStorage } from './storage/index.js?v=2.894';
-import { createPlatform } from './platform/index.js?v=2.894';
-import { iconSvg } from './icons.js?v=2.894';
+} from './schema.js?v=2.895';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.895';
+import { openInUdfEditor } from './udf-editor.js?v=2.895';
+import { HELP_HTML } from './help-content.js?v=2.895';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.895';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.895';
+import { createStorage } from './storage/index.js?v=2.895';
+import { createPlatform } from './platform/index.js?v=2.895';
+import { iconSvg } from './icons.js?v=2.895';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -270,7 +270,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.894';
+} from './local-assistant.js?v=2.895';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -292,16 +292,16 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.894';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.894';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.894';
+} from './assistant-tasks.js?v=2.895';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.895';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.895';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.894';
+const APP_VERSION = '2.895';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -43120,6 +43120,7 @@ function summaryDraftHtml(m, draft) {
     `<div class="sum-actionbar-info"><span class="dash-note" data-sum-accept-hint>${esc(summaryAcceptHint(counts, stale))}</span></div>` +
     `<div class="sum-actionbar-buttons">` +
     (accepted ? '' : `<button type="button" class="button button-primary button-small" data-sum-action="accept" data-sum-material="${esc(m.id)}"${counts.allReady && !stale ? '' : ' disabled'} title="${stale ? 'Önce yeniden çıkarın' : counts.allReady ? 'Özeti kabul et' : 'Önce tüm maddeleri doğrulayın ve uyarıları işaretleyin'}">Kabul et</button>`) +
+    (accepted ? `<button type="button" class="mini-button" data-sum-read="record">Bu kaydı oku</button>` : '') +
     `<button type="button" class="mini-button" data-sum-copy="record">Panoya kopyala</button>` +
     `<button type="button" class="mini-button" data-sum-action="rerun" data-sum-material="${esc(m.id)}">Yeniden çıkar</button>` +
     `<button type="button" class="mini-button danger" data-sum-action="reject" data-sum-material="${esc(m.id)}">Reddet</button>` +
@@ -43202,6 +43203,7 @@ function summaryCaseDraftHtml(c, d) {
     `<div class="sum-actionbar-info"><span class="dash-note" data-sum-accept-hint>${esc(summaryAcceptHint(counts, stale))}</span></div>` +
     `<div class="sum-actionbar-buttons">` +
     (accepted ? '' : `<button type="button" class="button button-primary button-small" data-sum-case-action="accept"${counts.allReady && !stale ? '' : ' disabled'} title="${stale ? 'Önce yeniden çıkarın' : counts.allReady ? 'Dosya özetini kabul et' : 'Önce tüm maddeleri doğrulayın ve uyarıları işaretleyin'}">Kabul et</button>`) +
+    (accepted ? `<button type="button" class="mini-button" data-sum-read="case">Dosya okuma görünümü</button>` : '') +
     `<button type="button" class="mini-button" data-sum-copy="case">Panoya kopyala</button>` +
     `<button type="button" class="mini-button" data-sum-case-action="rerun">Yeniden çıkar</button>` +
     `<button type="button" class="mini-button danger" data-sum-case-action="reject">Reddet</button>` +
@@ -43227,6 +43229,159 @@ function summaryCaseSourcePanelHtml(c, d) {
       .join('') +
     `</ul>`
   );
+}
+
+// v2.895 — OKUMA GÖRÜNÜMÜ. Kabul edilmiş özetleri temiz bir "çalışma notu"
+// olarak gösterir; rapora, şemaya veya .akis paketine YAZMAZ. Amaç: bilirkişinin
+// dosyayı kendi gözüyle okuması; rapor metni değildir.
+let summaryReading = { kind: 'case', materialId: '' };
+let summaryReadingReturnFocus = null;
+function summaryReadingBulletsHtml(bullets) {
+  return (Array.isArray(bullets) ? bullets : [])
+    .map((b) => {
+      const labels = Array.isArray(b && b.labels) ? b.labels : [];
+      const cites = labels.map((l) => `<span class="reading-cite">[${esc(l)}]</span>`).join(' ');
+      return `<li>${esc((b && b.text) || '')}${cites ? ` ${cites}` : ''}</li>`;
+    })
+    .join('');
+}
+function summaryReadingSectionHtml(title, meta, bullets) {
+  return (
+    `<section class="reading-section">` +
+    `<h3>${esc(title)}</h3>` +
+    (meta ? `<p class="reading-meta">${esc(meta)}</p>` : '') +
+    `<ol class="reading-bullets">${summaryReadingBulletsHtml(bullets)}</ol>` +
+    `</section>`
+  );
+}
+function summaryReadingHtml(c, d, kind, materialId) {
+  const mats = summaryMaterials(c);
+  const stamp = `<header class="reading-stamp">ÇALIŞMA NOTU — RAPORA GİRMEZ</header>`;
+  const footer = `<footer class="reading-stamp">Bu not yalnız bu oturumda görüntülenir; rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez.</footer>`;
+  if (kind === 'record') {
+    const m = mats.find((x) => x.id === materialId);
+    const rec = m && d.records[m.id];
+    if (!m || !rec || rec.status !== 'accepted') {
+      return `<article class="reading-sheet">${stamp}<p class="dash-note">Bu kayıt için kabul edilmiş özet yok. Önce maddeleri doğrulayıp kabul edin.</p>${footer}</article>`;
+    }
+    const bullets = rec.bullets || [];
+    const meta = `${bullets.length} madde · ${summaryVerifiedCount(bullets)}/${bullets.length} doğrulandı · ${summaryScopeLabel(rec.scope || summaryScope)}`;
+    const risk = summaryScopeRiskNote(rec.scope || summaryScope);
+    return (
+      `<article class="reading-sheet">${stamp}` +
+      `<h2 class="reading-title">${esc(uiRecordName(m))}</h2>` +
+      `<p class="reading-meta">${esc(meta)}</p>` +
+      (risk ? `<p class="reading-note">${esc(risk)}</p>` : '') +
+      `<ol class="reading-bullets">${summaryReadingBulletsHtml(bullets)}</ol>` +
+      footer +
+      `</article>`
+    );
+  }
+  const accepted = mats
+    .map((m, i) => ({ m, i, rec: d.records[m.id] }))
+    .filter((x) => x.rec && x.rec.status === 'accepted');
+  const parts = [];
+  if (d.case && d.case.status === 'accepted') {
+    const caseBullets = d.case.bullets || [];
+    parts.push(
+      summaryReadingSectionHtml(
+        'Dosya geneli değerlendirme',
+        `${caseBullets.length} madde · ${summaryVerifiedCount(caseBullets)}/${caseBullets.length} doğrulandı`,
+        caseBullets.map((b) => ({
+          text: b.text,
+          labels: (b.recordIndexes || []).map((i) => `K${i + 1}`)
+        }))
+      )
+    );
+  } else if (accepted.length) {
+    parts.push(`<p class="reading-note">Dosya özeti henüz kabul edilmedi; aşağıda kabul edilmiş kayıt özetleri var.</p>`);
+  }
+  for (const x of accepted) {
+    const recBullets = x.rec.bullets || [];
+    parts.push(
+      summaryReadingSectionHtml(
+        `K${x.i + 1} — ${uiRecordName(x.m)}`,
+        `${recBullets.length} madde · ${summaryVerifiedCount(recBullets)}/${recBullets.length} doğrulandı`,
+        recBullets
+      )
+    );
+  }
+  if (!parts.length) {
+    return `<article class="reading-sheet">${stamp}<p class="dash-note">Okunacak kabul edilmiş kayıt özeti yok. Önce en az bir kayıt özetini kabul edin.</p>${footer}</article>`;
+  }
+  return (
+    `<article class="reading-sheet">${stamp}` +
+    `<h2 class="reading-title">Dosya okuma notu</h2>` +
+    `<p class="reading-meta">${accepted.length} kabul edilmiş kayıt · ${
+      d.case && d.case.status === 'accepted' ? 'dosya özeti kabul edildi' : 'dosya özeti yok'
+    }</p>` +
+    parts.join('') +
+    footer +
+    `</article>`
+  );
+}
+function openSummaryReading(kind, materialId = '') {
+  const c = currentCase();
+  if (!c) return;
+  const d = summaryStoreRead(c);
+  const isRecord = kind === 'record';
+  summaryReading = { kind: isRecord ? 'record' : 'case', materialId: isRecord ? materialId : '' };
+  const m = isRecord ? summaryMaterials(c).find((x) => x.id === materialId) : null;
+  const titleEl = $('#summaryReadingTitle');
+  if (titleEl) titleEl.textContent = m ? uiRecordName(m) : isRecord ? 'Kayıt okuma notu' : 'Dosya okuma notu';
+  const body = $('#summaryReadingBody');
+  if (body) body.innerHTML = summaryReadingHtml(c, d, summaryReading.kind, summaryReading.materialId);
+  const dlg = $('#summaryReadingDialog');
+  if (!dlg) return;
+  summaryReadingReturnFocus = document.activeElement;
+  if (!dlg.open) dlg.showModal();
+}
+function closeSummaryReading() {
+  const dlg = $('#summaryReadingDialog');
+  if (dlg && dlg.open) dlg.close();
+}
+function summaryReadingCopy() {
+  const c = currentCase();
+  if (!c) return;
+  const d = summaryStoreRead(c);
+  if (summaryReading.kind === 'record') {
+    const m = summaryMaterials(c).find((x) => x.id === summaryReading.materialId);
+    const rec = m && d.records[m.id];
+    if (!m || !rec) return;
+    copySummaryText(summaryRecordMarkdown(m, rec), 'Okuma notu');
+    return;
+  }
+  const lines = ['# Dosya okuma notu (çalışma notu — rapora girmez)', ''];
+  if (d.case && d.case.status === 'accepted') {
+    lines.push('## Dosya geneli değerlendirme', '');
+    for (const b of d.case.bullets || []) {
+      const cites = (b.recordIndexes || []).map((i) => `[K${i + 1}]`).join(' ');
+      lines.push(`- ${b.text}${cites ? ` ${cites}` : ''}`);
+    }
+    lines.push('');
+  }
+  const accepted = summaryMaterials(c)
+    .map((m, i) => ({ m, i, rec: d.records[m.id] }))
+    .filter((x) => x.rec && x.rec.status === 'accepted');
+  for (const x of accepted) {
+    lines.push(`## K${x.i + 1} — ${uiRecordName(x.m)}`, '');
+    for (const b of x.rec.bullets || []) {
+      const cites = (b.labels || []).map((l) => `[${l}]`).join(' ');
+      lines.push(`- ${b.text}${cites ? ` ${cites}` : ''}`);
+    }
+    lines.push('');
+  }
+  copySummaryText(lines.join('\n'), 'Dosya okuma notu');
+}
+function summaryPrintReading() {
+  document.body.classList.add('printing-summary');
+  const cleanup = () => {
+    document.body.classList.remove('printing-summary');
+    window.removeEventListener('afterprint', cleanup);
+  };
+  window.addEventListener('afterprint', cleanup);
+  window.print();
+  setTimeout(cleanup, 1200);
 }
 
 // Dosya özeti kaynağı: yalnız kabul edilmiş kayıt özetleri; her blokta kayıt
@@ -43490,6 +43645,14 @@ function renderSummaryPanel() {
   if (batchBtn) batchBtn.disabled = !ready || busy;
   const accepted = mats.filter((x) => d.records[x.id] && d.records[x.id].status === 'accepted');
   summarySetModeUi(m, accepted.length);
+  const readingBtn = $('#summaryReadingBtn');
+  if (readingBtn) {
+    const canRead = accepted.length > 0 || !!(d.case && d.case.status === 'accepted');
+    readingBtn.disabled = !canRead;
+    readingBtn.title = canRead
+      ? 'Kabul edilmiş kayıt/dosya özetlerini çalışma notu olarak oku'
+      : 'Önce en az bir kayıt özetini kabul edin';
+  }
   const caseBtn = $('#summaryCaseBtn');
   if (caseBtn) caseBtn.disabled = !ready || busy || !accepted.length;
   const cancel = $('#summaryCancelBtn');
@@ -47673,9 +47836,30 @@ $('#summaryContextTokens')?.addEventListener('change', (e) => {
   );
 });
 $('#summaryDetectContextBtn')?.addEventListener('click', () => detectSummaryContext());
+$('#summaryReadingBtn')?.addEventListener('click', () => openSummaryReading('case'));
+$('#closeSummaryReading')?.addEventListener('click', () => closeSummaryReading());
+$('#summaryReadingClose')?.addEventListener('click', () => closeSummaryReading());
+$('#summaryReadingPrint')?.addEventListener('click', () => summaryPrintReading());
+$('#summaryReadingCopy')?.addEventListener('click', () => summaryReadingCopy());
+$('#summaryReadingDialog')?.addEventListener('click', (e) => {
+  if (e.target === e.currentTarget) closeSummaryReading();
+});
+$('#summaryReadingDialog')?.addEventListener('close', () => {
+  if (summaryReadingReturnFocus && typeof summaryReadingReturnFocus.focus === 'function') {
+    try {
+      summaryReadingReturnFocus.focus();
+    } catch (e) {}
+  }
+  summaryReadingReturnFocus = null;
+});
 $('#summaryDraft')?.addEventListener('click', (e) => {
   if (e.target.closest('[data-sum-start]')) {
     startRecordSummary();
+    return;
+  }
+  const read = e.target.closest('[data-sum-read]');
+  if (read) {
+    openSummaryReading(read.dataset.sumRead === 'case' ? 'case' : 'record', summarySelectedId);
     return;
   }
   const bulk = e.target.closest('[data-sum-bulk]');
@@ -47774,6 +47958,10 @@ $('#summaryDraft')?.addEventListener('click', (e) => {
 $('#summaryCaseDraft')?.addEventListener('click', (e) => {
   if (e.target.closest('[data-sum-case-start]')) {
     startCaseSummary();
+    return;
+  }
+  if (e.target.closest('[data-sum-read]')) {
+    openSummaryReading('case');
     return;
   }
   const bulk = e.target.closest('[data-sum-case-bulk]');
@@ -50464,6 +50652,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.895': {
+    title: 'Atölye: okuma görünümü (çalışma notu)',
+    body:
+      'Kabul edilmiş özetleri artık temiz bir “okuma görünümü”nde görebilirsiniz. Üstte “Dosyayı oku” ile dosya geneli değerlendirme ve tüm kabul edilmiş kayıt özetleri; kayıt taslağında “Bu kaydı oku”; dosya özetinde “Dosya okuma görünümü”. Sayfa sade: başlık, kapsam, doğrulama sayısı ve atıflı maddeler. Her sayfada “ÇALIŞMA NOTU — RAPORA GİRMEZ” damgası var. “Yazdır” çalışır; çıktı rapor değil, çalışma notudur. “Panoya kopyala” Gizli kopya moduna uyar. Bu görünüm rapora, HTML/DOCX/UDF çıktısına ve .akis paketine yazmaz; yalnız bu oturumda açılır. Amaç: bilirkişinin dosyayı kendi gözüyle okuması; rapor metni değildir.'
+  },
   '2.894': {
     title: 'Atölye: toplu doğrulama ve temiz uyarılar',
     body:

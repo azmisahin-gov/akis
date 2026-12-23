@@ -1,10 +1,22 @@
-# Özellikler (v2.894 — mevcut durum)
+# Özellikler (v2.895 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Atölye: okuma görünümü (çalışma notu) (v2.895)
+
+- Kabul edilmiş özetler için sade **okuma görünümü**:
+  - **Dosyayı oku**: dosya geneli değerlendirme + tüm kabul edilmiş kayıt
+    özetleri.
+  - **Bu kaydı oku**: seçili kaydın kabul edilmiş özeti.
+  - **Dosya okuma görünümü**: dosya özeti taslağından.
+- Her sayfada **“ÇALIŞMA NOTU — RAPORA GİRMEZ”** damgası; başlık, kapsam,
+  doğrulama sayısı ve atıflı maddeler.
+- **Yazdır** ve **Panoya kopyala** (Gizli kopya moduna uyar).
+- Rapora, HTML/DOCX/UDF çıktısına ve .akis paketine **yazmaz**; oturumluk.
 
 ## Atölye: toplu doğrulama ve temiz uyarılar (v2.894)
 

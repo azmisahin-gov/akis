@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.894'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.895'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.894">
-  <link rel="stylesheet" href="assets/app.css?v=2.894">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.895">
+  <link rel="stylesheet" href="assets/app.css?v=2.895">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.894">
+  <link rel="stylesheet" href="assets/shell.css?v=2.895">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.894">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.894">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.895">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.895">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.894"></script>
+  <script type="module" src="assets/app.js?v=2.895"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -387,6 +387,7 @@
               <button type="button" class="sum-mode-btn" role="tab" id="summaryModeCaseBtn" aria-selected="false" aria-controls="summaryCasePanel" data-sum-mode="case">Dosya özeti <span class="sum-badge" id="summaryCaseCount">0</span></button>
             </div>
             <div class="sum-actions">
+              <button type="button" class="mini-button" id="summaryReadingBtn">Dosyayı oku</button>
               <button type="button" class="mini-button" id="summaryBatchBtn">Tüm kayıtları özetle</button>
               <button type="button" class="mini-button" id="summaryCancelBtn" hidden>İptal</button>
               <button type="button" class="mini-button danger" id="summaryClearBtn">Temizle</button>
@@ -845,6 +846,15 @@
       <p class="paragraph-note" id="summaryNote"></p>
       <div id="summaryBody"></div>
       <div class="dialog-actions"><button id="summaryCopy" class="button button-light" type="button">Panoya kopyala</button><button id="summaryClose" class="button button-primary" type="button">Kapat</button></div>
+    </div>
+  </dialog>
+  <dialog id="summaryReadingDialog" class="help-dialog summary-reading-dialog" aria-label="Çalışma notu — rapora girmez">
+    <div class="dialog-head"><div><div class="eyebrow">ÇALIŞMA NOTU · RAPORA GİRMEZ</div><h2 id="summaryReadingTitle">Okuma notu</h2></div><button id="closeSummaryReading" class="icon-button" aria-label="Kapat" type="button">×</button></div>
+    <div class="dialog-body" id="summaryReadingBody"></div>
+    <div class="dialog-actions">
+      <button id="summaryReadingPrint" class="button button-light" type="button">Yazdır</button>
+      <button id="summaryReadingCopy" class="button button-light" type="button">Panoya kopyala</button>
+      <button id="summaryReadingClose" class="button button-primary" type="button">Kapat</button>
     </div>
   </dialog>
   <dialog id="deliveryDialog" class="help-dialog delivery-dialog">

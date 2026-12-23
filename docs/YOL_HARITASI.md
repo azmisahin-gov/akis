@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.894.**
+yazılır. **Güncel sürüm: v2.895.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.895 Atölye: okuma görünümü (çalışma notu)** (2026-12-23):
+> Kabul edilmiş özetler için sade okuma görünümü: “Dosyayı oku” (dosya geneli + kabul edilmiş kayıt özetleri), “Bu kaydı oku”, “Dosya okuma görünümü”. Her sayfada “ÇALIŞMA NOTU — RAPORA GİRMEZ” damgası; yazdır + panoya kopyala. Rapora/HTML/DOCX/UDF/.akis’e yazmaz; oturumluk. Birim 5577, şema 648, akış 549; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.894 Atölye: toplu doğrulama ve temiz uyarılar** (2026-12-23):
 > Taslak sayfasına “Toplu işlem” çubuğu: Tümünü doğrula / Doğrulamayı geri al / Tüm uyarıları işaretle / Uyarı işaretlerini geri al. Dosya özetindeki [B114] gibi atıf etiketleri artık “kaynakta olmayan sayı” uyarısı üretmez; uyarı yalnız gerçek sayı/ad ve hukuki/kişi iddiası için. Dosya özeti başlık ayrımı düzeltildi. Taslak rapora/.akis’e girmez. Birim 5577, şema 648, akış 544; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

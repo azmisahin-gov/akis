@@ -5,6 +5,14 @@
 > politikasını ve hukuki çerçeveyi kaydeder. Yeni oturumda bu konu açıldığında
 > önce bu belge, sonra `AGENTS.md` okunur.
 >
+> **v2.895 uygulandı:** Kabul edilmiş özetler için **okuma görünümü** geldi:
+> “Dosyayı oku” (dosya geneli + tüm kabul edilmiş kayıt özetleri), “Bu kaydı
+> oku”, “Dosya okuma görünümü”. Her sayfada “ÇALIŞMA NOTU — RAPORA GİRMEZ”
+> damgası; yazdır + panoya kopyala. Rapor gövdesine, şemaya, .akis paketine ve
+> üç çıktıya yazmaz; oturumluk. **Rapora terfi kararı hâlâ beklemede:** ayrı
+> “ÖZET” bölümü önerilmiyor; ileride yalnız Gerekçeli Sonuç/opsiyonel parça ve
+> bilirkişinin kendi cümleleriyle.
+>
 > **v2.894 uygulandı:** Taslak sayfasına toplu işlem çubuğu geldi: Tümünü
 > doğrula / Doğrulamayı geri al / Tüm uyarıları işaretle / Uyarı işaretlerini
 > geri al. Dosya özetindeki `[B114]` gibi atıf etiketleri artık “kaynakta

@@ -1671,6 +1671,11 @@ console.log('\n[2as4d] Deneysel özet taslağı (v2.876)');
   // v2.894 — toplu doğrulama ve atıf etiketi uyarı temizliği.
   check('toplu doğrulama var', /function summaryApplyBulk/.test(js) && /function summaryBulkBarHtml/.test(js) && /data-sum-bulk/.test(js) && /data-sum-case-bulk/.test(js));
   check('atıf etiketi uyarı üretmez', /checkedText/.test(js) && /assistantGuardWarnings\(source, checkedText\)/.test(js));
+  // v2.895 — okuma görünümü (çalışma notu; rapora girmez).
+  check('okuma görünümü var', /id="summaryReadingDialog"/.test(html) && /function openSummaryReading/.test(js) && /function summaryReadingHtml/.test(js));
+  check('okuma notu rapora girmez der', /ÇALIŞMA NOTU — RAPORA GİRMEZ/.test(js) && /reading-stamp/.test(css));
+  check('okuma notu yazdırılır', /printing-summary/.test(js) && /body\.printing-summary/.test(css));
+  check('okuma görünümü düğmesi', /id="summaryReadingBtn"/.test(html) && /data-sum-read/.test(js));
 }
 
 console.log('\n[2as5] Gözlem etiketi ve onaya hazır (v2.775)');
