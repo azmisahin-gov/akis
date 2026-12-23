@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.895.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.896.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.896 — Atölye: önerilen kapsam ve tutarlı kişi etiketi
+
+### KULLANICI NE GÖRECEK
+- **Önerilen varsayılan:** dosya geneli kişi etiketi **açık**, kayıt içi
+  konuşmacı etiketi **kapalı**, eşleştirme (A?) **açık**.
+- Kapsam çekmecesinde “Önerilen kapsam” notu: kayıt içi etiket kimlik değildir;
+  özet dosya geneli kişi etiketini kullanır.
+- İki etiket birlikte açılırsa **“model iki etiketi karıştırabilir”** uyarısı
+  görünür.
+- **Dosya özeti istemi:** her maddede yalnız dayandığı K kaydı yazılır; en çok
+  iki kayıt kodu; aynı kaynak iki kez yazılmaz.
+- **Okuma notu:** kayıt başlığında “X onaylı, Y onaylı değil” bilgisi; arka
+  arkaya yinelenen atıflar bir kez gösterilir.
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez.
+
+### TEKNİK
+- `SUMMARY_SCOPE_DEFAULTS`: `speakerLabel: false`, `match: true`.
+- `summaryScopeConflictNote()`; istem ve taslakta çakışma uyarısı.
+- `summaryCaseSystem` / `summary.case` buildUser: K atfı yalnız kaynağıyla.
+- `summaryReadingBulletsHtml`: yinelenen `[Bxxx]`/`[Kx]` temizliği;
+  `summaryReadingScopeMeta`: onaylı/bekleyen sayısı.
+- Test: birim **5.582**, şema **648**, akış **549/549**; tasarım/duzen yeşil;
+  UI denetimi `--kati` 0; CSS ölü 0.
 
 ## v2.895 — Atölye: okuma görünümü (çalışma notu)
 

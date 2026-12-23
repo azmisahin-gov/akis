@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.895'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.896'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.895">
-  <link rel="stylesheet" href="assets/app.css?v=2.895">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.896">
+  <link rel="stylesheet" href="assets/app.css?v=2.896">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.895">
+  <link rel="stylesheet" href="assets/shell.css?v=2.896">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.895">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.895">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.896">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.896">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.895"></script>
+  <script type="module" src="assets/app.js?v=2.896"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -433,12 +433,13 @@
           <div class="drawer-head"><div><div class="eyebrow">ATÖLYE</div><h2>Özet kapsamı</h2></div><button class="icon-button drawer-close" id="closeSummaryScope" aria-label="Kapat" type="button">×</button></div>
           <div class="drawer-body" id="summaryScopePanel">
             <p class="drawer-note">Bütün alanlar isteğe bağlıdır; bilirkişi seçer. Kapsam yalnız modele giden bağlamı ve taslakta görünen rozetleri değiştirir; veriyi silmez.</p>
+            <p class="drawer-note"><b>Önerilen kapsam:</b> kişi kodu + dosya geneli kişi etiketi açık; kayıt içi konuşmacı etiketi kapalı. Kayıt içi etiket kimlik değildir; özet dosya geneli kişi etiketini kullanır.</p>
             <div class="sum-scope-grid">
               <label><input type="checkbox" data-sum-scope="approvedOnly"> Yalnız onaylı bölümler</label>
               <label><input type="checkbox" data-sum-scope="speakerCode"> Konuşmacı kodu (S1/S2)</label>
               <label><input type="checkbox" data-sum-scope="personCode"> Kişi kodu (A/B/C)</label>
-              <label><input type="checkbox" data-sum-scope="speakerLabel"> Konuşmacı etiketi (kayıt içi)</label>
-              <label><input type="checkbox" data-sum-scope="personLabel"> Kişi etiketi (dosya geneli)</label>
+              <label title="Kayıt içi geçici etiket; kimlik değildir."><input type="checkbox" data-sum-scope="speakerLabel"> Konuşmacı etiketi (kayıt içi; kimlik değil)</label>
+              <label title="Dosya geneli kişi tanımı; özetin ve raporun kimliği."><input type="checkbox" data-sum-scope="personLabel"> Kişi etiketi (dosya geneli; özetin kimliği)</label>
               <label><input type="checkbox" data-sum-scope="match"> Eşleştirme (Aynı kişi/Belirsiz)</label>
               <label><input type="checkbox" data-sum-scope="review"> Onay durumu (onaylı/bekliyor)</label>
               <label><input type="checkbox" data-sum-scope="parentRow"> İç içe satır işareti</label>

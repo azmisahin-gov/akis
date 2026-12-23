@@ -5,6 +5,14 @@
 > politikasını ve hukuki çerçeveyi kaydeder. Yeni oturumda bu konu açıldığında
 > önce bu belge, sonra `AGENTS.md` okunur.
 >
+> **v2.896 uygulandı:** Önerilen kapsam varsayılanı: dosya geneli kişi etiketi
+> açık, kayıt içi konuşmacı etiketi kapalı, eşleştirme (A?) açık. Kayıt içi
+> etiket kimlik değildir; özet ve rapor dosya geneli kişi etiketini kullanır.
+> Aynı kişi bir kayıtta arayan, diğerinde aranan olabilir; bu özet için önemli
+> değildir. İki etiket birlikte açılırsa karışma uyarısı görünür. Dosya özeti
+> istemi yalnız dayandığı K kaydını yazar. Okuma notunda onaylı/bekleyen sayısı
+> ve yinelenen atıf temizliği var.
+>
 > **v2.895 uygulandı:** Kabul edilmiş özetler için **okuma görünümü** geldi:
 > “Dosyayı oku” (dosya geneli + tüm kabul edilmiş kayıt özetleri), “Bu kaydı
 > oku”, “Dosya okuma görünümü”. Her sayfada “ÇALIŞMA NOTU — RAPORA GİRMEZ”

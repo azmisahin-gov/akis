@@ -1,10 +1,23 @@
-# Özellikler (v2.895 — mevcut durum)
+# Özellikler (v2.896 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Atölye: önerilen kapsam ve tutarlı kişi etiketi (v2.896)
+
+- **Önerilen varsayılan:** dosya geneli kişi etiketi açık, kayıt içi konuşmacı
+  etiketi kapalı, eşleştirme (A?) açık.
+- Kapsam çekmecesinde “Önerilen kapsam” notu: kayıt içi etiket kimlik değildir;
+  özet dosya geneli kişi etiketini kullanır.
+- İki etiket birlikte açılırsa “model iki etiketi karıştırabilir” uyarısı.
+- Dosya özeti istemi her maddede yalnız dayandığı K kaydını yazar (en çok iki,
+  yinelenmez).
+- Okuma notunda kayıt başlığında “X onaylı, Y onaylı değil” bilgisi; yinelenen
+  atıflar bir kez gösterilir.
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez.
 
 ## Atölye: okuma görünümü (çalışma notu) (v2.895)
 

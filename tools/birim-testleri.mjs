@@ -91,7 +91,7 @@ const EXPOSE = [
   'summaryAttachWarnings', 'summaryAllReady', 'summaryWarningBullets', 'summaryAckCount', 'summaryCaseSourceHash',
   'summarySingleEligible', 'summaryChunksFor', 'summaryPromptText', 'summaryPayloadHtml',
   'summaryBulletMode', 'summarySetBulletMode', 'summaryBulletContext', 'summaryBulletPresetLabel',
-  'summaryEstimateTokens', 'summaryContextFit', 'summaryContextNote', 'summaryScopeRiskNote',
+  'summaryEstimateTokens', 'summaryContextFit', 'summaryContextNote', 'summaryScopeRiskNote', 'summaryScopeConflictNote',
   'summaryApplyBulk', 'summaryBulkBarHtml', 'summaryAcceptHint',
   'summaryCaseSource', 'summaryCasePromptText', 'summaryCasePayloadHtml',
   'summarySingleMaxChars', 'summarySetSingleMaxChars', 'summaryTimeoutSec', 'summarySetTimeoutSec',
@@ -672,7 +672,7 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
     ]
   };
   const scoped = T.summarySectionLines(cm, {
-    scope: T.normalizeSummaryScope({ gender: true, age: true, pitch: true, role: true, basis: true, match: true, review: true }),
+    scope: T.normalizeSummaryScope({ speakerLabel: true, gender: true, age: true, pitch: true, role: true, basis: true, match: true, review: true }),
     case: cc
   });
   eq('kişi kodu satırda', /S1 · A · Kiracı/.test(scoped.lines[0]), true);
@@ -697,7 +697,7 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
   });
   eq('etiket kapatılınca satırda yok', /Kiracı/.test(noLabel.lines[0]), false);
   const onlySpeakerLabel = T.summarySectionLines(cm, {
-    scope: T.normalizeSummaryScope({ personLabel: false }),
+    scope: T.normalizeSummaryScope({ speakerLabel: true, personLabel: false }),
     case: cc
   });
   eq('yalnız konuşmacı etiketi', /Kiracı \(kayıt\)/.test(onlySpeakerLabel.lines[0]) && !/· Kiracı\]/.test(onlySpeakerLabel.lines[0]), true);
@@ -774,6 +774,16 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
   );
 
   // v2.890 — özet boyutu, bağlam tahmini, dosya özeti istemi.
+  const defScope = T.normalizeSummaryScope({});
+  eq('varsayılan kayıt içi etiket kapalı', defScope.speakerLabel, false);
+  eq('varsayılan dosya geneli etiket açık', defScope.personLabel, true);
+  eq('varsayılan eşleştirme açık', defScope.match, true);
+  eq(
+    'etiket çakışması uyarısı',
+    /karıştırabilir/.test(T.summaryScopeConflictNote(T.normalizeSummaryScope({ speakerLabel: true, personLabel: true }))),
+    true
+  );
+  eq('çakışma yoksa uyarı yok', T.summaryScopeConflictNote(T.normalizeSummaryScope({ speakerLabel: false, personLabel: true })), '');
   eq('özet boyutu varsayılan dengeli', T.summaryBulletMode(), 'balanced');
   eq('özet boyutu kısa yapılır', T.summarySetBulletMode('short'), 'short');
   eq('kısa aralık 3–5', JSON.stringify(T.summaryBulletContext()), JSON.stringify({ minBullets: 3, maxBullets: 5 }));

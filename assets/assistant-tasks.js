@@ -45,7 +45,7 @@ function summaryReduceSystem(min, max) {
 }
 
 function summaryCaseSystem(min, max) {
-  return `Sen bir Türkçe bilirkişi asistanısın. Verilen kabul edilmiş kayıt özetlerini ${min}–${max} maddelik tek bir dosya özetinde birleştir. Her maddede en az bir kayıt kodu [K1] atfı bulunsun. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya hukuki değerlendirme ekleme. Kişi anahtarını yalnız verildiği gibi kullan; yeni kimlik, ad, yakınlık veya rol çıkarma. "Aynı kişi", "ses eşleşmesi", "montaj" gibi iddialar kurma. Yanıtı yalnız "- metin [K1] [K2]" biçiminde ver; başlık/açıklama yazma.\nÖrnek:\n- Kira uyuşmazlığı öne çıkıyor. [K1]`;
+  return `Sen bir Türkçe bilirkişi asistanısın. Verilen kabul edilmiş kayıt özetlerini ${min}–${max} maddelik tek bir dosya özetinde birleştir. Her maddede yalnız o maddenin dayandığı kayıt kodunu [K1] biçiminde yaz; madde gerçekten birden çok kayda dayanıyorsa en çok iki kayıt kodu yaz. Aynı kaynağı iki kez yazma. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya hukuki değerlendirme ekleme. Kişi anahtarını yalnız verildiği gibi kullan; yeni kimlik, ad, yakınlık veya rol çıkarma. "Aynı kişi", "ses eşleşmesi", "montaj" gibi iddialar kurma. Yanıtı yalnız "- metin [K1]" biçiminde ver; başlık/açıklama yazma.\nÖrnek:\n- Kira uyuşmazlığı öne çıkıyor. [K1]`;
 }
 
 // Görevler. `target` hedef alanın veri yoludur; `guard` uygulanacak koruma
@@ -218,7 +218,7 @@ export const ASSISTANT_TASKS = Object.freeze([
       return (
         (count ? `${count}\n` : '') +
         (scope ? `${scope}\n` : '') +
-        `\nKabul edilmiş kayıt özetleri:\n${source}\n\nBunları ${min}–${max} maddede birleştir. Her satırda en az bir [K1] kayıt atfı olsun. Yeni bilgi ekleme.`
+        `\nKabul edilmiş kayıt özetleri:\n${source}\n\nBunları ${min}–${max} maddede birleştir. Her satırda yalnız o maddenin dayandığı kayıt kodunu yaz; kaynakta hangi K bloğundaysa onu kullan. Birden çok kayıt gerçekten gerekiyorsa en çok iki K kodu yaz. Aynı kaynağı iki kez yazma. Yeni bilgi ekleme.`
       );
     }
   })
