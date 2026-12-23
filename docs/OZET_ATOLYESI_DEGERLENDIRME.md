@@ -5,6 +5,13 @@
 > politikasını ve hukuki çerçeveyi kaydeder. Yeni oturumda bu konu açıldığında
 > önce bu belge, sonra `AGENTS.md` okunur.
 >
+> **v2.893 uygulandı:** Kayıt taslağı düzenli özet sayfasına dönüştü: numaralı
+> madde kartları, doğrulama ilerleme çubuğu, uyarı/ack aynı kartta, kabul için
+> eksikleri yazan alt eylem çubuğu. Dosya özeti kayıtların içinden çıktı: mod
+> seçici araç çubuğunda; sol “Kabul edilmiş kayıtlar” (K1, K2…), sağ “Dosya
+> özeti kaynağı”, altın kenarlı ayrı sayfa. Mobil tek sütun, yatay taşma yok.
+> Taslak hâlâ rapora/.akis’e girmez.
+>
 > **v2.892 uygulandı:** Bağlam penceresi çalışma/eğitim/model türüyle okunur;
 > llama.cpp `/props` ve `/v1/models context_length` çalışma, `n_ctx_train`
 > eğitim sayılır; Ollama’da önce `/api/ps`. Özet başlarken değer yoksa veya

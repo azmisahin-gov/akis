@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.892';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.892';
-import { openInUdfEditor } from './udf-editor.js?v=2.892';
-import { HELP_HTML } from './help-content.js?v=2.892';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.892';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.892';
-import { createStorage } from './storage/index.js?v=2.892';
-import { createPlatform } from './platform/index.js?v=2.892';
-import { iconSvg } from './icons.js?v=2.892';
+} from './schema.js?v=2.893';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.893';
+import { openInUdfEditor } from './udf-editor.js?v=2.893';
+import { HELP_HTML } from './help-content.js?v=2.893';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.893';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.893';
+import { createStorage } from './storage/index.js?v=2.893';
+import { createPlatform } from './platform/index.js?v=2.893';
+import { iconSvg } from './icons.js?v=2.893';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -270,7 +270,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.892';
+} from './local-assistant.js?v=2.893';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -292,16 +292,16 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.892';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.892';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.892';
+} from './assistant-tasks.js?v=2.893';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.893';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.893';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.892';
+const APP_VERSION = '2.893';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -42850,18 +42850,42 @@ function summaryAckCount(bullets) {
 }
 function summaryRefreshVerifyUi(host, countSel, acceptSel, bullets) {
   if (!host) return;
-  const total = (Array.isArray(bullets) ? bullets : []).length;
-  const n = summaryVerifiedCount(bullets);
-  const warns = summaryWarningBullets(bullets).length;
-  const acks = summaryAckCount(bullets);
-  const all = summaryAllReady(bullets);
+  const counts = summaryDraftCounts(bullets);
   const cnt = host.querySelector(countSel);
-  if (cnt) cnt.textContent = `Doğrulanan ${n}/${total}${warns ? ` · Uyarı ${acks}/${warns}` : ''}`;
+  if (cnt) {
+    cnt.textContent = `Doğrulanan ${counts.verified}/${counts.total}${
+      counts.warnings ? ` · Uyarı ${counts.acks}/${counts.warnings}` : ''
+    }`;
+  }
+  const stale = !!host.querySelector('[data-sum-stale="1"]');
   const acc = host.querySelector(acceptSel);
   if (acc) {
-    acc.disabled = !all;
-    acc.title = all ? 'Özeti kabul et' : 'Önce tüm maddeleri doğrulayın ve uyarıları işaretleyin';
+    acc.disabled = !counts.allReady || stale;
+    acc.title = stale
+      ? 'Önce yeniden çıkarın'
+      : counts.allReady
+        ? 'Özeti kabul et'
+        : 'Önce tüm maddeleri doğrulayın ve uyarıları işaretleyin';
   }
+  const pct = summaryProgressPercent(counts.verified, counts.total);
+  const bar = host.querySelector('[data-sum-progress]');
+  if (bar) {
+    bar.setAttribute('aria-valuenow', String(counts.verified));
+    bar.setAttribute('aria-valuemax', String(counts.total));
+    const span = bar.querySelector('span');
+    if (span) span.style.width = `${pct}%`;
+  }
+  const pctEl = host.querySelector('[data-sum-progress-pct]');
+  if (pctEl) pctEl.textContent = `${pct}% doğrulandı`;
+  const hint = host.querySelector('[data-sum-accept-hint]');
+  if (hint) hint.textContent = summaryAcceptHint(counts, stale);
+  host.querySelectorAll('[data-sum-bullet-id]').forEach((li) => {
+    const b = (Array.isArray(bullets) ? bullets : []).find((x) => x && x.id === li.dataset.sumBulletId);
+    if (!b) return;
+    const w = Array.isArray(b.warnings) ? b.warnings.length : 0;
+    li.classList.toggle('is-verified', !!b.verified);
+    li.classList.toggle('is-warning', w > 0 && !b.ack);
+  });
 }
 function summaryRecordMarkdown(m, draft) {
   if (!draft) return '';
@@ -42955,90 +42979,156 @@ function summaryRawHtml(draft) {
       : '')
   );
 }
+function summaryDraftCounts(bullets) {
+  const b = Array.isArray(bullets) ? bullets : [];
+  const total = b.length;
+  const verified = summaryVerifiedCount(b);
+  const warnings = summaryWarningBullets(b).length;
+  const acks = summaryAckCount(b);
+  return { total, verified, warnings, acks, allReady: summaryAllReady(b) };
+}
+function summaryProgressPercent(n, total) {
+  return total > 0 ? Math.max(0, Math.min(100, Math.round((n / total) * 100))) : 0;
+}
+function summaryAcceptHint(counts, stale = false) {
+  if (stale) return 'Kaynak değişti; önce “Yeniden çıkar” ile tazeleyin.';
+  if (counts.allReady) return 'Hazır: tüm maddeler doğrulandı ve uyarılar işaretlendi.';
+  const bits = [];
+  const missing = counts.total - counts.verified;
+  if (missing > 0) bits.push(`${missing} madde doğrulanmadı`);
+  const missingAck = counts.warnings - counts.acks;
+  if (missingAck > 0) bits.push(`${missingAck} uyarı işaretlenmedi`);
+  return bits.length ? `Kabul için: ${bits.join(' · ')}.` : 'Kabul için hazır değil.';
+}
+function summaryBulletStateClass(b) {
+  const warns = Array.isArray(b && b.warnings) ? b.warnings.length : 0;
+  if (b && b.verified) return 'is-verified';
+  if (warns && !(b && b.ack)) return 'is-warning';
+  return '';
+}
+function summaryProgressHtml(counts) {
+  const pct = summaryProgressPercent(counts.verified, counts.total);
+  return (
+    `<div class="sum-progress-row">` +
+    `<div class="sum-progressbar" role="progressbar" aria-valuemin="0" aria-valuemax="${counts.total}" aria-valuenow="${counts.verified}" data-sum-progress><span style="width:${pct}%"></span></div>` +
+    `<span class="dash-note" data-sum-progress-pct>${pct}% doğrulandı</span>` +
+    `</div>`
+  );
+}
 function summaryDraftHtml(m, draft) {
   if (!draft) {
-    return `<p class="dash-note">Bu kayıt için henüz taslak yok. “Seçili kaydı özetle” ile yerel yardımcıdan taslak isteyin.</p>`;
-  }
-  const stale = draft.sourceHash && draft.sourceHash !== summarySourceHash(m, summaryScope);
-  if (draft.status === 'failed') {
     return (
-      `<div class="sum-draft-head"><span class="sum-badge warn">Başarısız</span>` +
-      `<span class="dash-note">Yerel yardımcı</span></div>` +
-      `<p class="dash-note is-error">${esc(draft.error || 'Taslak üretilemedi.')}</p>` +
-      summaryRawHtml(draft) +
-      `<div class="sum-actions"><button type="button" class="mini-button" data-sum-action="rerun" data-sum-material="${esc(m.id)}">Yeniden çıkar</button>` +
-      `<button type="button" class="mini-button danger" data-sum-action="reject" data-sum-material="${esc(m.id)}">Reddet</button></div>`
+      `<div class="sum-empty">` +
+      `<div class="sum-empty-icon" aria-hidden="true">✎</div>` +
+      `<b>Henüz taslak yok</b>` +
+      `<p class="dash-note">Bu kayıt için yerel yardımcıdan atıflı bir özet taslağı isteyin. Taslak rapora girmez; yalnız bu oturumda saklanır.</p>` +
+      `<button type="button" class="button button-primary button-small" data-sum-start="1">Seçili kaydı özetle</button>` +
+      `</div>`
     );
   }
-  const bullets = draft.bullets || [];
+  const stale = draft.sourceHash && draft.sourceHash !== summarySourceHash(m, summaryScope);
+  const counts = summaryDraftCounts(draft.bullets);
+  if (draft.status === 'failed') {
+    return (
+      `<article class="sum-sheet is-failed">` +
+      `<header class="sum-sheet-head"><div class="sum-sheet-title"><span class="sum-badge warn">Başarısız</span><b>${esc(uiRecordName(m))}</b></div>` +
+      `<span class="dash-note">Taslak üretilemedi</span></header>` +
+      `<div class="sum-sheet-body">` +
+      `<p class="sum-alert is-error" role="alert">${esc(draft.error || 'Taslak üretilemedi.')}</p>` +
+      summaryRawHtml(draft) +
+      `</div>` +
+      `<footer class="sum-actionbar"><div class="sum-actionbar-info"><span class="dash-note">Ham yanıtı inceleyip yeniden deneyin.</span></div>` +
+      `<div class="sum-actionbar-buttons">` +
+      `<button type="button" class="mini-button" data-sum-action="rerun" data-sum-material="${esc(m.id)}">Yeniden çıkar</button>` +
+      `<button type="button" class="mini-button danger" data-sum-action="reject" data-sum-material="${esc(m.id)}">Reddet</button>` +
+      `</div></footer></article>`
+    );
+  }
   const accepted = draft.status === 'accepted';
-  const allReady = summaryAllReady(bullets);
-  const verified = summaryVerifiedCount(bullets);
   const status = accepted ? 'Kabul edildi' : stale ? 'Kaynak değişti' : 'Taslak';
   const tone = accepted ? 'ok' : stale ? 'warn' : '';
-  const rows = bullets
-    .map((b) => {
+  const rows = (draft.bullets || [])
+    .map((b, idx) => {
       if (summaryEditing.materialId === m.id && summaryEditing.bulletId === b.id) {
         return (
-          `<li class="sum-bullet-edit"><textarea data-sum-edit-input="${esc(b.id)}">${esc(b.text)}</textarea>` +
+          `<li class="sum-bullet is-editing" data-sum-bullet-id="${esc(b.id)}">` +
+          `<div class="sum-bullet-edit"><textarea data-sum-edit-input="${esc(b.id)}">${esc(b.text)}</textarea>` +
           `<div class="sum-actions"><button type="button" class="mini-button" data-sum-save-edit="${esc(b.id)}">Kaydet</button>` +
-          `<button type="button" class="mini-button" data-sum-cancel-edit="1">İptal</button></div></li>`
+          `<button type="button" class="mini-button" data-sum-cancel-edit="1">İptal</button></div></div></li>`
         );
       }
       const warns = Array.isArray(b.warnings) ? b.warnings : [];
       return (
-        `<li>${esc(b.text)} ${summaryCitationHtml(m.id, b.labels, b.citeLevel)}` +
+        `<li class="sum-bullet ${summaryBulletStateClass(b)}" data-sum-bullet-id="${esc(b.id)}">` +
+        `<div class="sum-bullet-main"><span class="sum-bullet-no" aria-hidden="true">${idx + 1}</span>` +
+        `<div class="sum-bullet-body"><p class="sum-bullet-text">${esc(b.text)}</p>` +
+        `<div class="sum-bullet-cites">${summaryCitationHtml(m.id, b.labels, b.citeLevel)}</div>` +
         (warns.length
           ? `<div class="sum-warns" role="alert">${warns.map((w) => `<span class="sum-warn">${esc(w)}</span>`).join('')}</div>` +
             `<label class="sum-ack"><input type="checkbox" data-sum-ack="${esc(b.id)}"${b.ack ? ' checked' : ''}${accepted ? ' disabled' : ''}> Uyarıyı gördüm</label>`
           : '') +
-        `<span class="sum-bullet-tools"><label class="sum-verify"><input type="checkbox" data-sum-verify="${esc(b.id)}"${b.verified ? ' checked' : ''}${accepted ? ' disabled' : ''}> Doğruladım</label>` +
+        `</div></div>` +
+        `<div class="sum-bullet-side">` +
+        `<label class="sum-verify"><input type="checkbox" data-sum-verify="${esc(b.id)}"${b.verified ? ' checked' : ''}${accepted ? ' disabled' : ''}> Doğruladım</label>` +
         (accepted ? '' : `<button type="button" class="mini-button" data-sum-edit="${esc(b.id)}">Düzenle</button>`) +
-        `</span></li>`
+        `</div></li>`
       );
     })
     .join('');
   return (
-    `<div class="sum-draft-head"><span class="sum-badge ${tone}">${esc(status)}</span>` +
-    `<span class="dash-note">${bullets.length} madde</span>` +
-    `<span class="dash-note" data-sum-verified>Doğrulanan ${verified}/${bullets.length}</span></div>` +
-    `<p class="dash-note">Kapsam: ${esc(summaryScopeLabel(draft.scope || summaryScope))} · Özet boyutu: ${esc(summaryBulletLabelForMode(draft.bulletMode || summaryBulletMode()))}</p>` +
+    `<article class="sum-sheet${accepted ? ' is-accepted' : ''}${stale ? ' is-stale' : ''}" data-sum-sheet="record"${stale ? ' data-sum-stale="1"' : ''}>` +
+    `<header class="sum-sheet-head">` +
+    `<div class="sum-sheet-title"><span class="sum-badge ${tone}">${esc(status)}</span><b>${esc(uiRecordName(m))}</b><span class="dash-note">${counts.total} madde</span></div>` +
+    `<span class="dash-note" data-sum-verified>Doğrulanan ${counts.verified}/${counts.total}${counts.warnings ? ` · Uyarı ${counts.acks}/${counts.warnings}` : ''}</span>` +
+    `</header>` +
+    `<div class="sum-sheet-meta"><span>Kapsam: ${esc(summaryScopeLabel(draft.scope || summaryScope))}</span><span>Özet boyutu: ${esc(summaryBulletLabelForMode(draft.bulletMode || summaryBulletMode()))}</span></div>` +
     (summaryScopeRiskNote(draft.scope || summaryScope)
-      ? `<p class="dash-note is-error">${esc(summaryScopeRiskNote(draft.scope || summaryScope))}</p>`
+      ? `<p class="sum-alert is-warn">${esc(summaryScopeRiskNote(draft.scope || summaryScope))}</p>`
       : '') +
-    (stale ? `<p class="dash-note is-error">Kaynak veya kapsam değişti; bu taslak eski. “Yeniden çıkar” ile tazeleyin.</p>` : '') +
-    (draft.note ? `<p class="dash-note">${esc(draft.note)}</p>` : '') +
+    (stale ? `<p class="sum-alert is-error">Kaynak veya kapsam değişti; bu taslak eski. “Yeniden çıkar” ile tazeleyin.</p>` : '') +
+    (draft.note ? `<p class="sum-alert is-info">${esc(draft.note)}</p>` : '') +
+    summaryProgressHtml(counts) +
     `<ol class="sum-bullets">${rows}</ol>` +
     summaryRawHtml(draft) +
-    `<div class="sum-actions">` +
-    (accepted
-      ? ''
-      : `<button type="button" class="button button-primary button-small" data-sum-action="accept" data-sum-material="${esc(m.id)}"${allReady && !stale ? '' : ' disabled'} title="${stale ? 'Önce yeniden çıkarın' : allReady ? 'Özeti kabul et' : 'Önce tüm maddeleri doğrulayın ve uyarıları işaretleyin'}">Kabul et</button>`) +
+    `<footer class="sum-actionbar">` +
+    `<div class="sum-actionbar-info"><span class="dash-note" data-sum-accept-hint>${esc(summaryAcceptHint(counts, stale))}</span></div>` +
+    `<div class="sum-actionbar-buttons">` +
+    (accepted ? '' : `<button type="button" class="button button-primary button-small" data-sum-action="accept" data-sum-material="${esc(m.id)}"${counts.allReady && !stale ? '' : ' disabled'} title="${stale ? 'Önce yeniden çıkarın' : counts.allReady ? 'Özeti kabul et' : 'Önce tüm maddeleri doğrulayın ve uyarıları işaretleyin'}">Kabul et</button>`) +
     `<button type="button" class="mini-button" data-sum-copy="record">Panoya kopyala</button>` +
     `<button type="button" class="mini-button" data-sum-action="rerun" data-sum-material="${esc(m.id)}">Yeniden çıkar</button>` +
     `<button type="button" class="mini-button danger" data-sum-action="reject" data-sum-material="${esc(m.id)}">Reddet</button>` +
-    `</div>`
+    `</div></footer></article>`
   );
 }
 function summaryCaseDraftHtml(c, d) {
   const draft = d && d.case;
   if (!draft) {
     const accepted = summaryMaterials(c).filter((m) => d && d.records && d.records[m.id] && d.records[m.id].status === 'accepted').length;
-    return `<p class="dash-note">${accepted ? `${accepted} kabul edilmiş kayıt hazır; “Dosya özeti çıkar” ile devam edin.` : 'Dosya özeti için önce en az bir kayıt özetini kabul edin.'}</p>`;
+    return (
+      `<div class="sum-empty">` +
+      `<div class="sum-empty-icon" aria-hidden="true">▤</div>` +
+      `<b>${accepted ? `${accepted} kabul edilmiş kayıt hazır` : 'Dosya özeti için kayıt özetleri gerekir'}</b>` +
+      `<p class="dash-note">${accepted ? 'Dosya özeti yalnız kabul edilmiş kayıt özetlerinden üretilir; her madde K1, K2… kayıt atfı taşır.' : 'Önce kayıt taslağı modunda en az bir kayıt özetini doğrulayıp kabul edin.'}</p>` +
+      `<div class="sum-empty-actions">` +
+      (accepted
+        ? `<button type="button" class="button button-primary button-small" data-sum-case-start="1">Dosya özeti çıkar</button>`
+        : `<button type="button" class="button button-light button-small" data-sum-mode-switch="record">Kayıt taslağına dön</button>`) +
+      `</div></div>`
+    );
   }
   const mats = summaryMaterials(c);
-  const bullets = draft.bullets || [];
+  const counts = summaryDraftCounts(draft.bullets);
   const accepted = draft.status === 'accepted';
-  const allReady = summaryAllReady(bullets);
-  const verified = summaryVerifiedCount(bullets);
   const stale = draft.sourceHash && draft.sourceHash !== summaryCaseSourceHash(c, d);
-  const rows = bullets
-    .map((b) => {
+  const sourceLabels = [...new Set((draft.bullets || []).flatMap((b) => b.recordIndexes || []))].map((i) => `K${i + 1}`);
+  const rows = (draft.bullets || [])
+    .map((b, idx) => {
       if (summaryEditing.materialId === 'case' && summaryEditing.bulletId === b.id) {
         return (
-          `<li class="sum-bullet-edit"><textarea data-sum-case-edit-input="${esc(b.id)}">${esc(b.text)}</textarea>` +
+          `<li class="sum-bullet is-editing" data-sum-bullet-id="${esc(b.id)}">` +
+          `<div class="sum-bullet-edit"><textarea data-sum-case-edit-input="${esc(b.id)}">${esc(b.text)}</textarea>` +
           `<div class="sum-actions"><button type="button" class="mini-button" data-sum-case-save-edit="${esc(b.id)}">Kaydet</button>` +
-          `<button type="button" class="mini-button" data-sum-case-cancel-edit="1">İptal</button></div></li>`
+          `<button type="button" class="mini-button" data-sum-case-cancel-edit="1">İptal</button></div></div></li>`
         );
       }
       const cite =
@@ -43046,45 +43136,72 @@ function summaryCaseDraftHtml(c, d) {
           ? `<span class="sum-cite-note">dosya geneli</span>`
           : (b.recordIndexes || [])
               .map((i) => {
-                const m = mats[i];
-                if (!m) return '';
-                return `<button type="button" class="sum-cite" data-sum-record="${i}" title="${esc(uiRecordName(m))} özetine git">K${i + 1}</button>`;
+                const mm = mats[i];
+                if (!mm) return '';
+                return `<button type="button" class="sum-cite" data-sum-record="${i}" title="${esc(uiRecordName(mm))} özetine git">K${i + 1}</button>`;
               })
               .join(' ') + (b.citeLevel === 'auto' ? ` <span class="sum-cite-note">otomatik</span>` : '');
       const warns = Array.isArray(b.warnings) ? b.warnings : [];
       return (
-        `<li>${esc(b.text)} ${cite}` +
+        `<li class="sum-bullet ${summaryBulletStateClass(b)}" data-sum-bullet-id="${esc(b.id)}">` +
+        `<div class="sum-bullet-main"><span class="sum-bullet-no" aria-hidden="true">${idx + 1}</span>` +
+        `<div class="sum-bullet-body"><p class="sum-bullet-text">${esc(b.text)}</p>` +
+        `<div class="sum-bullet-cites">${cite}</div>` +
         (warns.length
           ? `<div class="sum-warns" role="alert">${warns.map((w) => `<span class="sum-warn">${esc(w)}</span>`).join('')}</div>` +
             `<label class="sum-ack"><input type="checkbox" data-sum-case-ack="${esc(b.id)}"${b.ack ? ' checked' : ''}${accepted ? ' disabled' : ''}> Uyarıyı gördüm</label>`
           : '') +
-        `<span class="sum-bullet-tools"><label class="sum-verify"><input type="checkbox" data-sum-case-verify="${esc(b.id)}"${b.verified ? ' checked' : ''}${accepted ? ' disabled' : ''}> Doğruladım</label>` +
+        `</div></div>` +
+        `<div class="sum-bullet-side">` +
+        `<label class="sum-verify"><input type="checkbox" data-sum-case-verify="${esc(b.id)}"${b.verified ? ' checked' : ''}${accepted ? ' disabled' : ''}> Doğruladım</label>` +
         (accepted ? '' : `<button type="button" class="mini-button" data-sum-case-edit="${esc(b.id)}">Düzenle</button>`) +
-        `</span></li>`
+        `</div></li>`
       );
     })
     .join('');
   return (
-    `<div class="sum-draft-head"><span class="sum-badge ${accepted ? 'ok' : stale ? 'warn' : ''}">${accepted ? 'Kabul edildi' : stale ? 'Kaynak değişti' : 'Taslak'}</span>` +
-    `<span class="dash-note">${bullets.length} madde</span>` +
-    `<span class="dash-note" data-sum-case-verified>Doğrulanan ${verified}/${bullets.length}</span></div>` +
-    `<p class="dash-note">Kapsam: ${esc(summaryScopeLabel(summaryScope))} · Özet boyutu: ${esc(summaryBulletLabelForMode(draft.bulletMode || summaryBulletMode()))}</p>` +
-    (summaryScopeRiskNote(summaryScope)
-      ? `<p class="dash-note is-error">${esc(summaryScopeRiskNote(summaryScope))}</p>`
-      : '') +
-    (stale ? `<p class="dash-note is-error">Kabul edilmiş kayıt özeti değişti; dosya özeti eski. “Yeniden çıkar” ile tazeleyin.</p>` : '') +
-    (draft.note ? `<p class="dash-note">${esc(draft.note)}</p>` : '') +
+    `<article class="sum-sheet is-case${accepted ? ' is-accepted' : ''}${stale ? ' is-stale' : ''}" data-sum-sheet="case"${stale ? ' data-sum-stale="1"' : ''}>` +
+    `<header class="sum-sheet-head">` +
+    `<div class="sum-sheet-title"><span class="sum-badge ${accepted ? 'ok' : stale ? 'warn' : ''}">${accepted ? 'Kabul edildi' : stale ? 'Kaynak değişti' : 'Taslak'}</span><b>Dosya özeti</b><span class="dash-note">${counts.total} madde</span></div>` +
+    `<span class="dash-note" data-sum-case-verified>Doğrulanan ${counts.verified}/${counts.total}${counts.warnings ? ` · Uyarı ${counts.acks}/${counts.warnings}` : ''}</span>` +
+    `</header>` +
+    `<div class="sum-sheet-meta"><span>Kaynak: kabul edilmiş kayıt özetleri${sourceLabels.length ? ` (${sourceLabels.join(', ')})` : ''}</span><span>Kapsam: ${esc(summaryScopeLabel(summaryScope))}</span><span>Özet boyutu: ${esc(summaryBulletLabelForMode(draft.bulletMode || summaryBulletMode()))}</span></div>` +
+    (summaryScopeRiskNote(summaryScope) ? `<p class="sum-alert is-warn">${esc(summaryScopeRiskNote(summaryScope))}</p>` : '') +
+    (stale ? `<p class="sum-alert is-error">Kabul edilmiş kayıt özeti değişti; dosya özeti eski. “Yeniden çıkar” ile tazeleyin.</p>` : '') +
+    (draft.note ? `<p class="sum-alert is-info">${esc(draft.note)}</p>` : '') +
+    summaryProgressHtml(counts) +
     `<ol class="sum-bullets">${rows}</ol>` +
-    `<div class="sum-actions">` +
-    (accepted
-      ? ''
-      : `<button type="button" class="button button-primary button-small" data-sum-case-action="accept"${allReady && !stale ? '' : ' disabled'} title="${stale ? 'Önce yeniden çıkarın' : allReady ? 'Dosya özetini kabul et' : 'Önce tüm maddeleri doğrulayın ve uyarıları işaretleyin'}">Kabul et</button>`) +
+    `<footer class="sum-actionbar">` +
+    `<div class="sum-actionbar-info"><span class="dash-note" data-sum-accept-hint>${esc(summaryAcceptHint(counts, stale))}</span></div>` +
+    `<div class="sum-actionbar-buttons">` +
+    (accepted ? '' : `<button type="button" class="button button-primary button-small" data-sum-case-action="accept"${counts.allReady && !stale ? '' : ' disabled'} title="${stale ? 'Önce yeniden çıkarın' : counts.allReady ? 'Dosya özetini kabul et' : 'Önce tüm maddeleri doğrulayın ve uyarıları işaretleyin'}">Kabul et</button>`) +
     `<button type="button" class="mini-button" data-sum-copy="case">Panoya kopyala</button>` +
     `<button type="button" class="mini-button" data-sum-case-action="rerun">Yeniden çıkar</button>` +
     `<button type="button" class="mini-button danger" data-sum-case-action="reject">Reddet</button>` +
-    `</div>`
+    `</div></footer></article>`
   );
 }
+function summaryCaseSourcePanelHtml(c, d) {
+  const mats = summaryMaterials(c);
+  const accepted = mats
+    .map((m, i) => ({ m, i, rec: d && d.records && d.records[m.id] }))
+    .filter((x) => x.rec && x.rec.status === 'accepted');
+  if (!accepted.length) {
+    return `<p class="dash-note">Kabul edilmiş kayıt özeti yok. Dosya özeti bunlardan üretilir.</p>`;
+  }
+  return (
+    `<p class="dash-note">Kaynak: kabul edilmiş kayıt özetleri.</p>` +
+    `<ul class="sum-case-sources">` +
+    accepted
+      .map(
+        (x) =>
+          `<li><button type="button" class="sum-cite" data-sum-record="${x.i}" title="${esc(uiRecordName(x.m))} özetine git">K${x.i + 1}</button> <b>${esc(uiRecordName(x.m))}</b> <span class="dash-note">${(x.rec.bullets || []).length} madde</span></li>`
+      )
+      .join('') +
+    `</ul>`
+  );
+}
+
 // Dosya özeti kaynağı: yalnız kabul edilmiş kayıt özetleri; her blokta kayıt
 // kodu, kayıt adı ve o kaydın kişi anahtarı. Önizleme ile gerçek istek AYNI
 // kaynaktan üretilir (tek kaynak).
@@ -43201,6 +43318,18 @@ function summarySetModeUi(m, acceptedCount = 0) {
   if (count) count.textContent = String(acceptedCount);
   const title = $('#summaryRecordTitle');
   if (title) title.textContent = m ? uiRecordName(m) : 'Kayıt seçin';
+  const ws = $('#summaryWorkspace');
+  if (ws) ws.dataset.sumMode = mode;
+  const recordsHeading = $('#summaryRecordsHeading');
+  if (recordsHeading) recordsHeading.textContent = mode === 'case' ? 'Kabul edilmiş kayıtlar' : 'Kayıtlar';
+  const recordsNote = $('#summaryRecordsNote');
+  if (recordsNote) {
+    recordsNote.textContent =
+      mode === 'case' ? 'Dosya özeti bu kayıtların kabul edilmiş özetlerinden üretilir.' : '';
+    recordsNote.hidden = mode !== 'case';
+  }
+  const sourceHeading = $('#summarySourceHeading');
+  if (sourceHeading) sourceHeading.textContent = mode === 'case' ? 'Dosya özeti kaynağı' : 'Kaynak';
 }
 function renderAtolyePage() {
   const c = currentCase();
@@ -43260,32 +43389,49 @@ function renderSummaryPanel() {
   }
   const list = $('#summaryRecordList');
   if (list) {
-    list.innerHTML = mats.length
-      ? mats
-          .map((x) => {
-            const st = summaryStatsFor(x, { countOnly: true });
-            const rec = d.records[x.id];
-            const stale = rec && rec.sourceHash && rec.sourceHash !== summarySourceHash(x, summaryScope);
-            const status = !rec
-              ? 'özet yok'
-              : rec.status === 'accepted'
-                ? stale
-                  ? 'kabul (eski)'
-                  : 'kabul edildi'
-                : rec.status === 'failed'
-                  ? 'başarısız'
-                  : stale
-                    ? 'taslak (eski)'
-                    : 'taslak';
-            const tone = rec && rec.status === 'accepted' && !stale ? 'ok' : stale || (rec && rec.status === 'failed') ? 'warn' : '';
-            return (
-              `<button type="button" class="sum-record${x.id === summarySelectedId ? ' is-active' : ''}" data-sum-record-pick="${esc(x.id)}">` +
-              `<b>${esc(uiRecordName(x))}</b><small>${st.sectionCount} bölüm · ${esc(status)}</small>` +
-              `<span class="sum-badge ${tone}">${esc(status)}</span></button>`
-            );
-          })
-          .join('')
-      : `<p class="dash-note">Kayıt yok.</p>`;
+    if (summaryMode === 'case') {
+      const acceptedRows = mats
+        .map((x, i) => ({ x, i, rec: d.records[x.id] }))
+        .filter((row) => row.rec && row.rec.status === 'accepted');
+      list.innerHTML = acceptedRows.length
+        ? acceptedRows
+            .map(
+              (row) =>
+                `<button type="button" class="sum-record is-accepted" data-sum-record-pick="${esc(row.x.id)}" title="Kayıt taslağına git">` +
+                `<b><span class="sum-k">K${row.i + 1}</span> ${esc(uiRecordName(row.x))}</b>` +
+                `<small>${(row.rec.bullets || []).length} madde · kabul edildi</small>` +
+                `<span class="sum-badge ok">Kabul edildi</span></button>`
+            )
+            .join('')
+        : `<div class="sum-empty is-compact"><b>Kabul edilmiş kayıt yok</b><p class="dash-note">Dosya özeti için önce kayıt taslağı modunda özetleri kabul edin.</p><button type="button" class="mini-button" data-sum-mode-switch="record">Kayıt taslağına dön</button></div>`;
+    } else {
+      list.innerHTML = mats.length
+        ? mats
+            .map((x) => {
+              const st = summaryStatsFor(x, { countOnly: true });
+              const rec = d.records[x.id];
+              const stale = rec && rec.sourceHash && rec.sourceHash !== summarySourceHash(x, summaryScope);
+              const status = !rec
+                ? 'özet yok'
+                : rec.status === 'accepted'
+                  ? stale
+                    ? 'kabul (eski)'
+                    : 'kabul edildi'
+                  : rec.status === 'failed'
+                    ? 'başarısız'
+                    : stale
+                      ? 'taslak (eski)'
+                      : 'taslak';
+              const tone = rec && rec.status === 'accepted' && !stale ? 'ok' : stale || (rec && rec.status === 'failed') ? 'warn' : '';
+              return (
+                `<button type="button" class="sum-record${x.id === summarySelectedId ? ' is-active' : ''}" data-sum-record-pick="${esc(x.id)}">` +
+                `<b>${esc(uiRecordName(x))}</b><small>${st.sectionCount} bölüm · ${esc(status)}</small>` +
+                `<span class="sum-badge ${tone}">${esc(status)}</span></button>`
+              );
+            })
+            .join('')
+        : `<p class="dash-note">Kayıt yok.</p>`;
+    }
   }
   const scope = $('#summaryScope');
   if (scope) {
@@ -43342,7 +43488,7 @@ function renderSummaryPanel() {
   const caseHost = $('#summaryCaseDraft');
   if (caseHost) caseHost.innerHTML = summaryCaseDraftHtml(c, d);
   const source = $('#summarySource');
-  if (source) source.innerHTML = summarySourceHtml();
+  if (source) source.innerHTML = summaryMode === 'case' ? summaryCaseSourcePanelHtml(c, d) : summarySourceHtml();
   summaryRenderMetrics();
   if (!ready && !String(($('#summaryStatus') || {}).textContent || '').trim()) {
     summaryStatus('Yerel yardımcı kapalı veya model adı boş. Ayarlar → Yardımcı bölümünden Ollama/llama.cpp bağlayın.', false);
@@ -47368,6 +47514,12 @@ $('#summaryCancelBtn')?.addEventListener('click', () => cancelSummaryRun());
 $('#summaryClearBtn')?.addEventListener('click', () => clearSummaryDrafts());
 $('#summaryCaseBtn')?.addEventListener('click', () => startCaseSummary());
 $('#summaryRecordList')?.addEventListener('click', (e) => {
+  const modeSwitch = e.target.closest('[data-sum-mode-switch]');
+  if (modeSwitch) {
+    summaryMode = modeSwitch.dataset.sumModeSwitch === 'case' ? 'case' : 'record';
+    renderSummaryPanel();
+    return;
+  }
   const b = e.target.closest('[data-sum-record-pick]');
   if (!b) return;
   summarySelectedId = b.dataset.sumRecordPick;
@@ -47495,6 +47647,10 @@ $('#summaryContextTokens')?.addEventListener('change', (e) => {
 });
 $('#summaryDetectContextBtn')?.addEventListener('click', () => detectSummaryContext());
 $('#summaryDraft')?.addEventListener('click', (e) => {
+  if (e.target.closest('[data-sum-start]')) {
+    startRecordSummary();
+    return;
+  }
   const edit = e.target.closest('[data-sum-edit]');
   if (edit) {
     const m = summarySelectedMaterial();
@@ -47567,6 +47723,16 @@ $('#summaryDraft')?.addEventListener('click', (e) => {
   }
 });
 $('#summaryCaseDraft')?.addEventListener('click', (e) => {
+  if (e.target.closest('[data-sum-case-start]')) {
+    startCaseSummary();
+    return;
+  }
+  const modeSwitch = e.target.closest('[data-sum-mode-switch]');
+  if (modeSwitch) {
+    summaryMode = modeSwitch.dataset.sumModeSwitch === 'case' ? 'case' : 'record';
+    renderSummaryPanel();
+    return;
+  }
   const rec = e.target.closest('[data-sum-record]');
   if (rec) {
     const mats = summaryMaterials(currentCase());
@@ -47636,6 +47802,19 @@ $('#summaryCaseDraft')?.addEventListener('click', (e) => {
   else if (act.dataset.sumCaseAction === 'rerun') startCaseSummary();
 });
 $('#summarySource')?.addEventListener('click', (e) => {
+  const rec = e.target.closest('[data-sum-record]');
+  if (rec) {
+    const mats = summaryMaterials(currentCase());
+    const m = mats[Number(rec.dataset.sumRecord)];
+    if (m) {
+      summarySelectedId = m.id;
+      summaryMode = 'record';
+      summaryFocus = { materialId: '', label: '' };
+      summaryEditing = { materialId: '', bulletId: '' };
+      renderSummaryPanel();
+    }
+    return;
+  }
   const b = e.target.closest('[data-sum-goto]');
   if (!b) return;
   const [mid, label] = String(b.dataset.sumGoto || '').split('|');
@@ -50216,6 +50395,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.893': {
+    title: 'Atölye: taslak sayfası ve dosya özeti ayrı düzende',
+    body:
+      'Kayıt taslağı artık düzenli bir “özet sayfası”: başlıkta durum, madde sayısı ve doğrulama ilerlemesi; maddeler numaralı kartlar hâlinde; atıflar, uyarılar ve “Uyarıyı gördüm” aynı kartta; altta doğrulama ilerleme çubuğu ve kabul için eksikler yazıyor. “Kabul et” yalnız tüm maddeler doğrulanıp uyarılar işaretlenince açılır; pasif düğme soluk görünür. Dosya özeti artık kayıtların içinde gibi durmuyor: mod seçici üst araç çubuğunda; dosya özeti modunda sol sütun “Kabul edilmiş kayıtlar” olur ve yalnız K1, K2… kabul edilmiş özetleri listeler; sağ sütun “Dosya özeti kaynağı”nı gösterir; dosya özeti sayfası altın kenarlı ayrı bir sayfadır. Mobilde tek sütuna iner, yatay taşma yoktur. Taslak yine rapora/.akis’e girmez.'
+  },
   '2.892': {
     title: 'Atölye: bağlam otomatik ve güvenli',
     body:

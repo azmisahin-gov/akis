@@ -1,10 +1,24 @@
-# Özellikler (v2.892 — mevcut durum)
+# Özellikler (v2.893 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Atölye: taslak sayfası ve dosya özeti ayrı düzende (v2.893)
+
+- Kayıt taslağı **özet sayfası** olarak düzenlendi: başlıkta durum, madde
+  sayısı ve doğrulama; numaralı madde kartları; atıf, uyarı ve “Uyarıyı
+  gördüm” aynı kartta; doğrulama ilerleme çubuğu.
+- Alt eylem çubuğunda **kabul için eksikler** yazar; “Kabul et” yalnız hazır
+  olunca açılır, pasif düğme soluk görünür.
+- **Dosya özeti ayrı:** mod seçici üst araç çubuğunda; sol sütun “Kabul
+  edilmiş kayıtlar” (K1, K2…), sağ sütun “Dosya özeti kaynağı”; dosya özeti
+  altın kenarlı ayrı sayfa.
+- Boş durumlar yönlendirici kart ve doğrudan eylem düğmesi taşır.
+- Mobilde tek sütun; 390 px’te yatay taşma yoktur (akış testi).
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez.
 
 ## Atölye: bağlam otomatik ve güvenli (v2.892)
 

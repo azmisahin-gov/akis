@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.892.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.893.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,43 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.893 — Atölye: taslak sayfası ve dosya özeti ayrı düzende
+
+### KULLANICI NE GÖRECEK
+- **Kayıt taslağı artık düzenli bir özet sayfası:** başlıkta durum, madde
+  sayısı ve doğrulama ilerlemesi; maddeler numaralı kartlar hâlinde; atıflar,
+  uyarılar ve “Uyarıyı gördüm” aynı kartta.
+- **Doğrulama ilerleme çubuğu:** “%X doğrulandı” ve “Doğrulanan X/Y · Uyarı
+  A/B”. Altta kabul için eksikler yazıyor: “Kabul için: 2 madde doğrulanmadı ·
+  1 uyarı işaretlenmedi.”
+- **Kabul et yalnız hazır olunca açılır;** pasif düğme soluk görünür. Kaynak
+  değişmişse kabul kapalı kalır ve “Önce yeniden çıkarın” der.
+- **Dosya özeti kayıtların içinde gibi durmuyor:** mod seçici üst araç
+  çubuğunda. Dosya özeti modunda sol sütun **“Kabul edilmiş kayıtlar”** olur;
+  yalnız K1, K2… kabul edilmiş özetleri listeler. Sağ sütun **“Dosya özeti
+  kaynağı”**nı gösterir. Dosya özeti sayfası altın kenarlı ayrı bir sayfadır.
+- **Boş durumlar:** “Henüz taslak yok”, “Kabul edilmiş kayıt yok” gibi
+  yönlendirici kartlar ve doğrudan eylem düğmeleri.
+- **Mobil:** tek sütuna iner; yatay taşma yoktur (akış testinde 390 px’te
+  ölçülür).
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez.
+
+### TEKNİK
+- `summaryDraftHtml` / `summaryCaseDraftHtml`: `.sum-sheet`, `.sum-sheet-head`,
+  `.sum-bullet`, `.sum-progressbar`, `.sum-actionbar`, `.sum-empty` düzeni.
+  Eski test kancaları korunur (`data-sum-verify`, `data-sum-ack`,
+  `data-sum-edit`, `data-sum-action`, `data-sum-copy`).
+- `summaryRefreshVerifyUi`: ilerleme çubuğu, yüzde, kabul ipucu ve madde
+  durum sınıfları canlı güncellenir; kaynak eskimişse kabul kapalı kalır.
+- `summaryCaseSourcePanelHtml`; mod seçici araç çubuğuna taşındı;
+  `summarySetModeUi` sol/sağ başlıkları ve notu moda göre yazar.
+- `index.html`: `#summaryRecordsHeading`, `#summaryRecordsNote`,
+  `#summarySourceHeading`; `#summaryMode` araç çubuğunda.
+- `assets/review-layer.css`: yeni taslak sayfası stilleri; `.sum-bullet-tools`
+  ve `.sum-draft-head` ölü kuralları kaldırıldı.
+- Test: birim **5.571**, şema **648**, akış **538/538** (3 mobil kontrolü
+  dâhil); tasarım/duzen yeşil; UI denetimi `--kati` 0; CSS ölü 0.
 
 ## v2.892 — Atölye: bağlam otomatik ve güvenli
 

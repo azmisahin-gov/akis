@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.892.**
+yazılır. **Güncel sürüm: v2.893.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.893 Atölye: taslak sayfası ve dosya özeti ayrı düzende** (2026-12-23):
+> Kayıt taslağı düzenli özet sayfası: başlıkta durum/madde/doğrulama, numaralı madde kartları, atıf/uyarı/ack aynı kartta, doğrulama ilerleme çubuğu, altta kabul için eksikler. “Kabul et” yalnız hazır olunca açılır; pasif düğme soluk. Dosya özeti mod seçici üst araç çubuğunda; sol sütun “Kabul edilmiş kayıtlar” (K1, K2…), sağ sütun “Dosya özeti kaynağı”; dosya özeti altın kenarlı ayrı sayfa. Mobil tek sütun, yatay taşma yok. Taslak rapora/.akis’e girmez. Birim 5571, şema 648, akış 538; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.892 Atölye: bağlam otomatik ve güvenli** (2026-12-23):
 > Çalışma bağlamı ile eğitim bağlamı ayrılır: llama.cpp `/props` ve `/v1/models context_length` çalışma; `n_ctx_train` eğitim. Ollama’da önce `/api/ps`, sonra `/api/show`. Özet başlarken değer yoksa veya yalnız eğitim/model üst sınırı varsa bağlam kendiliğinden tazelenir; elle girilen değere dokunulmaz. Tek istek kararında %10 güvenli pay. Eğitim bağlamı kullanılıyorsa uyarı. Taslak rapora/.akis’e girmez. Birim 5571, şema 648, akış 535; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

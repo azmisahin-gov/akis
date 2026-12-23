@@ -1661,6 +1661,13 @@ console.log('\n[2as4d] Deneysel özet taslağı (v2.876)');
   check('özet başlarken bağlam tazelenir', /function summaryMaybeAutoDetectContext/.test(js) && /summaryMaybeAutoDetectContext\(cfg\)/.test(js));
   check('Ollama çalışma bağlamı okunur', /function buildRuntimeContextRequest/.test(la) && /function parseOllamaRuntimeContext/.test(la) && /\/api\/ps/.test(la));
   check('eğitim bağlamı ayrı etiketlenir', /kind:\s*'training'/.test(la) && /kind:\s*'runtime'/.test(la));
+  // v2.893 — taslak sayfası ve dosya özeti ayrımı.
+  check('taslak sayfası düzenli', /class="sum-sheet/.test(js) && /class="sum-actionbar/.test(js) && /class="sum-progressbar/.test(js));
+  check('taslak ilerleme ve kabul ipucu', /data-sum-progress/.test(js) && /data-sum-accept-hint/.test(js));
+  check('dosya özeti ayrı kaynak paneli', /function summaryCaseSourcePanelHtml/.test(js));
+  check('mod seçici araç çubuğunda', html.indexOf('id="summaryMode"') > -1 && html.indexOf('id="summaryMode"') < html.indexOf('class="sum-ws-body"'));
+  check('kabul edilmiş kayıt listesi', /summaryRecordsHeading/.test(html) && /data-sum-mode-switch/.test(js));
+  check('kaynak başlığı moda göre', /summarySourceHeading/.test(html) && /summarySourceHeading/.test(js));
 }
 
 console.log('\n[2as5] Gözlem etiketi ve onaya hazır (v2.775)');
