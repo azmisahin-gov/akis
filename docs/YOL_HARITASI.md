@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.887.**
+yazılır. **Güncel sürüm: v2.888.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.888 Atölye: özet kapsamı sağ çekmecede** (2026-12-23):
+> Kapsam paneli sayfanın üstünden çıktı; araç çubuğundaki “Kapsam” düğmesi sağdan çekmece açar. Açmak sayfayı itmez; taslak/kaynak yerinde kalır. ×, Esc veya dışarı tıklama kapatır; odak düğmeye döner. Kapsam özeti araç çubuğunda kalır. Ayar değişince taslak yine “eski” olur. Taslak rapora/.akis’e girmez. Birim 5508, şema 648, akış 514; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.887 Atölye ayrı sayfa: rapor içinde popup değil** (2026-12-23):
 > Özet atölyesi sol menüde kendi sayfasında (`#/atolye`, “Atölye”). Kayıtlar · taslak · kaynak üç sütunu tam sayfa yüksekliğinde; sayfa kendi içinde kayar, alt kısım kırpılmaz. Kaynak paneli masaüstünde yapışkan. Rapor ekranındaki 🧪 kaldırıldı; atölye rapora bağlanmaz. Atölye en az bir metinli bölüm oluşunca ray’da görünür. Taslak hâlâ rapora/.akis’e girmez; yalnız oturumluk. Birim 5508, şema 648, akış 511; tasarım/duzen yeşil; UI denetimi 0 bulgu.

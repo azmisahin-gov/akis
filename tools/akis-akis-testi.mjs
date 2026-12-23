@@ -1983,6 +1983,19 @@ async function run() {
     check('özet atölyesi ayrı sayfa açılır', await ev("document.querySelector('#view-atolye')?.classList.contains('active')"));
     check('özet atölyesi popup değil', await ev("document.querySelector('#summaryWorkspace')?.tagName === 'DIV'"));
     check('özet rapora girmez etiketi', /Rapora girmez/.test(await txt('#view-atolye')));
+    await click('#summaryScopeBtn');
+    await waitFor("document.querySelector('#summaryScopeDrawer')?.classList.contains('open')", 4000, 'kapsam çekmecesi');
+    check(
+      'kapsam sağ çekmecede açılır',
+      await ev("document.querySelector('#summaryScopeDrawer')?.classList.contains('open') && document.querySelector('#summaryScopeBackdrop')?.hidden === false")
+    );
+    check(
+      'kapsam çekmecesi sayfayı itmez',
+      await ev("getComputedStyle(document.querySelector('#summaryScopeDrawer')).position === 'fixed'")
+    );
+    await click('#closeSummaryScope');
+    await waitFor("document.querySelector('#summaryScopeDrawer')?.classList.contains('open') === false", 4000, 'kapsam çekmecesi kapanır');
+    check('kapsam çekmecesi kapanır', true);
     check('özet atölyesi kayıt listesi taşır', await ev("document.querySelectorAll('#summaryRecordList .sum-record').length >= 1"));
     check('özet kapsam paneli var', await ev("!!document.querySelector('#summaryScopePanel')"));
     check('özet kapsamı isteğe bağlı', await ev("document.querySelectorAll('#summaryScopePanel [data-sum-scope]').length >= 10"));

@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.887';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.887';
-import { openInUdfEditor } from './udf-editor.js?v=2.887';
-import { HELP_HTML } from './help-content.js?v=2.887';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.887';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.887';
-import { createStorage } from './storage/index.js?v=2.887';
-import { createPlatform } from './platform/index.js?v=2.887';
-import { iconSvg } from './icons.js?v=2.887';
+} from './schema.js?v=2.888';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.888';
+import { openInUdfEditor } from './udf-editor.js?v=2.888';
+import { HELP_HTML } from './help-content.js?v=2.888';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.888';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.888';
+import { createStorage } from './storage/index.js?v=2.888';
+import { createPlatform } from './platform/index.js?v=2.888';
+import { iconSvg } from './icons.js?v=2.888';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.887';
+} from './local-assistant.js?v=2.888';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -286,16 +286,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.887';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.887';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.887';
+} from './assistant-tasks.js?v=2.888';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.888';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.888';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.887';
+const APP_VERSION = '2.888';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3403,6 +3403,8 @@ function syncReportDateOnOpen() {
 function switchView(name, opts = {}) {
   // v2.537 — Rota kaynaklı çağrı hash'i yeniden yazmaz (geri/ileri döngüsü).
   const fromRoute = !!opts.fromRoute;
+  // v2.888 — Atölye kapsam çekmecesi görünümle birlikte kapanır.
+  if (name !== 'atolye') setSummaryScopeDrawer(false);
   // v2.406 — rapor/üst yazı dışına çıkınca ürün başlığı geri gelir.
   if (name !== 'report') restoreAppDocumentTitle();
   if (name !== 'review' && name !== 'audio') setDetailFocus(false);
@@ -29841,7 +29843,8 @@ const DRAWER_BACKDROP = {
   reportSide: 'reportDrawerBackdrop',
   reportSectionEditor: 'reportDrawerBackdrop',
   reportSectionsBox: 'reportDrawerBackdrop',
-  letterSide: 'letterDrawerBackdrop'
+  letterSide: 'letterDrawerBackdrop',
+  summaryScopeDrawer: 'summaryScopeBackdrop'
 };
 const DRAWER_CLOSERS = {
   settingsDrawer: () => setSettingsDrawer(false),
@@ -29849,7 +29852,8 @@ const DRAWER_CLOSERS = {
   reportSide: () => setReportSettings(false),
   reportSectionsBox: () => setReportSkeletonDrawer(false),
   letterSide: () => setLetterSettings(false),
-  reportSectionEditor: () => setReportEditor(false)
+  reportSectionEditor: () => setReportEditor(false),
+  summaryScopeDrawer: () => setSummaryScopeDrawer(false)
 };
 function drawerFocusables(d) {
   if (!d) return [];
@@ -42869,6 +42873,27 @@ function summarySetFocus(materialId, label) {
   summaryFocus = { materialId, label };
   renderSummaryPanel();
 }
+function setSummaryScopeDrawer(open) {
+  const d = $('#summaryScopeDrawer');
+  if (!d) return;
+  const isOpen = d.classList.contains('open');
+  if (!!open === isOpen) return;
+  const b = $('#summaryScopeBackdrop');
+  const btn = $('#summaryScopeBtn');
+  if (open) {
+    d.classList.add('open');
+    d.setAttribute('aria-hidden', 'false');
+    if (b) b.hidden = false;
+    if (btn) btn.setAttribute('aria-expanded', 'true');
+    openDrawerLayer(d, document.activeElement);
+  } else {
+    d.classList.remove('open');
+    d.setAttribute('aria-hidden', 'true');
+    if (b) b.hidden = true;
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+    closeDrawerLayer(d);
+  }
+}
 function renderAtolyePage() {
   const c = currentCase();
   if (!c) return;
@@ -46964,6 +46989,9 @@ $('#reportSideTabs')?.addEventListener('click', (e) => {
   if (b) applyReportSideTab(b.dataset.rsideTab);
 });
 // v2.879 — Özet atölyesi: tam ekran, rapora girmez; yalnız oturumluk.
+$('#summaryScopeBtn')?.addEventListener('click', () => setSummaryScopeDrawer(true));
+$('#closeSummaryScope')?.addEventListener('click', () => setSummaryScopeDrawer(false));
+$('#summaryScopeBackdrop')?.addEventListener('click', () => setSummaryScopeDrawer(false));
 $('#summaryStartBtn')?.addEventListener('click', () => startRecordSummary());
 $('#summaryBatchBtn')?.addEventListener('click', () => startBatchSummary());
 $('#summaryCancelBtn')?.addEventListener('click', () => cancelSummaryRun());
@@ -49797,6 +49825,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.888': {
+    title: 'Atölye: özet kapsamı sağ çekmecede',
+    body:
+      'Özet kapsamı artık sayfanın üstünde açılan panel değil, sağdan açılan “Kapsam” çekmecesi. Açınca sayfa aşağı itilmez; taslak ve kaynak yerinde kalır. Kapsam düğmesi araç çubuğunda, kapsam özetinin yanında. Çekmece ×, Esc veya dışarı tıklamayla kapanır; ayar değişince taslak yine “eski” olur. Taslak rapora/.akis’e girmez.'
+  },
   '2.887': {
     title: 'Atölye ayrı sayfa: rapor içinde popup değil',
     body:

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.887.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.888.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.888 — Atölye: özet kapsamı sağ çekmecede
+
+### KULLANICI NE GÖRECEK
+- **Özet kapsamı artık sağdan açılan çekmecede.** Araç çubuğundaki
+  **“Kapsam”** düğmesine basınca sağdan açılır; **sayfa aşağı itilmez**,
+  taslak ve kaynak yerinde kalır.
+- Çekmece **×**, **Esc** veya dışarı tıklamayla kapanır; odak “Kapsam”
+  düğmesine döner.
+- Kapsam özeti araç çubuğunda görünmeye devam eder (kaç onaylı/bekleyen,
+  kaç parça, yardımcı hazır mı).
+- Ayar değişince taslak yine **“eski”** olur; “Yeniden çıkar” gerekir.
+  Kapsam yalnız modele giden bağlamı ve taslak rozetlerini değiştirir;
+  veriyi silmez. Taslak rapora/.akis’e girmez.
+
+### TEKNİK
+- `#summaryScopeDrawer` + `#summaryScopeBackdrop`; `#summaryScopeBtn`,
+  `#closeSummaryScope`; `#summaryScopePanel` artık çekmece gövdesi.
+- `DRAWER_BACKDROP`/`DRAWER_CLOSERS` kaydı; `setSummaryScopeDrawer()`;
+  `switchView` Atölye’den çıkınca çekmeceyi kapatır.
+- `<details class="sum-scope-panel">` kaldırıldı; ölü CSS temizlendi.
+- Test: birim **5.508**, şema **648**, akış **514/514**; tasarım/duzen yeşil;
+  UI denetimi `--kati` 0; CSS ölü 0.
 
 ## v2.887 — Atölye ayrı sayfa: rapor içinde popup değil
 

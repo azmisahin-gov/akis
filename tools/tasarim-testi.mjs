@@ -1579,6 +1579,13 @@ console.log('\n[2as4d] Deneysel özet taslağı (v2.876)');
   check('kabul doğrulama kapısı', /summaryAllReady\(r\.bullets\)/.test(js) && /summaryAllReady\(d\.case\.bullets\)/.test(js));
   check('özet yerel yardımcıyı kullanır', /summary\.record\.map/.test(js) && /requestAssistantText\(/.test(js));
   check('özet kapsam paneli var', /id="summaryScopePanel"/.test(html) && /data-sum-scope/.test(html));
+  check(
+    'özet kapsamı sağ çekmecede',
+    /id="summaryScopeDrawer"/.test(html) &&
+      /id="summaryScopeBackdrop"/.test(html) &&
+      /id="summaryScopeBtn"/.test(html) &&
+      !/<details[^>]*id="summaryScopePanel"/.test(html)
+  );
   check('özet kapsamı isteğe bağlı', /SUMMARY_SCOPE_DEFAULTS/.test(js) && /normalizeSummaryScope/.test(js) && /data-sum-scope-reset/.test(html));
   check('özet etiketleri ayrı', /data-sum-scope="speakerLabel"/.test(html) && /data-sum-scope="personLabel"/.test(html));
   check('özet ek kapsam alanları', /data-sum-scope="match"/.test(html) && /data-sum-scope="review"/.test(html) && /data-sum-scope="parentRow"/.test(html));

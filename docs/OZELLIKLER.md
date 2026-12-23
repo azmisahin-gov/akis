@@ -1,10 +1,21 @@
-# Özellikler (v2.887 — mevcut durum)
+# Özellikler (v2.888 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Atölye: özet kapsamı sağ çekmecede (v2.888)
+
+- “Kapsam” düğmesi araç çubuğunda; sağdan **çekmece** açılır. Açmak sayfayı
+  aşağı itmez; taslak ve kaynak yerinde kalır.
+- Çekmece **×**, **Esc** veya dışarı tıklamayla kapanır; odak açan düğmeye
+  döner.
+- Kapsam özeti araç çubuğunda görünmeye devam eder; ayar değişince taslak
+  yine “eski” olur.
+- Kapsam yalnız modele giden bağlamı ve taslak rozetlerini değiştirir; veriyi
+  silmez. Taslak rapora/.akis’e girmez.
 
 ## Atölye ayrı sayfa: rapor içinde popup değil (v2.887)
 

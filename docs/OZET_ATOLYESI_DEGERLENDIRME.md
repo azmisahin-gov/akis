@@ -1,9 +1,13 @@
 # Özet Atölyesi — Değerlendirme, Araştırma ve Yol Haritası
 
-> **Durum:** v2.887. Bu belge **karar belgesidir**; ürün davranışını değiştirmez.
+> **Durum:** v2.888. Bu belge **karar belgesidir**; ürün davranışını değiştirmez.
 > Özet atölyesinin bugünkü durumunu, rapora terfi için hazırlığını, kişi/etiket
 > politikasını ve hukuki çerçeveyi kaydeder. Yeni oturumda bu konu açıldığında
 > önce bu belge, sonra `AGENTS.md` okunur.
+>
+> **v2.888 uygulandı:** Özet kapsamı sayfanın üstünden çıktı; araç
+> çubuğundaki “Kapsam” düğmesi sağdan çekmece açar. Açmak sayfayı itmez;
+> taslak ve kaynak yerinde kalır. Kapsam yalnız bağlamı/rozetleri değiştirir.
 >
 > **v2.887 uygulandı:** Atölye raporun içindeki popup’tan çıktı; sol menüde
 > kendi sayfası (`#/atolye`, “Atölye”) oldu. Rapor ekranındaki 🧪 kısayolu
