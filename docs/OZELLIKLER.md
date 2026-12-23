@@ -1,10 +1,26 @@
-# Özellikler (v2.891 — mevcut durum)
+# Özellikler (v2.892 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Atölye: bağlam otomatik ve güvenli (v2.892)
+
+- **Çalışma bağlamı / eğitim bağlamı ayrılır.** llama.cpp `/props` ve
+  `/v1/models context_length` çalışma; `meta.n_ctx_train` eğitim sayılır.
+  Ollama’da önce `/api/ps` (yüklü model), sonra `/api/show` denenir.
+- **Özet başlarken kendiliğinden tazelenir:** değer yoksa veya yalnız
+  eğitim/model üst sınırı varsa bağlam yeniden okunur. Elle girilen değere
+  dokunulmaz.
+- **%10 güvenli pay:** tek istek kararında pencerenin sonuna kadar
+  zorlanmaz.
+- **Eğitim bağlamı uyarısı:** yalnız üst sınır biliniyorsa çekmecede ve istem
+  notunda “çalışma bağlamı daha küçükse elle girin” denir.
+- Çekmecede tür ve güvenli pay görünür: “çalışma bağlamı · güvenli pay %10:
+  60.597 token”.
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez.
 
 ## Atölye: bağlam penceresini algıla, tek isteği doğru seç (v2.891)
 

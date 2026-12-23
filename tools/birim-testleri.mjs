@@ -94,7 +94,8 @@ const EXPOSE = [
   'summaryEstimateTokens', 'summaryContextFit', 'summaryContextNote', 'summaryScopeRiskNote',
   'summaryCaseSource', 'summaryCasePromptText', 'summaryCasePayloadHtml',
   'summarySingleMaxChars', 'summarySetSingleMaxChars', 'summaryTimeoutSec', 'summarySetTimeoutSec',
-  'summaryContextTokens', 'summarySetContextTokens', 'summaryClock', 'summaryMetricsText',
+  'summaryContextTokens', 'summarySetContextTokens', 'summaryContextKind', 'summarySetContextKind',
+  'summarySafeWindow', 'summaryContextKindLabel', 'summaryClock', 'summaryMetricsText',
   'zoomedTimelineView',
   'analyzeLevels', 'levelRowsForCase',
   'analyzeStereo', 'spectralRolloff', 'snrText', 'floorText', 'fmtDb',
@@ -778,8 +779,14 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
   T.summarySetContextTokens(0);
   eq('bağlam notu bilinmiyorsa algıla der', /algıla/i.test(T.summaryContextNote(1000)), true);
   T.summarySetContextTokens(67330);
-  eq('bağlam notu sığıyorsa söyler', /sığıyor/.test(T.summaryContextNote(104218)), true);
+  eq('bağlam notu sığıyorsa söyler', /sığıyor/i.test(T.summaryContextNote(104218)), true);
+  eq('güvenli pencere %90', T.summarySafeWindow(67330), 60597);
+  eq('bağlam türü çalışma', T.summaryContextKindLabel('runtime'), 'çalışma bağlamı');
+  eq('bağlam türü eğitim', /eğitim/.test(T.summaryContextKindLabel('training')), true);
+  T.summarySetContextTokens(67330, 'runtime');
+  eq('bağlam türü saklanır', T.summaryContextKind(), 'runtime');
   T.summarySetContextTokens(0);
+  eq('sıfırda tür temizlenir', T.summaryContextKind(), '');
   eq('kimlik riski yoksa boş', T.summaryScopeRiskNote(T.normalizeSummaryScope({})), '');
   eq(
     'cinsiyet açıkken kimlik uyarısı',
@@ -13409,10 +13416,25 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('Ollama bağlam isteği show yolu', ctxOllama.ok && ctxOllama.request.url, 'http://localhost:11434/api/show');
   eq('Ollama bağlam isteği model taşır', ctxOllama.ok && ctxOllama.request.body.name, 'm');
   eq('props n_ctx okunur', LA.parseContextWindow('openai', { default_generation_settings: { n_ctx: 67330 } }).contextTokens, 67330);
+  eq('props çalışma bağlamı', LA.parseContextWindow('openai', { default_generation_settings: { n_ctx: 67330 } }).kind, 'runtime');
+  eq('models context_length öncelikli', LA.parseContextWindow('openai', { data: [{ id: 'm', context_length: 67330, meta: { n_ctx: 67330, n_ctx_train: 131072 } }] }).contextTokens, 67330);
   eq('models meta n_ctx_train okunur', LA.parseContextWindow('openai', { data: [{ id: 'm', meta: { n_ctx_train: 8192 } }] }).contextTokens, 8192);
+  eq('models n_ctx_train eğitim bağlamı', LA.parseContextWindow('openai', { data: [{ id: 'm', meta: { n_ctx_train: 8192 } }] }).kind, 'training');
   eq('Ollama model_info bağlamı okunur', LA.parseContextWindow('ollama', { model_info: { 'llama.context_length': 131072 } }).contextTokens, 131072);
   eq('Ollama context_length okunur', LA.parseContextWindow('ollama', { context_length: 8192 }).contextTokens, 8192);
   eq('bağlam yoksa hata', LA.parseContextWindow('openai', {}).ok, false);
+  eq('Ollama çalışma bağlamı', LA.parseOllamaRuntimeContext({ models: [{ name: 'm', context_length: 8192 }] }, 'm').contextTokens, 8192);
+  eq('Ollama çalışma bağlamı türü', LA.parseOllamaRuntimeContext({ models: [{ name: 'm', context_length: 8192 }] }, 'm').kind, 'runtime');
+  const psReq = LA.buildRuntimeContextRequest({ provider: 'ollama', baseUrl: 'http://localhost:11434', model: 'm' }, '');
+  eq('Ollama ps yolu', psReq.ok && psReq.request.url, 'http://localhost:11434/api/ps');
+  const ollamaCalls = [];
+  const ollamaCtx = await LA.detectLocalAssistantContext(
+    { provider: 'ollama', baseUrl: 'http://localhost:11434', model: 'm' },
+    '',
+    { fetchImpl: async (url, opts) => { ollamaCalls.push({ url, opts }); return { ok: true, json: async () => ({ models: [{ name: 'm', context_length: 8192 }] }) }; } }
+  );
+  eq('Ollama çalışma bağlamı algılanır', ollamaCtx.ok && ollamaCtx.contextTokens, 8192);
+  eq('Ollama ps önce denenir', /\/api\/ps$/.test(ollamaCalls[0] && ollamaCalls[0].url), true);
   const ctxCalls = [];
   const ctxFake = async (url, opts) => {
     ctxCalls.push({ url, opts });

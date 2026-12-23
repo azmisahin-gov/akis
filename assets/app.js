@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.891';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.891';
-import { openInUdfEditor } from './udf-editor.js?v=2.891';
-import { HELP_HTML } from './help-content.js?v=2.891';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.891';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.891';
-import { createStorage } from './storage/index.js?v=2.891';
-import { createPlatform } from './platform/index.js?v=2.891';
-import { iconSvg } from './icons.js?v=2.891';
+} from './schema.js?v=2.892';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.892';
+import { openInUdfEditor } from './udf-editor.js?v=2.892';
+import { HELP_HTML } from './help-content.js?v=2.892';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.892';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.892';
+import { createStorage } from './storage/index.js?v=2.892';
+import { createPlatform } from './platform/index.js?v=2.892';
+import { iconSvg } from './icons.js?v=2.892';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -270,7 +270,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.891';
+} from './local-assistant.js?v=2.892';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -292,16 +292,16 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.891';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.891';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.891';
+} from './assistant-tasks.js?v=2.892';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.892';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.892';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.891';
+const APP_VERSION = '2.892';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -42134,13 +42134,24 @@ function summaryContextFit(chars, opts = {}) {
 }
 function summaryContextNote(chars) {
   const cfg = localAssistantConfig();
-  const fit = summaryContextFit(chars, { outputTokens: cfg.maxTokens, windowTokens: summaryContextTokens() });
+  const actual = summaryContextTokens();
+  const safe = summarySafeWindow(actual);
+  const kind = summaryContextKind();
+  const fit = summaryContextFit(chars, { outputTokens: cfg.maxTokens, windowTokens: safe });
   const est = `Yaklaşık ${fit.estimated.toLocaleString('tr-TR')} token (kaba tahmin).`;
-  if (!fit.window) {
+  if (!actual) {
     return `${est} Bağlam penceresi bilinmiyor. “Bağlamı algıla” ile modelin penceresini öğrenin; bilinmiyorsa ve metin büyükse parçalı gönderin.`;
   }
-  if (fit.fits) return `${est} Bağlam penceresi ${fit.window.toLocaleString('tr-TR')} token; yanıt payıyla sığıyor.`;
-  return `${est} Bağlam penceresi ${fit.window.toLocaleString('tr-TR')} token; SIĞMIYOR. Tek istekte gönderimde model girdiyi sessizce kısaltabilir; “Tek istekte gönder”i kapatın ve parçalı gönderin.`;
+  const kindLabel = summaryContextKindLabel(kind);
+  const windowText = `Bağlam penceresi ${actual.toLocaleString('tr-TR')} token${
+    kindLabel ? ` (${kindLabel})` : ''
+  }; %10 güvenli payla ${safe.toLocaleString('tr-TR')} token kullanılabilir.`;
+  if (fit.fits) return `${est} ${windowText} Sığıyor.`;
+  const extra =
+    kind === 'training' || kind === 'model'
+      ? ' Bu değer üst sınır olabilir; çalışma bağlamı daha küçükse elle girin.'
+      : '';
+  return `${est} ${windowText} SIĞMIYOR.${extra} Tek istekte gönderimde model girdiyi sessizce kısaltabilir; “Tek istekte gönder”i kapatın ve parçalı gönderin.`;
 }
 function summaryScopeRiskNote(scope) {
   const s = normalizeSummaryScope(scope);
@@ -42310,7 +42321,9 @@ function summarySetTimeoutSec(n) {
   return v;
 }
 const SUMMARY_CONTEXT_KEY = 'akis.summaryContextTokens';
+const SUMMARY_CONTEXT_KIND_KEY = 'akis.summaryContextKind';
 const SUMMARY_CONTEXT_MAX = 2000000;
+const SUMMARY_CONTEXT_KINDS = ['runtime', 'training', 'model', 'manual'];
 function summaryContextTokens() {
   let raw = null;
   try {
@@ -42319,12 +42332,56 @@ function summaryContextTokens() {
   const n = Number(raw);
   return Number.isFinite(n) && n >= 0 && n <= SUMMARY_CONTEXT_MAX ? Math.round(n) : 0;
 }
-function summarySetContextTokens(n) {
+function summaryContextKind() {
+  let raw = '';
+  try {
+    raw = localStorage.getItem(SUMMARY_CONTEXT_KIND_KEY) || '';
+  } catch (e) {}
+  return SUMMARY_CONTEXT_KINDS.includes(raw) ? raw : '';
+}
+function summarySetContextKind(kind) {
+  const k = SUMMARY_CONTEXT_KINDS.includes(kind) ? kind : '';
+  try {
+    if (k) localStorage.setItem(SUMMARY_CONTEXT_KIND_KEY, k);
+    else localStorage.removeItem(SUMMARY_CONTEXT_KIND_KEY);
+  } catch (e) {}
+  return k;
+}
+function summarySetContextTokens(n, kind) {
   const v = Math.max(0, Math.min(SUMMARY_CONTEXT_MAX, Math.round(Number(n) || 0)));
   try {
     localStorage.setItem(SUMMARY_CONTEXT_KEY, String(v));
   } catch (e) {}
+  if (v === 0) summarySetContextKind('');
+  else if (kind) summarySetContextKind(kind);
   return v;
+}
+// Bağlam penceresinin %10'u güvenlik payıdır; modelin bildirdiği üst sınırı
+// sonuna kadar zorlamayız. Böylece sessiz kısaltma riski azalır.
+function summarySafeWindow(tokens) {
+  const w = Math.max(0, Math.round(Number(tokens) || 0));
+  return w > 0 ? Math.floor(w * 0.9) : 0;
+}
+function summaryContextKindLabel(kind) {
+  if (kind === 'runtime') return 'çalışma bağlamı';
+  if (kind === 'training') return 'eğitim bağlamı — üst sınır';
+  if (kind === 'model') return 'model üst sınırı';
+  if (kind === 'manual') return 'elle girildi';
+  return '';
+}
+// Özet başlarken bağlam penceresini kendiliğinden tazele: yalnız değer yoksa
+// veya değer eğitim/model üst sınırıysa. Elle girilen değere dokunmaz.
+async function summaryMaybeAutoDetectContext(cfg) {
+  const tokens = summaryContextTokens();
+  const kind = summaryContextKind();
+  const need = tokens === 0 || kind === 'training' || kind === 'model';
+  if (!need) return { ok: false, skipped: true };
+  const res = await detectLocalAssistantContext(cfg, localAssistantApiKey, { timeoutMs: 4000 });
+  if (!res.ok) return res;
+  const v = summarySetContextTokens(res.contextTokens, res.kind || 'runtime');
+  const input = $('#summaryContextTokens');
+  if (input) input.value = String(v);
+  return { ...res, contextTokens: v };
 }
 async function detectSummaryContext() {
   const cfg = localAssistantConfig();
@@ -42338,12 +42395,18 @@ async function detectSummaryContext() {
     summaryStatus(`Bağlam penceresi algılanamadı: ${res.error}`, true);
     return;
   }
-  const v = summarySetContextTokens(res.contextTokens);
+  const kind = res.kind || 'runtime';
+  const v = summarySetContextTokens(res.contextTokens, kind);
   const input = $('#summaryContextTokens');
   if (input) input.value = String(v);
   renderSummaryPanel();
+  const kindLabel = summaryContextKindLabel(kind);
+  const warn =
+    kind === 'training' || kind === 'model'
+      ? ' Bu değer üst sınır olabilir; çalışma bağlamı daha küçükse alana elle girin.'
+      : '';
   summaryStatus(
-    `Bağlam penceresi algılandı: ${v.toLocaleString('tr-TR')} token${res.source ? ` (${res.source})` : ''}. Tek istek buna göre değerlendirilir.`
+    `Bağlam penceresi algılandı: ${v.toLocaleString('tr-TR')} token${kindLabel ? ` (${kindLabel})` : ''}. Güvenli pay %10.${warn}`
   );
 }
 let summaryMetrics = {
@@ -42440,7 +42503,7 @@ function summarySingleEligible(st) {
   // Bağlam penceresi biliniyorsa tek istek kararı token sığmasına göre verilir;
   // karakter sınırı yalnız pencere bilinmiyorsa yedektir.
   if (win > 0) {
-    const fit = summaryContextFit(chars, { outputTokens: localAssistantConfig().maxTokens, windowTokens: win });
+    const fit = summaryContextFit(chars, { outputTokens: localAssistantConfig().maxTokens, windowTokens: summarySafeWindow(win) });
     return !!fit.fits;
   }
   return chars <= limit;
@@ -43172,6 +43235,15 @@ function renderSummaryPanel() {
   if (singleInput) singleInput.value = String(summarySingleMaxChars());
   if (timeoutInput) timeoutInput.value = String(summaryTimeoutSec());
   if (contextInput) contextInput.value = String(summaryContextTokens());
+  const contextKindEl = $('#summaryContextKind');
+  if (contextKindEl) {
+    const w = summaryContextTokens();
+    const k = summaryContextKind();
+    contextKindEl.textContent =
+      w > 0
+        ? `${summaryContextKindLabel(k) || 'kaynak bilinmiyor'} · güvenli pay %10: ${summarySafeWindow(w).toLocaleString('tr-TR')} token`
+        : 'Bağlam penceresi bilinmiyor; “Bağlamı algıla” ile öğrenin veya elle girin.';
+  }
   if (singleCb) {
     const st = m ? summaryStatsFor(m) : null;
     const eligible = st ? summarySingleEligible(st) : false;
@@ -43344,6 +43416,7 @@ async function startRecordSummary() {
     summaryStatus('Yerel yardımcı kapalı veya model adı boş. Ayarlar → Yardımcı bölümünden bağlayın.', true);
     return;
   }
+  await summaryMaybeAutoDetectContext(cfg);
   const st = summaryStatsFor(m);
   if (!st.lines.length) {
     summaryStatus('Bu kayıtta seçili kapsamda metinli bölüm yok; özet çıkarılamaz.', true);
@@ -43513,6 +43586,7 @@ async function startBatchSummary() {
     summaryStatus('Yerel yardımcı kapalı veya model adı boş. Ayarlar → Yardımcı bölümünden bağlayın.', true);
     return;
   }
+  await summaryMaybeAutoDetectContext(cfg);
   const d = summaryStoreRead(c);
   const mats = summaryMaterials(c).filter((m) => {
     const st = summaryStatsFor(m);
@@ -47409,11 +47483,15 @@ $('#summaryTimeoutSec')?.addEventListener('change', (e) => {
   summaryStatus(`İstek zaman aşımı ${v} saniyeye ayarlandı.`);
 });
 $('#summaryContextTokens')?.addEventListener('change', (e) => {
-  const v = summarySetContextTokens(e.target.value);
+  const v = summarySetContextTokens(e.target.value, 'manual');
   e.target.value = String(v);
   renderSummaryPanel();
   summaryRenderMetrics();
-  summaryStatus(v > 0 ? `Bağlam penceresi ${v.toLocaleString('tr-TR')} token olarak ayarlandı.` : 'Bağlam penceresi bilinmiyor (0).');
+  summaryStatus(
+    v > 0
+      ? `Bağlam penceresi elle ${v.toLocaleString('tr-TR')} token olarak ayarlandı; %10 güvenli payla ${summarySafeWindow(v).toLocaleString('tr-TR')} token kullanılır.`
+      : 'Bağlam penceresi bilinmiyor (0).'
+  );
 });
 $('#summaryDetectContextBtn')?.addEventListener('click', () => detectSummaryContext());
 $('#summaryDraft')?.addEventListener('click', (e) => {
@@ -50138,6 +50216,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.892': {
+    title: 'Atölye: bağlam otomatik ve güvenli',
+    body:
+      'Bağlam penceresi artık “çalışma bağlamı” ile “eğitim bağlamı” ayrımıyla okunur: llama.cpp /props ve /v1/models context_length çalışma; n_ctx_train eğitim kabul edilir. Ollama’da önce /api/ps çalışma bağlamı, sonra /api/show üst sınırı denenir. Özet başlarken değer yoksa veya yalnız eğitim/model üst sınırı varsa bağlam kendiliğinden tazelenir; elle girdiğiniz değere dokunulmaz. Tek istek kararında pencerenin %10’u güvenli pay olarak bırakılır. Eğitim bağlamı kullanılıyorsa uyarı görünür ve çalışma bağlamı daha küçükse elle girmeniz söylenir. Böylece bilirkişi her kayıtta ayar yapmaz; sonuç yine tek istek/parçalı olarak doğru seçilir.'
+  },
   '2.891': {
     title: 'Atölye: bağlam penceresini algıla, tek isteği doğru seç',
     body:

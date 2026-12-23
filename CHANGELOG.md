@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.891.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.892.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,36 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.892 — Atölye: bağlam otomatik ve güvenli
+
+### KULLANICI NE GÖRECEK
+- Bağlam penceresi artık **çalışma bağlamı** ile **eğitim bağlamı** ayrımıyla
+  okunur. Llama Windows/llama.cpp’de `/props` ve `/v1/models context_length`
+  çalışma; `meta.n_ctx_train` eğitim sayılır. Ollama’da önce `/api/ps`
+  (yüklü modelin çalışma bağlamı), sonra `/api/show` denenir.
+- **Her kayıtta ayar yapmanız gerekmez:** özet başlarken değer yoksa veya
+  yalnız eğitim/model üst sınırı varsa bağlam **kendiliğinden tazelenir**.
+  Elle girdiğiniz değere dokunulmaz.
+- Tek istek kararında pencerenin **%10’u güvenli pay** olarak bırakılır; model
+  sınırın sonuna kadar zorlanmaz.
+- Eğitim bağlamı kullanılıyorsa çekmecede ve istem notunda **uyarı** görünür:
+  “çalışma bağlamı daha küçükse elle girin.”
+- Kapsam çekmecesinde bağlamın türü ve güvenli pay görünür:
+  “çalışma bağlamı · güvenli pay %10: 60.597 token”.
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez.
+
+### TEKNİK
+- `assets/local-assistant.js`: `parseContextWindow()` `kind` döndürür
+  (`runtime`/`training`/`model`); `buildRuntimeContextRequest()` ve
+  `parseOllamaRuntimeContext()` (`/api/ps`) eklendi.
+- `assets/app.js`: `akis.summaryContextKind`, `summaryContextKind()`,
+  `summarySetContextKind()`, `summarySafeWindow()` (%90),
+  `summaryContextKindLabel()`, `summaryMaybeAutoDetectContext()`. Özet ve toplu
+  özet başlarken otomatik tazeleme; elle giriş `manual` olarak işaretlenir.
+- `index.html`: `#summaryContextKind`; çekmecede tür ve güvenli pay notu.
+- Test: birim **5.571**, şema **648**, akış **535/535**; tasarım/duzen yeşil;
+  UI denetimi `--kati` 0; CSS ölü 0.
 
 ## v2.891 — Atölye: bağlam penceresini algıla, tek isteği doğru seç
 

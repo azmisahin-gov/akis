@@ -5,6 +5,13 @@
 > politikasını ve hukuki çerçeveyi kaydeder. Yeni oturumda bu konu açıldığında
 > önce bu belge, sonra `AGENTS.md` okunur.
 >
+> **v2.892 uygulandı:** Bağlam penceresi çalışma/eğitim/model türüyle okunur;
+> llama.cpp `/props` ve `/v1/models context_length` çalışma, `n_ctx_train`
+> eğitim sayılır; Ollama’da önce `/api/ps`. Özet başlarken değer yoksa veya
+> yalnız üst sınır varsa bağlam kendiliğinden tazelenir; elle girilen değere
+> dokunulmaz. Tek istek kararında %10 güvenli pay. Eğitim bağlamı kullanılırsa
+> uyarı görünür.
+>
 > **v2.891 uygulandı:** “Bağlamı algıla” ile modelin bağlam penceresi okunur
 > (llama.cpp/Llama Windows `/props`, Ollama `/api/show`; metin gitmez). Token
 > tahmini ~2 karakter/token. Bağlam bilinince tek istek kararı token sığmasına

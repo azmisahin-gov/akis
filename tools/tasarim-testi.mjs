@@ -1654,6 +1654,13 @@ console.log('\n[2as4d] Deneysel özet taslağı (v2.876)');
   check('tek istek varsayılan açık', /singleRequest:\s*true/.test(js));
   check('token tahmini 2 karakter/token', /SUMMARY_TOKEN_CHARS = 2;/.test(js));
   check('bağlam bilinince token sığmasına bakar', /function summarySingleEligible[\s\S]{0,700}fit\.fits/.test(js));
+  // v2.892 — çalışma/eğitim bağlamı ayrımı ve %10 güvenli pay.
+  check('güvenli bağlam payı var', /function summarySafeWindow/.test(js) && /summarySafeWindow\(win\)/.test(js));
+  check('bağlam türü saklanır', /function summaryContextKind/.test(js) && /function summaryContextKindLabel/.test(js));
+  check('bağlam türü çekmecede görünür', /id="summaryContextKind"/.test(html));
+  check('özet başlarken bağlam tazelenir', /function summaryMaybeAutoDetectContext/.test(js) && /summaryMaybeAutoDetectContext\(cfg\)/.test(js));
+  check('Ollama çalışma bağlamı okunur', /function buildRuntimeContextRequest/.test(la) && /function parseOllamaRuntimeContext/.test(la) && /\/api\/ps/.test(la));
+  check('eğitim bağlamı ayrı etiketlenir', /kind:\s*'training'/.test(la) && /kind:\s*'runtime'/.test(la));
 }
 
 console.log('\n[2as5] Gözlem etiketi ve onaya hazır (v2.775)');

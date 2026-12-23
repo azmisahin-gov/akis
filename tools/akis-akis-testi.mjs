@@ -2050,6 +2050,11 @@ async function run() {
     await click('#summaryDetectContextBtn');
     await waitFor("/Bağlam penceresi algılandı/.test(document.querySelector('#summaryStatus')?.textContent||'')", 5000, 'bağlam algıla');
     check('bağlam penceresi algılanır', await ev("localStorage.getItem('akis.summaryContextTokens')==='67330'"));
+    check('bağlam türü çalışma', await ev("localStorage.getItem('akis.summaryContextKind')==='runtime'"));
+    check(
+      'bağlam türü çekmecede görünür',
+      await ev("/güvenli pay/i.test(document.querySelector('#summaryContextKind')?.textContent||'')")
+    );
     await click('#summaryScopePanel [data-sum-scope-all]');
     check(
       'tüm alanlar açılınca kimlik uyarısı',

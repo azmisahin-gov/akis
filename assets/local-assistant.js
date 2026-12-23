@@ -196,30 +196,60 @@ export function parseContextWindow(provider, data) {
     const info = d.model_info && typeof d.model_info === 'object' ? d.model_info : {};
     for (const [k, v] of Object.entries(info)) {
       if (/\.context_length$/i.test(k) && Number(v) > 0) {
-        return { ok: true, contextTokens: Math.round(Number(v)), source: k };
+        return { ok: true, contextTokens: Math.round(Number(v)), source: k, kind: 'model' };
       }
     }
     for (const key of ['context_length', 'num_ctx']) {
-      if (Number(d[key]) > 0) return { ok: true, contextTokens: Math.round(Number(d[key])), source: key };
+      if (Number(d[key]) > 0) return { ok: true, contextTokens: Math.round(Number(d[key])), source: key, kind: 'model' };
     }
     return { ok: false, error: 'Ollama modeli bağlam uzunluğu bildirmedi.' };
   }
-  const direct = [
+  // llama.cpp /props: çalışma anındaki slot bağlamı.
+  const props = [
     d.default_generation_settings && d.default_generation_settings.n_ctx,
-    d.n_ctx,
-    d.context_length,
-    d.model && d.model.context_length
+    d.n_ctx
   ];
-  for (const v of direct) {
-    if (Number(v) > 0) return { ok: true, contextTokens: Math.round(Number(v)), source: 'props' };
+  for (const v of props) {
+    if (Number(v) > 0) return { ok: true, contextTokens: Math.round(Number(v)), source: 'props', kind: 'runtime' };
+  }
+  if (Number(d.context_length) > 0) {
+    return { ok: true, contextTokens: Math.round(Number(d.context_length)), source: 'context_length', kind: 'runtime' };
   }
   if (Array.isArray(d.data)) {
     for (const m of d.data) {
-      const v = m && (m.context_length || (m.meta && (m.meta.n_ctx || m.meta.n_ctx_train)));
-      if (Number(v) > 0) return { ok: true, contextTokens: Math.round(Number(v)), source: 'models' };
+      // llama.cpp `/v1/models`: context_length = istek başına kullanılabilir
+      // çalışma penceresi; meta.n_ctx = slot bağlamı; meta.n_ctx_train = eğitim.
+      if (Number(m && m.context_length) > 0) {
+        return { ok: true, contextTokens: Math.round(Number(m.context_length)), source: 'models.context_length', kind: 'runtime' };
+      }
+      if (Number(m && m.meta && m.meta.n_ctx) > 0) {
+        return { ok: true, contextTokens: Math.round(Number(m.meta.n_ctx)), source: 'models.n_ctx', kind: 'runtime' };
+      }
+      if (Number(m && m.meta && m.meta.n_ctx_train) > 0) {
+        return { ok: true, contextTokens: Math.round(Number(m.meta.n_ctx_train)), source: 'models.n_ctx_train', kind: 'training' };
+      }
     }
   }
   return { ok: false, error: 'Sunucu bağlam uzunluğu bildirmedi.' };
+}
+
+// Ollama: yüklü modelin çalışma bağlamı `/api/ps` içindedir.
+export function buildRuntimeContextRequest(config, apiKey = '') {
+  const c = normalizeLocalAssistantConfig(config);
+  if (c.provider !== 'ollama') return { ok: false, error: 'Bu sağlayıcı için çalışma bağlamı uç noktası yok.' };
+  const v = validateLocalEndpoint(c.baseUrl, { localOnly: c.localOnly });
+  if (!v.ok) return { ok: false, error: v.reason };
+  return { ok: true, request: { url: joinBaseUrl(v.url, '/api/ps'), method: 'GET', headers: authHeaders(apiKey) } };
+}
+
+export function parseOllamaRuntimeContext(data, model) {
+  const list = data && Array.isArray(data.models) ? data.models : [];
+  const name = String(model == null ? '' : model).toLowerCase();
+  const hit = list.find((m) => String((m && (m.name || m.model)) || '').toLowerCase() === name) || list[0];
+  const n = Number(hit && hit.context_length);
+  return Number(n) > 0
+    ? { ok: true, contextTokens: Math.round(n), source: 'api/ps', kind: 'runtime' }
+    : { ok: false, error: 'Ollama yüklü model bağlamı bildirmedi.' };
 }
 
 export async function detectLocalAssistantContext(config, apiKey = '', { fetchImpl = globalThis.fetch, timeoutMs } = {}) {
@@ -246,6 +276,21 @@ export async function detectLocalAssistantContext(config, apiKey = '', { fetchIm
     return { ok: true, data };
   };
   try {
+    // Ollama: önce yüklü modelin çalışma bağlamı (`/api/ps`), sonra model üst sınırı.
+    if (c.provider === 'ollama') {
+      const ps = buildRuntimeContextRequest(c, apiKey);
+      if (ps.ok) {
+        try {
+          const out = await tryFetch(ps.request);
+          if (out.ok) {
+            const parsed = parseOllamaRuntimeContext(out.data, c.model);
+            if (parsed.ok) return { ...parsed, provider: c.provider, url: ps.request.url };
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return { ok: false, error: assistantErrorText(e, { provider: c.provider }) };
+        }
+      }
+    }
     const built = buildContextRequest(c, apiKey);
     if (!built.ok) return { ok: false, error: built.error };
     let first = null;
