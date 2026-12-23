@@ -2708,6 +2708,22 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
   white-space: nowrap;
 }
 .sum-ack input { width: 15px; height: 15px; accent-color: var(--gold); }
+.sum-payload {
+  margin: 8px 0;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+.sum-payload summary { cursor: pointer; font-weight: 700; font-size: var(--fs-2xs); }
+.sum-payload pre {
+  max-height: 260px;
+  overflow: auto;
+  margin: 6px 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: var(--fs-2xs);
+}
 .sum-cite-note {
   font-size: var(--fs-2xs);
   color: var(--ink-3);

@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.882';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.882';
-import { openInUdfEditor } from './udf-editor.js?v=2.882';
-import { HELP_HTML } from './help-content.js?v=2.882';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.882';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.882';
-import { createStorage } from './storage/index.js?v=2.882';
-import { createPlatform } from './platform/index.js?v=2.882';
-import { iconSvg } from './icons.js?v=2.882';
+} from './schema.js?v=2.883';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.883';
+import { openInUdfEditor } from './udf-editor.js?v=2.883';
+import { HELP_HTML } from './help-content.js?v=2.883';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.883';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.883';
+import { createStorage } from './storage/index.js?v=2.883';
+import { createPlatform } from './platform/index.js?v=2.883';
+import { iconSvg } from './icons.js?v=2.883';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.882';
+} from './local-assistant.js?v=2.883';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -286,16 +286,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.882';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.882';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.882';
+} from './assistant-tasks.js?v=2.883';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.883';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.883';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.882';
+const APP_VERSION = '2.883';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -41935,7 +41935,11 @@ const SUMMARY_SCOPE_DEFAULTS = Object.freeze({
   approvedOnly: false,
   speakerCode: true,
   personCode: true,
-  label: true,
+  speakerLabel: true,
+  personLabel: true,
+  match: false,
+  review: false,
+  parentRow: false,
   roleTag: true,
   basis: false,
   role: false,
@@ -41943,7 +41947,8 @@ const SUMMARY_SCOPE_DEFAULTS = Object.freeze({
   age: false,
   pitch: false,
   time: true,
-  obs: true
+  obs: true,
+  singleRequest: false
 });
 let summaryScope = { ...SUMMARY_SCOPE_DEFAULTS };
 let summaryScopeCaseId = '';
@@ -41965,7 +41970,11 @@ function summaryScopeLabel(scope) {
   const bits = [s.approvedOnly ? 'yalnız onaylı bölümler' : 'tüm metinli bölümler'];
   if (s.speakerCode) bits.push('konuşmacı kodu');
   if (s.personCode) bits.push('kişi kodu');
-  if (s.label) bits.push('etiket');
+  if (s.speakerLabel) bits.push('konuşmacı etiketi');
+  if (s.personLabel) bits.push('kişi etiketi');
+  if (s.match) bits.push('eşleştirme');
+  if (s.review) bits.push('onay durumu');
+  if (s.parentRow) bits.push('iç içe satır');
   if (s.roleTag) bits.push('rol etiketi');
   if (s.basis) bits.push('dayanak');
   if (s.role) bits.push('rol');
@@ -41974,6 +41983,7 @@ function summaryScopeLabel(scope) {
   if (s.pitch) bits.push('perde');
   if (s.time) bits.push('zaman');
   if (s.obs) bits.push('gözlem');
+  if (s.singleRequest) bits.push('tek istek');
   return bits.join(' · ');
 }
 
@@ -42009,12 +42019,17 @@ function summarySectionLines(m, opts = {}) {
     const speakerCode = (sp && sp.code) || String(s.speaker || '').trim();
     if (scope.speakerCode && speakerCode) bits.push(speakerCode);
     const personCode = person ? casePersonCourtCode(person) : '';
+    const match = normalizeSpeakerMatch(sp && sp.match, sp && sp.personId);
     if (scope.personCode && personCode) {
-      const match = normalizeSpeakerMatch(sp && sp.match, sp && sp.personId);
       bits.push(`${personCode}${match === 'uncertain' || match === 'different' ? '?' : ''}`);
     }
-    const personLabel = (person && (person.label || person.name)) || (sp && (sp.label || sp.name)) || '';
-    if (scope.label && personLabel) bits.push(personLabel);
+    const speakerLabel = (sp && (sp.label || sp.name)) || '';
+    if (scope.speakerLabel && speakerLabel) bits.push(speakerLabel);
+    const personLabel = (person && (person.label || person.name)) || '';
+    if (scope.personLabel && personLabel && personLabel !== speakerLabel) bits.push(personLabel);
+    if (scope.match && person && match !== 'none') bits.push(SPEAKER_MATCH_LABEL[match] || match);
+    if (scope.review) bits.push(REVIEW_LABEL[review] || review);
+    if (scope.parentRow && s.parentId) bits.push('iç içe');
     const roleTag = normalizeSpeakerRoleTag(sp && sp.roleTag);
     if (scope.roleTag && roleTag !== 'none') bits.push(SPEAKER_ROLE_TAG_LABEL[roleTag] || roleTag);
     if (scope.role) {
@@ -42046,7 +42061,10 @@ function summarySectionLines(m, opts = {}) {
       review,
       speakerCode,
       personCode,
+      speakerLabel,
       personLabel,
+      match,
+      parentId: s.parentId || '',
       roleTag,
       startSec: secondsFromTimecode(s.start),
       endSec: secondsFromTimecode(s.end)
@@ -42068,9 +42086,9 @@ function summaryPersonKey(c, m, scope = summaryScope) {
     const personCode = s.personCode && person ? casePersonCourtCode(person) : '';
     const speakerCode = s.speakerCode ? sp.code || '' : '';
     const code = personCode || speakerCode;
-    const label = s.label
-      ? (person && (person.label || person.name)) || sp.label || sp.name || ''
-      : '';
+    const personLabel = (person && (person.label || person.name)) || '';
+    const speakerLabel = sp.label || sp.name || '';
+    const label = person ? (s.personLabel ? personLabel : '') : (s.speakerLabel ? speakerLabel : '');
     if (!code || !label) continue;
     const match = normalizeSpeakerMatch(sp.match, sp.personId);
     const codeOut = `${code}${match === 'uncertain' || match === 'different' ? '?' : ''}`;
@@ -42079,6 +42097,46 @@ function summaryPersonKey(c, m, scope = summaryScope) {
     rows.push(`${codeOut} = ${label}${withBasis}`);
   }
   return rows.length ? `${REPORT_TEXT.speakerKeyPrefix}: ${rows.join('; ')}.` : '';
+}
+function summarySingleEligible(st) {
+  return !!st && Array.isArray(st.lines) && st.lines.length > 0 && st.lines.join('\n').length <= ASSISTANT_HARD_MAX_CHARS;
+}
+function summaryChunksFor(m, st) {
+  if (summaryScope.singleRequest && summarySingleEligible(st)) {
+    return [{ text: st.lines.join('\n'), labels: [...st.byLabel.keys()] }];
+  }
+  return st.chunkList;
+}
+function summaryPromptText(c, m, scope = summaryScope) {
+  const st = summaryStatsFor(m, { scope, case: c });
+  if (!st.lines.length) return '';
+  const personKey = summaryPersonKey(c, m, scope);
+  const scopeNote = `Kapsam: ${summaryScopeLabel(scope)}.`;
+  const built = buildAssistantMessages(
+    'summary.record.map',
+    st.lines.join('\n'),
+    { recordName: uiRecordName(m), personKey, scopeNote },
+    { allowLong: true }
+  );
+  if (!built.ok) return `İstem kurulamadı: ${built.error}`;
+  return `[SİSTEM]\n${built.messages[0].content}\n\n[KULLANICI]\n${built.messages[1].content}`;
+}
+function summaryPayloadHtml(c, m) {
+  if (!m) return '';
+  const st = summaryStatsFor(m);
+  if (!st.lines.length) return `<p class="dash-note">Seçili kapsamda gönderilecek metin yok.</p>`;
+  const prompt = summaryPromptText(c, m);
+  const single = summaryScope.singleRequest && summarySingleEligible(st);
+  const chunkInfo = single
+    ? 'Tek istek olarak gönderilecek.'
+    : `${st.chunkList.length} parça olarak gönderilecek. Aşağıdaki tam metni tek istekte başka bir LLM'e verebilirsiniz.`;
+  return (
+    `<details class="sum-payload"><summary>Gönderilecek metni göster <span class="dash-note">(${st.lines.length} bölüm · ${st.chars.toLocaleString('tr-TR')} karakter)</span></summary>` +
+    `<p class="dash-note">${esc(chunkInfo)}</p>` +
+    `<pre>${esc(prompt)}</pre>` +
+    `<div class="sum-actions"><button type="button" class="mini-button" data-sum-copy-payload="1">Tam istemi kopyala</button></div>` +
+    `</details>`
+  );
 }
 const SUMMARY_CLAIM_RE = /\b(haklı|haksız|sorumlu|sorumludur|suçlu|suçsuz|ihlal|tazminat|borçlu|alacaklı|kesin olarak|şüphesiz|aynı kişi|kimliği kesin|ses eşleşmesi|montaj|orijinal|değiştirilmemiş)\b/gi;
 function summaryBulletWarnings(b, sections, extraSource = '') {
@@ -42612,7 +42670,7 @@ function summarySourceHtml() {
   if (!m) return `<p class="dash-note">Kayıt bulunamadı.</p>`;
   const sec = summarySectionLines(m, { scope: summaryScope }).byLabel.get(summaryFocus.label);
   if (!sec) return `<p class="dash-note">Bölüm bulunamadı; transkript değişmiş olabilir.</p>`;
-  const meta = [sec.speakerCode, sec.personCode, sec.personLabel].filter(Boolean).join(' · ');
+  const meta = [sec.speakerCode, sec.speakerLabel, sec.personCode, sec.personLabel].filter(Boolean).join(' · ');
   return (
     `<div class="sum-source-head"><b>${esc(summaryFocus.label)}</b><span>${esc(sec.start)}–${esc(sec.end)}</span></div>` +
     (meta ? `<p class="dash-note">${esc(meta)}</p>` : '') +
@@ -42651,6 +42709,15 @@ function renderSummaryPanel() {
   $$('#summaryScopePanel [data-sum-scope]').forEach((cb) => {
     cb.checked = !!summaryScope[cb.dataset.sumScope];
   });
+  const singleCb = $('#summaryScopePanel [data-sum-scope="singleRequest"]');
+  const singleNote = $('#summarySingleNote');
+  if (singleCb) {
+    const eligible = m ? summarySingleEligible(summaryStatsFor(m)) : false;
+    singleCb.disabled = !eligible;
+    singleCb.checked = eligible && !!summaryScope.singleRequest;
+    singleCb.title = eligible ? 'Metni tek istekte gönder' : 'Metin tek istek için çok uzun; parçalı gönderilir';
+    if (singleNote) singleNote.textContent = eligible ? '' : 'Tek istek için metin çok uzun; parçalı gönderilecek.';
+  }
   const list = $('#summaryRecordList');
   if (list) {
     list.innerHTML = mats.length
@@ -42725,6 +42792,8 @@ function renderSummaryPanel() {
   }
   const host = $('#summaryDraft');
   if (host) host.innerHTML = m ? summaryDraftHtml(m, d.records[m.id]) : '';
+  const payload = $('#summaryPayload');
+  if (payload) payload.innerHTML = m ? summaryPayloadHtml(c, m) : '';
   const caseHost = $('#summaryCaseDraft');
   if (caseHost) caseHost.innerHTML = summaryCaseDraftHtml(c, d);
   const source = $('#summarySource');
@@ -42815,14 +42884,17 @@ async function startRecordSummary() {
     );
     if (!okPrev) return;
   }
-  const chunks = st.chunkList;
+  const chunks = summaryChunksFor(m, st);
+  const single = chunks.length === 1 && summaryScope.singleRequest && summarySingleEligible(st);
+  const mode = single ? 'tek istek' : `${chunks.length} parça`;
+  const singleWarn = single ? ' Tek istek model bağlamına sığmazsa hata verir; parçalı gönderim daha güvenli.' : '';
   const localNote = cfg.localOnly
     ? 'Metin yalnız yerel/özel ağda işlenir.'
     : 'DİKKAT: “Yalnız yerel/özel ağ” kapalı; metin bu cihazdan çıkabilir.';
   const ok = await askConfirm(
     'Deneysel özet taslağı',
-    `${uiRecordName(m)} · ${st.sectionCount} bölüm · ${st.chars} karakter · ${chunks.length} parça. ` +
-      `${localNote} Taslak rapora girmez. Başlatılsın mı?`
+    `${uiRecordName(m)} · ${st.sectionCount} bölüm · ${st.chars} karakter · ${mode}. ` +
+      `${localNote}${singleWarn} Taslak rapora girmez. Başlatılsın mı?`
   );
   if (!ok) return;
   await runRecordSummary(m, { cfg, st, chunks });
@@ -42962,7 +43034,7 @@ async function startBatchSummary() {
     summaryBatch.index = i;
     summarySelectedId = mats[i].id;
     const st = summaryStatsFor(mats[i]);
-    const chunks = st.chunkList;
+    const chunks = summaryChunksFor(mats[i], st);
     renderSummaryPanel();
     const res = await runRecordSummary(mats[i], { cfg, st, chunks, batch: true });
     if (res.ok) summaryBatch.done += 1;
@@ -46730,6 +46802,19 @@ $('#summaryScopePanel')?.addEventListener('change', (e) => {
   renderSummaryPanel();
 });
 $('#summaryScopePanel')?.addEventListener('click', (e) => {
+  if (e.target.closest('[data-sum-scope-all]')) {
+    const c = currentCase();
+    if (!c) return;
+    const d = summaryStoreRead(c);
+    const all = { ...SUMMARY_SCOPE_DEFAULTS };
+    for (const k of Object.keys(all)) if (k !== 'approvedOnly' && k !== 'singleRequest') all[k] = true;
+    d.scope = normalizeSummaryScope(all);
+    summaryScope = d.scope;
+    summaryStoreWrite(c, d);
+    renderSummaryPanel();
+    summaryStatus('Tüm kapsam alanları açıldı; cinsiyet/yaş/perde dâhil. Kimlik çıkarımı riskini gözden geçirin.', false);
+    return;
+  }
   if (!e.target.closest('[data-sum-scope-reset]')) return;
   const c = currentCase();
   if (!c) return;
@@ -46738,6 +46823,13 @@ $('#summaryScopePanel')?.addEventListener('click', (e) => {
   summaryScope = d.scope;
   summaryStoreWrite(c, d);
   renderSummaryPanel();
+});
+$('#summaryPayload')?.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-sum-copy-payload]')) return;
+  const c = currentCase();
+  const m = summarySelectedMaterial();
+  if (!c || !m) return;
+  copySummaryText(summaryPromptText(c, m), 'Özet istemi');
 });
 $('#summaryDraft')?.addEventListener('click', (e) => {
   const edit = e.target.closest('[data-sum-edit]');
@@ -49456,6 +49548,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.883': {
+    title: 'Özet atölyesi: tam kapsam, gönderim önizlemesi, tek istek',
+    body:
+      'Özet kapsamı Bulgular’daki ayrımı izler: konuşmacı etiketi (kayıt içi) ve kişi etiketi (dosya geneli) artık ayrı; eşleştirme (Aynı kişi/Belirsiz), onay durumu (onaylı/bekliyor) ve iç içe satır işareti de seçilebilir. “Tüm alanları aç” bütün alanları açar; cinsiyet/yaş/perde dâhil. “Gönderilecek metni göster” tam istemi (sistem + kullanıcı) gösterir ve “Tam istemi kopyala” ile panoya alır; başka bir LLM’e elle aktarabilirsiniz. “Tek istekte gönder” metin 24.000 karaktere sığıyorsa tek istek yapar; sığmazsa kapalıdır. Parçalı gönderimde her parça ayrı istek olarak gider; önizleme tam metni gösterir. Taslak yine rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez; yardımcı/model adı gösterilmez.'
+  },
   '2.882': {
     title: 'Özet atölyesi: kapsam seçimi, kişi bağlamı, uyarı ve tazelik',
     body:

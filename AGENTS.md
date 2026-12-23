@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.882** (`assets/app.js` → `APP_VERSION`); canlıda |
-| Testler | `bash tools/test.sh` → **5484 birim + 648 şema + 35 bağlam + 42 gizlilik** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **497/497**; `ui-denetim --kati` ölçüm hücreleri 0; CSS ölü 0 |
+| Sürüm | **v2.883** (`assets/app.js` → `APP_VERSION`); yerel (canlı 2.882) |
+| Testler | `bash tools/test.sh` → **5490 birim + 648 şema + 35 bağlam + 42 gizlilik** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **503/503**; `ui-denetim --kati` ölçüm hücreleri 0; CSS ölü 0 |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.882`; **v2/2.882** = `b76115f` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.882**; canlı `APP_VERSION` = 2.882 doğrulandı (2026-12-23) |
-| Açık konu | **Özet atölyesi (v2.879–v2.882):** tam ekran çalışma alanı + doğrulama/düzenleme/panoya kopyalama/toplu özet; **v2.882:** isteğe bağlı kapsam paneli (S1/S2, A/B/C, etiket, rol etiketi, zaman, gözlem), kişi bağlamı, sayı/ad ve hukuki/kişi iddiası uyarısı, tazelik kapısı, güvenli eylemler, model adı gizli; taslak version 2 kalıcılığa hazır (henüz oturumluk, rapor dışı); **panoya kopyalama Gizli kopya moduna uyar (v2.881);** **önceki küçük model uyumu (v2.877–v2.878):** atıf artığı temizlenir; model atıf vermezse “otomatik”/“parça” atfı; numaralı liste ve [B12]/(B12)/B12/Bölüm 12/[12] okunur; başarısız taslakta ham yanıt görünür. **Önceki:** deneysel özet (v2.876), sınırı sessizliğe oturt (v2.875), sınır çalışma modu (v2.874), gizlilik (v2.868–v2.873) tamam. **Kalan ayrı konular:** (1) düzenlenebilir yüzeylerde ekran maskeleme; (2) v2.825–2.827 Large model canlı doğrulaması (bu ortamda yapılamaz); (3) bellek tepe noktası ölçümü; (4) ASR boşaltma; (5) dengesiz tırnak/tam çözümlemede sessiz kısaltma; (6) deneysel özetin rapora terfi kararı — değerlendirme: `docs/OZET_ATOLYESI_DEGERLENDIRME.md`; öneri: ayrı “ÖZET” bölümü yok, Gerekçeli Sonuç/opsiyonel parça; atölye bugün rapora hazır değil. |
+| Açık konu | **Özet atölyesi (v2.879–v2.883):** tam ekran çalışma alanı + doğrulama/düzenleme/panoya kopyalama/toplu özet; **v2.883:** konuşmacı/kişi etiketi ayrı, eşleştirme/onay durumu/iç içe satır, “Tüm alanları aç”, gönderilecek tam istemi göster/kopyala, tek istekte gönder; **v2.882:** isteğe bağlı kapsam paneli, kişi bağlamı, sayı/ad ve hukuki/kişi iddiası uyarısı, tazelik kapısı, güvenli eylemler, model adı gizli; taslak version 2 kalıcılığa hazır (henüz oturumluk, rapor dışı); **panoya kopyalama Gizli kopya moduna uyar (v2.881);** **önceki küçük model uyumu (v2.877–v2.878):** atıf artığı temizlenir; model atıf vermezse “otomatik”/“parça” atfı; numaralı liste ve [B12]/(B12)/B12/Bölüm 12/[12] okunur; başarısız taslakta ham yanıt görünür. **Önceki:** deneysel özet (v2.876), sınırı sessizliğe oturt (v2.875), sınır çalışma modu (v2.874), gizlilik (v2.868–v2.873) tamam. **Kalan ayrı konular:** (1) düzenlenebilir yüzeylerde ekran maskeleme; (2) v2.825–2.827 Large model canlı doğrulaması (bu ortamda yapılamaz); (3) bellek tepe noktası ölçümü; (4) ASR boşaltma; (5) dengesiz tırnak/tam çözümlemede sessiz kısaltma; (6) deneysel özetin rapora terfi kararı — değerlendirme: `docs/OZET_ATOLYESI_DEGERLENDIRME.md`; öneri: ayrı “ÖZET” bölümü yok, Gerekçeli Sonuç/opsiyonel parça; atölye bugün rapora hazır değil. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -105,7 +105,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.882.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.883.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,

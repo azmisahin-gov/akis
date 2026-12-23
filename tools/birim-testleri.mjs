@@ -89,6 +89,7 @@ const EXPOSE = [
   'summaryAllVerified', 'summaryVerifiedCount', 'summaryNormalizeStore', 'summaryRecordMarkdown', 'summaryCaseMarkdown',
   'normalizeSummaryScope', 'summaryScopeLabel', 'summarySourceHash', 'summaryPersonKey', 'summaryBulletWarnings',
   'summaryAttachWarnings', 'summaryAllReady', 'summaryWarningBullets', 'summaryAckCount', 'summaryCaseSourceHash',
+  'summarySingleEligible', 'summaryChunksFor', 'summaryPromptText', 'summaryPayloadHtml',
   'zoomedTimelineView',
   'analyzeLevels', 'levelRowsForCase',
   'analyzeStereo', 'spectralRolloff', 'snrText', 'floorText', 'fmtDb',
@@ -653,7 +654,7 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
       { id: 's2', start: '00:00:02.000', end: '00:00:04.000', speakerId: 'sp2', speaker: 'S2', text: 'Tutanağı göreceğim.', review: 'pending', obs: {} }
     ],
     speakers: [
-      { id: 'sp1', code: 'S1', name: 'Kiracı', label: 'Kiracı', personId: 'p1', match: 'confirmed', roleTag: 'phone', basis: 'expert', role: 'complainant', gender: 'female', ageRange: '30-40', pitchHz: 210 },
+      { id: 'sp1', code: 'S1', name: 'Kiracı (kayıt)', label: 'Kiracı (kayıt)', personId: 'p1', match: 'confirmed', roleTag: 'phone', basis: 'expert', role: 'complainant', gender: 'female', ageRange: '30-40', pitchHz: 210 },
       { id: 'sp2', code: 'S2', name: 'Ev sahibi', label: 'Ev sahibi', personId: 'p2', match: 'uncertain', roleTag: 'none', basis: 'expert', role: 'defendant', gender: 'male', ageRange: '', pitchHz: null }
     ]
   };
@@ -664,27 +665,38 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
     ]
   };
   const scoped = T.summarySectionLines(cm, {
-    scope: T.normalizeSummaryScope({ gender: true, age: true, pitch: true, role: true, basis: true }),
+    scope: T.normalizeSummaryScope({ gender: true, age: true, pitch: true, role: true, basis: true, match: true, review: true }),
     case: cc
   });
   eq('kişi kodu satırda', /S1 · A · Kiracı/.test(scoped.lines[0]), true);
+  eq('konuşmacı ve kişi etiketi ayrı', /Kiracı \(kayıt\) · Kiracı/.test(scoped.lines[0]), true);
+  eq('eşleştirme etiketi satırda', /Aynı kişi \(kesin\)/.test(scoped.lines[0]), true);
+  eq('onay durumu satırda', /Onaylandı/.test(scoped.lines[0]), true);
   eq('rol etiketi satırda', /Telefon/.test(scoped.lines[0]), true);
   eq('gözlem satırda', /eşzamanlı/.test(scoped.lines[0]), true);
   eq('onaysız bölüm filtrelenir', T.summarySectionLines(cm, { scope: T.normalizeSummaryScope({ approvedOnly: true }), case: cc }).sectionCount, 1);
   eq('belirsiz eşleşme A? olur', /B\?/.test(scoped.lines[1]), true);
   const key = T.summaryPersonKey(cc, cm, T.normalizeSummaryScope({ basis: true }));
   eq('kişi anahtarı A', /A = Kiracı — uzman değerlendirmesi/.test(key), true);
-  eq('kişi anahtarı etiket kapalıyken boş', T.summaryPersonKey(cc, cm, T.normalizeSummaryScope({ label: false })), '');
+  eq('kişi anahtarı etiket kapalıyken boş', T.summaryPersonKey(cc, cm, T.normalizeSummaryScope({ personLabel: false, speakerLabel: false })), '');
   eq(
     'kişi anahtarı kodlar kapalıyken boş',
     T.summaryPersonKey(cc, cm, T.normalizeSummaryScope({ personCode: false, speakerCode: false })),
     ''
   );
   const noLabel = T.summarySectionLines(cm, {
-    scope: T.normalizeSummaryScope({ label: false, personCode: false, roleTag: false, obs: false }),
+    scope: T.normalizeSummaryScope({ speakerLabel: false, personLabel: false, personCode: false, roleTag: false, obs: false }),
     case: cc
   });
   eq('etiket kapatılınca satırda yok', /Kiracı/.test(noLabel.lines[0]), false);
+  const onlySpeakerLabel = T.summarySectionLines(cm, {
+    scope: T.normalizeSummaryScope({ personLabel: false }),
+    case: cc
+  });
+  eq('yalnız konuşmacı etiketi', /Kiracı \(kayıt\)/.test(onlySpeakerLabel.lines[0]) && !/· Kiracı\]/.test(onlySpeakerLabel.lines[0]), true);
+  const prompt = T.summaryPromptText(cc, cm, T.normalizeSummaryScope({}));
+  eq('istem sistem/kullanıcı taşır', /\[SİSTEM\]/.test(prompt) && /\[KULLANICI\]/.test(prompt), true);
+  eq('istem kişi anahtarını taşır', /A = Kiracı/.test(prompt), true);
   const h1 = T.summarySourceHash(cm, T.normalizeSummaryScope({ speakerCode: true }));
   const h2 = T.summarySourceHash(cm, T.normalizeSummaryScope({ speakerCode: false }));
   eq('kapsam hash değiştirir', h1 !== h2, true);

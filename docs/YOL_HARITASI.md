@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.882.**
+yazılır. **Güncel sürüm: v2.883.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.883 Özet atölyesi: tam kapsam, gönderim önizlemesi, tek istek** (2026-12-23):
+> Konuşmacı etiketi (kayıt içi) ve kişi etiketi (dosya geneli) ayrı; eşleştirme, onay durumu ve iç içe satır işareti isteğe bağlı. “Tüm alanları aç” ve “Varsayılana dön”. “Gönderilecek metni göster” tam istemi (sistem + kullanıcı) gösterir; “Tam istemi kopyala”. “Tek istekte gönder” 24.000 karaktere sığıyorsa tek istek; sığmazsa kapalı. Parçalı gönderimde önizleme tam metni gösterir. Taslak hâlâ rapora/.akis’e girmez; model adı gösterilmez. Birim 5490, akış 503; tasarım/duzen yeşil.
 
 > **v2.882 Özet atölyesi: kapsam seçimi, kişi bağlamı, uyarı ve tazelik** (2026-12-22):
 > “Özet kapsamı” paneli: S1/S2, A/B/C, etiket, rol etiketi, zaman, gözlem ayrı; cinsiyet/yaş/perde ve dayanak varsayılan kapalı; bütün alanlar isteğe bağlı. Keşifte onaysız bölümler de özetlenir; “Yalnız onaylı bölümler” seçilebilir. Özet “kim söyledi” taşır (S1 · A · Kiracı); kişi anahtarı istemde. Kaynakta olmayan sayı/ad ve hukuki/kişi iddiası uyarı; “Uyarıyı gördüm” olmadan kabul yok. Kaynak/kapsam değişince taslak eski; kabul kapalı. Temizle/Reddet/Yeniden çıkar onaylı; oturum hatası görünür. Model adı gösterilmez. Taslak hâlâ rapora/.akis’e girmez. Birim 5484, şema 648, akış 497; tasarım/duzen yeşil.

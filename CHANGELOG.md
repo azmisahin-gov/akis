@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.882.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.883.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.883 — Özet atölyesi: tam kapsam, gönderim önizlemesi, tek istek
+
+### KULLANICI NE GÖRECEK
+- **Konuşmacı etiketi (kayıt içi)** ve **kişi etiketi (dosya geneli)** artık
+  ayrı seçilir; ikisi farklıysa satırda ikisi de görünür.
+- **Eşleştirme** (Aynı kişi/Belirsiz), **onay durumu** (onaylı/bekliyor) ve
+  **iç içe satır işareti** de isteğe bağlı kapsam alanlarıdır.
+- **“Tüm alanları aç”** bütün kapsam alanlarını açar (cinsiyet/yaş/perde dâhil);
+  “Varsayılana dön” geri alır.
+- **“Gönderilecek metni göster”** tam istemi (sistem + kullanıcı) gösterir;
+  “Tam istemi kopyala” panoya alır. Metni başka bir LLM’e elle aktarabilirsiniz.
+- **“Tek istekte gönder”** metin 24.000 karaktere sığıyorsa tek istek yapar;
+  sığmazsa kapalıdır. Parçalı gönderimde her parça ayrı gider; önizleme tam
+  metni gösterir.
+- Taslak hâlâ **rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez**;
+  yardımcı/model adı gösterilmez.
+
+### TEKNİK
+- `SUMMARY_SCOPE_DEFAULTS`: `speakerLabel`, `personLabel`, `match`, `review`,
+  `parentRow`, `singleRequest` eklendi.
+- `summaryPromptText` tam istemi üretir; `summaryPayloadHtml` gösterir;
+  `summaryChunksFor` tek istek/parça seçimini yapar; `summarySingleEligible`
+  24.000 karakter sınırını denetler.
+- Test: birim **5.490**, akış **503**; tasarım/duzen yeşil.
 
 ## v2.882 — Özet atölyesi: kapsam seçimi, kişi bağlamı, uyarı ve tazelik
 

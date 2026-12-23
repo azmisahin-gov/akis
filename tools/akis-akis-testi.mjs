@@ -1987,10 +1987,20 @@ async function run() {
     check('özet atölyesi kayıt listesi taşır', await ev("document.querySelectorAll('#summaryRecordList .sum-record').length >= 1"));
     check('özet kapsam paneli var', await ev("!!document.querySelector('#summaryScopePanel')"));
     check('özet kapsamı isteğe bağlı', await ev("document.querySelectorAll('#summaryScopePanel [data-sum-scope]').length >= 10"));
+    check('özet etiketleri ayrı', await ev("!!document.querySelector('#summaryScopePanel [data-sum-scope=\"speakerLabel\"]') && !!document.querySelector('#summaryScopePanel [data-sum-scope=\"personLabel\"]')"));
+    check('özet tüm alanları aç düğmesi', await ev("!!document.querySelector('#summaryScopePanel [data-sum-scope-all]')"));
+    check('özet gönderim önizlemesi var', await ev("!!document.querySelector('#summaryPayload .sum-payload')"));
+    await ev("(()=>{const d=document.querySelector('#summaryPayload details');if(d)d.open=true;return !!d})()");
+    check('özet istemi görünür', /\[SİSTEM\]/.test(await txt('#summaryPayload')));
+    check('özet istemi bölüm notlarını taşır', /B001/.test(await txt('#summaryPayload')));
     check('model adı görünmez', await ev("!document.querySelector('#summaryWorkspace')?.textContent.includes('fake-summary')"));
+    await ev(
+      "(()=>{const cb=document.querySelector('#summaryScopePanel [data-sum-scope=\"singleRequest\"]');if(!cb)return false;cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}));return true})()"
+    );
+    check('özet tek istek seçilir', await ev("/Tek istek/.test(document.querySelector('#summaryPayload')?.textContent||'')"));
     await click('#summaryStartBtn');
     await waitFor("!!document.querySelector('#confirmDialog')?.open", 5000, 'özet onayı');
-    check('özet kapsamı gösterir', /parça/.test(await txt('#confirmDialog')));
+    check('özet kapsamı gösterir', /tek istek|parça/.test(await txt('#confirmDialog')));
     await click('#confirmOk');
     await waitFor("!!document.querySelector('#summaryDraft .sum-bullets li')", 15000, 'özet taslağı');
     check('özet taslağı atıf taşır', await ev("!!document.querySelector('#summaryDraft .sum-cite')"));

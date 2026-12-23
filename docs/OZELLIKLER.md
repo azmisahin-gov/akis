@@ -1,10 +1,27 @@
-# Özellikler (v2.882 — mevcut durum)
+# Özellikler (v2.883 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Özet atölyesi: tam kapsam ve gönderim önizlemesi (v2.883)
+
+- **Konuşmacı etiketi (kayıt içi)** ve **kişi etiketi (dosya geneli)** ayrı
+  açılıp kapatılır; ikisi farklıysa satırda ikisi de görünür.
+- **Eşleştirme** (Aynı kişi/Belirsiz), **onay durumu** (onaylı/bekliyor) ve
+  **iç içe satır işareti** de isteğe bağlı kapsam alanlarıdır.
+- **“Tüm alanları aç”** bütün kapsam alanlarını açar (cinsiyet/yaş/perde dâhil;
+  kimlik çıkarımı riski). “Varsayılana dön” geri alır.
+- **“Gönderilecek metni göster”** tam istemi (sistem + kullanıcı) gösterir;
+  “Tam istemi kopyala” panoya alır. Böylece metni başka bir LLM’e elle
+  aktarabilirsiniz.
+- **“Tek istekte gönder”** metin 24.000 karaktere sığıyorsa tek istek yapar;
+  sığmazsa kapalıdır. Parçalı gönderimde her parça ayrı gider; önizleme tam
+  metni gösterir.
+- Taslak hâlâ rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez;
+  yardımcı/model adı gösterilmez.
 
 ## Özet atölyesi: kapsam seçimi ve kişi bağlamı (v2.882)
 

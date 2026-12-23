@@ -1,11 +1,14 @@
 # Özet Atölyesi — Değerlendirme, Araştırma ve Yol Haritası
 
-> **Durum:** v2.882. Bu belge **karar belgesidir**; ürün davranışını değiştirmez.
+> **Durum:** v2.883. Bu belge **karar belgesidir**; ürün davranışını değiştirmez.
 > Özet atölyesinin bugünkü durumunu, rapora terfi için hazırlığını, kişi/etiket
 > politikasını ve hukuki çerçeveyi kaydeder. Yeni oturumda bu konu açıldığında
 > önce bu belge, sonra `AGENTS.md` okunur.
 >
-> **v2.882 uygulandı:** kapsam paneli (bütün alanlar isteğe bağlı), kişi
+> **v2.883 uygulandı:** konuşmacı etiketi (kayıt içi) ve kişi etiketi (dosya
+> geneli) ayrı; eşleştirme, onay durumu ve iç içe satır işareti isteğe bağlı;
+> “Tüm alanları aç”; gönderilecek tam istemi göster/kopyala; tek istekte
+> gönder (24.000 karakter sınırı). **v2.882 uygulandı:** kapsam paneli, kişi
 > bağlamı, sayı/ad ve hukuki/kişi iddiası uyarısı, tazelik kapısı, güvenli
 > eylemler ve model adının gizlenmesi. **Kalıcılık ve rapora terfi hâlâ
 > beklemede.**
