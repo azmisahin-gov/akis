@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.885';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.885';
-import { openInUdfEditor } from './udf-editor.js?v=2.885';
-import { HELP_HTML } from './help-content.js?v=2.885';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.885';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.885';
-import { createStorage } from './storage/index.js?v=2.885';
-import { createPlatform } from './platform/index.js?v=2.885';
-import { iconSvg } from './icons.js?v=2.885';
+} from './schema.js?v=2.886';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.886';
+import { openInUdfEditor } from './udf-editor.js?v=2.886';
+import { HELP_HTML } from './help-content.js?v=2.886';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.886';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.886';
+import { createStorage } from './storage/index.js?v=2.886';
+import { createPlatform } from './platform/index.js?v=2.886';
+import { iconSvg } from './icons.js?v=2.886';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.885';
+} from './local-assistant.js?v=2.886';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -286,16 +286,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.885';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.885';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.885';
+} from './assistant-tasks.js?v=2.886';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.886';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.886';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.885';
+const APP_VERSION = '2.886';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -41765,6 +41765,7 @@ async function requestAssistantText(st, messages, label = '') {
     if (!req.ok) throw { userMessage: `${label}${req.error}` };
     const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
     let timedOut = false;
+    const startedAt = Date.now();
     const timer = ctrl
       ? setTimeout(() => {
           timedOut = true;
@@ -41801,7 +41802,7 @@ async function requestAssistantText(st, messages, label = '') {
     }
     const meta = assistantResponseMeta(st.config.provider, data);
     const suggestion = cleanAssistantSuggestion(meta.content);
-    if (suggestion) return { text: suggestion, usedTokens };
+    if (suggestion) return { text: suggestion, usedTokens, usage: meta.usage || null, durationMs: Date.now() - startedAt };
     const last = i === attempts.length - 1;
     if (meta.finish === 'length' && !last) continue;
     if (meta.finish === 'length') {
@@ -42158,6 +42159,109 @@ function summarySetTimeoutSec(n) {
     localStorage.setItem(SUMMARY_TIMEOUT_KEY, String(v));
   } catch (e) {}
   return v;
+}
+const SUMMARY_CONTEXT_KEY = 'akis.summaryContextTokens';
+const SUMMARY_CONTEXT_MAX = 2000000;
+function summaryContextTokens() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(SUMMARY_CONTEXT_KEY);
+  } catch (e) {}
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= 0 && n <= SUMMARY_CONTEXT_MAX ? Math.round(n) : 0;
+}
+function summarySetContextTokens(n) {
+  const v = Math.max(0, Math.min(SUMMARY_CONTEXT_MAX, Math.round(Number(n) || 0)));
+  try {
+    localStorage.setItem(SUMMARY_CONTEXT_KEY, String(v));
+  } catch (e) {}
+  return v;
+}
+let summaryMetrics = {
+  startedAt: 0,
+  running: false,
+  recordIndex: 0,
+  recordTotal: 0,
+  chunkIndex: 0,
+  chunkTotal: 0,
+  charsSent: 0,
+  promptTokens: 0,
+  completionTokens: 0,
+  lastPromptTokens: 0,
+  lastCompletionTokens: 0,
+  lastDurationMs: 0
+};
+let summaryMetricsTimer = null;
+function summaryClock(sec) {
+  const s = Math.max(0, Math.floor(Number(sec) || 0));
+  const h = Math.floor(s / 3600);
+  const m = Math.floor((s % 3600) / 60);
+  const r = s % 60;
+  return `${h ? `${h}:` : ''}${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+}
+function summaryMetricsText() {
+  const m = summaryMetrics;
+  if (!m.startedAt) return '';
+  const bits = [`Süre ${summaryClock((Date.now() - m.startedAt) / 1000)}`];
+  if (m.recordTotal > 1) bits.push(`Kayıt ${m.recordIndex}/${m.recordTotal}`);
+  if (m.chunkTotal > 1) bits.push(`Parça ${m.chunkIndex}/${m.chunkTotal}`);
+  if (m.charsSent) bits.push(`${m.charsSent.toLocaleString('tr-TR')} karakter`);
+  if (m.lastPromptTokens || m.lastCompletionTokens)
+    bits.push(`Son yanıt: ${m.lastPromptTokens.toLocaleString('tr-TR')} + ${m.lastCompletionTokens.toLocaleString('tr-TR')} token`);
+  if (m.promptTokens || m.completionTokens)
+    bits.push(`Toplam: ${m.promptTokens.toLocaleString('tr-TR')} + ${m.completionTokens.toLocaleString('tr-TR')} token`);
+  const win = summaryContextTokens();
+  if (win > 0 && (m.lastPromptTokens || m.lastCompletionTokens))
+    bits.push(`Bağlam: ${(m.lastPromptTokens + m.lastCompletionTokens).toLocaleString('tr-TR')} / ${win.toLocaleString('tr-TR')}`);
+  return bits.join(' · ');
+}
+function summaryRenderMetrics() {
+  const el = $('#summaryMetrics');
+  if (el) el.textContent = summaryMetricsText();
+}
+function summaryStartMetrics(recordTotal = 1) {
+  summaryStopMetrics();
+  summaryMetrics = {
+    startedAt: Date.now(),
+    running: true,
+    recordIndex: 1,
+    recordTotal: Math.max(1, Number(recordTotal) || 1),
+    chunkIndex: 0,
+    chunkTotal: 0,
+    charsSent: 0,
+    promptTokens: 0,
+    completionTokens: 0,
+    lastPromptTokens: 0,
+    lastCompletionTokens: 0,
+    lastDurationMs: 0
+  };
+  summaryRenderMetrics();
+  summaryMetricsTimer = setInterval(() => {
+    if (summaryMetrics.running) summaryRenderMetrics();
+  }, 1000);
+}
+function summaryStopMetrics() {
+  if (summaryMetricsTimer) {
+    clearInterval(summaryMetricsTimer);
+    summaryMetricsTimer = null;
+  }
+  summaryMetrics.running = false;
+  summaryRenderMetrics();
+}
+function summarySetMetrics(patch) {
+  Object.assign(summaryMetrics, patch || {});
+  summaryRenderMetrics();
+}
+function summaryAddUsage(usage, durationMs) {
+  const u = usage && typeof usage === 'object' ? usage : {};
+  const p = Number(u.prompt_tokens) || 0;
+  const c = Number(u.completion_tokens) || 0;
+  summaryMetrics.promptTokens += p;
+  summaryMetrics.completionTokens += c;
+  summaryMetrics.lastPromptTokens = p;
+  summaryMetrics.lastCompletionTokens = c;
+  summaryMetrics.lastDurationMs = Number(durationMs) || 0;
+  summaryRenderMetrics();
 }
 function summarySingleEligible(st) {
   const limit = summarySingleMaxChars();
@@ -42789,8 +42893,10 @@ function renderSummaryPanel() {
   const singleNote = $('#summarySingleNote');
   const singleInput = $('#summarySingleMaxChars');
   const timeoutInput = $('#summaryTimeoutSec');
+  const contextInput = $('#summaryContextTokens');
   if (singleInput) singleInput.value = String(summarySingleMaxChars());
   if (timeoutInput) timeoutInput.value = String(summaryTimeoutSec());
+  if (contextInput) contextInput.value = String(summaryContextTokens());
   if (singleCb) {
     const st = m ? summaryStatsFor(m) : null;
     const eligible = st ? summarySingleEligible(st) : false;
@@ -42887,6 +42993,7 @@ function renderSummaryPanel() {
   if (caseHost) caseHost.innerHTML = summaryCaseDraftHtml(c, d);
   const source = $('#summarySource');
   if (source) source.innerHTML = summarySourceHtml();
+  summaryRenderMetrics();
   if (!ready && !String(($('#summaryStatus') || {}).textContent || '').trim()) {
     summaryStatus('Yerel yardımcı kapalı veya model adı boş. Ayarlar → Yardımcı bölümünden Ollama/llama.cpp bağlayın.', false);
   }
@@ -42894,8 +43001,7 @@ function renderSummaryPanel() {
 async function requestSummaryText(messages, label = '') {
   const cfg = localAssistantConfig();
   const st = { config: { ...cfg, timeoutSec: summaryTimeoutSec() }, tokenNote: '', retryNote: '', renderAssistantDialog: () => {} };
-  const res = await requestAssistantText(st, messages, label);
-  return res.text;
+  return await requestAssistantText(st, messages, label);
 }
 function summaryStoreFailure(c, m, cfg, st, error, raw, dropped) {
   const d = summaryStoreRead(c);
@@ -43002,6 +43108,8 @@ async function runRecordSummary(m, { cfg, st, chunks, batch = false } = {}) {
     batch: !!batch
   };
   const single = chunks.length === 1 && summaryScope.singleRequest && summarySingleEligible(st);
+  if (!batch) summaryStartMetrics(1);
+  else summarySetMetrics({ recordIndex: (summaryBatch.index || 0) + 1, recordTotal: summaryBatch.total || 1 });
   summaryStatus(
     single
       ? `Tek istek gönderildi; yanıt bekleniyor (en çok ${summaryTimeoutSec()} sn)…`
@@ -43026,6 +43134,11 @@ async function runRecordSummary(m, { cfg, st, chunks, batch = false } = {}) {
     for (let i = 0; i < chunks.length; i++) {
       if (summaryRun.aborted || summaryBatch.aborted) throw { userMessage: 'İptal edildi; taslak kaydedilmedi.' };
       summaryRun.done = i;
+      summarySetMetrics({
+        chunkIndex: i + 1,
+        chunkTotal: chunks.length,
+        charsSent: summaryMetrics.charsSent + chunks[i].text.length
+      });
       renderSummaryPanel();
       const built = buildAssistantMessages(
         'summary.record.map',
@@ -43034,7 +43147,9 @@ async function runRecordSummary(m, { cfg, st, chunks, batch = false } = {}) {
         { allowLong: true }
       );
       if (!built.ok) throw { userMessage: built.error };
-      const res = await requestSummaryText(built.messages, `Parça ${i + 1}/${chunks.length}: `);
+      const resOut = await requestSummaryText(built.messages, `Parça ${i + 1}/${chunks.length}: `);
+      summaryAddUsage(resOut.usage, resOut.durationMs);
+      const res = resOut.text;
       const chunkSections = sections.filter((s) => chunks[i].labels.includes(s.label));
       const parsed = parseSummaryBullets(res, chunkSections, { chunkLabels: chunks[i].labels });
       if (!parsed.ok) {
@@ -43056,7 +43171,9 @@ async function runRecordSummary(m, { cfg, st, chunks, batch = false } = {}) {
       );
       if (built.ok) {
         try {
-          const res = await requestSummaryText(built.messages, 'Birleştirme: ');
+          const out = await requestSummaryText(built.messages, 'Birleştirme: ');
+          summaryAddUsage(out.usage, out.durationMs);
+          const res = out.text;
           const parsed = parseSummaryBullets(res, sections);
           if (parsed.ok) bullets = parsed.bullets;
           else note = 'Birleştirme madde üretmedi; parça maddeleri gösteriliyor.';
@@ -43096,6 +43213,7 @@ async function runRecordSummary(m, { cfg, st, chunks, batch = false } = {}) {
     return { ok: false };
   } finally {
     summaryRun = { active: false, aborted: false, done: 0, total: 0, kind: '', materialId: '', caseId: '', batch: false };
+    if (!batch) summaryStopMetrics();
     renderSummaryPanel();
   }
 }
@@ -43131,6 +43249,7 @@ async function startBatchSummary() {
   );
   if (!ok) return;
   summaryBatch = { active: true, aborted: false, index: 0, total: mats.length, done: 0, failed: 0, skipped: 0 };
+  summaryStartMetrics(mats.length);
   summaryStatus(`Toplu özet başladı: ${mats.length} kayıt.`);
   renderSummaryPanel();
   for (let i = 0; i < mats.length; i++) {
@@ -43148,6 +43267,7 @@ async function startBatchSummary() {
   const done = summaryBatch.done;
   const failed = summaryBatch.failed;
   summaryBatch = { active: false, aborted: false, index: 0, total: 0, done: 0, failed: 0, skipped: 0 };
+  summaryStopMetrics();
   summaryStatus(
     aborted
       ? `Toplu özet iptal edildi: ${done} tamam, ${failed} başarısız.`
@@ -43209,12 +43329,15 @@ async function startCaseSummary() {
   );
   if (!ok) return;
   summaryRun = { active: true, aborted: false, done: 0, total: 1, kind: 'case', materialId: '', caseId: c.id };
-  summaryStatus('');
+  summaryStartMetrics(1);
+  summaryStatus(`Dosya özeti gönderildi; yanıt bekleniyor (en çok ${summaryTimeoutSec()} sn)…`);
   renderSummaryPanel();
   try {
     const built = buildAssistantMessages('summary.case', source, {}, { allowLong: true });
     if (!built.ok) throw { userMessage: built.error };
-    const res = await requestSummaryText(built.messages, 'Dosya özeti: ');
+    const out = await requestSummaryText(built.messages, 'Dosya özeti: ');
+    summaryAddUsage(out.usage, out.durationMs);
+    const res = out.text;
     const records = accepted.map((x) => ({
       index: x.i,
       text: (x.draft.bullets || []).map((b) => b.text).join(' ')
@@ -43248,6 +43371,7 @@ async function startCaseSummary() {
     summaryStatus((e && e.userMessage) || 'Dosya özeti üretilemedi.', true);
   } finally {
     summaryRun = { active: false, aborted: false, done: 0, total: 0, kind: '', materialId: '', caseId: '' };
+    summaryStopMetrics();
     renderSummaryPanel();
   }
 }
@@ -46947,6 +47071,12 @@ $('#summaryTimeoutSec')?.addEventListener('change', (e) => {
   renderSummaryPanel();
   summaryStatus(`İstek zaman aşımı ${v} saniyeye ayarlandı.`);
 });
+$('#summaryContextTokens')?.addEventListener('change', (e) => {
+  const v = summarySetContextTokens(e.target.value);
+  e.target.value = String(v);
+  summaryRenderMetrics();
+  summaryStatus(v > 0 ? `Bağlam penceresi ${v.toLocaleString('tr-TR')} token olarak ayarlandı.` : 'Bağlam penceresi bilinmiyor (0).');
+});
 $('#summaryDraft')?.addEventListener('click', (e) => {
   const edit = e.target.closest('[data-sum-edit]');
   if (edit) {
@@ -49669,6 +49799,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.886': {
+    title: 'Özet atölyesi: canlı süre, parça ve token ölçümü',
+    body:
+      'Gönderim sırasında süre, kayıt/parça ve gönderilen karakter canlı görünür. Yanıt geldikten sonra modelin bildirdiği prompt/completion token ve (isterseniz) bağlam penceresi oranı gösterilir: “Bağlam: 54.660 / 67.330”. Canlı token/prefill hızı sunucuya özgüdür; AKİS yalnız yanıt sonrası kullanımı gösterir. Her kayıt ayrı ve geçmişsiz istek; toplu özet sırayla çalışır, önceki kaydın yanıtı yeni kayda eklenmez. Taslak yine rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez; yardımcı/model adı gösterilmez.'
+  },
   '2.885': {
     title: 'Özet atölyesi: büyük istek zaman aşımı ve gruplu atıf',
     body:

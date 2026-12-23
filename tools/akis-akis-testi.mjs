@@ -93,7 +93,7 @@ function serve() {
           ? '1. Dosyada kira uyuşmazlığı öne çıkıyor. [K1]'
           : '1. Merhaba dünya deniyor.\n2. Kiracı 9.999 TL tazminat ödemelidir.';
         res.writeHead(200, { 'content-type': 'application/json' });
-        res.end(JSON.stringify({ choices: [{ message: { content }, finish_reason: 'stop' }] }));
+        res.end(JSON.stringify({ choices: [{ message: { content }, finish_reason: 'stop' }], usage: { prompt_tokens: 1234, completion_tokens: 56, total_tokens: 1290 } }));
       });
       return;
     }
@@ -2007,6 +2007,11 @@ async function run() {
       "(()=>{const el=document.querySelector('#summaryTimeoutSec');if(!el)return false;el.value='180';el.dispatchEvent(new Event('change',{bubbles:true}));return true})()"
     );
     check('zaman aşımı saklanır', await ev("localStorage.getItem('akis.summaryTimeoutSec')==='180'"));
+    check('özet canlı ölçüm alanı', await ev("!!document.querySelector('#summaryMetrics')"));
+    await ev(
+      "(()=>{const el=document.querySelector('#summaryContextTokens');if(!el)return false;el.value='67330';el.dispatchEvent(new Event('change',{bubbles:true}));return true})()"
+    );
+    check('bağlam penceresi saklanır', await ev("localStorage.getItem('akis.summaryContextTokens')==='67330'"));
     check('özet tek istek seçilir', await ev("/Tek istek/.test(document.querySelector('#summaryPayload')?.textContent||'')"));
     await click('#summaryStartBtn');
     await waitFor("!!document.querySelector('#confirmDialog')?.open", 5000, 'özet onayı');
@@ -2014,6 +2019,7 @@ async function run() {
     await click('#confirmOk');
     await waitFor("!!document.querySelector('#summaryDraft .sum-bullets li')", 15000, 'özet taslağı');
     check('özet taslağı atıf taşır', await ev("!!document.querySelector('#summaryDraft .sum-cite')"));
+    check('özet kullanım ölçümü görünür', /Son yanıt|Bağlam/.test(await txt('#summaryMetrics')));
     await click('#summaryDraft .sum-cite');
     await waitFor("/B\\d{3}/.test(document.querySelector('#summarySource')?.textContent||'')", 4000, 'kaynak paneli');
     check('özet atfı kaynağı gösterir', /İncelemeye git/.test(await txt('#summarySource')));

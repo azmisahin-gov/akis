@@ -2637,6 +2637,7 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
 .sum-scope { color: var(--ink-3); font-size: var(--fs-2xs); }
 .sum-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .sum-progress { min-height: 1em; color: var(--ink-2); font-size: var(--fs-2xs); }
+.sum-metrics { min-height: 1em; color: var(--ink-3); font-size: var(--fs-2xs); font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
 .sum-draft-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .sum-bullets { margin: 4px 0; padding-left: 18px; }
 .sum-bullets li { margin: 5px 0; }

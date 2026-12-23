@@ -91,6 +91,7 @@ const EXPOSE = [
   'summaryAttachWarnings', 'summaryAllReady', 'summaryWarningBullets', 'summaryAckCount', 'summaryCaseSourceHash',
   'summarySingleEligible', 'summaryChunksFor', 'summaryPromptText', 'summaryPayloadHtml',
   'summarySingleMaxChars', 'summarySetSingleMaxChars', 'summaryTimeoutSec', 'summarySetTimeoutSec',
+  'summaryContextTokens', 'summarySetContextTokens', 'summaryClock', 'summaryMetricsText',
   'zoomedTimelineView',
   'analyzeLevels', 'levelRowsForCase',
   'analyzeStereo', 'spectralRolloff', 'snrText', 'floorText', 'fmtDb',
@@ -709,6 +710,10 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
   eq('zaman aşımı 180 yapılır', T.summarySetTimeoutSec(180), 180);
   eq('zaman aşımı alt sınırda kırpılır', T.summarySetTimeoutSec(1), 10);
   T.summarySetTimeoutSec(120);
+  eq('bağlam penceresi 67330', T.summarySetContextTokens(67330), 67330);
+  eq('bağlam penceresi okunur', T.summaryContextTokens(), 67330);
+  eq('süre biçimi 01:05', T.summaryClock(65), '01:05');
+  T.summarySetContextTokens(0);
   const grouped = T.parseSummaryBullets('- Serkan evden çıkması gerektiğini söyler. [B015, B020]', new Set(['B015', 'B020']));
   eq('gruplu atıf iki etiket', grouped.bullets[0].labels.join(','), 'B015,B020');
   eq('gruplu atıf gövdeden temizlenir', /[\[\]]/.test(grouped.bullets[0].text), false);
@@ -13304,6 +13309,13 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('yanıt bitiş nedeni length', meta.finish, 'length');
   eq('yanıt içeriği boş', meta.content, '');
   eq('düşünme içeriği ayrı', meta.reasoning, 'düşünme');
+  const um = LA.assistantResponseMeta('openai', {
+    choices: [{ message: { content: 'x' } }],
+    usage: { prompt_tokens: 12, completion_tokens: 3, total_tokens: 15 }
+  });
+  eq('openai token kullanımı', um.usage.total_tokens, 15);
+  const om = LA.assistantResponseMeta('ollama', { message: { content: 'x' }, prompt_eval_count: 10, eval_count: 4 });
+  eq('ollama token kullanımı', om.usage.total_tokens, 14);
   eq('boş içerik metin sayılmaz', LA.parseChatResponse('openai', { choices: [{ message: { content: '' } }] }).ok, false);
   const endpoints = LA.LA_COMMON_ENDPOINTS || [];
   eq('beş yaygın adres', endpoints.length, 5);

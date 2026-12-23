@@ -1,10 +1,19 @@
-# Özellikler (v2.885 — mevcut durum)
+# Özellikler (v2.886 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Özet atölyesi: canlı süre ve token ölçümü (v2.886)
+
+- Gönderimde **süre**, **kayıt/parça** ve **gönderilen karakter** canlı görünür.
+- Yanıt sonrası **prompt/completion token** ve (ayarlanırsa) **bağlam
+  penceresi** oranı gösterilir: “Bağlam: 54.660 / 67.330”.
+- Her kayıt ayrı ve geçmişsiz istek; toplu özet sırayla çalışır.
+- Canlı prefill hızı sunucuya özgüdür; AKİS yalnız yanıt sonrası kullanımı
+  gösterir.
 
 ## Özet atölyesi: zaman aşımı ve gruplu atıf (v2.885)
 

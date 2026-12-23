@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.885'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.886'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.885">
-  <link rel="stylesheet" href="assets/app.css?v=2.885">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.886">
+  <link rel="stylesheet" href="assets/app.css?v=2.886">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.885">
+  <link rel="stylesheet" href="assets/shell.css?v=2.886">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.885">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.885">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.886">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.886">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.885"></script>
+  <script type="module" src="assets/app.js?v=2.886"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -819,6 +819,9 @@
         <label class="sum-single-limit">İstek zaman aşımı (sn)
           <input type="number" id="summaryTimeoutSec" min="10" max="600" step="10" inputmode="numeric">
         </label>
+        <label class="sum-single-limit">Bağlam penceresi (token)
+          <input type="number" id="summaryContextTokens" min="0" max="2000000" step="1024" inputmode="numeric">
+        </label>
       </div>
       <div class="sum-actions">
         <button type="button" class="mini-button" data-sum-scope-all="1">Tüm alanları aç</button>
@@ -833,6 +836,7 @@
         <p class="dash-note">Panoya kopyalama <b>Gizli kopya</b> moduna uyar; bilinen adlar ve kimlikler maskelenir, bilinmeyen özel adlar maskelenmez. Yardımcı/model adı gösterilmez; rapora yazılmaz.</p>
         <div id="summaryPayload"></div>
         <div class="sum-progress" id="summaryProgress" role="status" aria-live="polite"></div>
+        <div class="sum-metrics" id="summaryMetrics" role="status" aria-live="polite"></div>
         <div class="sum-draft" id="summaryDraft"></div>
         <div class="sum-case">
           <div class="sum-case-head"><b>Dosya özeti</b><span class="dash-note">Kabul edilmiş kayıt özetlerinden</span></div>

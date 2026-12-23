@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.885.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.886.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.886 — Özet atölyesi: canlı süre, parça ve token ölçümü
+
+### KULLANICI NE GÖRECEK
+- Gönderim sırasında **süre**, **kayıt/parça**, **gönderilen karakter** canlı
+  görünür.
+- Yanıt geldikten sonra modelin bildirdiği **prompt/completion token** ve
+  (isterseniz) **bağlam penceresi** oranı gösterilir:
+  “Bağlam: 54.660 / 67.330”.
+- Her kayıt **ayrı ve geçmişsiz istek**; toplu özet sırayla çalışır, önceki
+  kaydın yanıtı yeni kayda eklenmez.
+- Canlı token/prefill hızı sunucuya özgüdür; AKİS yalnız yanıt sonrası
+  kullanımı gösterir.
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez.
+
+### TEKNİK
+- `assistantResponseMeta` OpenAI `usage` ve Ollama `prompt_eval_count`/
+  `eval_count` alanlarını okur.
+- `summaryStartMetrics` / `summaryStopMetrics` / `summaryAddUsage`;
+  `akis.summaryContextTokens` bağlam penceresi.
+- `#summaryMetrics` canlı satır; `#summaryContextTokens` ayarı.
+- Test: birim **5.508**, akış **510**; tasarım/duzen yeşil.
 
 ## v2.885 — Özet atölyesi: büyük istek zaman aşımı ve gruplu atıf
 

@@ -215,21 +215,30 @@ export function assistantResponseMeta(provider, data) {
   if (provider === 'openai') {
     const c = d.choices && d.choices[0];
     const msg = (c && c.message) || {};
+    const u = d.usage && typeof d.usage === 'object' ? d.usage : {};
     return {
       finish: String((c && c.finish_reason) || ''),
       content: typeof msg.content === 'string' ? msg.content : '',
-      reasoning: typeof msg.reasoning_content === 'string' ? msg.reasoning_content : ''
+      reasoning: typeof msg.reasoning_content === 'string' ? msg.reasoning_content : '',
+      usage: {
+        prompt_tokens: Number(u.prompt_tokens) || 0,
+        completion_tokens: Number(u.completion_tokens) || 0,
+        total_tokens: Number(u.total_tokens) || 0
+      }
     };
   }
   if (provider === 'ollama') {
     const msg = d.message || {};
+    const p = Number(d.prompt_eval_count) || 0;
+    const c = Number(d.eval_count) || 0;
     return {
       finish: String(d.done_reason || d.finish_reason || ''),
       content: typeof msg.content === 'string' ? msg.content : '',
-      reasoning: typeof msg.thinking === 'string' ? msg.thinking : typeof msg.reasoning_content === 'string' ? msg.reasoning_content : ''
+      reasoning: typeof msg.thinking === 'string' ? msg.thinking : typeof msg.reasoning_content === 'string' ? msg.reasoning_content : '',
+      usage: { prompt_tokens: p, completion_tokens: c, total_tokens: p + c }
     };
   }
-  return { finish: '', content: '', reasoning: '' };
+  return { finish: '', content: '', reasoning: '', usage: { prompt_tokens: 0, completion_tokens: 0, total_tokens: 0 } };
 }
 
 // Boş içerik + length ise bir üst token sınırını önerir; 4096'da durur.
