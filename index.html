@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.890'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.891'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.890">
-  <link rel="stylesheet" href="assets/app.css?v=2.890">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.891">
+  <link rel="stylesheet" href="assets/app.css?v=2.891">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.890">
+  <link rel="stylesheet" href="assets/shell.css?v=2.891">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.890">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.890">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.891">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.891">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.890"></script>
+  <script type="module" src="assets/app.js?v=2.891"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -455,14 +455,16 @@
               <label class="sum-single-limit">İstek zaman aşımı (sn)
                 <input type="number" id="summaryTimeoutSec" min="10" max="600" step="10" inputmode="numeric">
               </label>
-              <label class="sum-single-limit">Bağlam penceresi (token)
+              <label class="sum-single-limit">Bağlam penceresi (token) — algıla veya elle gir
                 <input type="number" id="summaryContextTokens" min="0" max="2000000" step="1024" inputmode="numeric">
               </label>
             </div>
             <div class="sum-actions">
+              <button type="button" class="mini-button" id="summaryDetectContextBtn">Bağlamı algıla</button>
               <button type="button" class="mini-button" data-sum-scope-all="1">Tüm alanları aç</button>
               <button type="button" class="mini-button" data-sum-scope-reset="1">Varsayılana dön</button>
               <span class="dash-note" id="summarySingleNote"></span>
+              <span class="dash-note">Bağlam penceresi bilindiğinde tek istek kararı token sığmasına göre verilir; karakter sınırı yalnız pencere bilinmiyorsa kullanılır.</span>
               <span class="dash-note">Kapsam değişirse taslak “eski” olur; yeniden çıkarın.</span>
             </div>
           </div>

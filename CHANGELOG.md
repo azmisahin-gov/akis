@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.890.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.891.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,38 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.891 — Atölye: bağlam penceresini algıla, tek isteği doğru seç
+
+### KULLANICI NE GÖRECEK
+- Kapsam çekmecesinde **“Bağlamı algıla”** düğmesi var. Llama Windows /
+  llama.cpp (`/props`) veya Ollama (`/api/show`) modelin bağlam penceresini
+  bildirir; uygulama bu değeri doldurur. Yalnız üst veri okunur, metin gitmez.
+- Token tahmini Türkçe için **~2 karakter/token** olarak düzeltildi. 104.218
+  karakterlik kayıt yaklaşık **52 bin token** sayılır; Llama Windows’un
+  gösterdiği 52,53K ile uyumludur.
+- **Bağlam penceresi bilindiğinde** tek istek kararı karakter sınırına değil
+  token sığmasına göre verilir. 67.330 token pencerede 104.218 karakterlik
+  kayıt **tek istek** olarak gider; Llama Windows’a elle yapıştırmakla aynı yol.
+- Bağlam bilinmiyorsa eski **karakter sınırı** yedek olarak kullanılır.
+- **“Tek istekte gönder” artık varsayılan açıktır.** Sığmazsa uygulama yine
+  parçalı gönderir ve nedenini yazar.
+- **“Eksiksiz” özet boyutu 8–30 maddeye** çıkarıldı; uzun kayıtta daha eksiksiz
+  özet alınır. Kısa (3–5) ve Dengeli (5–8) değişmedi.
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez.
+
+### TEKNİK
+- `assets/local-assistant.js`: `buildContextRequest()`, `parseContextWindow()`,
+  `detectLocalAssistantContext()`. llama.cpp `/props` (`n_ctx`), Ollama
+  `/api/show` (`model_info.*.context_length`), OpenAI uyumlu `/v1/models`
+  yedeği (`meta.n_ctx_train`). Yalnız GET/POST üst veri; sohbet metni yok.
+- `assets/app.js`: `SUMMARY_TOKEN_CHARS = 2`; `summarySingleEligible()` bağlam
+  penceresi bilindiğinde `summaryContextFit().fits` kullanır; `singleRequest`
+  varsayılanı `true`; `detectSummaryContext()` ve `#summaryDetectContextBtn`.
+- `assets/assistant-tasks.js`: `full` özet boyutu `8–30`.
+- `index.html`: `#summaryDetectContextBtn`; bağlam penceresi notu.
+- Test: birim **5.558**, şema **648**, akış **533/533**; tasarım/duzen yeşil;
+  UI denetimi `--kati` 0; CSS ölü 0.
 
 ## v2.890 — Atölye: özet boyutu, dosya özeti istemi ve bağlam uyarısı
 

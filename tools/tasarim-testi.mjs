@@ -1646,6 +1646,14 @@ console.log('\n[2as4d] Deneysel özet taslağı (v2.876)');
       /function persistAssistantKey/.test(js) &&
       /let localAssistantRememberKey = false/.test(js)
   );
+  // v2.891 — bağlam penceresi algılama ve tek istek kararı.
+  const la = read('assets/local-assistant.js');
+  check('bağlamı algıla düğmesi var', /id="summaryDetectContextBtn"/.test(html) && /function detectSummaryContext/.test(js));
+  check('bağlam penceresi sorgusu var', /function buildContextRequest/.test(la) && /function parseContextWindow/.test(la) && /function detectLocalAssistantContext/.test(la));
+  check('bağlam algılama metin göndermez', /\/props/.test(la) && /\/api\/show/.test(la));
+  check('tek istek varsayılan açık', /singleRequest:\s*true/.test(js));
+  check('token tahmini 2 karakter/token', /SUMMARY_TOKEN_CHARS = 2;/.test(js));
+  check('bağlam bilinince token sığmasına bakar', /function summarySingleEligible[\s\S]{0,700}fit\.fits/.test(js));
 }
 
 console.log('\n[2as5] Gözlem etiketi ve onaya hazır (v2.775)');

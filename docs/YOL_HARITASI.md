@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.890.**
+yazılır. **Güncel sürüm: v2.891.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.891 Atölye: bağlam penceresini algıla, tek isteği doğru seç** (2026-12-23):
+> Kapsam çekmecesinde “Bağlamı algıla”: llama.cpp/Llama Windows `/props`, Ollama `/api/show`; yalnız üst veri, metin yok. Token tahmini ~2 karakter/token. Bağlam bilinince tek istek kararı token sığmasına göre; karakter sınırı yalnız pencere bilinmiyorsa yedek. “Tek istekte gönder” varsayılan açık. “Eksiksiz” 8–30 madde. 104.218 karakter / 67.330 token → tek istek. Taslak rapora/.akis’e girmez. Birim 5558, şema 648, akış 533; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.890 Atölye: özet boyutu, dosya özeti istemi ve bağlam uyarısı** (2026-12-23):
 > Özet boyutu seçilir: Kısa (3–5), Dengeli (5–8), Eksiksiz (8–15); sistem istemi sayıyı kapsamdan alır. Kapsam açılıp kapandıkça gönderilecek istem ve kişi anahtarı güncellenir; cinsiyet/yaş/perde/rol açıksa kimlik uyarısı görünür. Dosya özeti de “Gönderilecek metni göster” taşır: yalnız kabul edilmiş kayıt özetleri, K1/K2 atıfları ve her kaydın kişi anahtarı. Karakterden kaba token tahmini; bağlam penceresine sığmıyorsa uyarı ve parçalı gönderim. API anahtarı isteğe bağlı saklanır (varsayılan kapalı; şifresiz uyarısı). Taslak rapora/.akis’e girmez. Birim 5538, şema 648, akış 531; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

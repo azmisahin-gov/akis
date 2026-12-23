@@ -91,7 +91,7 @@ const EXPOSE = [
   'summaryAttachWarnings', 'summaryAllReady', 'summaryWarningBullets', 'summaryAckCount', 'summaryCaseSourceHash',
   'summarySingleEligible', 'summaryChunksFor', 'summaryPromptText', 'summaryPayloadHtml',
   'summaryBulletMode', 'summarySetBulletMode', 'summaryBulletContext', 'summaryBulletPresetLabel',
-  'summaryEstimateTokens', 'summaryContextFit', 'summaryScopeRiskNote',
+  'summaryEstimateTokens', 'summaryContextFit', 'summaryContextNote', 'summaryScopeRiskNote',
   'summaryCaseSource', 'summaryCasePromptText', 'summaryCasePayloadHtml',
   'summarySingleMaxChars', 'summarySetSingleMaxChars', 'summaryTimeoutSec', 'summarySetTimeoutSec',
   'summaryContextTokens', 'summarySetContextTokens', 'summaryClock', 'summaryMetricsText',
@@ -720,6 +720,9 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
   const grouped = T.parseSummaryBullets('- Serkan evden çıkması gerektiğini söyler. [B015, B020]', new Set(['B015', 'B020']));
   eq('gruplu atıf iki etiket', grouped.bullets[0].labels.join(','), 'B015,B020');
   eq('gruplu atıf gövdeden temizlenir', /[\[\]]/.test(grouped.bullets[0].text), false);
+  const sepCite = T.parseSummaryBullets('- Cengiz konuşmuş. [B002], [B003], [B004]', new Set(['B002', 'B003', 'B004']));
+  eq('ayrı atıflar okunur', sepCite.bullets[0].labels.join(','), 'B002,B003,B004');
+  eq('ayrı atıf artığı temizlenir', /[,;]\s*$/.test(sepCite.bullets[0].text), false);
   const groupedCase = T.parseCaseSummaryBullets('- Dosya özeti. [K1, K3]', new Set([0, 2]));
   eq('gruplu kayıt atfı', groupedCase.bullets[0].recordIndexes.join(','), '0,2');
   eq('gruplu kayıt atfı gövdeden temizlenir', /[\[\]]/.test(groupedCase.bullets[0].text), false);
@@ -755,17 +758,28 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
   eq('özet boyutu kısa yapılır', T.summarySetBulletMode('short'), 'short');
   eq('kısa aralık 3–5', JSON.stringify(T.summaryBulletContext()), JSON.stringify({ minBullets: 3, maxBullets: 5 }));
   eq('özet boyutu eksiksiz yapılır', T.summarySetBulletMode('full'), 'full');
-  eq('eksiksiz aralık 8–15', JSON.stringify(T.summaryBulletContext()), JSON.stringify({ minBullets: 8, maxBullets: 15 }));
+  eq('eksiksiz aralık 8–30', JSON.stringify(T.summaryBulletContext()), JSON.stringify({ minBullets: 8, maxBullets: 30 }));
   eq('bilinmeyen boyut varsayılana döner', T.summarySetBulletMode('zzz'), 'balanced');
   T.summarySetBulletMode('full');
   const promptFull = T.summaryPromptText(cc, cm, T.normalizeSummaryScope({}));
-  eq('istem seçilen madde sayısını taşır', /8–15/.test(promptFull), true);
+  eq('istem seçilen madde sayısını taşır', /8–30/.test(promptFull), true);
   eq('istem özet boyutunu yazar', /Özet boyutu: Eksiksiz/.test(promptFull), true);
   T.summarySetBulletMode('balanced');
-  eq('token tahmini 1000 karakter', T.summaryEstimateTokens(1000), 400);
+  eq('token tahmini 1000 karakter', T.summaryEstimateTokens(1000), 500);
   eq('bağlam penceresi yoksa fits null', T.summaryContextFit(1000, { outputTokens: 1024, windowTokens: 0 }).fits, null);
   eq('büyük metin küçük pencereye sığmaz', T.summaryContextFit(100000, { outputTokens: 1024, windowTokens: 8192 }).fits, false);
   eq('küçük metin pencereye sığar', T.summaryContextFit(1000, { outputTokens: 1024, windowTokens: 8192 }).fits, true);
+  const bigText = { lines: ['x'.repeat(104218)], byLabel: new Map(), chunkList: [] };
+  eq('bağlam bilinmeden 104k tek istek sınırını aşar', T.summarySingleEligible(bigText), false);
+  T.summarySetContextTokens(67330);
+  eq('bağlam bilinince 104k tek isteğe sığar', T.summarySingleEligible(bigText), true);
+  T.summarySetContextTokens(30000);
+  eq('küçük bağlamda 104k tek isteğe sığmaz', T.summarySingleEligible(bigText), false);
+  T.summarySetContextTokens(0);
+  eq('bağlam notu bilinmiyorsa algıla der', /algıla/i.test(T.summaryContextNote(1000)), true);
+  T.summarySetContextTokens(67330);
+  eq('bağlam notu sığıyorsa söyler', /sığıyor/.test(T.summaryContextNote(104218)), true);
+  T.summarySetContextTokens(0);
   eq('kimlik riski yoksa boş', T.summaryScopeRiskNote(T.normalizeSummaryScope({})), '');
   eq(
     'cinsiyet açıkken kimlik uyarısı',
@@ -13388,6 +13402,34 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('Ollama yanıtı', LA.parseModelsResponse('ollama', { models: [{ name: 'llama3.2:3b' }] }).models, ['llama3.2:3b']);
   eq('OpenAI yanıtı', LA.parseModelsResponse('openai', { data: [{ id: 'gpt-x' }] }).models, ['gpt-x']);
   eq('boş yanıt model listesi', LA.parseModelsResponse('ollama', {}).models.length, 0);
+  const ctxReq = LA.buildContextRequest({ provider: 'openai', baseUrl: 'http://localhost:8080', model: 'm' }, '');
+  eq('bağlam isteği props yolu', ctxReq.ok && ctxReq.request.url, 'http://localhost:8080/props');
+  eq('bağlam isteği GET', ctxReq.ok && ctxReq.request.method, 'GET');
+  const ctxOllama = LA.buildContextRequest({ provider: 'ollama', baseUrl: 'http://localhost:11434', model: 'm' }, '');
+  eq('Ollama bağlam isteği show yolu', ctxOllama.ok && ctxOllama.request.url, 'http://localhost:11434/api/show');
+  eq('Ollama bağlam isteği model taşır', ctxOllama.ok && ctxOllama.request.body.name, 'm');
+  eq('props n_ctx okunur', LA.parseContextWindow('openai', { default_generation_settings: { n_ctx: 67330 } }).contextTokens, 67330);
+  eq('models meta n_ctx_train okunur', LA.parseContextWindow('openai', { data: [{ id: 'm', meta: { n_ctx_train: 8192 } }] }).contextTokens, 8192);
+  eq('Ollama model_info bağlamı okunur', LA.parseContextWindow('ollama', { model_info: { 'llama.context_length': 131072 } }).contextTokens, 131072);
+  eq('Ollama context_length okunur', LA.parseContextWindow('ollama', { context_length: 8192 }).contextTokens, 8192);
+  eq('bağlam yoksa hata', LA.parseContextWindow('openai', {}).ok, false);
+  const ctxCalls = [];
+  const ctxFake = async (url, opts) => {
+    ctxCalls.push({ url, opts });
+    return { ok: true, json: async () => ({ default_generation_settings: { n_ctx: 67330 } }) };
+  };
+  const ctxDet = await LA.detectLocalAssistantContext({ provider: 'openai', baseUrl: 'http://localhost:9931', model: 'm' }, '', { fetchImpl: ctxFake });
+  eq('bağlam algılanır', ctxDet.ok && ctxDet.contextTokens, 67330);
+  eq('bağlam isteği metin göndermez', ctxCalls[0] && ctxCalls[0].opts.body, undefined);
+  eq('bağlam isteği GET yapar', ctxCalls[0] && ctxCalls[0].opts.method, 'GET');
+  const fbCalls = [];
+  const fbFake = async (url) => {
+    fbCalls.push(url);
+    if (url.endsWith('/props')) return { ok: false, status: 404 };
+    return { ok: true, json: async () => ({ data: [{ id: 'm', meta: { n_ctx_train: 8192 } }] }) };
+  };
+  const fb = await LA.detectLocalAssistantContext({ provider: 'openai', baseUrl: 'http://localhost:9931', model: 'm' }, '', { fetchImpl: fbFake });
+  eq('props yoksa model listesinden bağlam', fb.ok && fb.contextTokens, 8192);
   const chat = LA.buildChatRequest({ provider: 'ollama', baseUrl: 'http://localhost:11434', model: 'm' }, '', [{ role: 'user', content: 'merhaba' }]);
   eq('sohbet isteği metni taşır', chat.ok && chat.request.body.messages[0].content, 'merhaba');
   eq('Ollama sohbet yanıtı', LA.parseChatResponse('ollama', { message: { content: 'yanıt' } }).text, 'yanıt');

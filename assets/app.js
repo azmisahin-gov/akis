@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.890';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.890';
-import { openInUdfEditor } from './udf-editor.js?v=2.890';
-import { HELP_HTML } from './help-content.js?v=2.890';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.890';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.890';
-import { createStorage } from './storage/index.js?v=2.890';
-import { createPlatform } from './platform/index.js?v=2.890';
-import { iconSvg } from './icons.js?v=2.890';
+} from './schema.js?v=2.891';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.891';
+import { openInUdfEditor } from './udf-editor.js?v=2.891';
+import { HELP_HTML } from './help-content.js?v=2.891';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.891';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.891';
+import { createStorage } from './storage/index.js?v=2.891';
+import { createPlatform } from './platform/index.js?v=2.891';
+import { iconSvg } from './icons.js?v=2.891';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -268,8 +268,9 @@ import {
   parseChatResponse,
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
+  detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.890';
+} from './local-assistant.js?v=2.891';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -291,16 +292,16 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.890';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.890';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.890';
+} from './assistant-tasks.js?v=2.891';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.891';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.891';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.890';
+const APP_VERSION = '2.891';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -42035,7 +42036,7 @@ const SUMMARY_SCOPE_DEFAULTS = Object.freeze({
   pitch: false,
   time: true,
   obs: true,
-  singleRequest: false
+  singleRequest: true
 });
 let summaryScope = { ...SUMMARY_SCOPE_DEFAULTS };
 let summaryScopeCaseId = '';
@@ -42070,7 +42071,7 @@ function summaryScopeLabel(scope) {
   if (s.pitch) bits.push('perde');
   if (s.time) bits.push('zaman');
   if (s.obs) bits.push('gözlem');
-  if (s.singleRequest) bits.push('tek istek');
+  // `singleRequest` bir içerik kapsamı değil, gönderim biçimidir; isteme yazılmaz.
   return bits.join(' · ');
 }
 
@@ -42109,9 +42110,9 @@ function summaryEnsureBulletModeOptions() {
     (id) => `<option value="${esc(id)}">${esc(SUMMARY_BULLET_PRESETS[id].label)}</option>`
   ).join('');
 }
-// Kaba token tahmini: Türkçe uzun sözcüklerde ~2,5 karakter/token. Kesin
-// değildir; amaç sessiz bağlam taşmasını önceden görmek.
-const SUMMARY_TOKEN_CHARS = 2.5;
+// Kaba token tahmini: Türkçe uzun sözcüklerde gözlenen ~2,0 karakter/token.
+// Kesin değildir; amaç sessiz bağlam taşmasını önceden görmek.
+const SUMMARY_TOKEN_CHARS = 2;
 function summaryEstimateTokens(chars) {
   return Math.ceil(Math.max(0, Number(chars) || 0) / SUMMARY_TOKEN_CHARS);
 }
@@ -42136,9 +42137,7 @@ function summaryContextNote(chars) {
   const fit = summaryContextFit(chars, { outputTokens: cfg.maxTokens, windowTokens: summaryContextTokens() });
   const est = `Yaklaşık ${fit.estimated.toLocaleString('tr-TR')} token (kaba tahmin).`;
   if (!fit.window) {
-    return `${est} Bağlam penceresi girilmedi.${
-      fit.estimated > 8000 ? ' Çoğu küçük yerel modelde bu tek istek sığmaz; parçalı gönderin.' : ' Modelin sınırını bilmiyorsanız parçalı gönderin.'
-    }`;
+    return `${est} Bağlam penceresi bilinmiyor. “Bağlamı algıla” ile modelin penceresini öğrenin; bilinmiyorsa ve metin büyükse parçalı gönderin.`;
   }
   if (fit.fits) return `${est} Bağlam penceresi ${fit.window.toLocaleString('tr-TR')} token; yanıt payıyla sığıyor.`;
   return `${est} Bağlam penceresi ${fit.window.toLocaleString('tr-TR')} token; SIĞMIYOR. Tek istekte gönderimde model girdiyi sessizce kısaltabilir; “Tek istekte gönder”i kapatın ve parçalı gönderin.`;
@@ -42327,6 +42326,26 @@ function summarySetContextTokens(n) {
   } catch (e) {}
   return v;
 }
+async function detectSummaryContext() {
+  const cfg = localAssistantConfig();
+  if (cfg.provider === 'off' || !cfg.model) {
+    summaryStatus('Yerel yardımcı kapalı veya model adı boş. Ayarlar → Yardımcı bölümünden bağlayın.', true);
+    return;
+  }
+  summaryStatus('Bağlam penceresi algılanıyor… Yalnız üst veri okunur; metin gönderilmez.');
+  const res = await detectLocalAssistantContext(cfg, localAssistantApiKey);
+  if (!res.ok) {
+    summaryStatus(`Bağlam penceresi algılanamadı: ${res.error}`, true);
+    return;
+  }
+  const v = summarySetContextTokens(res.contextTokens);
+  const input = $('#summaryContextTokens');
+  if (input) input.value = String(v);
+  renderSummaryPanel();
+  summaryStatus(
+    `Bağlam penceresi algılandı: ${v.toLocaleString('tr-TR')} token${res.source ? ` (${res.source})` : ''}. Tek istek buna göre değerlendirilir.`
+  );
+}
 let summaryMetrics = {
   startedAt: 0,
   running: false,
@@ -42417,13 +42436,14 @@ function summarySingleEligible(st) {
   const limit = summarySingleMaxChars();
   if (!st || !Array.isArray(st.lines) || !st.lines.length) return false;
   const chars = st.lines.join('\n').length;
-  if (chars > limit) return false;
   const win = summaryContextTokens();
+  // Bağlam penceresi biliniyorsa tek istek kararı token sığmasına göre verilir;
+  // karakter sınırı yalnız pencere bilinmiyorsa yedektir.
   if (win > 0) {
     const fit = summaryContextFit(chars, { outputTokens: localAssistantConfig().maxTokens, windowTokens: win });
-    if (!fit.fits) return false;
+    return !!fit.fits;
   }
-  return true;
+  return chars <= limit;
 }
 function summaryChunksFor(m, st) {
   if (summaryScope.singleRequest && summarySingleEligible(st)) {
@@ -42599,12 +42619,12 @@ function parseSummaryBullets(text, sectionsOrLabels, opts = {}) {
     const groupedCiteRe = /[\[(]\s*B\s*0*\d{1,5}(?:\s*[,;]\s*B\s*0*\d{1,5})*\s*[\])]/gi;
     const body = line
       .replace(groupedCiteRe, ' ')
-      .replace(/[\[(]\s*B\s*0*\d{1,5}\s*[\])]?/gi, ' ')
-      .replace(/\bB\s*0*\d{1,5}\s*[\])]/gi, ' ')
+      .replace(/[\[(]\s*B\s*0*\d{1,5}\s*[\])]?\s*[,;]?/gi, ' ')
+      .replace(/\bB\s*0*\d{1,5}\s*[\])]\s*[,;]?/gi, ' ')
       .replace(citationRe, '')
       .replace(/[\[(]\s*$/, ' ')
       .replace(/\s+/g, ' ')
-      .replace(/[;,]\s*$/, '')
+      .replace(/(?:\s*[,;])+\s*$/, '')
       .trim();
     if (!body) continue;
     let citeLevel = 'explicit';
@@ -42694,12 +42714,12 @@ function parseCaseSummaryBullets(text, recordsOrIndexes, opts = {}) {
     const groupedCiteRe = /[\[(]\s*K\s*\d{1,3}(?:\s*[,;]\s*K\s*\d{1,3})*\s*[\])]/gi;
     const body = line
       .replace(groupedCiteRe, ' ')
-      .replace(/[\[(]\s*K\s*\d{1,3}\s*[\])]?/gi, ' ')
-      .replace(/\bK\s*\d{1,3}\s*[\])]/gi, ' ')
+      .replace(/[\[(]\s*K\s*\d{1,3}\s*[\])]?\s*[,;]?/gi, ' ')
+      .replace(/\bK\s*\d{1,3}\s*[\])]\s*[,;]?/gi, ' ')
       .replace(citationRe, '')
       .replace(/[\[(]\s*$/, ' ')
       .replace(/\s+/g, ' ')
-      .replace(/[;,]\s*$/, '')
+      .replace(/(?:\s*[,;])+\s*$/, '')
       .trim();
     if (!body) continue;
     let citeLevel = 'explicit';
@@ -47395,6 +47415,7 @@ $('#summaryContextTokens')?.addEventListener('change', (e) => {
   summaryRenderMetrics();
   summaryStatus(v > 0 ? `Bağlam penceresi ${v.toLocaleString('tr-TR')} token olarak ayarlandı.` : 'Bağlam penceresi bilinmiyor (0).');
 });
+$('#summaryDetectContextBtn')?.addEventListener('click', () => detectSummaryContext());
 $('#summaryDraft')?.addEventListener('click', (e) => {
   const edit = e.target.closest('[data-sum-edit]');
   if (edit) {
@@ -50117,6 +50138,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.891': {
+    title: 'Atölye: bağlam penceresini algıla, tek isteği doğru seç',
+    body:
+      'Kapsam çekmecesinde “Bağlamı algıla” düğmesi var. Llama Windows/llama.cpp sunucusundan (/props) veya Ollama’dan (/api/show) modelin bağlam penceresini okur; metin göndermez. Token tahmini Türkçe için ~2 karakter/token olarak düzeltildi. Bağlam penceresi bilindiğinde tek istek kararı karakter sınırına değil token sığmasına göre verilir; 104.218 karakterlik kayıt 67.330 token pencerede tek istek olarak gider. Bağlam bilinmiyorsa karakter sınırı yedek olarak kullanılır. “Tek istekte gönder” artık varsayılan açıktır. “Eksiksiz” özet boyutu 8–30 maddeye çıkarıldı; uzun kayıtta daha eksiksiz özet alınır. Taslak yine rapora/.akis’e girmez.'
+  },
   '2.890': {
     title: 'Atölye: özet boyutu, dosya özeti istemi ve bağlam uyarısı',
     body:

@@ -102,6 +102,12 @@ function serve() {
       res.end(JSON.stringify({ data: [{ id: 'fake-summary' }] }));
       return;
     }
+    // v2.891 — Bağlam penceresi algılama (llama.cpp /props).
+    if (p === '/fake-llm/props') {
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ default_generation_settings: { n_ctx: 67330 } }));
+      return;
+    }
     if (p === '/') p = '/index.html';
     const file = path.join(ROOT, p);
     if (!file.startsWith(ROOT) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) {
@@ -2039,7 +2045,11 @@ async function run() {
     );
     await ev("(()=>{const s=document.querySelector('#summaryBulletMode');s.value='full';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
     check('özet boyutu saklanır', await ev("localStorage.getItem('akis.summaryBulletMode')==='full'"));
-    check('özet istemi seçilen sayıyı taşır', await ev("/8–15/.test(document.querySelector('#summaryPayload')?.textContent||'')"));
+    check('özet istemi seçilen sayıyı taşır', await ev("/8–30/.test(document.querySelector('#summaryPayload')?.textContent||'')"));
+    check('bağlamı algıla düğmesi var', await ev("!!document.querySelector('#summaryDetectContextBtn')"));
+    await click('#summaryDetectContextBtn');
+    await waitFor("/Bağlam penceresi algılandı/.test(document.querySelector('#summaryStatus')?.textContent||'')", 5000, 'bağlam algıla');
+    check('bağlam penceresi algılanır', await ev("localStorage.getItem('akis.summaryContextTokens')==='67330'"));
     await click('#summaryScopePanel [data-sum-scope-all]');
     check(
       'tüm alanlar açılınca kimlik uyarısı',

@@ -1,10 +1,22 @@
-# Özellikler (v2.890 — mevcut durum)
+# Özellikler (v2.891 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Atölye: bağlam penceresini algıla, tek isteği doğru seç (v2.891)
+
+- Kapsam çekmecesinde **“Bağlamı algıla”**: llama.cpp/Llama Windows `/props`
+  veya Ollama `/api/show` üst verisinden bağlam penceresini okur; metin
+  göndermez.
+- Token tahmini **~2 karakter/token**; 104.218 karakter ≈ 52 bin token.
+- Bağlam penceresi bilindiğinde tek istek kararı **token sığmasına** göre
+  verilir; karakter sınırı yalnız pencere bilinmiyorsa yedektir.
+- **“Tek istekte gönder” varsayılan açıktır**; sığmazsa parçalı gider.
+- **“Eksiksiz” özet boyutu 8–30 madde**; Kısa (3–5) ve Dengeli (5–8) aynı.
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez.
 
 ## Atölye: özet boyutu, dosya özeti istemi ve bağlam uyarısı (v2.890)
 

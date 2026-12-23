@@ -14,7 +14,7 @@ export const ASSISTANT_MAX_CHARS = 4000;
 export const SUMMARY_BULLET_PRESETS = Object.freeze({
   short: Object.freeze({ id: 'short', min: 3, max: 5, label: 'Kısa (3–5 madde)' }),
   balanced: Object.freeze({ id: 'balanced', min: 5, max: 8, label: 'Dengeli (5–8 madde)' }),
-  full: Object.freeze({ id: 'full', min: 8, max: 15, label: 'Eksiksiz (8–15 madde)' })
+  full: Object.freeze({ id: 'full', min: 8, max: 30, label: 'Eksiksiz (8–30 madde)' })
 });
 export const SUMMARY_BULLET_MODE_IDS = Object.freeze(Object.keys(SUMMARY_BULLET_PRESETS));
 export const SUMMARY_BULLET_DEFAULT = 'balanced';

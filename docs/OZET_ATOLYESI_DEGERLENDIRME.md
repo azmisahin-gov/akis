@@ -5,6 +5,13 @@
 > politikasını ve hukuki çerçeveyi kaydeder. Yeni oturumda bu konu açıldığında
 > önce bu belge, sonra `AGENTS.md` okunur.
 >
+> **v2.891 uygulandı:** “Bağlamı algıla” ile modelin bağlam penceresi okunur
+> (llama.cpp/Llama Windows `/props`, Ollama `/api/show`; metin gitmez). Token
+> tahmini ~2 karakter/token. Bağlam bilinince tek istek kararı token sığmasına
+> göre verilir; “Tek istekte gönder” varsayılan açıktır. “Eksiksiz” 8–30 madde.
+> Böylece 104.218 karakterlik kayıt, 67.330 token pencerede Llama Windows’a
+> elle yapıştırmakla aynı biçimde tek istek olarak gider.
+>
 > **v2.890 uygulandı:** Özet boyutu parametre oldu (Kısa 3–5 / Dengeli 5–8 /
 > Eksiksiz 8–15); sistem istemi sayıyı kapsamdan alır. Kapsam açılıp kapandıkça
 > gönderilecek istem ve kişi anahtarı güncellenir; cinsiyet/yaş/perde/rol

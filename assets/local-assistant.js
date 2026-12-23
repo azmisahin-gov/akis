@@ -166,6 +166,119 @@ export function parseModelsResponse(provider, data) {
   return { ok: false, error: 'Bilinmeyen sağlayıcı.', models: [] };
 }
 
+// Bağlam penceresi sorgusu — yalnız üst veri okur, metin göndermez.
+// llama.cpp/Llama Windows `/props`, Ollama `/api/show` kullanır; OpenAI
+// uyumlu sunucuda `/props` yoksa `/v1/models` yedeği denenir.
+export function buildContextRequest(config, apiKey = '') {
+  const c = normalizeLocalAssistantConfig(config);
+  if (c.provider === 'off') return { ok: false, error: 'Yerel yardımcı kapalı. Önce bir sağlayıcı seçin.' };
+  if (!c.model) return { ok: false, error: 'Model adı boş. Bağlam penceresi için model seçin.' };
+  const v = validateLocalEndpoint(c.baseUrl, { localOnly: c.localOnly });
+  if (!v.ok) return { ok: false, error: v.reason };
+  const headers = authHeaders(apiKey);
+  if (c.provider === 'ollama') {
+    return {
+      ok: true,
+      request: {
+        url: joinBaseUrl(v.url, '/api/show'),
+        method: 'POST',
+        headers: { ...headers, 'Content-Type': 'application/json' },
+        body: { name: c.model }
+      }
+    };
+  }
+  return { ok: true, request: { url: joinBaseUrl(v.url, '/props'), method: 'GET', headers } };
+}
+
+export function parseContextWindow(provider, data) {
+  const d = data && typeof data === 'object' ? data : {};
+  if (provider === 'ollama') {
+    const info = d.model_info && typeof d.model_info === 'object' ? d.model_info : {};
+    for (const [k, v] of Object.entries(info)) {
+      if (/\.context_length$/i.test(k) && Number(v) > 0) {
+        return { ok: true, contextTokens: Math.round(Number(v)), source: k };
+      }
+    }
+    for (const key of ['context_length', 'num_ctx']) {
+      if (Number(d[key]) > 0) return { ok: true, contextTokens: Math.round(Number(d[key])), source: key };
+    }
+    return { ok: false, error: 'Ollama modeli bağlam uzunluğu bildirmedi.' };
+  }
+  const direct = [
+    d.default_generation_settings && d.default_generation_settings.n_ctx,
+    d.n_ctx,
+    d.context_length,
+    d.model && d.model.context_length
+  ];
+  for (const v of direct) {
+    if (Number(v) > 0) return { ok: true, contextTokens: Math.round(Number(v)), source: 'props' };
+  }
+  if (Array.isArray(d.data)) {
+    for (const m of d.data) {
+      const v = m && (m.context_length || (m.meta && (m.meta.n_ctx || m.meta.n_ctx_train)));
+      if (Number(v) > 0) return { ok: true, contextTokens: Math.round(Number(v)), source: 'models' };
+    }
+  }
+  return { ok: false, error: 'Sunucu bağlam uzunluğu bildirmedi.' };
+}
+
+export async function detectLocalAssistantContext(config, apiKey = '', { fetchImpl = globalThis.fetch, timeoutMs } = {}) {
+  const c = normalizeLocalAssistantConfig(config);
+  if (typeof fetchImpl !== 'function') return { ok: false, error: 'Bu ortamda ağ isteği yapılamıyor.' };
+  const ms = Number.isFinite(timeoutMs) ? Math.max(1, timeoutMs) : c.timeoutSec * 1000;
+  const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timer = ctrl ? setTimeout(() => ctrl.abort(), ms) : null;
+  const tryFetch = async (req) => {
+    const res = await fetchImpl(req.url, {
+      method: req.method,
+      headers: req.headers,
+      body: req.body ? JSON.stringify(req.body) : undefined,
+      signal: ctrl ? ctrl.signal : undefined,
+      cache: 'no-store'
+    });
+    if (res && res.ok === false) return { ok: false, status: res.status };
+    let data;
+    try {
+      data = await res.json();
+    } catch (e) {
+      return { ok: false, error: 'Sunucu JSON yanıtı vermedi.' };
+    }
+    return { ok: true, data };
+  };
+  try {
+    const built = buildContextRequest(c, apiKey);
+    if (!built.ok) return { ok: false, error: built.error };
+    let first = null;
+    try {
+      first = await tryFetch(built.request);
+    } catch (e) {
+      if (e && e.name === 'AbortError') return { ok: false, error: assistantErrorText(e, { provider: c.provider }) };
+      first = { ok: false };
+    }
+    if (first.ok) {
+      const parsed = parseContextWindow(c.provider, first.data);
+      if (parsed.ok) return { ...parsed, provider: c.provider, url: built.request.url };
+    }
+    if (c.provider === 'openai') {
+      const models = buildModelsRequest(c, apiKey);
+      if (models.ok) {
+        try {
+          const second = await tryFetch(models.request);
+          if (second.ok) {
+            const parsed = parseContextWindow(c.provider, second.data);
+            if (parsed.ok) return { ...parsed, provider: c.provider, url: models.request.url };
+          }
+        } catch (e) {}
+      }
+    }
+    return { ok: false, error: 'Bağlam uzunluğu okunamadı. Sunucu bu bilgiyi vermiyor olabilir; değeri elle girin.' };
+  } catch (e) {
+    return { ok: false, error: assistantErrorText(e, { provider: c.provider }) };
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}
+
 export function buildChatRequest(config, apiKey, messages) {
   const c = normalizeLocalAssistantConfig(config);
   if (c.provider === 'off') return { ok: false, error: 'Yerel yardımcı kapalı. Önce bir sağlayıcı seçin.' };
