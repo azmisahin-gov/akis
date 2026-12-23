@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.883.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.884.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.884 — Özet atölyesi: tek istek sınırı ve kayıt başına temiz bağlam
+
+### KULLANICI NE GÖRECEK
+- **Tek istek sınırı ayarlanır:** 4.000–200.000 karakter arası; varsayılan
+  24.000. Modeliniz büyük bağlamı kaldırıyorsa (ör. 37.140 karakterlik kayıt)
+  sınırı yükseltip “Tek istekte gönder”i seçebilirsiniz.
+- Gönderim önizlemesi **“X / Y karakter”** gösterir; sınır aşılırsa parçalı
+  gönderileceğini söyler.
+- **Manuel sohbet arayüzünde her kayıt için yeni bir sohbet/bağlam açın.**
+  Önceki kaydın yanıtı yeni kayda karışmasın. Uygulamanın kendi istekleri her
+  kayıt için ayrı ve geçmişsizdir.
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez;
+  yardımcı/model adı gösterilmez.
+
+### TEKNİK
+- `summarySingleMaxChars` / `summarySetSingleMaxChars`; değer
+  `akis.summarySingleMaxChars` altında saklanır (4.000–200.000).
+- `summarySingleEligible` ayarlanan sınırı kullanır; `summaryPayloadHtml`
+  “X / Y karakter” ve taze bağlam notunu gösterir.
+- Test: birim **5.495**, akış **505**; tasarım/duzen yeşil.
 
 ## v2.883 — Özet atölyesi: tam kapsam, gönderim önizlemesi, tek istek
 

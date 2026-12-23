@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.883.**
+yazılır. **Güncel sürüm: v2.884.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.884 Özet atölyesi: tek istek sınırı ve kayıt başına temiz bağlam** (2026-12-23):
+> Tek istek sınırı ayarlanır (4.000–200.000; varsayılan 24.000). 37.140 karakterlik kayıt için sınır yükseltilip tek istekte gönderilebilir; sınır aşılırsa parçalı. Önizleme “X / Y karakter” gösterir. Manuel sohbet arayüzünde her kayıt için yeni sohbet açılmalı; uygulamanın istekleri geçmişsizdir. Taslak hâlâ rapora/.akis’e girmez; model adı gösterilmez. Birim 5495, akış 505; tasarım/duzen yeşil.
 
 > **v2.883 Özet atölyesi: tam kapsam, gönderim önizlemesi, tek istek** (2026-12-23):
 > Konuşmacı etiketi (kayıt içi) ve kişi etiketi (dosya geneli) ayrı; eşleştirme, onay durumu ve iç içe satır işareti isteğe bağlı. “Tüm alanları aç” ve “Varsayılana dön”. “Gönderilecek metni göster” tam istemi (sistem + kullanıcı) gösterir; “Tam istemi kopyala”. “Tek istekte gönder” 24.000 karaktere sığıyorsa tek istek; sığmazsa kapalı. Parçalı gönderimde önizleme tam metni gösterir. Taslak hâlâ rapora/.akis’e girmez; model adı gösterilmez. Birim 5490, akış 503; tasarım/duzen yeşil.

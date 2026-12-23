@@ -90,6 +90,7 @@ const EXPOSE = [
   'normalizeSummaryScope', 'summaryScopeLabel', 'summarySourceHash', 'summaryPersonKey', 'summaryBulletWarnings',
   'summaryAttachWarnings', 'summaryAllReady', 'summaryWarningBullets', 'summaryAckCount', 'summaryCaseSourceHash',
   'summarySingleEligible', 'summaryChunksFor', 'summaryPromptText', 'summaryPayloadHtml',
+  'summarySingleMaxChars', 'summarySetSingleMaxChars',
   'zoomedTimelineView',
   'analyzeLevels', 'levelRowsForCase',
   'analyzeStereo', 'spectralRolloff', 'snrText', 'floorText', 'fmtDb',
@@ -697,6 +698,13 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
   const prompt = T.summaryPromptText(cc, cm, T.normalizeSummaryScope({}));
   eq('istem sistem/kullanıcı taşır', /\[SİSTEM\]/.test(prompt) && /\[KULLANICI\]/.test(prompt), true);
   eq('istem kişi anahtarını taşır', /A = Kiracı/.test(prompt), true);
+  const big = { lines: ['x'.repeat(37000)], byLabel: new Map(), chunkList: [{ text: 'x', labels: [] }] };
+  eq('varsayılan tek istek sınırı 24k', T.summarySingleMaxChars(), 24000);
+  eq('37k varsayılanda tek isteğe sığmaz', T.summarySingleEligible(big), false);
+  eq('tek istek sınırı 50k yapılır', T.summarySetSingleMaxChars(50000), 50000);
+  eq('37k 50k sınırına sığar', T.summarySingleEligible(big), true);
+  eq('tek istek sınırı üst sınırda kırpılır', T.summarySetSingleMaxChars(999999), 200000);
+  T.summarySetSingleMaxChars(24000);
   const h1 = T.summarySourceHash(cm, T.normalizeSummaryScope({ speakerCode: true }));
   const h2 = T.summarySourceHash(cm, T.normalizeSummaryScope({ speakerCode: false }));
   eq('kapsam hash değiştirir', h1 !== h2, true);

@@ -2682,6 +2682,18 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
   color: var(--ink-2);
 }
 .sum-scope-grid input { width: 15px; height: 15px; accent-color: var(--gold); }
+.sum-single-limit { grid-column: 1 / -1; }
+.sum-single-limit input {
+  width: 96px;
+  margin-left: 4px;
+  padding: 2px 4px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--fs-2xs);
+}
 .sum-warns {
   display: flex;
   flex-wrap: wrap;

@@ -1997,6 +1997,11 @@ async function run() {
     await ev(
       "(()=>{const cb=document.querySelector('#summaryScopePanel [data-sum-scope=\"singleRequest\"]');if(!cb)return false;cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}));return true})()"
     );
+    check('özet tek istek sınırı alanı', await ev("!!document.querySelector('#summarySingleMaxChars')"));
+    await ev(
+      "(()=>{const el=document.querySelector('#summarySingleMaxChars');if(!el)return false;el.value='50000';el.dispatchEvent(new Event('change',{bubbles:true}));return true})()"
+    );
+    check('tek istek sınırı saklanır', await ev("localStorage.getItem('akis.summarySingleMaxChars')==='50000'"));
     check('özet tek istek seçilir', await ev("/Tek istek/.test(document.querySelector('#summaryPayload')?.textContent||'')"));
     await click('#summaryStartBtn');
     await waitFor("!!document.querySelector('#confirmDialog')?.open", 5000, 'özet onayı');

@@ -1,10 +1,22 @@
-# Özellikler (v2.883 — mevcut durum)
+# Özellikler (v2.884 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Özet atölyesi: tek istek sınırı ve temiz bağlam (v2.884)
+
+- **Tek istek sınırı** ayarlanır: 4.000–200.000 karakter, varsayılan 24.000.
+  Model büyük bağlamı kaldırıyorsa sınır yükseltilir; 37.140 karakterlik kayıt
+  tek istekte gönderilebilir.
+- Gönderim önizlemesi **“X / Y karakter”** gösterir; sınır aşılırsa parçalı
+  gönderileceğini söyler.
+- **Manuel sohbet arayüzünde her kayıt için yeni sohbet/bağlam açılır.**
+  Uygulamanın kendi istekleri her kayıt için ayrı ve geçmişsizdir.
+- Taslak hâlâ rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez;
+  yardımcı/model adı gösterilmez.
 
 ## Özet atölyesi: tam kapsam ve gönderim önizlemesi (v2.883)
 

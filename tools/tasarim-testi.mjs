@@ -1578,6 +1578,7 @@ console.log('\n[2as4d] Deneysel özet taslağı (v2.876)');
   check('özet tüm alanları aç', /data-sum-scope-all/.test(html) && /Tüm alanları aç/.test(html));
   check('özet gönderim önizlemesi', /id="summaryPayload"/.test(html) && /data-sum-copy-payload/.test(js) && /function summaryPayloadHtml/.test(js));
   check('özet tek istek seçeneği', /data-sum-scope="singleRequest"/.test(html) && /function summaryChunksFor/.test(js));
+  check('özet tek istek sınırı ayarlanır', /id="summarySingleMaxChars"/.test(html) && /function summarySingleMaxChars/.test(js) && /function summarySetSingleMaxChars/.test(js));
   check('özet kişi bağlamı taşır', /function summaryPersonKey/.test(js) && /personCode/.test(js) && /speakerCode/.test(js));
   check('özet uyarıları var', /function summaryBulletWarnings/.test(js) && /\.sum-warn/.test(css) && /data-sum-ack/.test(js));
   check('özet model adı göstermez', !/\$\{esc\(draft\.model/.test(js) && !/Yerel model: \$\{cfg\.model\}/.test(js));

@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.883';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.883';
-import { openInUdfEditor } from './udf-editor.js?v=2.883';
-import { HELP_HTML } from './help-content.js?v=2.883';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.883';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.883';
-import { createStorage } from './storage/index.js?v=2.883';
-import { createPlatform } from './platform/index.js?v=2.883';
-import { iconSvg } from './icons.js?v=2.883';
+} from './schema.js?v=2.884';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.884';
+import { openInUdfEditor } from './udf-editor.js?v=2.884';
+import { HELP_HTML } from './help-content.js?v=2.884';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.884';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.884';
+import { createStorage } from './storage/index.js?v=2.884';
+import { createPlatform } from './platform/index.js?v=2.884';
+import { iconSvg } from './icons.js?v=2.884';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.883';
+} from './local-assistant.js?v=2.884';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -286,16 +286,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.883';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.883';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.883';
+} from './assistant-tasks.js?v=2.884';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.884';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.884';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.883';
+const APP_VERSION = '2.884';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -42098,8 +42098,33 @@ function summaryPersonKey(c, m, scope = summaryScope) {
   }
   return rows.length ? `${REPORT_TEXT.speakerKeyPrefix}: ${rows.join('; ')}.` : '';
 }
+const SUMMARY_SINGLE_MAX_CHARS_KEY = 'akis.summarySingleMaxChars';
+const SUMMARY_SINGLE_MAX_CHARS_DEFAULT = 24000;
+const SUMMARY_SINGLE_MAX_CHARS_MIN = 4000;
+const SUMMARY_SINGLE_MAX_CHARS_MAX = 200000;
+function summarySingleMaxChars() {
+  let raw = null;
+  try {
+    raw = localStorage.getItem(SUMMARY_SINGLE_MAX_CHARS_KEY);
+  } catch (e) {}
+  const n = Number(raw);
+  return Number.isFinite(n) && n >= SUMMARY_SINGLE_MAX_CHARS_MIN && n <= SUMMARY_SINGLE_MAX_CHARS_MAX
+    ? Math.round(n)
+    : SUMMARY_SINGLE_MAX_CHARS_DEFAULT;
+}
+function summarySetSingleMaxChars(n) {
+  const v = Math.max(
+    SUMMARY_SINGLE_MAX_CHARS_MIN,
+    Math.min(SUMMARY_SINGLE_MAX_CHARS_MAX, Math.round(Number(n) || SUMMARY_SINGLE_MAX_CHARS_DEFAULT))
+  );
+  try {
+    localStorage.setItem(SUMMARY_SINGLE_MAX_CHARS_KEY, String(v));
+  } catch (e) {}
+  return v;
+}
 function summarySingleEligible(st) {
-  return !!st && Array.isArray(st.lines) && st.lines.length > 0 && st.lines.join('\n').length <= ASSISTANT_HARD_MAX_CHARS;
+  const limit = summarySingleMaxChars();
+  return !!st && Array.isArray(st.lines) && st.lines.length > 0 && st.lines.join('\n').length <= limit;
 }
 function summaryChunksFor(m, st) {
   if (summaryScope.singleRequest && summarySingleEligible(st)) {
@@ -42126,13 +42151,16 @@ function summaryPayloadHtml(c, m) {
   const st = summaryStatsFor(m);
   if (!st.lines.length) return `<p class="dash-note">Seçili kapsamda gönderilecek metin yok.</p>`;
   const prompt = summaryPromptText(c, m);
-  const single = summaryScope.singleRequest && summarySingleEligible(st);
+  const limit = summarySingleMaxChars();
+  const len = st.lines.join('\n').length;
+  const single = summaryScope.singleRequest && len <= limit;
   const chunkInfo = single
-    ? 'Tek istek olarak gönderilecek.'
-    : `${st.chunkList.length} parça olarak gönderilecek. Aşağıdaki tam metni tek istekte başka bir LLM'e verebilirsiniz.`;
+    ? `Tek istek olarak gönderilecek (${len.toLocaleString('tr-TR')} / ${limit.toLocaleString('tr-TR')} karakter).`
+    : `${st.chunkList.length} parça olarak gönderilecek (${len.toLocaleString('tr-TR')} / ${limit.toLocaleString('tr-TR')} karakter). Aşağıdaki tam metni tek istekte başka bir LLM'e verebilirsiniz.`;
   return (
     `<details class="sum-payload"><summary>Gönderilecek metni göster <span class="dash-note">(${st.lines.length} bölüm · ${st.chars.toLocaleString('tr-TR')} karakter)</span></summary>` +
     `<p class="dash-note">${esc(chunkInfo)}</p>` +
+    `<p class="dash-note">Manuel sohbet arayüzünde her kayıt için yeni bir sohbet/bağlam açın; önceki kaydın yanıtı yeni kayda karışmasın.</p>` +
     `<pre>${esc(prompt)}</pre>` +
     `<div class="sum-actions"><button type="button" class="mini-button" data-sum-copy-payload="1">Tam istemi kopyala</button></div>` +
     `</details>`
@@ -42711,12 +42739,21 @@ function renderSummaryPanel() {
   });
   const singleCb = $('#summaryScopePanel [data-sum-scope="singleRequest"]');
   const singleNote = $('#summarySingleNote');
+  const singleInput = $('#summarySingleMaxChars');
+  if (singleInput) singleInput.value = String(summarySingleMaxChars());
   if (singleCb) {
-    const eligible = m ? summarySingleEligible(summaryStatsFor(m)) : false;
+    const st = m ? summaryStatsFor(m) : null;
+    const eligible = st ? summarySingleEligible(st) : false;
+    const len = st ? st.lines.join('\n').length : 0;
+    const limit = summarySingleMaxChars();
     singleCb.disabled = !eligible;
     singleCb.checked = eligible && !!summaryScope.singleRequest;
-    singleCb.title = eligible ? 'Metni tek istekte gönder' : 'Metin tek istek için çok uzun; parçalı gönderilir';
-    if (singleNote) singleNote.textContent = eligible ? '' : 'Tek istek için metin çok uzun; parçalı gönderilecek.';
+    singleCb.title = eligible ? 'Metni tek istekte gönder' : 'Metin tek istek sınırını aşıyor; parçalı gönderilir';
+    if (singleNote) {
+      singleNote.textContent = eligible
+        ? `${len.toLocaleString('tr-TR')} / ${limit.toLocaleString('tr-TR')} karakter — tek istek uygun`
+        : `${len.toLocaleString('tr-TR')} / ${limit.toLocaleString('tr-TR')} karakter — sınır aşıldı; parçalı gönderilecek`;
+    }
   }
   const list = $('#summaryRecordList');
   if (list) {
@@ -43023,6 +43060,7 @@ async function startBatchSummary() {
   const ok = await askConfirm(
     'Toplu deneysel özet',
     `${mats.length} kayıt sırayla özetlenecek. Güncel kabul edilmiş kayıtlar atlanır. ` +
+      `Her kayıt ayrı istek olarak gider; manuel sohbet arayüzünde her kayıt için yeni sohbet açın. ` +
       `${localNote} Taslak rapora girmez. Uzun sürebilir; iptal edebilirsiniz. Başlatılsın mı?`
   );
   if (!ok) return;
@@ -46831,6 +46869,12 @@ $('#summaryPayload')?.addEventListener('click', (e) => {
   if (!c || !m) return;
   copySummaryText(summaryPromptText(c, m), 'Özet istemi');
 });
+$('#summarySingleMaxChars')?.addEventListener('change', (e) => {
+  const v = summarySetSingleMaxChars(e.target.value);
+  e.target.value = String(v);
+  renderSummaryPanel();
+  summaryStatus(`Tek istek sınırı ${v.toLocaleString('tr-TR')} karaktere ayarlandı.`);
+});
 $('#summaryDraft')?.addEventListener('click', (e) => {
   const edit = e.target.closest('[data-sum-edit]');
   if (edit) {
@@ -49548,6 +49592,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.884': {
+    title: 'Özet atölyesi: tek istek sınırı ve kayıt başına temiz bağlam',
+    body:
+      'Tek istek sınırı artık ayarlanır: varsayılan 24.000 karakter, 4.000–200.000 arası. Modeliniz büyük bağlamı kaldırıyorsa (ör. 37.140 karakterlik kayıt) sınırı yükseltip “Tek istekte gönder”i seçebilirsiniz; sınır aşılırsa parçalı gider. Gönderim önizlemesi “X / Y karakter” gösterir. Manuel sohbet arayüzünde her kayıt için yeni bir sohbet/bağlam açın; önceki kaydın yanıtı yeni kayda karışmasın. Uygulamanın kendi istekleri her kayıt için ayrı ve geçmişsizdir. Taslak yine rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez; yardımcı/model adı gösterilmez.'
+  },
   '2.883': {
     title: 'Özet atölyesi: tam kapsam, gönderim önizlemesi, tek istek',
     body:
