@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.889.**
+yazılır. **Güncel sürüm: v2.890.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.890 Atölye: özet boyutu, dosya özeti istemi ve bağlam uyarısı** (2026-12-23):
+> Özet boyutu seçilir: Kısa (3–5), Dengeli (5–8), Eksiksiz (8–15); sistem istemi sayıyı kapsamdan alır. Kapsam açılıp kapandıkça gönderilecek istem ve kişi anahtarı güncellenir; cinsiyet/yaş/perde/rol açıksa kimlik uyarısı görünür. Dosya özeti de “Gönderilecek metni göster” taşır: yalnız kabul edilmiş kayıt özetleri, K1/K2 atıfları ve her kaydın kişi anahtarı. Karakterden kaba token tahmini; bağlam penceresine sığmıyorsa uyarı ve parçalı gönderim. API anahtarı isteğe bağlı saklanır (varsayılan kapalı; şifresiz uyarısı). Taslak rapora/.akis’e girmez. Birim 5538, şema 648, akış 531; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.889 Atölye: kayıt ve dosya özeti ayrı modlarda** (2026-12-23):
 > Orta sütunda “Kayıt taslağı / Dosya özeti (N)” mod seçici. Dosya özeti her kaydın altından kaldırıldı; kendi modunda. Sekmede kabul edilmiş kayıt sayısı. Kayıt listesine veya K1/K2 atfına tıklayınca kayıt moduna dönülür. “Gönderilecek metni göster” taslağın altında, kapalı teknik ayrıntı. Taslak rapora/.akis’e girmez. Birim 5508, şema 648, akış 518; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

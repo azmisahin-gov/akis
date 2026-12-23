@@ -90,6 +90,9 @@ const EXPOSE = [
   'normalizeSummaryScope', 'summaryScopeLabel', 'summarySourceHash', 'summaryPersonKey', 'summaryBulletWarnings',
   'summaryAttachWarnings', 'summaryAllReady', 'summaryWarningBullets', 'summaryAckCount', 'summaryCaseSourceHash',
   'summarySingleEligible', 'summaryChunksFor', 'summaryPromptText', 'summaryPayloadHtml',
+  'summaryBulletMode', 'summarySetBulletMode', 'summaryBulletContext', 'summaryBulletPresetLabel',
+  'summaryEstimateTokens', 'summaryContextFit', 'summaryScopeRiskNote',
+  'summaryCaseSource', 'summaryCasePromptText', 'summaryCasePayloadHtml',
   'summarySingleMaxChars', 'summarySetSingleMaxChars', 'summaryTimeoutSec', 'summarySetTimeoutSec',
   'summaryContextTokens', 'summarySetContextTokens', 'summaryClock', 'summaryMetricsText',
   'zoomedTimelineView',
@@ -746,6 +749,41 @@ console.log('\n[7c-1e] Deneysel özet taslağı');
     T.summaryCaseSourceHash({ materials: [{ id: 'm1' }] }, ch) !== T.summaryCaseSourceHash({ materials: [{ id: 'm1' }] }, ch2),
     true
   );
+
+  // v2.890 — özet boyutu, bağlam tahmini, dosya özeti istemi.
+  eq('özet boyutu varsayılan dengeli', T.summaryBulletMode(), 'balanced');
+  eq('özet boyutu kısa yapılır', T.summarySetBulletMode('short'), 'short');
+  eq('kısa aralık 3–5', JSON.stringify(T.summaryBulletContext()), JSON.stringify({ minBullets: 3, maxBullets: 5 }));
+  eq('özet boyutu eksiksiz yapılır', T.summarySetBulletMode('full'), 'full');
+  eq('eksiksiz aralık 8–15', JSON.stringify(T.summaryBulletContext()), JSON.stringify({ minBullets: 8, maxBullets: 15 }));
+  eq('bilinmeyen boyut varsayılana döner', T.summarySetBulletMode('zzz'), 'balanced');
+  T.summarySetBulletMode('full');
+  const promptFull = T.summaryPromptText(cc, cm, T.normalizeSummaryScope({}));
+  eq('istem seçilen madde sayısını taşır', /8–15/.test(promptFull), true);
+  eq('istem özet boyutunu yazar', /Özet boyutu: Eksiksiz/.test(promptFull), true);
+  T.summarySetBulletMode('balanced');
+  eq('token tahmini 1000 karakter', T.summaryEstimateTokens(1000), 400);
+  eq('bağlam penceresi yoksa fits null', T.summaryContextFit(1000, { outputTokens: 1024, windowTokens: 0 }).fits, null);
+  eq('büyük metin küçük pencereye sığmaz', T.summaryContextFit(100000, { outputTokens: 1024, windowTokens: 8192 }).fits, false);
+  eq('küçük metin pencereye sığar', T.summaryContextFit(1000, { outputTokens: 1024, windowTokens: 8192 }).fits, true);
+  eq('kimlik riski yoksa boş', T.summaryScopeRiskNote(T.normalizeSummaryScope({})), '');
+  eq(
+    'cinsiyet açıkken kimlik uyarısı',
+    /cinsiyet/.test(T.summaryScopeRiskNote(T.normalizeSummaryScope({ gender: true }))),
+    true
+  );
+  const caseD = {
+    records: { m1: { status: 'accepted', sourceHash: 'h', bulletMode: 'balanced', bullets: [{ text: 'Kira uyuşmazlığı.', labels: ['B001'] }] } }
+  };
+  const caseC = { materials: [{ id: 'm1', name: 'Kayıt 1' }], speakers: [] };
+  const casePrompt = T.summaryCasePromptText(caseC, caseD);
+  eq('dosya özeti istemi sistem/kullanıcı taşır', /\[SİSTEM\]/.test(casePrompt) && /\[KULLANICI\]/.test(casePrompt), true);
+  eq('dosya özeti istemi kayıt atfını taşır', /K1 = /.test(casePrompt), true);
+  eq('dosya özeti istemi kabul edilmiş maddeyi taşır', /Kira uyuşmazlığı/.test(casePrompt), true);
+  eq('dosya özeti istemi özet boyutunu taşır', /5–8/.test(casePrompt), true);
+  const caseHtml = T.summaryCasePayloadHtml(caseC, caseD);
+  eq('dosya özeti önizlemesi var', /Gönderilecek metni göster/.test(caseHtml) && /K1/.test(caseHtml), true);
+  eq('dosya özeti önizlemesi kopyalama düğmesi taşır', /data-sum-copy-case-payload/.test(caseHtml), true);
 }
 
 // --- 7c-2. Seviye ölçümü ---------------------------------------------------
@@ -13380,6 +13418,23 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('görev kaydı dondurulmuş', Object.isFrozen(AT.ASSISTANT_TASKS), true);
   eq('deşifre görevi var', AT.assistantTaskById('transcript.correct').target, 'segment.text');
   eq('görev kimlikleri', AT.assistantTaskIds(), ['transcript.correct', 'report.method', 'report.limitations', 'question.answer', 'report.conclusion', 'report.findingsIntro', 'summary.record.map', 'summary.record.reduce', 'summary.case']);
+  eq(
+    'özet boyutu aralığı bağlamdan',
+    JSON.stringify(AT.summaryBulletRange({ minBullets: 8, maxBullets: 15 })),
+    JSON.stringify({ min: 8, max: 15 })
+  );
+  eq('özet boyutu varsayılanı 5–8', JSON.stringify(AT.summaryBulletRange({})), JSON.stringify({ min: 5, max: 8 }));
+  eq('özet boyutu geçersizde varsayılan', JSON.stringify(AT.summaryBulletRange({ minBullets: 0, maxBullets: 2 })), JSON.stringify({ min: 5, max: 8 }));
+  eq('özet boyutu üst sınırda kırpılır', AT.summaryBulletRange({ minBullets: 50, maxBullets: 99 }).max, 40);
+  const mapMsgs = AT.buildAssistantMessages('summary.record.map', 'metin', { minBullets: 8, maxBullets: 15 });
+  eq('sistem istemi seçilen sayıyı taşır', /8–15/.test(mapMsgs.messages[0].content), true);
+  eq('kullanıcı istemi seçilen sayıyı taşır', /8–15/.test(mapMsgs.messages[1].content), true);
+  const defMsgs = AT.buildAssistantMessages('summary.record.map', 'metin', {});
+  eq('sistem istemi varsayılan sayıyı taşır', /5–8/.test(defMsgs.messages[0].content), true);
+  const caseMsgs = AT.buildAssistantMessages('summary.case', 'K1 = Kayıt 1\n- madde', { scopeNote: 'Kapsam: x.', recordCountNote: 'Kaynak: 1 kayıt.', minBullets: 3, maxBullets: 5 });
+  eq('dosya özeti istemi kapsam notunu taşır', /Kapsam: x\./.test(caseMsgs.messages[1].content), true);
+  eq('dosya özeti istemi kayıt sayısını taşır', /Kaynak: 1 kayıt\./.test(caseMsgs.messages[1].content), true);
+  eq('dosya özeti istemi seçilen sayıyı taşır', /3–5/.test(caseMsgs.messages[1].content), true);
   eq('bilinmeyen görev yok', AT.assistantTaskById('yok.boyle'), null);
   eq('en çok karakter 4000', AT.ASSISTANT_MAX_CHARS, 4000);
   const okMsg = AT.buildAssistantMessages('transcript.correct', 'deneme metni');

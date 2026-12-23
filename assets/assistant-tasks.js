@@ -9,6 +9,45 @@
 
 export const ASSISTANT_MAX_CHARS = 4000;
 
+// Özet boyutu — bilirkişi seçer. Sayı sabit değildir; sistem istemine buradan
+// girer. "Kısa" keşif, "Eksiksiz" denetime elverişli özet içindir.
+export const SUMMARY_BULLET_PRESETS = Object.freeze({
+  short: Object.freeze({ id: 'short', min: 3, max: 5, label: 'Kısa (3–5 madde)' }),
+  balanced: Object.freeze({ id: 'balanced', min: 5, max: 8, label: 'Dengeli (5–8 madde)' }),
+  full: Object.freeze({ id: 'full', min: 8, max: 15, label: 'Eksiksiz (8–15 madde)' })
+});
+export const SUMMARY_BULLET_MODE_IDS = Object.freeze(Object.keys(SUMMARY_BULLET_PRESETS));
+export const SUMMARY_BULLET_DEFAULT = 'balanced';
+
+export function normalizeSummaryBulletMode(raw) {
+  const v = String(raw == null ? '' : raw);
+  return SUMMARY_BULLET_MODE_IDS.includes(v) ? v : SUMMARY_BULLET_DEFAULT;
+}
+
+export function summaryBulletRange(context) {
+  const c = context && typeof context === 'object' ? context : {};
+  const preset = SUMMARY_BULLET_PRESETS[SUMMARY_BULLET_DEFAULT];
+  let min = Math.round(Number(c.minBullets));
+  let max = Math.round(Number(c.maxBullets));
+  if (!Number.isFinite(min) || min < 1) min = preset.min;
+  if (!Number.isFinite(max) || max < min) max = Math.max(min, preset.max);
+  min = Math.max(1, Math.min(30, min));
+  max = Math.max(min, Math.min(40, max));
+  return { min, max };
+}
+
+function summaryMapSystem(min, max) {
+  return `Sen bir Türkçe bilirkişi asistanısın. Yalnız verilen bölüm notlarına dayanarak ${min}–${max} maddelik tarafsız bir özet çıkar. Her maddeye, dayandığı bölümün numarasını [B012] biçiminde ekle. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya yorum ekleme. Duyulmayan/boş bölümü tahminle tamamlama. Belirsizliği "belirsiz" diye yaz. Kişi anahtarını yalnız verildiği gibi kullan; yeni kimlik, ad, yakınlık veya rol çıkarma. Eşleşme belirsizse "A?" yaz. Etiket yoksa etiket uydurma. Verilen onay durumu ve eşleştirme etiketini aynen kullan; kendin çıkarım yapma. "Aynı kişi", "ses eşleşmesi", "montaj" gibi iddialar kurma. Her maddede kim söylediyse onu yaz; bilinmiyorsa "konuşmacı belirtilmedi" yaz. Kapsamda verilmeyen alanı (cinsiyet, yaş, perde, hukuki rol) ekleme. Yanıtı yalnız şu biçimde ver; her satır "- metin [B012] [B034]" olsun. Açıklama, başlık, JSON veya ek metin yazma.\nÖrnek:\n- Kiracı kira artışını kabul etmiyor. [B012]\n- Ev sahibi tahliye ihtarı göndermiş. [B018]`;
+}
+
+function summaryReduceSystem(min, max) {
+  return `Sen bir Türkçe bilirkişi asistanısın. Verilen parça maddelerini ${min}–${max} maddelik tek bir kayıt özetinde birleştir. Tekrarları at; anlamı koru. Her maddede en az bir [B012] atfı bulunsun. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya yorum ekleme. Kişi anahtarını yalnız verildiği gibi kullan; yeni kimlik, ad, yakınlık veya rol çıkarma. Eşleşme belirsizse "A?" yaz. Etiket yoksa etiket uydurma. "Aynı kişi", "ses eşleşmesi", "montaj" gibi iddialar kurma. Yanıtı yalnız "- metin [B012]" biçiminde ver; başlık/açıklama yazma.\nÖrnek:\n- Kiracı kira artışını kabul etmiyor. [B012]`;
+}
+
+function summaryCaseSystem(min, max) {
+  return `Sen bir Türkçe bilirkişi asistanısın. Verilen kabul edilmiş kayıt özetlerini ${min}–${max} maddelik tek bir dosya özetinde birleştir. Her maddede en az bir kayıt kodu [K1] atfı bulunsun. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya hukuki değerlendirme ekleme. Kişi anahtarını yalnız verildiği gibi kullan; yeni kimlik, ad, yakınlık veya rol çıkarma. "Aynı kişi", "ses eşleşmesi", "montaj" gibi iddialar kurma. Yanıtı yalnız "- metin [K1] [K2]" biçiminde ver; başlık/açıklama yazma.\nÖrnek:\n- Kira uyuşmazlığı öne çıkıyor. [K1]`;
+}
+
 // Görevler. `target` hedef alanın veri yoludur; `guard` uygulanacak koruma
 // türüdür. Bugün yalnız `numbers-names` vardır: kaynakta olmayan sayı veya
 // özel ad öneride geçerse kullanıcı açıkça onaylamadan kabul edilemez.
@@ -113,56 +152,74 @@ export const ASSISTANT_TASKS = Object.freeze([
     guard: 'numbers-names',
     preserve: 'none',
     chunk: false,
-    systemPrompt:
-      'Sen bir Türkçe bilirkişi asistanısın. Yalnız verilen bölüm notlarına dayanarak 3–5 maddelik tarafsız bir özet çıkar. Her maddeye, dayandığı bölümün numarasını [B012] biçiminde ekle. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya yorum ekleme. Duyulmayan/boş bölümü tahminle tamamlama. Belirsizliği "belirsiz" diye yaz. Kişi anahtarını yalnız verildiği gibi kullan; yeni kimlik, ad, yakınlık veya rol çıkarma. Eşleşme belirsizse "A?" yaz. Etiket yoksa etiket uydurma. Verilen onay durumu ve eşleştirme etiketini aynen kullan; kendin çıkarım yapma. "Aynı kişi", "ses eşleşmesi", "montaj" gibi iddialar kurma. Her maddede kim söylediyse onu yaz; bilinmiyorsa "konuşmacı belirtilmedi" yaz. Yanıtı yalnız şu biçimde ver; her satır "- metin [B012] [B034]" olsun. Açıklama, başlık, JSON veya ek metin yazma.\nÖrnek:\n- Kiracı kira artışını kabul etmiyor. [B012]\n- Ev sahibi tahliye ihtarı göndermiş. [B018]',
+    systemPrompt: summaryMapSystem(5, 8),
+    buildSystem(context) {
+      const { min, max } = summaryBulletRange(context);
+      return summaryMapSystem(min, max);
+    },
     buildUser(source, context) {
       const name = String((context && context.recordName) || '—');
       const key = String((context && context.personKey) || '');
       const scope = String((context && context.scopeNote) || '');
+      const { min, max } = summaryBulletRange(context);
       return (
         `Kayıt: ${name}\n` +
         (key ? `${key}\n` : '') +
         (scope ? `${scope}\n` : '') +
-        `\nBölüm notları:\n${source}\n\nYalnız yukarıdaki bölümlere dayan. Her satır "- metin [B012]" biçiminde olsun; satır sonunda en az bir [Bxxx] atfı bulunsun. Kaynakta olmayan bilgi ekleme.`
+        `\nBölüm notları:\n${source}\n\nYalnız yukarıdaki bölümlere dayan. ${min}–${max} madde üret. Her satır "- metin [B012]" biçiminde olsun; satır sonunda en az bir [Bxxx] atfı bulunsun. Kaynakta olmayan bilgi ekleme.`
       );
     }
   }),
   Object.freeze({
     id: 'summary.record.reduce',
     label: 'Kayıt özeti — birleştir',
-    purpose: 'Parça maddelerini 5–8 maddede birleştirir; atıflar korunur.',
+    purpose: 'Parça maddelerini seçilen sayıda birleştirir; atıflar korunur.',
     maxChars: 12000,
     target: 'summary.record',
     guard: 'numbers-names',
     preserve: 'none',
     chunk: false,
-    systemPrompt:
-      'Sen bir Türkçe bilirkişi asistanısın. Verilen parça maddelerini 5–8 maddelik tek bir kayıt özetinde birleştir. Tekrarları at; anlamı koru. Her maddede en az bir [B012] atfı bulunsun. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya yorum ekleme. Kişi anahtarını yalnız verildiği gibi kullan; yeni kimlik, ad, yakınlık veya rol çıkarma. Eşleşme belirsizse "A?" yaz. Etiket yoksa etiket uydurma. "Aynı kişi", "ses eşleşmesi", "montaj" gibi iddialar kurma. Yanıtı yalnız "- metin [B012]" biçiminde ver; başlık/açıklama yazma.\nÖrnek:\n- Kiracı kira artışını kabul etmiyor. [B012]',
+    systemPrompt: summaryReduceSystem(5, 8),
+    buildSystem(context) {
+      const { min, max } = summaryBulletRange(context);
+      return summaryReduceSystem(min, max);
+    },
     buildUser(source, context) {
       const name = String((context && context.recordName) || '—');
       const key = String((context && context.personKey) || '');
       const scope = String((context && context.scopeNote) || '');
+      const { min, max } = summaryBulletRange(context);
       return (
         `Kayıt: ${name}\n` +
         (key ? `${key}\n` : '') +
         (scope ? `${scope}\n` : '') +
-        `\nParça maddeleri:\n${source}\n\nBunları 5–8 maddede birleştir. Her satırda en az bir [Bxxx] atfı kalsın. Yeni bilgi ekleme.`
+        `\nParça maddeleri:\n${source}\n\nBunları ${min}–${max} maddede birleştir. Her satırda en az bir [Bxxx] atfı kalsın. Yeni bilgi ekleme.`
       );
     }
   }),
   Object.freeze({
     id: 'summary.case',
     label: 'Dosya özeti — kayıt özetlerinden',
-    purpose: 'Kabul edilmiş kayıt özetlerini 5–8 maddede birleştirir; kayıt kodu atfı korunur.',
+    purpose: 'Kabul edilmiş kayıt özetlerini seçilen sayıda birleştirir; kayıt kodu atfı korunur.',
     maxChars: 12000,
     target: 'summary.case',
     guard: 'numbers-names',
     preserve: 'none',
     chunk: false,
-    systemPrompt:
-      'Sen bir Türkçe bilirkişi asistanısın. Verilen kabul edilmiş kayıt özetlerini 5–8 maddelik tek bir dosya özetinde birleştir. Her maddede en az bir kayıt kodu [K1] atfı bulunsun. Kaynakta olmayan ad, sayı, tarih, yer, mevzuat veya hukuki değerlendirme ekleme. Kişi anahtarını yalnız verildiği gibi kullan; yeni kimlik, ad, yakınlık veya rol çıkarma. "Aynı kişi", "ses eşleşmesi", "montaj" gibi iddialar kurma. Yanıtı yalnız "- metin [K1] [K2]" biçiminde ver; başlık/açıklama yazma.\nÖrnek:\n- Kira uyuşmazlığı öne çıkıyor. [K1]',
-    buildUser(source) {
-      return `Kabul edilmiş kayıt özetleri:\n${source}\n\nBunları 5–8 maddede birleştir. Her satırda en az bir [K1] kayıt atfı olsun. Yeni bilgi ekleme.`;
+    systemPrompt: summaryCaseSystem(5, 8),
+    buildSystem(context) {
+      const { min, max } = summaryBulletRange(context);
+      return summaryCaseSystem(min, max);
+    },
+    buildUser(source, context) {
+      const scope = String((context && context.scopeNote) || '');
+      const count = String((context && context.recordCountNote) || '');
+      const { min, max } = summaryBulletRange(context);
+      return (
+        (count ? `${count}\n` : '') +
+        (scope ? `${scope}\n` : '') +
+        `\nKabul edilmiş kayıt özetleri:\n${source}\n\nBunları ${min}–${max} maddede birleştir. Her satırda en az bir [K1] kayıt atfı olsun. Yeni bilgi ekleme.`
+      );
     }
   })
 ]);
@@ -190,12 +247,14 @@ export function buildAssistantMessages(taskId, source, context = {}, { allowLong
       error: `Metin çok uzun (${text.length} karakter). En çok ${task.maxChars} karakter gönderilebilir.`
     };
   }
+  const ctx = context || {};
+  const system = typeof task.buildSystem === 'function' ? task.buildSystem(ctx) : task.systemPrompt;
   return {
     ok: true,
     task,
     messages: [
-      { role: 'system', content: task.systemPrompt },
-      { role: 'user', content: task.buildUser(text, context || {}) }
+      { role: 'system', content: system },
+      { role: 'user', content: task.buildUser(text, ctx) }
     ]
   };
 }

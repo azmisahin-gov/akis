@@ -1625,6 +1625,27 @@ console.log('\n[2as4d] Deneysel özet taslağı (v2.876)');
   check('özet tazelik kapısı var', /summarySourceHash\(m, summaryScope\)/.test(js) && /summaryCaseSourceHash/.test(js));
   check('özet rapora girmez der', /Rapora girmez/.test(html) && /rapora girmez/.test(js));
   check('özet stili var', /\.summary-workspace/.test(css) && /\.sum-bullets/.test(css));
+  // v2.890 — özet boyutu, dosya özeti istemi, bağlam uyarısı, anahtar saklama.
+  check('özet boyutu seçilir', /id="summaryBulletMode"/.test(html) && /SUMMARY_BULLET_PRESETS/.test(js) && /function summaryBulletRange|summaryBulletRange/.test(js));
+  check('özet boyutu isteme girer', /function summaryBulletContext/.test(js) && /buildSystem\(context\)/.test(read('assets/assistant-tasks.js')));
+  check('özet bağlam tahmini var', /function summaryEstimateTokens/.test(js) && /function summaryContextFit/.test(js) && /function summaryContextNote/.test(js));
+  check('özet kimlik uyarısı var', /function summaryScopeRiskNote/.test(js));
+  check(
+    'dosya özeti istemi görünür',
+    /id="summaryCasePayload"/.test(html) &&
+      /function summaryCasePayloadHtml/.test(js) &&
+      /function summaryCasePromptText/.test(js) &&
+      /data-sum-copy-case-payload/.test(js)
+  );
+  check('dosya özeti tek kaynaktan', /function summaryCaseSource/.test(js) && /summaryCaseSource\(c, d\)/.test(js));
+  check(
+    'API anahtarı isteğe bağlı saklanır',
+    /id="laRememberKey"/.test(html) &&
+      /LOCAL_ASSISTANT_KEY_STORE/.test(js) &&
+      /LOCAL_ASSISTANT_REMEMBER_KEY/.test(js) &&
+      /function persistAssistantKey/.test(js) &&
+      /let localAssistantRememberKey = false/.test(js)
+  );
 }
 
 console.log('\n[2as5] Gözlem etiketi ve onaya hazır (v2.775)');

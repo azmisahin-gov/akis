@@ -1,10 +1,29 @@
-# Özellikler (v2.889 — mevcut durum)
+# Özellikler (v2.890 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Atölye: özet boyutu, dosya özeti istemi ve bağlam uyarısı (v2.890)
+
+- **Özet boyutu seçilir:** “Kısa (3–5)”, “Dengeli (5–8)”, “Eksiksiz (8–15)”.
+  Madde sayısı sistem istemine kapsamdan girer; sabit “3–5” kalmaz.
+- **Kapsam anında isteme yansır:** konuşmacı/kişi kodu, etiket, onay durumu,
+  rol etiketi açılıp kapandıkça “Gönderilecek metni göster” ve kişi anahtarı
+  güncellenir.
+- **Kimlik uyarısı:** cinsiyet, yaş, perde veya hukuki rol açıksa istem ve
+  taslakta “kimlik çıkarımı riski” uyarısı görünür.
+- **Dosya özeti istemi görünür:** “Gönderilecek metni göster” dosya özeti
+  modunda da vardır; yalnız kabul edilmiş kayıt özetleri, K1/K2 atıfları ve
+  her kaydın kişi anahtarı gönderilir.
+- **Bağlam taşması önlenir:** karakterden kaba token tahmini yapılır; girilen
+  bağlam penceresine sığmıyorsa uyarı çıkar ve “Tek istekte gönder” seçili
+  olsa bile parçalı gönderilir.
+- **API anahtarı isteğe bağlı saklanır:** varsayılan oturum belleği; “bu
+  tarayıcıda sakla” işaretlenirse yıldızlı alanda tutulur (şifresiz uyarısı).
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez.
 
 ## Atölye: kayıt ve dosya özeti ayrı modlarda (v2.889)
 

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.889.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.890.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,50 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.890 — Atölye: özet boyutu, dosya özeti istemi ve bağlam uyarısı
+
+### KULLANICI NE GÖRECEK
+- **Madde sayısı artık seçilir.** Kapsam çekmecesinde **“Özet boyutu”**:
+  **Kısa (3–5)**, **Dengeli (5–8)** veya **Eksiksiz (8–15)**. Sistem istemi
+  sabit “3–5” demez; seçilen sayı isteme yazılır. Uzun kayıtta daha eksiksiz
+  özet isteyebilirsiniz.
+- **Kapsam değişince istem anında güncellenir.** Konuşmacı/kişi kodu, etiket,
+  onay durumu, rol etiketi açılıp kapandıkça “Gönderilecek metni göster” ve
+  kişi anahtarı yeniden yazılır.
+- **Kimlik uyarısı görünür.** Cinsiyet, yaş, perde veya hukuki rol açıksa
+  istemde ve taslakta “kimlik çıkarımı riski” uyarısı çıkar; model bunları
+  kimlik veya rol iddiası olarak kullanmamalıdır.
+- **Dosya özeti de istemini gösterir.** “Gönderilecek metni göster” dosya
+  özeti modunda da vardır: yalnız kabul edilmiş kayıt özetleri, K1/K2 atıfları
+  ve her kaydın kişi anahtarı gönderilir; “Tam istemi kopyala” vardır.
+- **Bağlam taşması uyarısı.** Metin, girdiğiniz bağlam penceresine sığmıyorsa
+  “SIĞMIYOR” uyarısı çıkar; “Tek istekte gönder” seçili olsa bile parçalı
+  gönderilir. Böylece model girdiyi sessizce kısaltmaz.
+- **Eksik madde uyarısı.** Model seçilen en az madde sayısından az üretirse
+  taslakta neden ve öneri yazılır (parçalı gönder / “Kısa” seç).
+- **API anahtarı isteğe bağlı saklanır.** Varsayılan: oturum belleği. Ayarlar →
+  Yardımcı’da **“API anahtarını bu tarayıcıda sakla”** işaretlenirse yıldızlı
+  alanda tutulur; uyarı: şifreli değildir, ortak cihazda kullanmayın.
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez.
+
+### TEKNİK
+- `assets/assistant-tasks.js`: `SUMMARY_BULLET_PRESETS`, `summaryBulletRange()`;
+  `summary.record.map`, `summary.record.reduce`, `summary.case` artık
+  `buildSystem(context)` ile sayıyı kapsamdan alır. `summary.case`
+  `buildUser(source, context)` kapsam ve kayıt sayısı notunu taşır.
+- `assets/app.js`: `summaryBulletMode/SetBulletMode/Context/PresetLabel`,
+  `summaryEstimateTokens()`, `summaryContextFit()`, `summaryContextNote()`,
+  `summaryScopeRiskNote()`; `summarySourceHash` ve `summaryCaseSourceHash`
+  özet boyutunu da hash'ler. `summarySingleEligible()` bağlam penceresini
+  denetler.
+- Dosya özeti tek kaynak: `summaryCaseSource()`, `summaryCasePromptText()`,
+  `summaryCasePayloadHtml()`; önizleme ile gerçek istek aynı kaynaktan.
+- API anahtarı: `akis.localAssistantKey` + `akis.localAssistantRememberKey`;
+  `loadAssistantKey()`, `persistAssistantKey()`; varsayılan kapalı.
+- `index.html`: `#summaryBulletMode`, `#summaryCasePayload`, `#laRememberKey`.
+- Test: birim **5.538**, şema **648**, akış **531/531**; tasarım/duzen yeşil;
+  UI denetimi `--kati` 0; CSS ölü 0.
 
 ## v2.889 — Atölye: kayıt ve dosya özeti ayrı modlarda
 

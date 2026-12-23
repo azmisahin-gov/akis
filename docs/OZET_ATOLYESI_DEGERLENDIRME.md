@@ -5,6 +5,15 @@
 > politikasını ve hukuki çerçeveyi kaydeder. Yeni oturumda bu konu açıldığında
 > önce bu belge, sonra `AGENTS.md` okunur.
 >
+> **v2.890 uygulandı:** Özet boyutu parametre oldu (Kısa 3–5 / Dengeli 5–8 /
+> Eksiksiz 8–15); sistem istemi sayıyı kapsamdan alır. Kapsam açılıp kapandıkça
+> gönderilecek istem ve kişi anahtarı güncellenir; cinsiyet/yaş/perde/rol
+> açıksa kimlik uyarısı görünür. Dosya özeti de “Gönderilecek metni göster”
+> taşır: yalnız kabul edilmiş kayıt özetleri, K1/K2 atıfları ve her kaydın kişi
+> anahtarı. Karakterden kaba token tahmini; bağlam penceresine sığmıyorsa uyarı
+> ve parçalı gönderim. API anahtarı isteğe bağlı saklanır (varsayılan kapalı;
+> şifresiz uyarısı). Taslak hâlâ rapora/.akis’e girmez.
+>
 > **v2.889 uygulandı:** Kayıt ve dosya özeti ayrı modlarda. Dosya özeti her
 > kaydın altından kaldırıldı; “Kayıt taslağı / Dosya özeti (N)” mod seçici
 > geldi. Gönderilecek istem taslağın altında, kapalı teknik ayrıntı.

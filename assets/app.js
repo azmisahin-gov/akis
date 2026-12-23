@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.889';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.889';
-import { openInUdfEditor } from './udf-editor.js?v=2.889';
-import { HELP_HTML } from './help-content.js?v=2.889';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.889';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.889';
-import { createStorage } from './storage/index.js?v=2.889';
-import { createPlatform } from './platform/index.js?v=2.889';
-import { iconSvg } from './icons.js?v=2.889';
+} from './schema.js?v=2.890';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.890';
+import { openInUdfEditor } from './udf-editor.js?v=2.890';
+import { HELP_HTML } from './help-content.js?v=2.890';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.890';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.890';
+import { createStorage } from './storage/index.js?v=2.890';
+import { createPlatform } from './platform/index.js?v=2.890';
+import { iconSvg } from './icons.js?v=2.890';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.889';
+} from './local-assistant.js?v=2.890';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -285,17 +285,22 @@ import {
   cleanAssistantSuggestion,
   extractiveSummary,
   joinAssistantChunks,
-  splitSummarySentences
-} from './assistant-tasks.js?v=2.889';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.889';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.889';
+  normalizeSummaryBulletMode,
+  splitSummarySentences,
+  SUMMARY_BULLET_DEFAULT,
+  SUMMARY_BULLET_MODE_IDS,
+  SUMMARY_BULLET_PRESETS,
+  summaryBulletRange
+} from './assistant-tasks.js?v=2.890';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.890';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.890';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.889';
+const APP_VERSION = '2.890';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -41325,7 +41330,27 @@ function applySettingsTab(tab) {
 // Ayar yalnız bu tarayıcıda saklanır; API anahtarı SAKLANMAZ. Bu sürümde
 // metin gönderilmez; yalnız model listesi (GET) isteği yapılır.
 const LOCAL_ASSISTANT_KEY = 'akis.localAssistant';
+// v2.890 — API anahtarı VARSAYILAN OLARAK SAKLANMAZ. Kullanıcı açıkça
+// "bu tarayıcıda sakla" derse localStorage'a yazılır; yıldızlı alanda görünür.
+// Uyarı: localStorage şifreli değildir; ortak cihazda kullanılmamalıdır.
+const LOCAL_ASSISTANT_KEY_STORE = 'akis.localAssistantKey';
+const LOCAL_ASSISTANT_REMEMBER_KEY = 'akis.localAssistantRememberKey';
 let localAssistantApiKey = '';
+let localAssistantRememberKey = false;
+
+function persistAssistantKey() {
+  try {
+    localStorage.setItem(LOCAL_ASSISTANT_REMEMBER_KEY, localAssistantRememberKey ? '1' : '0');
+    if (localAssistantRememberKey && localAssistantApiKey) localStorage.setItem(LOCAL_ASSISTANT_KEY_STORE, localAssistantApiKey);
+    else localStorage.removeItem(LOCAL_ASSISTANT_KEY_STORE);
+  } catch (e) {}
+}
+function loadAssistantKey() {
+  try {
+    localAssistantRememberKey = localStorage.getItem(LOCAL_ASSISTANT_REMEMBER_KEY) === '1';
+    if (localAssistantRememberKey) localAssistantApiKey = localStorage.getItem(LOCAL_ASSISTANT_KEY_STORE) || '';
+  } catch (e) {}
+}
 
 function localAssistantConfig() {
   try {
@@ -41422,8 +41447,14 @@ function renderAssistantSettings() {
   setVal('laTemperature', c.temperature);
   setChecked('laLocalOnly', c.localOnly);
   setChecked('laConfirmEach', c.confirmEach);
+  setChecked('laRememberKey', localAssistantRememberKey);
   const key = $('#laApiKey');
-  if (key) key.value = localAssistantApiKey;
+  if (key) {
+    key.value = localAssistantApiKey;
+    key.placeholder = localAssistantRememberKey
+      ? 'Bu tarayıcıda saklanıyor; yıldızlı görünür'
+      : 'Kaydedilmez; oturum belleğinde tutulur';
+  }
   syncAssistantProviderUi();
   renderAssistantMetrics();
 }
@@ -41484,16 +41515,20 @@ async function testAssistantConnection() {
 
 function resetAssistantSettings() {
   localAssistantApiKey = '';
+  localAssistantRememberKey = false;
   try {
     localStorage.removeItem(LOCAL_ASSISTANT_KEY);
+    localStorage.removeItem(LOCAL_ASSISTANT_KEY_STORE);
+    localStorage.removeItem(LOCAL_ASSISTANT_REMEMBER_KEY);
   } catch (e) {}
   const key = $('#laApiKey');
   if (key) key.value = '';
   renderAssistantSettings();
-  setAssistantStatus('Varsayılana döndü: yardımcı kapalı; anahtar temizlendi.', 'muted');
+  setAssistantStatus('Varsayılana döndü: yardımcı kapalı; anahtar ve saklama tercihi temizlendi.', 'muted');
 }
 
 function initAssistantSettings() {
+  loadAssistantKey();
   renderAssistantSettings();
   const presets = $('#laPresets');
   if (presets) {
@@ -41530,7 +41565,31 @@ function initAssistantSettings() {
     if (el) el.addEventListener('change', () => saveLocalAssistantConfig(readAssistantForm()));
   });
   const key = $('#laApiKey');
-  if (key) key.addEventListener('input', () => { localAssistantApiKey = key.value; });
+  if (key) {
+    key.addEventListener('input', () => {
+      localAssistantApiKey = key.value;
+      if (localAssistantRememberKey) persistAssistantKey();
+    });
+  }
+  const remember = $('#laRememberKey');
+  if (remember) {
+    remember.addEventListener('change', () => {
+      localAssistantRememberKey = !!remember.checked;
+      persistAssistantKey();
+      const keyEl = $('#laApiKey');
+      if (keyEl) {
+        keyEl.placeholder = localAssistantRememberKey
+          ? 'Bu tarayıcıda saklanıyor; yıldızlı görünür'
+          : 'Kaydedilmez; oturum belleğinde tutulur';
+      }
+      setAssistantStatus(
+        localAssistantRememberKey
+          ? 'API anahtarı bu tarayıcıda saklanacak (şifresiz). Ortak cihazda kullanmayın.'
+          : 'API anahtarı yalnız oturum belleğinde tutulacak.',
+        'muted'
+      );
+    });
+  }
   const test = $('#laTestBtn');
   if (test) test.addEventListener('click', testAssistantConnection);
   const reset = $('#laResetBtn');
@@ -42015,6 +42074,86 @@ function summaryScopeLabel(scope) {
   return bits.join(' · ');
 }
 
+// v2.890 — ÖZET BOYUTU. Sayı istemde sabit değil; bilirkişi seçer.
+const SUMMARY_BULLET_KEY = 'akis.summaryBulletMode';
+function summaryBulletMode() {
+  try {
+    return normalizeSummaryBulletMode(localStorage.getItem(SUMMARY_BULLET_KEY));
+  } catch (e) {
+    return SUMMARY_BULLET_DEFAULT;
+  }
+}
+function summarySetBulletMode(raw) {
+  const mode = normalizeSummaryBulletMode(raw);
+  try {
+    localStorage.setItem(SUMMARY_BULLET_KEY, mode);
+  } catch (e) {}
+  return mode;
+}
+function summaryBulletContext() {
+  const p = SUMMARY_BULLET_PRESETS[summaryBulletMode()] || SUMMARY_BULLET_PRESETS[SUMMARY_BULLET_DEFAULT];
+  return { minBullets: p.min, maxBullets: p.max };
+}
+function summaryBulletPresetLabel() {
+  const p = SUMMARY_BULLET_PRESETS[summaryBulletMode()] || SUMMARY_BULLET_PRESETS[SUMMARY_BULLET_DEFAULT];
+  return p.label;
+}
+function summaryBulletLabelForMode(mode) {
+  const id = normalizeSummaryBulletMode(mode);
+  return (SUMMARY_BULLET_PRESETS[id] || SUMMARY_BULLET_PRESETS[SUMMARY_BULLET_DEFAULT]).label;
+}
+function summaryEnsureBulletModeOptions() {
+  const sel = $('#summaryBulletMode');
+  if (!sel || sel.options.length) return;
+  sel.innerHTML = SUMMARY_BULLET_MODE_IDS.map(
+    (id) => `<option value="${esc(id)}">${esc(SUMMARY_BULLET_PRESETS[id].label)}</option>`
+  ).join('');
+}
+// Kaba token tahmini: Türkçe uzun sözcüklerde ~2,5 karakter/token. Kesin
+// değildir; amaç sessiz bağlam taşmasını önceden görmek.
+const SUMMARY_TOKEN_CHARS = 2.5;
+function summaryEstimateTokens(chars) {
+  return Math.ceil(Math.max(0, Number(chars) || 0) / SUMMARY_TOKEN_CHARS);
+}
+function summaryContextFit(chars, opts = {}) {
+  const estimated = summaryEstimateTokens(chars);
+  const win = Math.max(0, Math.round(Number(opts.windowTokens != null ? opts.windowTokens : summaryContextTokens()) || 0));
+  const output = Math.max(0, Math.round(Number(opts.outputTokens) || 0));
+  const reserve = output + 256;
+  const total = estimated + reserve;
+  return {
+    estimated,
+    output,
+    reserve,
+    total,
+    window: win,
+    fits: win > 0 ? total <= win : null,
+    ratio: win > 0 ? total / win : 0
+  };
+}
+function summaryContextNote(chars) {
+  const cfg = localAssistantConfig();
+  const fit = summaryContextFit(chars, { outputTokens: cfg.maxTokens, windowTokens: summaryContextTokens() });
+  const est = `Yaklaşık ${fit.estimated.toLocaleString('tr-TR')} token (kaba tahmin).`;
+  if (!fit.window) {
+    return `${est} Bağlam penceresi girilmedi.${
+      fit.estimated > 8000 ? ' Çoğu küçük yerel modelde bu tek istek sığmaz; parçalı gönderin.' : ' Modelin sınırını bilmiyorsanız parçalı gönderin.'
+    }`;
+  }
+  if (fit.fits) return `${est} Bağlam penceresi ${fit.window.toLocaleString('tr-TR')} token; yanıt payıyla sığıyor.`;
+  return `${est} Bağlam penceresi ${fit.window.toLocaleString('tr-TR')} token; SIĞMIYOR. Tek istekte gönderimde model girdiyi sessizce kısaltabilir; “Tek istekte gönder”i kapatın ve parçalı gönderin.`;
+}
+function summaryScopeRiskNote(scope) {
+  const s = normalizeSummaryScope(scope);
+  const risky = [];
+  if (s.gender) risky.push('cinsiyet');
+  if (s.age) risky.push('yaş');
+  if (s.pitch) risky.push('perde');
+  if (s.role) risky.push('hukuki rol');
+  if (!risky.length) return '';
+  return `Kimlik çıkarımı riski: ${risky.join(', ')} modele gidiyor. Taslakta kimlik veya hukuki rol iddiası kurulmaz; yalnız verildiği gibi aktarılır.`;
+}
+
 function summaryHash(text) {
   let h = 2166136261;
   const s = String(text || '');
@@ -42102,7 +42241,7 @@ function summarySectionLines(m, opts = {}) {
 }
 function summarySourceHash(m, scope = summaryScope) {
   const built = summarySectionLines(m, { scope });
-  return summaryHash(`${built.lines.join('\n')}|${summaryScopeSig(scope)}`);
+  return summaryHash(`${built.lines.join('\n')}|${summaryScopeSig(scope)}|bullets:${summaryBulletMode()}`);
 }
 function summaryPersonKey(c, m, scope = summaryScope) {
   if (!c || !m) return '';
@@ -42276,7 +42415,15 @@ function summaryAddUsage(usage, durationMs) {
 }
 function summarySingleEligible(st) {
   const limit = summarySingleMaxChars();
-  return !!st && Array.isArray(st.lines) && st.lines.length > 0 && st.lines.join('\n').length <= limit;
+  if (!st || !Array.isArray(st.lines) || !st.lines.length) return false;
+  const chars = st.lines.join('\n').length;
+  if (chars > limit) return false;
+  const win = summaryContextTokens();
+  if (win > 0) {
+    const fit = summaryContextFit(chars, { outputTokens: localAssistantConfig().maxTokens, windowTokens: win });
+    if (!fit.fits) return false;
+  }
+  return true;
 }
 function summaryChunksFor(m, st) {
   if (summaryScope.singleRequest && summarySingleEligible(st)) {
@@ -42288,11 +42435,11 @@ function summaryPromptText(c, m, scope = summaryScope) {
   const st = summaryStatsFor(m, { scope, case: c });
   if (!st.lines.length) return '';
   const personKey = summaryPersonKey(c, m, scope);
-  const scopeNote = `Kapsam: ${summaryScopeLabel(scope)}.`;
+  const scopeNote = `Kapsam: ${summaryScopeLabel(scope)}. Özet boyutu: ${summaryBulletPresetLabel()}.`;
   const built = buildAssistantMessages(
     'summary.record.map',
     st.lines.join('\n'),
-    { recordName: uiRecordName(m), personKey, scopeNote },
+    { recordName: uiRecordName(m), personKey, scopeNote, ...summaryBulletContext() },
     { allowLong: true }
   );
   if (!built.ok) return `İstem kurulamadı: ${built.error}`;
@@ -42305,13 +42452,20 @@ function summaryPayloadHtml(c, m) {
   const prompt = summaryPromptText(c, m);
   const limit = summarySingleMaxChars();
   const len = st.lines.join('\n').length;
-  const single = summaryScope.singleRequest && len <= limit;
+  const single = summaryScope.singleRequest && summarySingleEligible(st);
+  const fit = summaryContextFit(len, { outputTokens: localAssistantConfig().maxTokens, windowTokens: summaryContextTokens() });
   const chunkInfo = single
     ? `Tek istek olarak gönderilecek (${len.toLocaleString('tr-TR')} / ${limit.toLocaleString('tr-TR')} karakter).`
-    : `${st.chunkList.length} parça olarak gönderilecek (${len.toLocaleString('tr-TR')} / ${limit.toLocaleString('tr-TR')} karakter). Aşağıdaki tam metni tek istekte başka bir LLM'e verebilirsiniz.`;
+    : `${st.chunkList.length} parça olarak gönderilecek (${len.toLocaleString('tr-TR')} / ${limit.toLocaleString('tr-TR')} karakter). Aşağıdaki tam metin, tüm bölümleri tek istekte göndermek isteyenler için hazır istemdir; uygulama parçalı gönderirse her parçayı ayrı istek olarak yollar.`;
+  const singleBlocked = summaryScope.singleRequest && len <= limit && !summarySingleEligible(st);
+  const risk = summaryScopeRiskNote(summaryScope);
   return (
     `<details class="sum-payload"><summary>Gönderilecek metni göster <span class="dash-note">(${st.lines.length} bölüm · ${st.chars.toLocaleString('tr-TR')} karakter)</span></summary>` +
     `<p class="dash-note">${esc(chunkInfo)}</p>` +
+    `<p class="dash-note${fit.fits === false ? ' is-error' : ''}">${esc(summaryContextNote(len))}</p>` +
+    (singleBlocked ? `<p class="dash-note is-error">Tek istek seçili ama metin bağlam penceresine sığmıyor; parçalı gönderilecek.</p>` : '') +
+    `<p class="dash-note">Özet boyutu: ${esc(summaryBulletPresetLabel())}. Kapsam: ${esc(summaryScopeLabel(summaryScope))}.</p>` +
+    (risk ? `<p class="dash-note is-error">${esc(risk)}</p>` : '') +
     `<p class="dash-note">Manuel sohbet arayüzünde her kayıt için yeni bir sohbet/bağlam açın; önceki kaydın yanıtı yeni kayda karışmasın.</p>` +
     `<pre>${esc(prompt)}</pre>` +
     `<div class="sum-actions"><button type="button" class="mini-button" data-sum-copy-payload="1">Tam istemi kopyala</button></div>` +
@@ -42765,7 +42919,10 @@ function summaryDraftHtml(m, draft) {
     `<div class="sum-draft-head"><span class="sum-badge ${tone}">${esc(status)}</span>` +
     `<span class="dash-note">${bullets.length} madde</span>` +
     `<span class="dash-note" data-sum-verified>Doğrulanan ${verified}/${bullets.length}</span></div>` +
-    `<p class="dash-note">Kapsam: ${esc(summaryScopeLabel(draft.scope || summaryScope))}</p>` +
+    `<p class="dash-note">Kapsam: ${esc(summaryScopeLabel(draft.scope || summaryScope))} · Özet boyutu: ${esc(summaryBulletLabelForMode(draft.bulletMode || summaryBulletMode()))}</p>` +
+    (summaryScopeRiskNote(draft.scope || summaryScope)
+      ? `<p class="dash-note is-error">${esc(summaryScopeRiskNote(draft.scope || summaryScope))}</p>`
+      : '') +
     (stale ? `<p class="dash-note is-error">Kaynak veya kapsam değişti; bu taslak eski. “Yeniden çıkar” ile tazeleyin.</p>` : '') +
     (draft.note ? `<p class="dash-note">${esc(draft.note)}</p>` : '') +
     `<ol class="sum-bullets">${rows}</ol>` +
@@ -42828,6 +42985,10 @@ function summaryCaseDraftHtml(c, d) {
     `<div class="sum-draft-head"><span class="sum-badge ${accepted ? 'ok' : stale ? 'warn' : ''}">${accepted ? 'Kabul edildi' : stale ? 'Kaynak değişti' : 'Taslak'}</span>` +
     `<span class="dash-note">${bullets.length} madde</span>` +
     `<span class="dash-note" data-sum-case-verified>Doğrulanan ${verified}/${bullets.length}</span></div>` +
+    `<p class="dash-note">Kapsam: ${esc(summaryScopeLabel(summaryScope))} · Özet boyutu: ${esc(summaryBulletLabelForMode(draft.bulletMode || summaryBulletMode()))}</p>` +
+    (summaryScopeRiskNote(summaryScope)
+      ? `<p class="dash-note is-error">${esc(summaryScopeRiskNote(summaryScope))}</p>`
+      : '') +
     (stale ? `<p class="dash-note is-error">Kabul edilmiş kayıt özeti değişti; dosya özeti eski. “Yeniden çıkar” ile tazeleyin.</p>` : '') +
     (draft.note ? `<p class="dash-note">${esc(draft.note)}</p>` : '') +
     `<ol class="sum-bullets">${rows}</ol>` +
@@ -42841,16 +43002,62 @@ function summaryCaseDraftHtml(c, d) {
     `</div>`
   );
 }
-function summaryCaseSourceHash(c, d) {
+// Dosya özeti kaynağı: yalnız kabul edilmiş kayıt özetleri; her blokta kayıt
+// kodu, kayıt adı ve o kaydın kişi anahtarı. Önizleme ile gerçek istek AYNI
+// kaynaktan üretilir (tek kaynak).
+function summaryCaseSource(c, d) {
   const mats = summaryMaterials(c);
   const accepted = mats
     .map((m, i) => ({ m, i, draft: d && d.records && d.records[m.id] }))
-    .filter((x) => x.draft && x.draft.status === 'accepted');
-  return summaryHash(
-    accepted
-      .map((x) => `${x.i}:${x.m.id}:${x.draft.sourceHash || ''}:${(x.draft.bullets || []).map((b) => b.text).join('|')}`)
-      .join('\n')
+    .filter((x) => x.draft && x.draft.status === 'accepted' && (x.draft.bullets || []).length);
+  const blocks = accepted.map((x) => {
+    const key = summaryPersonKey(c, x.m, summaryScope);
+    const lines = (x.draft.bullets || [])
+      .map((b) => `- ${b.text} ${(b.labels || []).map((l) => `[${l}]`).join(' ')}`.trim())
+      .join('\n');
+    return `K${x.i + 1} = ${uiRecordName(x.m)}` + (key ? `\n${key}` : '') + `\n${lines}`;
+  });
+  return { mats, accepted, source: blocks.join('\n\n') };
+}
+function summaryCasePromptText(c, d, src) {
+  const s = src || summaryCaseSource(c, d);
+  if (!s.accepted.length) return '';
+  const scopeNote = `Kapsam: ${summaryScopeLabel(summaryScope)}. Özet boyutu: ${summaryBulletPresetLabel()}.`;
+  const recordCountNote = `Kaynak: ${s.accepted.length} kabul edilmiş kayıt özeti.`;
+  const built = buildAssistantMessages(
+    'summary.case',
+    s.source,
+    { scopeNote, recordCountNote, ...summaryBulletContext() },
+    { allowLong: true }
   );
+  if (!built.ok) return `İstem kurulamadı: ${built.error}`;
+  return `[SİSTEM]\n${built.messages[0].content}\n\n[KULLANICI]\n${built.messages[1].content}`;
+}
+function summaryCasePayloadHtml(c, d) {
+  const src = summaryCaseSource(c, d);
+  if (!src.accepted.length) {
+    return `<p class="dash-note">Dosya özeti için önce en az bir kayıt özetini kabul edin.</p>`;
+  }
+  const len = src.source.length;
+  const fit = summaryContextFit(len, { outputTokens: localAssistantConfig().maxTokens, windowTokens: summaryContextTokens() });
+  const risk = summaryScopeRiskNote(summaryScope);
+  return (
+    `<details class="sum-payload"><summary>Gönderilecek metni göster <span class="dash-note">(${src.accepted.length} kabul edilmiş kayıt · ${len.toLocaleString('tr-TR')} karakter)</span></summary>` +
+    `<p class="dash-note${fit.fits === false ? ' is-error' : ''}">${esc(summaryContextNote(len))}</p>` +
+    `<p class="dash-note">Yalnız kabul edilmiş kayıt özetleri ve K1, K2… kayıt atıfları gönderilir; her kayıt bloğunda o kaydın kişi anahtarı verilir.</p>` +
+    `<p class="dash-note">Özet boyutu: ${esc(summaryBulletPresetLabel())}. Kapsam: ${esc(summaryScopeLabel(summaryScope))}.</p>` +
+    (risk ? `<p class="dash-note is-error">${esc(risk)}</p>` : '') +
+    `<pre>${esc(summaryCasePromptText(c, d, src))}</pre>` +
+    `<div class="sum-actions"><button type="button" class="mini-button" data-sum-copy-case-payload="1">Tam istemi kopyala</button></div>` +
+    `</details>`
+  );
+}
+function summaryCaseSourceHash(c, d) {
+  const src = summaryCaseSource(c, d);
+  const draftSigs = src.accepted
+    .map((x) => `${x.i}:${x.draft.sourceHash || ''}:${x.draft.bulletMode || ''}`)
+    .join('|');
+  return summaryHash(`${src.source}|${draftSigs}|${summaryScopeSig(summaryScope)}|bullets:${summaryBulletMode()}`);
 }
 function summarySourceHtml() {
   const c = currentCase();
@@ -42934,6 +43141,9 @@ function renderSummaryPanel() {
   $$('#summaryScopePanel [data-sum-scope]').forEach((cb) => {
     cb.checked = !!summaryScope[cb.dataset.sumScope];
   });
+  summaryEnsureBulletModeOptions();
+  const bulletSel = $('#summaryBulletMode');
+  if (bulletSel) bulletSel.value = summaryBulletMode();
   const singleCb = $('#summaryScopePanel [data-sum-scope="singleRequest"]');
   const singleNote = $('#summarySingleNote');
   const singleInput = $('#summarySingleMaxChars');
@@ -43035,6 +43245,8 @@ function renderSummaryPanel() {
   if (host) host.innerHTML = m ? summaryDraftHtml(m, d.records[m.id]) : '';
   const payload = $('#summaryPayload');
   if (payload) payload.innerHTML = m ? summaryPayloadHtml(c, m) : '';
+  const casePayload = $('#summaryCasePayload');
+  if (casePayload) casePayload.innerHTML = summaryCasePayloadHtml(c, d);
   const caseHost = $('#summaryCaseDraft');
   if (caseHost) caseHost.innerHTML = summaryCaseDraftHtml(c, d);
   const source = $('#summarySource');
@@ -43057,6 +43269,7 @@ function summaryStoreFailure(c, m, cfg, st, error, raw, dropped) {
     raw: String(raw || '').slice(0, 8000),
     dropped: Array.isArray(dropped) ? dropped.slice(0, 40) : [],
     scope: { ...summaryScope },
+    bulletMode: summaryBulletMode(),
     sourceHash: summarySourceHash(m, summaryScope),
     chunkCount: 0,
     updatedAt: new Date().toISOString()
@@ -43134,8 +43347,8 @@ async function startRecordSummary() {
     : 'DİKKAT: “Yalnız yerel/özel ağ” kapalı; metin bu cihazdan çıkabilir.';
   const ok = await askConfirm(
     'Deneysel özet taslağı',
-    `${uiRecordName(m)} · ${st.sectionCount} bölüm · ${st.chars} karakter · ${mode}. ` +
-      `Zaman aşımı ${summaryTimeoutSec()} sn. ${localNote}${singleWarn} Taslak rapora girmez. Başlatılsın mı?`
+    `${uiRecordName(m)} · ${st.sectionCount} bölüm · ${st.chars} karakter · ${mode} · ${summaryBulletPresetLabel()}. ` +
+      `${summaryContextNote(st.chars)} Zaman aşımı ${summaryTimeoutSec()} sn. ${localNote}${singleWarn} Taslak rapora girmez. Başlatılsın mı?`
   );
   if (!ok) return;
   await runRecordSummary(m, { cfg, st, chunks });
@@ -43173,7 +43386,8 @@ async function runRecordSummary(m, { cfg, st, chunks, batch = false } = {}) {
     roleTag: v.roleTag
   }));
   const personKey = summaryPersonKey(c, m, summaryScope);
-  const scopeNote = `Kapsam: ${summaryScopeLabel(summaryScope)}.`;
+  const scopeNote = `Kapsam: ${summaryScopeLabel(summaryScope)}. Özet boyutu: ${summaryBulletPresetLabel()}.`;
+  const bulletCtx = summaryBulletContext();
   let note = '';
   try {
     const mapBullets = [];
@@ -43189,7 +43403,7 @@ async function runRecordSummary(m, { cfg, st, chunks, batch = false } = {}) {
       const built = buildAssistantMessages(
         'summary.record.map',
         chunks[i].text,
-        { recordName: uiRecordName(m), personKey, scopeNote },
+        { recordName: uiRecordName(m), personKey, scopeNote, ...bulletCtx },
         { allowLong: true }
       );
       if (!built.ok) throw { userMessage: built.error };
@@ -43212,7 +43426,7 @@ async function runRecordSummary(m, { cfg, st, chunks, batch = false } = {}) {
       const built = buildAssistantMessages(
         'summary.record.reduce',
         src,
-        { recordName: uiRecordName(m), personKey, scopeNote },
+        { recordName: uiRecordName(m), personKey, scopeNote, ...bulletCtx },
         { allowLong: true }
       );
       if (built.ok) {
@@ -43234,12 +43448,19 @@ async function runRecordSummary(m, { cfg, st, chunks, batch = false } = {}) {
     }
     const warnCount = summaryWarningBullets(bullets).length;
     if (warnCount) note = (note ? `${note} ` : '') + `${warnCount} madde uyarı taşıyor; kabul için “Uyarıyı gördüm” işaretlenmeli.`;
+    const minBullets = summaryBulletRange(bulletCtx).min;
+    if (bullets.length && bullets.length < minBullets) {
+      note =
+        (note ? `${note} ` : '') +
+        `Model ${bullets.length} madde üretti; seçili özet boyutu en az ${minBullets} istiyor. Kaynak uzun veya model sınırlı olabilir; parçalı gönderin veya özet boyutunu “Kısa”ya alın.`;
+    }
     const d = summaryStoreRead(c);
     d.records[m.id] = {
       status: 'draft',
       bullets,
       note,
       scope: { ...summaryScope },
+      bulletMode: summaryBulletMode(),
       sourceHash: summarySourceHash(m, summaryScope),
       chunkCount: chunks.length,
       createdAt: new Date().toISOString(),
@@ -43352,9 +43573,8 @@ async function startCaseSummary() {
     summaryStatus('Dosya özeti için önce en az bir kayıt özetini kabul edin.', true);
     return;
   }
-  const source = accepted
-    .map((x) => `K${x.i + 1} = ${uiRecordName(x.m)}\n` + x.draft.bullets.map((b) => `- ${b.text} ${(b.labels || []).map((l) => `[${l}]`).join(' ')}`).join('\n'))
-    .join('\n\n');
+  const caseSrc = summaryCaseSource(c, d);
+  const source = caseSrc.source;
   if (source.length > 12000) {
     summaryStatus('Kabul edilmiş kayıt özetleri çok uzun; dosya özeti için kayıt sayısını azaltın.', true);
     return;
@@ -43381,7 +43601,14 @@ async function startCaseSummary() {
   summaryStatus(`Dosya özeti gönderildi; yanıt bekleniyor (en çok ${summaryTimeoutSec()} sn)…`);
   renderSummaryPanel();
   try {
-    const built = buildAssistantMessages('summary.case', source, {}, { allowLong: true });
+    const scopeNote = `Kapsam: ${summaryScopeLabel(summaryScope)}. Özet boyutu: ${summaryBulletPresetLabel()}.`;
+    const recordCountNote = `Kaynak: ${accepted.length} kabul edilmiş kayıt özeti.`;
+    const built = buildAssistantMessages(
+      'summary.case',
+      source,
+      { scopeNote, recordCountNote, ...summaryBulletContext() },
+      { allowLong: true }
+    );
     if (!built.ok) throw { userMessage: built.error };
     const out = await requestSummaryText(built.messages, 'Dosya özeti: ');
     summaryAddUsage(out.usage, out.durationMs);
@@ -43401,15 +43628,24 @@ async function startCaseSummary() {
       ...b,
       recordIds: (b.recordIndexes || []).map((i) => (mats[i] ? mats[i].id : '')).filter(Boolean)
     }));
+    let note = bullets.some((b) => b.warnings && b.warnings.length)
+      ? 'Bazı maddeler uyarı taşıyor; kabul için “Uyarıyı gördüm” işaretlenmeli.'
+      : parsed.bullets.some((b) => b.citeLevel && b.citeLevel !== 'explicit')
+        ? 'Bazı maddeler otomatik veya dosya geneli atıflı; kaynağı kontrol edin.'
+        : '';
+    const minBullets = summaryBulletRange(summaryBulletContext()).min;
+    if (bullets.length && bullets.length < minBullets) {
+      note =
+        (note ? `${note} ` : '') +
+        `Model ${bullets.length} madde üretti; seçili özet boyutu en az ${minBullets} istiyor. Kaynak uzun veya model sınırlı olabilir; özet boyutunu “Kısa”ya alın.`;
+    }
     const store = summaryStoreRead(c);
     store.case = {
       status: 'draft',
       bullets,
-      note: bullets.some((b) => b.warnings && b.warnings.length)
-        ? 'Bazı maddeler uyarı taşıyor; kabul için “Uyarıyı gördüm” işaretlenmeli.'
-        : parsed.bullets.some((b) => b.citeLevel && b.citeLevel !== 'explicit')
-          ? 'Bazı maddeler otomatik veya dosya geneli atıflı; kaynağı kontrol edin.'
-          : '',
+      note,
+      scope: { ...summaryScope },
+      bulletMode: summaryBulletMode(),
       sourceHash: summaryCaseSourceHash(c, store),
       createdAt: new Date().toISOString()
     };
@@ -47127,6 +47363,19 @@ $('#summaryPayload')?.addEventListener('click', (e) => {
   if (!c || !m) return;
   copySummaryText(summaryPromptText(c, m), 'Özet istemi');
 });
+$('#summaryCasePayload')?.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-sum-copy-case-payload]')) return;
+  const c = currentCase();
+  if (!c) return;
+  const d = summaryStoreRead(c);
+  copySummaryText(summaryCasePromptText(c, d), 'Dosya özeti istemi');
+});
+$('#summaryBulletMode')?.addEventListener('change', (e) => {
+  const mode = summarySetBulletMode(e.target.value);
+  e.target.value = mode;
+  renderSummaryPanel();
+  summaryStatus(`Özet boyutu: ${summaryBulletLabelForMode(mode)}. Taslaklar “eski” olur; yeniden çıkarın.`);
+});
 $('#summarySingleMaxChars')?.addEventListener('change', (e) => {
   const v = summarySetSingleMaxChars(e.target.value);
   e.target.value = String(v);
@@ -47142,6 +47391,7 @@ $('#summaryTimeoutSec')?.addEventListener('change', (e) => {
 $('#summaryContextTokens')?.addEventListener('change', (e) => {
   const v = summarySetContextTokens(e.target.value);
   e.target.value = String(v);
+  renderSummaryPanel();
   summaryRenderMetrics();
   summaryStatus(v > 0 ? `Bağlam penceresi ${v.toLocaleString('tr-TR')} token olarak ayarlandı.` : 'Bağlam penceresi bilinmiyor (0).');
 });
@@ -49867,6 +50117,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.890': {
+    title: 'Atölye: özet boyutu, dosya özeti istemi ve bağlam uyarısı',
+    body:
+      'Özet atölyesinde madde sayısı artık sabit değil: “Kısa (3–5)”, “Dengeli (5–8)” veya “Eksiksiz (8–15)” seçilir; sistem istemi bu sayıyı kapsamdan alır. Kapsam açılıp kapandıkça gönderilecek istem ve kişi anahtarı anında güncellenir; cinsiyet/yaş/perde/rol açıksa kimlik çıkarımı uyarısı görünür. Dosya özeti için de “Gönderilecek metni göster” geldi: yalnız kabul edilmiş kayıt özetleri, K1/K2 atıfları ve her kaydın kişi anahtarı gönderilir. Metin bağlam penceresine sığmıyorsa uyarı çıkar ve tek istek seçili olsa bile parçalı gönderilir; böylece model girdiyi sessizce kısaltmaz. API anahtarı varsayılan olarak saklanmaz; isterseniz “bu tarayıcıda sakla” ile yıldızlı alanda tutulur (şifresiz uyarısıyla). Taslak yine rapora/.akis’e girmez.'
+  },
   '2.889': {
     title: 'Atölye: kayıt ve dosya özeti ayrı modlarda',
     body:

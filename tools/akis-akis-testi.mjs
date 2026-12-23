@@ -1607,6 +1607,16 @@ async function run() {
     check('bağlantı yalnız GET yapar', await ev("window.__laCalls.length === 1 && window.__laCalls[0].opts.method === 'GET'"));
     check('bağlantı metin göndermez', await ev("window.__laCalls[0].opts.body === undefined"));
     check('API anahtarı kaydedilmez', await ev("!String(localStorage.getItem('akis.localAssistant')||'').includes('gizli-anahtar')"));
+    check('anahtar varsayılan olarak saklanmaz', await ev("!localStorage.getItem('akis.localAssistantKey')"));
+    check(
+      'anahtar saklama kutusu var',
+      await ev("!!document.querySelector('#laRememberKey') && document.querySelector('#laRememberKey').checked === false")
+    );
+    await ev(
+      "(()=>{const cb=document.querySelector('#laRememberKey');cb.checked=true;cb.dispatchEvent(new Event('change',{bubbles:true}));return true})()"
+    );
+    check('anahtar isteğe bağlı saklanır', await ev("localStorage.getItem('akis.localAssistantKey') === 'gizli-anahtar'"));
+    check('anahtar saklama tercihi yazılır', await ev("localStorage.getItem('akis.localAssistantRememberKey') === '1'"));
     await click('#laPresets [data-la-preset="lmstudio"]');
     await sleep(150);
     check('hazır adres llama.cpp/LM Studio', await ev("document.querySelector('#laProvider')?.value === 'openai' && document.querySelector('#laBaseUrl')?.value === 'http://localhost:1234'"));
@@ -1619,6 +1629,10 @@ async function run() {
     await click('#laResetBtn');
     await sleep(200);
     check('yardımcı varsayılana döner', await ev("document.querySelector('#laProvider')?.value === 'off'"));
+    check(
+      'sıfırlama anahtarı siler',
+      await ev("!localStorage.getItem('akis.localAssistantKey') && !localStorage.getItem('akis.localAssistantRememberKey')")
+    );
     await click('#closeSettings');
     await sleep(200);
 
@@ -2019,6 +2033,19 @@ async function run() {
     check('özet kapsamı isteğe bağlı', await ev("document.querySelectorAll('#summaryScopePanel [data-sum-scope]').length >= 10"));
     check('özet etiketleri ayrı', await ev("!!document.querySelector('#summaryScopePanel [data-sum-scope=\"speakerLabel\"]') && !!document.querySelector('#summaryScopePanel [data-sum-scope=\"personLabel\"]')"));
     check('özet tüm alanları aç düğmesi', await ev("!!document.querySelector('#summaryScopePanel [data-sum-scope-all]')"));
+    check(
+      'özet boyutu seçici var',
+      await ev("!!document.querySelector('#summaryBulletMode') && document.querySelectorAll('#summaryBulletMode option').length >= 3")
+    );
+    await ev("(()=>{const s=document.querySelector('#summaryBulletMode');s.value='full';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()");
+    check('özet boyutu saklanır', await ev("localStorage.getItem('akis.summaryBulletMode')==='full'"));
+    check('özet istemi seçilen sayıyı taşır', await ev("/8–15/.test(document.querySelector('#summaryPayload')?.textContent||'')"));
+    await click('#summaryScopePanel [data-sum-scope-all]');
+    check(
+      'tüm alanlar açılınca kimlik uyarısı',
+      await ev("/Kimlik çıkarımı riski/.test(document.querySelector('#summaryPayload')?.textContent||'')")
+    );
+    await click('#summaryScopePanel [data-sum-scope-reset]');
     check('özet gönderim önizlemesi var', await ev("!!document.querySelector('#summaryPayload .sum-payload')"));
     await ev("(()=>{const d=document.querySelector('#summaryPayload details');if(d)d.open=true;return !!d})()");
     check('özet istemi görünür', /\[SİSTEM\]/.test(await txt('#summaryPayload')));
@@ -2038,6 +2065,10 @@ async function run() {
     );
     check('zaman aşımı saklanır', await ev("localStorage.getItem('akis.summaryTimeoutSec')==='180'"));
     check('özet canlı ölçüm alanı', await ev("!!document.querySelector('#summaryMetrics')"));
+    await ev(
+      "(()=>{const el=document.querySelector('#summaryContextTokens');if(!el)return false;el.value='1000';el.dispatchEvent(new Event('change',{bubbles:true}));return true})()"
+    );
+    check('bağlam taşması uyarısı', await ev("/SIĞMIYOR/.test(document.querySelector('#summaryPayload')?.textContent||'')"));
     await ev(
       "(()=>{const el=document.querySelector('#summaryContextTokens');if(!el)return false;el.value='67330';el.dispatchEvent(new Event('change',{bubbles:true}));return true})()"
     );
@@ -2126,6 +2157,9 @@ async function run() {
     await click('#confirmOk');
     await waitFor("!!document.querySelector('#summaryCaseDraft .sum-bullets li')", 15000, 'dosya özeti');
     check('dosya özeti kayıt atfı taşır', /K1/.test(await txt('#summaryCaseDraft')));
+    check('dosya özeti istemi görünür', await ev("!!document.querySelector('#summaryCasePayload .sum-payload')"));
+    check('dosya özeti istemi sistem taşır', await ev("/\\[SİSTEM\\]/.test(document.querySelector('#summaryCasePayload')?.textContent||'')"));
+    check('dosya özeti istemi kayıt atfı taşır', await ev("/K1 =/.test(document.querySelector('#summaryCasePayload')?.textContent||'')"));
     check(
       'dosya özeti doğrulanmadan kabul kapalı',
       await ev("document.querySelector('#summaryCaseDraft [data-sum-case-action=\"accept\"]')?.disabled === true")

@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.889'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.890'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.889">
-  <link rel="stylesheet" href="assets/app.css?v=2.889">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.890">
+  <link rel="stylesheet" href="assets/app.css?v=2.890">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.889">
+  <link rel="stylesheet" href="assets/shell.css?v=2.890">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.889">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.889">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.890">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.890">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.889"></script>
+  <script type="module" src="assets/app.js?v=2.890"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -417,6 +417,7 @@
                 </div>
                 <p class="dash-note">Yalnız kabul edilmiş kayıt özetlerinden üretilir; her madde K1, K2… kayıt atfı taşır. Taslak rapora/.akis’e girmez.</p>
                 <div class="sum-draft" id="summaryCaseDraft"></div>
+                <div class="sum-tech" id="summaryCasePayload"></div>
               </section>
               <div class="sum-status" id="summaryStatus" role="status" aria-live="polite"></div>
             </main>
@@ -445,6 +446,9 @@
               <label><input type="checkbox" data-sum-scope="time"> Zaman aralığı</label>
               <label><input type="checkbox" data-sum-scope="obs"> Gözlem etiketleri</label>
               <label><input type="checkbox" data-sum-scope="singleRequest"> Tek istekte gönder (metin sığıyorsa)</label>
+              <label class="sum-single-limit">Özet boyutu
+                <select id="summaryBulletMode"></select>
+              </label>
               <label class="sum-single-limit">Tek istek sınırı (karakter)
                 <input type="number" id="summarySingleMaxChars" min="4000" max="200000" step="1000" inputmode="numeric">
               </label>
@@ -686,7 +690,7 @@
           <label class="field"><span>Sağlayıcı</span><select id="laProvider"><option value="off" selected>Kapalı (varsayılan)</option><option value="ollama">Ollama</option><option value="openai">OpenAI uyumlu (llama.cpp, LM Studio, vLLM)</option></select></label>
           <label class="field"><span>Sunucu adresi</span><input id="laBaseUrl" type="url" autocomplete="off" list="laUrlList" placeholder="http://localhost:11434"></label>
           <label class="field"><span>Model adı</span><input id="laModel" type="text" autocomplete="off" list="laModelList" placeholder="Örn. llama3.2:3b"></label>
-          <label class="field"><span>API anahtarı (isteğe bağlı)</span><input id="laApiKey" type="password" autocomplete="off" placeholder="Kaydedilmez; oturum belleğinde tutulur"></label>
+          <label class="field"><span>API anahtarı (isteğe bağlı)</span><input id="laApiKey" type="password" autocomplete="off" placeholder="Varsayılan: kaydedilmez; oturum belleğinde tutulur"></label>
           <label class="field"><span>Zaman aşımı (sn)</span><input id="laTimeout" type="number" min="1" max="120" step="1" value="30"></label>
           <label class="field"><span>En çok token</span><input id="laMaxTokens" type="number" min="32" max="4096" step="32" value="1024"></label>
           <label class="field"><span>Sıcaklık</span><input id="laTemperature" type="number" min="0" max="2" step="0.1" value="0.2"></label>
@@ -696,6 +700,7 @@
         <div class="assistant-checks">
           <label class="report-toggle"><input type="checkbox" id="laLocalOnly" checked> <span>Yalnız yerel/özel ağ — genel internet adreslerini reddet</span></label>
           <label class="report-toggle"><input type="checkbox" id="laConfirmEach" checked> <span>Her istekte gönderilecek metni göster ve onay iste</span></label>
+          <label class="report-toggle"><input type="checkbox" id="laRememberKey"> <span>API anahtarını bu tarayıcıda sakla — uyarı: şifreli değildir; ortak cihazda kullanmayın</span></label>
         </div>
         <div class="assistant-actions">
           <button id="laTestBtn" class="button button-primary" type="button" disabled>Bağlantıyı test et</button>
