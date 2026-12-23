@@ -48,6 +48,13 @@ export const COMMANDS = Object.freeze([
     shortcut: 'Alt+4'
   }),
   Object.freeze({
+    id: 'view.atolye',
+    label: 'Atölye',
+    group: 'view',
+    view: 'atolye',
+    selector: '[data-view="atolye"]'
+  }),
+  Object.freeze({
     id: 'view.workload',
     label: 'İş yükü',
     group: 'view',

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.886.**
+yazılır. **Güncel sürüm: v2.887.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.887 Atölye ayrı sayfa: rapor içinde popup değil** (2026-12-23):
+> Özet atölyesi sol menüde kendi sayfasında (`#/atolye`, “Atölye”). Kayıtlar · taslak · kaynak üç sütunu tam sayfa yüksekliğinde; sayfa kendi içinde kayar, alt kısım kırpılmaz. Kaynak paneli masaüstünde yapışkan. Rapor ekranındaki 🧪 kaldırıldı; atölye rapora bağlanmaz. Atölye en az bir metinli bölüm oluşunca ray’da görünür. Taslak hâlâ rapora/.akis’e girmez; yalnız oturumluk. Birim 5508, şema 648, akış 511; tasarım/duzen yeşil; UI denetimi 0 bulgu.
 
 > **v2.886 Özet atölyesi: canlı süre, parça ve token ölçümü** (2026-12-23):
 > Gönderimde süre, kayıt/parça ve gönderilen karakter canlı görünür. Yanıt sonrası prompt/completion token ve (ayarlanırsa) bağlam penceresi oranı: “Bağlam: 54.660 / 67.330”. Her kayıt ayrı ve geçmişsiz istek; toplu özet sırayla. Canlı prefill hızı sunucuya özgüdür; AKİS yalnız yanıt sonrası kullanımı gösterir. Taslak hâlâ rapora/.akis’e girmez. Birim 5508, akış 510; tasarım/duzen yeşil.

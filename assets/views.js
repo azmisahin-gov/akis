@@ -67,6 +67,19 @@ export const VIEWS = Object.freeze([
     render: 'renderReviewPage'
   }),
   Object.freeze({
+    // v2.887 — Özet atölyesi AYRI SAYFA: raporun içinde popup değil; kendi
+    // kaydırması, rotası ve kapısı var. Taslak rapora/şemaya yazılmaz.
+    id: 'atolye',
+    route: 'atolye',
+    label: 'Atölye',
+    title: 'Özet atölyesi',
+    eyebrow: 'ATÖLYE / DENEYSEL',
+    icon: 'atolye',
+    group: 'work',
+    order: 42,
+    render: 'renderAtolyePage'
+  }),
+  Object.freeze({
     // v2.851 — İş yükü AYRI SAYFA: Özet kısa kalır, ölçüm/tahmin kendi
     // sayfasında derinleşir. Özet'te yalnız dört sayılık mini özet ve bağlantı var.
     id: 'workload',

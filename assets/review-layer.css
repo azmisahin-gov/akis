@@ -2754,31 +2754,31 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
   padding: 6px;
 }
 
-/* v2.879 — ÖZET ATÖLYESİ (tam ekran, deneysel, rapora girmez) */
+/* v2.887 — ÖZET ATÖLYESİ AYRI SAYFA (deneysel, rapora girmez; oturumluk)
+   Popup değil: yükseklik dayatılmaz; sayfa .main-area içinde kayar.
+   Üç sütun korunur; kaynak paneli masaüstünde yapışkan kalır. */
+#view-atolye .atolye-intro { align-items: flex-start; margin-bottom: 10px; }
+/* v2.858 dersi: üst şerit başlığı taşır; ikinci başlık yalnız ≤480'de görünür. */
+#view-atolye .atolye-title,
+#view-atolye .atolye-eyebrow { display: none; }
+@media (max-width: 480px) {
+  #view-atolye .atolye-title,
+  #view-atolye .atolye-eyebrow { display: block; }
+}
+#view-atolye .atolye-lead {
+  margin: 0;
+  max-width: 82ch;
+  color: var(--ink-2);
+  font-size: var(--fs-sm);
+  line-height: 1.5;
+}
 .summary-workspace {
-  width: min(1280px, 96vw);
-  max-width: none;
-  max-height: 92vh;
-  padding: 0;
   border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 18px 60px #132c4d40;
-  overflow: auto;
+  overflow: visible;
 }
-.summary-workspace::backdrop { background: #10233a88; }
-.sum-ws-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 14px 18px;
-  background: var(--surface-2);
-  border-bottom: 1px solid var(--line);
-}
-.sum-ws-head h2 { margin: 2px 0 0; font: 700 17px Manrope, sans-serif; }
 .sum-ws-badges { display: flex; flex-wrap: wrap; gap: 6px; }
 .sum-ws-toolbar {
   display: flex;
@@ -2788,21 +2788,25 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
   gap: 8px;
   padding: 10px 18px;
   border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  border-radius: 12px 12px 0 0;
 }
 .sum-ws-body {
   display: grid;
-  grid-template-columns: 250px minmax(0, 1fr) 300px;
+  grid-template-columns: 280px minmax(0, 1fr) 340px;
+  align-items: start;
   min-height: 0;
-  max-height: calc(92vh - 132px);
-  overflow: auto;
 }
 .sum-ws-records,
 .sum-ws-source {
   padding: 12px;
-  border-right: 1px solid var(--line);
   min-width: 0;
 }
-.sum-ws-source { border-right: 0; border-left: 1px solid var(--line); }
+.sum-ws-records { border-right: 1px solid var(--line); }
+.sum-ws-source { border-left: 1px solid var(--line); }
+@media (min-width: 901px) {
+  .sum-ws-source { position: sticky; top: 8px; align-self: start; }
+}
 .sum-ws-records h3,
 .sum-ws-source h3 {
   margin: 0 0 8px;
@@ -2837,10 +2841,8 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
 .sum-source-head span { color: var(--ink-3); font-size: var(--fs-2xs); font-variant-numeric: tabular-nums; }
 .sum-ws-source p { margin: 0 0 8px; font-size: var(--fs-xs); line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (max-width: 900px) {
-  .summary-workspace { width: calc(100vw - 16px); max-height: 94vh; }
-  .sum-ws-body { grid-template-columns: 1fr; max-height: calc(94vh - 150px); overflow: auto; }
+  .sum-ws-body { grid-template-columns: 1fr; }
   .sum-ws-records, .sum-ws-source { border: 0; border-top: 1px solid var(--line); }
-  .sum-ws-source { border-top: 1px solid var(--line); }
 }
 .sum-bullet-tools {
   display: inline-flex;

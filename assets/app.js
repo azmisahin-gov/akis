@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.886';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.886';
-import { openInUdfEditor } from './udf-editor.js?v=2.886';
-import { HELP_HTML } from './help-content.js?v=2.886';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.886';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.886';
-import { createStorage } from './storage/index.js?v=2.886';
-import { createPlatform } from './platform/index.js?v=2.886';
-import { iconSvg } from './icons.js?v=2.886';
+} from './schema.js?v=2.887';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.887';
+import { openInUdfEditor } from './udf-editor.js?v=2.887';
+import { HELP_HTML } from './help-content.js?v=2.887';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.887';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.887';
+import { createStorage } from './storage/index.js?v=2.887';
+import { createPlatform } from './platform/index.js?v=2.887';
+import { iconSvg } from './icons.js?v=2.887';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -269,7 +269,7 @@ import {
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.886';
+} from './local-assistant.js?v=2.887';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -286,16 +286,16 @@ import {
   extractiveSummary,
   joinAssistantChunks,
   splitSummarySentences
-} from './assistant-tasks.js?v=2.886';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.886';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.886';
+} from './assistant-tasks.js?v=2.887';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.887';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.887';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.886';
+const APP_VERSION = '2.887';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1693,7 +1693,7 @@ function caseState(c, opts = {}) {
   return 'delivered';
 }
 // Görünüm kapısı: her görünümün hangi durumdan itibaren açıldığı.
-const CASE_GATE_LEVEL = { overview: 0, process: 0, settings: 0, case: 1, evidence: 2, review: 3, report: 5 };
+const CASE_GATE_LEVEL = { overview: 0, process: 0, settings: 0, case: 1, evidence: 2, review: 3, atolye: 4, report: 5 };
 const CASE_STATE_RANK = { none: 0, draft: 1, identity: 2, evidence: 3, review: 4, report: 5, delivered: 6 };
 function caseGateReason(view, state) {
   if (view === 'case') return 'Önce yeni dosya oluşturun veya paketten yükleyin.';
@@ -1706,6 +1706,11 @@ function caseGateReason(view, state) {
     if (state === 'none') return 'Önce yeni dosya oluşturun veya paketten yükleyin.';
     if (state === 'draft') return 'Önce dosya künyesini tamamlayın.';
     return 'Önce en az bir delil kaydı ekleyin.';
+  }
+  if (view === 'atolye') {
+    if (state === 'none' || state === 'draft') return 'Önce yeni dosya oluşturun ve künyeyi tamamlayın.';
+    if (state === 'identity') return 'Önce en az bir delil kaydı ekleyin.';
+    return 'Önce bir kaydı çözümleyip metin bölümü oluşturun.';
   }
   if (view === 'report') {
     if (state === 'none' || state === 'draft') return 'Önce yeni dosya oluşturun ve künyeyi tamamlayın.';
@@ -3465,6 +3470,7 @@ function switchView(name, opts = {}) {
   }
   if (name === 'evidence') renderEvidencePage();
   if (name === 'review') renderReviewPage();
+  if (name === 'atolye') renderAtolyePage();
   // v2.537 — Kullanıcı gezinmesi adres çubuğuna yazılır; rota kaynaklı
   // çağrı yazmaz (geri/ileri döngüsü olmaz).
   if (!fromRoute) syncRoute();
@@ -42863,17 +42869,12 @@ function summarySetFocus(materialId, label) {
   summaryFocus = { materialId, label };
   renderSummaryPanel();
 }
-function openSummaryWorkspace() {
-  const dlg = $('#summaryWorkspace');
-  if (!dlg) return;
-  const mats = summaryMaterials(currentCase());
+function renderAtolyePage() {
+  const c = currentCase();
+  if (!c) return;
+  const mats = summaryMaterials(c);
   if (!mats.some((m) => m.id === summarySelectedId) && mats.length) summarySelectedId = mats[0].id;
-  if (!dlg.open) dlg.showModal();
   renderSummaryPanel();
-}
-function closeSummaryWorkspace() {
-  const dlg = $('#summaryWorkspace');
-  if (dlg && dlg.open) dlg.close();
 }
 function renderSummaryPanel() {
   const c = currentCase();
@@ -46963,8 +46964,6 @@ $('#reportSideTabs')?.addEventListener('click', (e) => {
   if (b) applyReportSideTab(b.dataset.rsideTab);
 });
 // v2.879 — Özet atölyesi: tam ekran, rapora girmez; yalnız oturumluk.
-$('#reportExperimentalBtn')?.addEventListener('click', () => openSummaryWorkspace());
-$('#closeSummaryWorkspace')?.addEventListener('click', () => closeSummaryWorkspace());
 $('#summaryStartBtn')?.addEventListener('click', () => startRecordSummary());
 $('#summaryBatchBtn')?.addEventListener('click', () => startBatchSummary());
 $('#summaryCancelBtn')?.addEventListener('click', () => cancelSummaryRun());
@@ -47221,7 +47220,6 @@ $('#summarySource')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-sum-goto]');
   if (!b) return;
   const [mid, label] = String(b.dataset.sumGoto || '').split('|');
-  closeSummaryWorkspace();
   jumpToSummaryCitation(mid, label);
 });
 // v2.762 — Rapor ayarları → Sütunlar içinden Bulgular bölüm ayarlarına geçiş.
@@ -49799,6 +49797,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.887': {
+    title: 'Atölye ayrı sayfa: rapor içinde popup değil',
+    body:
+      'Özet atölyesi artık sol menüde kendi sayfasında: Kayıtlar · taslak · kaynak üç sütunu tam sayfa yüksekliğinde çalışır; sayfa kendi içinde kayar, alt kısım kırpılmaz. Kaynak paneli masaüstünde yapışkan kalır. Rapor ekranındaki 🧪 kısayolu kaldırıldı; atölye rapora bağlanmaz. Atölye, en az bir metinli bölüm oluşunca ray’da görünür. Taslak yine rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez; yalnız oturumluk.'
+  },
   '2.886': {
     title: 'Özet atölyesi: canlı süre, parça ve token ölçümü',
     body:

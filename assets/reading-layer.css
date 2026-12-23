@@ -215,6 +215,17 @@ input::placeholder, textarea::placeholder {
 .rail .version, .rail-btn { color: var(--rail-ink-dim); }
 .rail-btn { border-color: rgba(255,255,255,.18); }
 .rail .nav-count { background: var(--gold); color: var(--ink-inv); font-size: var(--fs-2xs); }
+
+/* v2.887 — Ray 7. görünümle (Atölye) 1024×768'de taşmasın.
+   Alt araçlar ve sürüm görünür kalır; yalnız kısa ekranda bir kademe küçülür. */
+@media (min-width: 641px) and (max-height: 820px) {
+  .rail { padding-top: 8px; padding-bottom: 8px; }
+  .rail-brand { margin-bottom: 4px; }
+  .rail .nav-item { height: 42px; }
+  .rail-nav { gap: 2px; }
+  .rail-bottom { gap: 3px; padding-bottom: 3px; }
+  .rail-btn { width: 30px; height: 30px; }
+}
 [data-theme='dark'] .rail .nav-count { color: #10202f; }
 
 .topbar { border-bottom-color: var(--line); }
@@ -1467,6 +1478,13 @@ body.curtain-open { overflow: hidden; }
      NEDEN: yalnız Özet'te kural vardı; İş yükü uzayınca alt kısmı görünmüyordu. */
   /* Kanıt (Deliller) kendi kuralını taşır (aşağıda); burada yalnız İş yükü. */
   #view-workload.active {
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
+  /* v2.887 — Atölye de belge sayfasıdır: kendi içinde kayar, yükseklik dayatmaz. */
+  #view-atolye.active {
     overflow-y: auto;
     overflow-x: hidden;
     overscroll-behavior: contain;

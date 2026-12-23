@@ -1978,12 +1978,11 @@ async function run() {
     await ev(
       `localStorage.setItem('akis.localAssistant', JSON.stringify({provider:'openai',baseUrl:'http://127.0.0.1:${port}/fake-llm',model:'fake-summary',timeoutSec:30,maxTokens:1024,temperature:0.2,localOnly:true,confirmEach:true}))`
     );
-    await click('[data-view="report"]');
-    await waitFor("document.body.dataset.view==='report'", 6000, 'rapor görünümü');
-    await click('#reportExperimentalBtn');
-    await waitFor("document.querySelector('#summaryWorkspace')?.open === true", 5000, 'özet atölyesi');
-    check('özet atölyesi açılır', await ev("document.querySelector('#summaryWorkspace')?.open === true"));
-    check('özet rapora girmez etiketi', /Rapora girmez/.test(await txt('#summaryWorkspace')));
+    await click('[data-view="atolye"]');
+    await waitFor("document.body.dataset.view==='atolye'", 6000, 'atölye görünümü');
+    check('özet atölyesi ayrı sayfa açılır', await ev("document.querySelector('#view-atolye')?.classList.contains('active')"));
+    check('özet atölyesi popup değil', await ev("document.querySelector('#summaryWorkspace')?.tagName === 'DIV'"));
+    check('özet rapora girmez etiketi', /Rapora girmez/.test(await txt('#view-atolye')));
     check('özet atölyesi kayıt listesi taşır', await ev("document.querySelectorAll('#summaryRecordList .sum-record').length >= 1"));
     check('özet kapsam paneli var', await ev("!!document.querySelector('#summaryScopePanel')"));
     check('özet kapsamı isteğe bağlı', await ev("document.querySelectorAll('#summaryScopePanel [data-sum-scope]').length >= 10"));
@@ -2111,8 +2110,6 @@ async function run() {
     await waitFor("/Kabul edildi/.test(document.querySelector('#summaryCaseDraft')?.textContent||'')", 4000, 'dosya özeti kabulü');
     check('dosya özeti kabul edilir', true);
     check('özet rapor çıktısını değiştirmez', await ev("!document.querySelector('#reportPreview .sum-bullets')"));
-    await click('#closeSummaryWorkspace');
-    await sleep(200);
     await click('[data-view="review"]');
     await waitFor("document.body.dataset.view==='review'", 6000, 'incelemeye dönüş');
 

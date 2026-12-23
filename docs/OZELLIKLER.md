@@ -1,10 +1,21 @@
-# Özellikler (v2.886 — mevcut durum)
+# Özellikler (v2.887 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Atölye ayrı sayfa: rapor içinde popup değil (v2.887)
+
+- Özet atölyesi sol menüde **kendi sayfasında** (`#/atolye`, “Atölye”);
+  Kayıtlar · taslak · kaynak üç sütunu tam sayfa yüksekliğinde çalışır.
+- Sayfa **kendi içinde kayar**; sabit yükseklik ve alt kırpma yoktur. Kaynak
+  paneli masaüstünde yapışkan kalır.
+- Rapor ekranındaki **🧪 kısayolu kaldırıldı**; atölye rapora bağlanmaz.
+- Atölye, **en az bir metinli bölüm** oluşunca ray’da görünür.
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez;
+  yalnız oturumluk.
 
 ## Özet atölyesi: canlı süre ve token ölçümü (v2.886)
 

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.886.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.887.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,33 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.887 — Atölye ayrı sayfa: rapor içinde popup değil
+
+### KULLANICI NE GÖRECEK
+- Özet atölyesi artık **sol menüde kendi sayfasında** (“Atölye”); raporun
+  üstünde açılan popup değil. Kayıtlar, taslak ve kaynak sütunları tam sayfa
+  yüksekliğinde çalışır; **alt kısım kırpılmaz**.
+- Sayfa kendi içinde kayar; uzun taslakta **kaynak paneli masaüstünde yapışkan**
+  kalır, atfa tıklayınca bölüm metni görünür kalır.
+- Rapor ekranındaki **🧪 kısayolu kaldırıldı**. Atölye rapora bağlanmaz.
+- **Atölye, en az bir metinli bölüm oluşunca** ray’da görünür. Daha önce
+  görünmez; boş dosyada boş sayfa açılmaz.
+- Taslak yine rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez;
+  yalnız oturumluk. “Rapora girmez” rozeti sayfada kalır.
+
+### TEKNİK
+- Yeni görünüm: `views.js` → `atolye` (rota `atolye`, sıra 42);
+  `commands.js` → `view.atolye`; `icons.js` → `atolye`.
+- `CASE_GATE_LEVEL.atolye = 4` (en az bir bölüm); `caseGateReason` dalı.
+- `#summaryWorkspace` artık `<dialog>` değil `#view-atolye` içinde bölüm;
+  `openSummaryWorkspace`/`closeSummaryWorkspace` kaldırıldı,
+  `renderAtolyePage()` eklendi. `#reportExperimentalBtn` kaldırıldı.
+- `#view-atolye.active` masaüstünde `overflow-y:auto`; yükseklik dayatması ve
+  `::backdrop` kaldırıldı. Ray 7. görünümle 1024×768’de taşmasın diye kısa
+  ekran kademesi eklendi.
+- Test: birim **5.508**, şema **648**, akış **511/511**; tasarım/duzen yeşil;
+  UI denetimi `--kati` 0 bulgu (Atölye 0px/0k, açık+koyu).
 
 ## v2.886 — Özet atölyesi: canlı süre, parça ve token ölçümü
 

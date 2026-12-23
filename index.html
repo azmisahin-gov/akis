@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.886'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.887'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.886">
-  <link rel="stylesheet" href="assets/app.css?v=2.886">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.887">
+  <link rel="stylesheet" href="assets/app.css?v=2.887">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.886">
+  <link rel="stylesheet" href="assets/shell.css?v=2.887">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.886">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.886">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.887">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.887">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.886"></script>
+  <script type="module" src="assets/app.js?v=2.887"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -172,6 +172,7 @@
           <button class="nav-item" id="navCase" data-view="case" data-command="view.case" title="Dosya bilgileri ve görevlendirme" aria-label="Dosya bilgileri" type="button"><span class="nav-icon">▤</span><span class="rail-label">Dosya</span></button>
           <button class="nav-item" data-view="evidence" data-command="view.evidence" title="Delil kaynakları ve envanter" aria-label="Delil kaynakları ve envanter" type="button"><span class="nav-icon">◖</span><span class="rail-label">Deliller</span><span class="nav-count" id="audioCount">0</span></button>
           <button class="nav-item" data-view="review" data-command="view.review" title="İnceleme ve deşifre" aria-label="İnceleme ve deşifre" type="button"><span class="nav-icon">☷</span><span class="rail-label">İnceleme</span></button>
+          <button class="nav-item" data-view="atolye" data-command="view.atolye" title="Özet atölyesi — deneysel; rapora girmez" aria-label="Atölye" type="button"><span class="nav-icon">✎</span><span class="rail-label">Atölye</span></button>
           <button class="nav-item" data-view="workload" data-command="view.workload" title="İş yükü ve tamamlanma tahmini" aria-label="İş yükü" type="button"><span class="nav-icon">◫</span><span class="rail-label">İş yükü</span></button>
           <button class="nav-item" data-view="report" data-command="view.report" title="Rapor oluştur" aria-label="Rapor oluştur" type="button"><span class="nav-icon">▧</span><span class="rail-label">Rapor</span></button>
         </div>
@@ -365,6 +366,83 @@
         </div>
       </section>
 
+      <section class="view" id="view-atolye">
+        <!-- v2.887 — ÖZET ATÖLYESİ AYRI SAYFA: rapor içinde popup değil; kendi rotası (#/atolye). -->
+        <div class="section-intro atolye-intro">
+          <div>
+            <div class="eyebrow atolye-eyebrow">ATÖLYE / DENEYSEL</div>
+            <h2 class="atolye-title">Özet atölyesi</h2>
+            <p class="atolye-lead">Kayıt ve dosya özeti taslağı burada çalışılır. Taslak rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez; yalnız bu oturumda saklanır.</p>
+          </div>
+          <div class="sum-ws-badges"><span class="sum-badge">DENEYSEL</span><span class="sum-badge warn">Rapora girmez</span></div>
+        </div>
+        <div id="summaryWorkspace" class="summary-workspace" aria-label="Özet atölyesi çalışma alanı">
+          <div class="sum-ws-toolbar">
+            <div class="sum-scope" id="summaryScope"></div>
+            <div class="sum-actions">
+              <button type="button" class="button button-primary button-small" id="summaryStartBtn">Seçili kaydı özetle</button>
+              <button type="button" class="mini-button" id="summaryBatchBtn">Tüm kayıtları özetle</button>
+              <button type="button" class="mini-button" id="summaryCancelBtn" hidden>İptal</button>
+              <button type="button" class="mini-button danger" id="summaryClearBtn">Temizle</button>
+            </div>
+          </div>
+          <details class="sum-scope-panel" id="summaryScopePanel">
+            <summary>Özet kapsamı <span class="dash-note">— bütün alanlar isteğe bağlı; bilirkişi seçer</span></summary>
+            <div class="sum-scope-grid">
+              <label><input type="checkbox" data-sum-scope="approvedOnly"> Yalnız onaylı bölümler</label>
+              <label><input type="checkbox" data-sum-scope="speakerCode"> Konuşmacı kodu (S1/S2)</label>
+              <label><input type="checkbox" data-sum-scope="personCode"> Kişi kodu (A/B/C)</label>
+              <label><input type="checkbox" data-sum-scope="speakerLabel"> Konuşmacı etiketi (kayıt içi)</label>
+              <label><input type="checkbox" data-sum-scope="personLabel"> Kişi etiketi (dosya geneli)</label>
+              <label><input type="checkbox" data-sum-scope="match"> Eşleştirme (Aynı kişi/Belirsiz)</label>
+              <label><input type="checkbox" data-sum-scope="review"> Onay durumu (onaylı/bekliyor)</label>
+              <label><input type="checkbox" data-sum-scope="parentRow"> İç içe satır işareti</label>
+              <label><input type="checkbox" data-sum-scope="roleTag"> Rol etiketi (çocuk, telefon, arka plan)</label>
+              <label><input type="checkbox" data-sum-scope="basis"> Etiket dayanağı (anahtarda)</label>
+              <label><input type="checkbox" data-sum-scope="role"> Hukuki rol (Müşteki, Davalı…)</label>
+              <label><input type="checkbox" data-sum-scope="gender"> Cinsiyet (kimlik çıkarımı riski)</label>
+              <label><input type="checkbox" data-sum-scope="age"> Yaş aralığı (kimlik çıkarımı riski)</label>
+              <label><input type="checkbox" data-sum-scope="pitch"> Ölçülen perde (kimlik çıkarımı riski)</label>
+              <label><input type="checkbox" data-sum-scope="time"> Zaman aralığı</label>
+              <label><input type="checkbox" data-sum-scope="obs"> Gözlem etiketleri</label>
+              <label><input type="checkbox" data-sum-scope="singleRequest"> Tek istekte gönder (metin sığıyorsa)</label>
+              <label class="sum-single-limit">Tek istek sınırı (karakter)
+                <input type="number" id="summarySingleMaxChars" min="4000" max="200000" step="1000" inputmode="numeric">
+              </label>
+              <label class="sum-single-limit">İstek zaman aşımı (sn)
+                <input type="number" id="summaryTimeoutSec" min="10" max="600" step="10" inputmode="numeric">
+              </label>
+              <label class="sum-single-limit">Bağlam penceresi (token)
+                <input type="number" id="summaryContextTokens" min="0" max="2000000" step="1024" inputmode="numeric">
+              </label>
+            </div>
+            <div class="sum-actions">
+              <button type="button" class="mini-button" data-sum-scope-all="1">Tüm alanları aç</button>
+              <button type="button" class="mini-button" data-sum-scope-reset="1">Varsayılana dön</button>
+              <span class="dash-note" id="summarySingleNote"></span>
+              <span class="dash-note">Kapsam değişirse taslak “eski” olur; yeniden çıkarın.</span>
+            </div>
+          </details>
+          <div class="sum-ws-body">
+            <aside class="sum-ws-records" aria-label="Kayıtlar"><h3>Kayıtlar</h3><div id="summaryRecordList"></div></aside>
+            <main class="sum-ws-main">
+              <p class="dash-note">Panoya kopyalama <b>Gizli kopya</b> moduna uyar; bilinen adlar ve kimlikler maskelenir, bilinmeyen özel adlar maskelenmez. Yardımcı/model adı gösterilmez; rapora yazılmaz.</p>
+              <div id="summaryPayload"></div>
+              <div class="sum-progress" id="summaryProgress" role="status" aria-live="polite"></div>
+              <div class="sum-metrics" id="summaryMetrics" role="status" aria-live="polite"></div>
+              <div class="sum-draft" id="summaryDraft"></div>
+              <div class="sum-case">
+                <div class="sum-case-head"><b>Dosya özeti</b><span class="dash-note">Kabul edilmiş kayıt özetlerinden</span></div>
+                <button type="button" class="mini-button" id="summaryCaseBtn">Dosya özeti çıkar</button>
+                <div class="sum-draft" id="summaryCaseDraft"></div>
+              </div>
+              <div class="sum-status" id="summaryStatus" role="status" aria-live="polite"></div>
+            </main>
+            <aside class="sum-ws-source" aria-label="Kaynak"><h3>Kaynak</h3><div id="summarySource"></div></aside>
+          </div>
+        </div>
+      </section>
+
       <section class="view" id="view-workload">
         <!-- v2.858 — TEK BAŞLIK: sayfa başlığı üst şeritte (h1). Burada aynı
              başlık ikinci kez yazılmaz; yalnız tek satır amaç kalır. -->
@@ -389,7 +467,7 @@
                 <div class="report-docs" id="reportDocs" role="group" aria-label="Belge seçimi"><button type="button" class="report-doc-btn" data-report-doc="report" aria-pressed="true" title="Bilirkişi raporu — üst yazının EK-1'i">Rapor</button><button type="button" class="report-doc-btn" data-report-doc="letter" aria-pressed="false" title="Mahkemeye sunulan bir sayfalık üst yazı (ayrı belge)">Üst yazı</button></div>
                 <button type="button" class="button button-light button-small" id="reportStructureBtn" title="Belge yapısı: Üst yazı → EK-1 Rapor → EK-2…">Belge yapısı</button>
                 <button type="button" class="button button-light button-small" id="openTextsBtn" title="Rapor metinleri: kendi varsayılan cümleleriniz (ayrı pencerede)">📄 Metinler</button>
-                <span class="report-doc-actions" id="reportDocActions"><button type="button" class="report-outline-btn" id="reportOutlineBtn" aria-expanded="false" title="Bölüm iskeletini aç/kapat">Bölümler</button><button type="button" class="button button-light button-small" id="reportEditorBtn" title="Raporu UDF-JS düzenleyicide açar (UYAP öncesi son rötuş). Belge bu cihazdan çıkmaz; resmî çıktı için UDF indirmeyi kullanın."><span aria-hidden="true">✎</span> Editörde düzenle</button><button type="button" class="button button-light button-small" id="reportSettingsBtn" aria-label="Rapor ayarları" title="Rapor ayarları: alanlar · biçim · ekler · revizyon">⚙</button><button type="button" class="button button-light button-small" id="reportExperimentalBtn" aria-label="Deneysel özet taslağı" title="Deneysel: yerel modelle özet taslağı (rapora girmez)">🧪</button></span>
+                <span class="report-doc-actions" id="reportDocActions"><button type="button" class="report-outline-btn" id="reportOutlineBtn" aria-expanded="false" title="Bölüm iskeletini aç/kapat">Bölümler</button><button type="button" class="button button-light button-small" id="reportEditorBtn" title="Raporu UDF-JS düzenleyicide açar (UYAP öncesi son rötuş). Belge bu cihazdan çıkmaz; resmî çıktı için UDF indirmeyi kullanın."><span aria-hidden="true">✎</span> Editörde düzenle</button><button type="button" class="button button-light button-small" id="reportSettingsBtn" aria-label="Rapor ayarları" title="Rapor ayarları: alanlar · biçim · ekler · revizyon">⚙</button></span>
               </div>
             </div>
             <div class="report-group" id="reportControlGroup" role="group" aria-label="Kontrol">
@@ -777,76 +855,6 @@
   <dialog id="nextWorkDialog" class="help-dialog" aria-label="Sıradaki iş">
     <div class="dialog-head"><div><div class="eyebrow">SIRADAKİ İŞ</div><h2>Deşifre iş listesi</h2></div><button id="closeNextWork" class="icon-button" type="button" aria-label="Kapat">×</button></div>
     <div class="dialog-body" id="nextWorkBody"></div>
-  </dialog>
-  <dialog id="summaryWorkspace" class="summary-workspace" aria-label="Özet atölyesi">
-    <div class="sum-ws-head">
-      <div><div class="eyebrow">DENEYSEL</div><h2>Özet atölyesi</h2></div>
-      <div class="sum-ws-badges"><span class="sum-badge">DENEYSEL</span><span class="sum-badge warn">Rapora girmez</span></div>
-      <button id="closeSummaryWorkspace" class="icon-button" type="button" aria-label="Kapat">×</button>
-    </div>
-    <div class="sum-ws-toolbar">
-      <div class="sum-scope" id="summaryScope"></div>
-      <div class="sum-actions">
-        <button type="button" class="button button-primary button-small" id="summaryStartBtn">Seçili kaydı özetle</button>
-        <button type="button" class="mini-button" id="summaryBatchBtn">Tüm kayıtları özetle</button>
-        <button type="button" class="mini-button" id="summaryCancelBtn" hidden>İptal</button>
-        <button type="button" class="mini-button danger" id="summaryClearBtn">Temizle</button>
-      </div>
-    </div>
-    <details class="sum-scope-panel" id="summaryScopePanel">
-      <summary>Özet kapsamı <span class="dash-note">— bütün alanlar isteğe bağlı; bilirkişi seçer</span></summary>
-      <div class="sum-scope-grid">
-        <label><input type="checkbox" data-sum-scope="approvedOnly"> Yalnız onaylı bölümler</label>
-        <label><input type="checkbox" data-sum-scope="speakerCode"> Konuşmacı kodu (S1/S2)</label>
-        <label><input type="checkbox" data-sum-scope="personCode"> Kişi kodu (A/B/C)</label>
-        <label><input type="checkbox" data-sum-scope="speakerLabel"> Konuşmacı etiketi (kayıt içi)</label>
-        <label><input type="checkbox" data-sum-scope="personLabel"> Kişi etiketi (dosya geneli)</label>
-        <label><input type="checkbox" data-sum-scope="match"> Eşleştirme (Aynı kişi/Belirsiz)</label>
-        <label><input type="checkbox" data-sum-scope="review"> Onay durumu (onaylı/bekliyor)</label>
-        <label><input type="checkbox" data-sum-scope="parentRow"> İç içe satır işareti</label>
-        <label><input type="checkbox" data-sum-scope="roleTag"> Rol etiketi (çocuk, telefon, arka plan)</label>
-        <label><input type="checkbox" data-sum-scope="basis"> Etiket dayanağı (anahtarda)</label>
-        <label><input type="checkbox" data-sum-scope="role"> Hukuki rol (Müşteki, Davalı…)</label>
-        <label><input type="checkbox" data-sum-scope="gender"> Cinsiyet (kimlik çıkarımı riski)</label>
-        <label><input type="checkbox" data-sum-scope="age"> Yaş aralığı (kimlik çıkarımı riski)</label>
-        <label><input type="checkbox" data-sum-scope="pitch"> Ölçülen perde (kimlik çıkarımı riski)</label>
-        <label><input type="checkbox" data-sum-scope="time"> Zaman aralığı</label>
-        <label><input type="checkbox" data-sum-scope="obs"> Gözlem etiketleri</label>
-        <label><input type="checkbox" data-sum-scope="singleRequest"> Tek istekte gönder (metin sığıyorsa)</label>
-        <label class="sum-single-limit">Tek istek sınırı (karakter)
-          <input type="number" id="summarySingleMaxChars" min="4000" max="200000" step="1000" inputmode="numeric">
-        </label>
-        <label class="sum-single-limit">İstek zaman aşımı (sn)
-          <input type="number" id="summaryTimeoutSec" min="10" max="600" step="10" inputmode="numeric">
-        </label>
-        <label class="sum-single-limit">Bağlam penceresi (token)
-          <input type="number" id="summaryContextTokens" min="0" max="2000000" step="1024" inputmode="numeric">
-        </label>
-      </div>
-      <div class="sum-actions">
-        <button type="button" class="mini-button" data-sum-scope-all="1">Tüm alanları aç</button>
-        <button type="button" class="mini-button" data-sum-scope-reset="1">Varsayılana dön</button>
-        <span class="dash-note" id="summarySingleNote"></span>
-        <span class="dash-note">Kapsam değişirse taslak “eski” olur; yeniden çıkarın.</span>
-      </div>
-    </details>
-    <div class="sum-ws-body">
-      <aside class="sum-ws-records" aria-label="Kayıtlar"><h3>Kayıtlar</h3><div id="summaryRecordList"></div></aside>
-      <main class="sum-ws-main">
-        <p class="dash-note">Panoya kopyalama <b>Gizli kopya</b> moduna uyar; bilinen adlar ve kimlikler maskelenir, bilinmeyen özel adlar maskelenmez. Yardımcı/model adı gösterilmez; rapora yazılmaz.</p>
-        <div id="summaryPayload"></div>
-        <div class="sum-progress" id="summaryProgress" role="status" aria-live="polite"></div>
-        <div class="sum-metrics" id="summaryMetrics" role="status" aria-live="polite"></div>
-        <div class="sum-draft" id="summaryDraft"></div>
-        <div class="sum-case">
-          <div class="sum-case-head"><b>Dosya özeti</b><span class="dash-note">Kabul edilmiş kayıt özetlerinden</span></div>
-          <button type="button" class="mini-button" id="summaryCaseBtn">Dosya özeti çıkar</button>
-          <div class="sum-draft" id="summaryCaseDraft"></div>
-        </div>
-        <div class="sum-status" id="summaryStatus" role="status" aria-live="polite"></div>
-      </main>
-      <aside class="sum-ws-source" aria-label="Kaynak"><h3>Kaynak</h3><div id="summarySource"></div></aside>
-    </div>
   </dialog>
   <dialog id="voiceCompareDialog" class="help-dialog voice-compare-dialog" aria-label="Ses profili karşılaştır">
     <div class="dialog-head"><div><div class="eyebrow">SES PROFİLİ</div><h2>İki bölümü karşılaştır</h2></div><button id="closeVoiceCompare" class="icon-button" type="button" aria-label="Kapat">×</button></div>

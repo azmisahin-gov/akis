@@ -1557,9 +1557,16 @@ console.log('\n[2as4d] Deneysel özet taslağı (v2.876)');
   const js = read('assets/app.js');
   const html = read('index.html');
   const css = read('assets/review-layer.css');
-  check('özet atölyesi tam ekran', /id="summaryWorkspace"/.test(html) && /class="summary-workspace"/.test(html));
+  check(
+    'özet atölyesi ayrı sayfa (popup değil)',
+    /<section class="view" id="view-atolye">/.test(html) &&
+      /id="summaryWorkspace"/.test(html) &&
+      /class="summary-workspace"/.test(html) &&
+      !/<dialog id="summaryWorkspace"/.test(html)
+  );
   check('özet atölyesi kayıt listesi ve kaynak paneli', /id="summaryRecordList"/.test(html) && /id="summarySource"/.test(html));
-  check('özet paneli düğmesi var', /id="reportExperimentalBtn"/.test(html) && /id="summaryStartBtn"/.test(html));
+  check('özet atölyesi rayda ve eylem düğmesi var', /data-view="atolye"/.test(html) && /id="summaryStartBtn"/.test(html));
+  check('rapor ekranı atölye kısayolu taşımaz', !/id="reportExperimentalBtn"/.test(html));
   check('özet bölüm notu üretir', /function summarySectionLines\(/.test(js) && /segmentNoLabel\(i \+ 1\)/.test(js));
   check('özet parçalama ve atıf doğrulaması var', /function summaryChunkLines\(/.test(js) && /function parseSummaryBullets\(/.test(js));
   check('özet taslağı oturumluk saklanır', /SUMMARY_STORE_PREFIX/.test(js) && /sessionStorage\.setItem\(key/.test(js));

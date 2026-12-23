@@ -1,9 +1,14 @@
 # Özet Atölyesi — Değerlendirme, Araştırma ve Yol Haritası
 
-> **Durum:** v2.883. Bu belge **karar belgesidir**; ürün davranışını değiştirmez.
+> **Durum:** v2.887. Bu belge **karar belgesidir**; ürün davranışını değiştirmez.
 > Özet atölyesinin bugünkü durumunu, rapora terfi için hazırlığını, kişi/etiket
 > politikasını ve hukuki çerçeveyi kaydeder. Yeni oturumda bu konu açıldığında
 > önce bu belge, sonra `AGENTS.md` okunur.
+>
+> **v2.887 uygulandı:** Atölye raporun içindeki popup’tan çıktı; sol menüde
+> kendi sayfası (`#/atolye`, “Atölye”) oldu. Rapor ekranındaki 🧪 kısayolu
+> kaldırıldı. Sayfa kendi içinde kayar; yükseklik dayatmaz, alt kısım kırpılmaz.
+> Taslak hâlâ rapora/şemaya/.akis paketine girmez; yalnız oturumluk.
 >
 > **v2.883 uygulandı:** konuşmacı etiketi (kayıt içi) ve kişi etiketi (dosya
 > geneli) ayrı; eşleştirme, onay durumu ve iç içe satır işareti isteğe bağlı;
@@ -51,7 +56,7 @@
 
 - Yerel OpenAI uyumlu sahte model (yalnız test) ve 2 kayıt/8 bölümden oluşan
   kurgusal dosya ile gerçek Chromium'da tıklandı.
-- Akış: Rapor → 🧪 → "Seçili kaydı özetle" → onay → taslak → atfa tıkla →
+- Akış: Atölye (sol menü) → "Seçili kaydı özetle" → onay → taslak → atfa tıkla →
   kaynak paneli → 4/4 doğrula → kabul → dosya özeti → kabul → toplu özet.
 - Sonuç: Akış **çalışıyor**. Atıflar tıklanabilir, kaynak metni sağda
   görünüyor, "İncelemeye git" inceleme ekranına götürüyor, doğrulama kapısı

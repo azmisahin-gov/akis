@@ -15,6 +15,7 @@ export const ICONS = Object.freeze({
   evidence:
     '<path d="M12 3 3 7.5 12 12l9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/>',
   review: '<path d="M3 12h2l2-7 3 14 3-14 2 7h6"/>',
+  atolye: '<path d="M4 20h16"/><path d="m6 16 9-9 3 3-9 9z"/><path d="m14 4 6 6"/>',
   report:
     '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v5h5"/><path d="M9 12h7M9 16h7"/>',
   process:
