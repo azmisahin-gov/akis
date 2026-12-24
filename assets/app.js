@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.899';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.899';
-import { openInUdfEditor } from './udf-editor.js?v=2.899';
-import { HELP_HTML } from './help-content.js?v=2.899';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.899';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.899';
-import { createStorage } from './storage/index.js?v=2.899';
-import { createPlatform } from './platform/index.js?v=2.899';
-import { iconSvg } from './icons.js?v=2.899';
+} from './schema.js?v=2.900';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.900';
+import { openInUdfEditor } from './udf-editor.js?v=2.900';
+import { HELP_HTML } from './help-content.js?v=2.900';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.900';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.900';
+import { createStorage } from './storage/index.js?v=2.900';
+import { createPlatform } from './platform/index.js?v=2.900';
+import { iconSvg } from './icons.js?v=2.900';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -270,7 +270,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.899';
+} from './local-assistant.js?v=2.900';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -292,17 +292,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.899';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.899';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.899';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.899';
+} from './assistant-tasks.js?v=2.900';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.900';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.900';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.900';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.899';
+const APP_VERSION = '2.900';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -27146,12 +27146,36 @@ const HALLUCINATION_RE = new RegExp(
   '^[\\s(\\[]*' + FILLER_WORD + '(?:\\s*[-–—]\\s*' + FILLER_WORD + ')*[\\s)\\].,;:!?]*$',
   'i'
 );
+// v2.900 — METİN TARAMASI ÖNBELLEĞİ. `looksLikeGarbage` ve
+// `hasMeaningfulTranscript` onay yolunda TÜM bölümler için yeniden çağrılıyordu:
+// 900 bölümlük gerçek dosyada tek onay ~2,2 sn senkron iş üretiyordu (profil:
+// en pahalı iki fonksiyon bunlardı). Girdi YALNIZ metindir; sonuç metne bağlıdır,
+// bu yüzden önbellek güvenlidir. Anahtarlar segment metinlerinin kendisidir
+// (kopya üretilmez). Sınır aşılırsa tümden temizlenir; bellek sınırlı kalır.
+const TEXT_SCAN_CACHE_LIMIT = 4000;
+const garbageCache = new Map();
+const meaningfulCache = new Map();
+const hallucinationCache = new Map();
+function cachedTextScan(cache, text, fn) {
+  const t = String(text == null ? '' : text);
+  if (cache.has(t)) return cache.get(t);
+  const v = fn(t);
+  if (cache.size >= TEXT_SCAN_CACHE_LIMIT) cache.clear();
+  cache.set(t, v);
+  return v;
+}
+function textScanCacheSize() {
+  return garbageCache.size + meaningfulCache.size + hallucinationCache.size;
+}
 // Metnin gerçek konuşma olup olmadığını kaba ama güvenli biçimde denetler.
 // Whisper bazı modellerde timestamp/özel token'ları metne dökebilir; çıktı
 // "- - - -" veya "< - < - < < <" gibi anlamsız karakter yığınına dönüşür.
 // Böyle bir metin ASLA deşifre olarak sunulmamalıdır. Uydurma yoktur; yalnızca
 // harf/rakam oranı ve yineleme ölçülür.
 function looksLikeGarbage(text) {
+  return cachedTextScan(garbageCache, text, looksLikeGarbageRaw);
+}
+function looksLikeGarbageRaw(text) {
   const t = String(text || '').trim();
   if (!t) return true;
   const alnum = (t.match(/[\p{L}\p{N}]/gu) || []).length;
@@ -27174,6 +27198,9 @@ function looksLikeGarbage(text) {
 // "Anlaşılmadı" durumu ile [anlaşılmıyor] etiketi çelişmez; bu yüzden
 // "metin dolu" uyarısı yalnız gerçek söz varsa çıkar.
 function hasMeaningfulTranscript(text) {
+  return cachedTextScan(meaningfulCache, text, hasMeaningfulTranscriptRaw);
+}
+function hasMeaningfulTranscriptRaw(text) {
   const t = String(text == null ? '' : text)
     .replace(/\[[^\]]*\]/g, ' ')
     .replace(/\([^)]*\)/g, ' ')
@@ -27182,6 +27209,9 @@ function hasMeaningfulTranscript(text) {
   return t.length > 0;
 }
 function isHallucination(text) {
+  return cachedTextScan(hallucinationCache, text, isHallucinationRaw);
+}
+function isHallucinationRaw(text) {
   const t = String(text || '').trim();
   if (!t) return true;
   if (looksLikeGarbage(t)) return true;
@@ -50982,6 +51012,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.900': {
+    title: 'Onay artık anında: ekran saniyelerce kilitlenmiyor',
+    body:
+      'Büyük kayıtlarda (ör. 800+ bölüm) bir bölümü onaylayınca uygulama tüm bölümlerin metnini yeniden tarıyor ve ekran saniyelerce donuyordu. Tarama sonucu artık metne bağlı olarak saklanıyor: aynı metin ikinci kez taranmıyor. Ölçüm: 900 bölümlük kayıtta tek onay 2,25 saniyeden 0,25 saniyeye indi. Onay, uyarı, sayaç ve rapor kapısı aynı sonucu verir; davranış değişmedi.'
+  },
   '2.899': {
     title: 'Kayıt sağlığı: son kayıt ne zaman, kaç ms, kaç MB',
     body:

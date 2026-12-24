@@ -120,6 +120,7 @@ const EXPOSE = [
   'persistDelayFor', 'shouldMeasureBytes', 'saveHealthText', 'SAVE_SLOW_MS',
   'LARGE_STATE_BYTES', 'PERSIST_DELAY_MS', 'PERSIST_DELAY_LARGE_MS', 'BYTES_MEASURE_MS',
   'SAVE_HEALTH_KEY', 'saveHealth',
+  'textScanCacheSize', 'TEXT_SCAN_CACHE_LIMIT', 'looksLikeGarbageRaw', 'hasMeaningfulTranscriptRaw',
   'VERSION_NOTICES', 'maybeShowVersionNotice', 'APP_VERSION',
   'setSegmentText', 'applyTextEdit', 'reviewLabel', 'emptySegmentForTest', 'mergeSegmentWithNext',
   'snapshotSegmentText', 'approvalDroppedByEdit',
@@ -15259,6 +15260,36 @@ console.log('\n[v2.899] Kayıt sağlığı ve kayıt maliyeti');
   eq('sağlık metni boyutu yazar', /4,0 MB/.test(txt), true);
   eq('başarısız kayıt işaretlenir', /BAŞARISIZ/.test(T.saveHealthText({ ...h, ok: false })), true);
   eq('bozuk tarih çökmez', /Son kayıt: —/.test(T.saveHealthText({ at: 'yok', ms: 5, bytes: 1 })), true);
+}
+
+
+console.log('\n[v2.900] Metin taraması önbelleği (onay yolu hızı)');
+{
+  // Önbellek SONUCU DEĞİŞTİRMEMELİ: ham fonksiyonla aynı yanıt.
+  const samples = ['Merhaba, bugün hava güzel.', '- - - - - - - - - -', '[anlaşılmıyor]', '(gülüşme)', ''];
+  let same = true;
+  for (const t of samples) {
+    if (T.looksLikeGarbage(t) !== T.looksLikeGarbageRaw(t)) same = false;
+    if (T.hasMeaningfulTranscript(t) !== T.hasMeaningfulTranscriptRaw(t)) same = false;
+  }
+  eq('önbellekli sonuç ham sonuçla aynı', same, true);
+  eq('çöp metin çöp', T.looksLikeGarbage('- - - - - - - - - -'), true);
+  eq('normal metin çöp değil', T.looksLikeGarbage('Merhaba, bugün hava güzel.'), false);
+  eq('etiket metni anlamsız', T.hasMeaningfulTranscript('[anlaşılmıyor]'), false);
+  eq('normal metin anlamlı', T.hasMeaningfulTranscript('Merhaba'), true);
+  eq('boş metin çöp', T.looksLikeGarbage(''), true);
+  eq('null girdi çökmez', T.looksLikeGarbage(null), true);
+  // Aynı metin ikinci kez: sonuç değişmez (önbellekten okunur).
+  const first = T.isHallucination('Merhaba dünya');
+  eq('isHallucination ikinci çağrıda aynı', T.isHallucination('Merhaba dünya'), first);
+
+  // Sınır: çok sayıda farklı metin önbelleği sınırsız büyütmez.
+  const before = T.textScanCacheSize();
+  eq('önbellek başlangıçta sayılabilir', typeof before, 'number');
+  for (let i = 0; i < 5000; i++) T.looksLikeGarbage('metin ' + i);
+  const after = T.textScanCacheSize();
+  eq('önbellek sınırı aşmıyor', after <= T.TEXT_SCAN_CACHE_LIMIT * 3, true);
+  eq('önbellek boşaltılıp yeniden doluyor', after > 0, true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

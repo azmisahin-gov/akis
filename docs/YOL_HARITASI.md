@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.899.**
+yazılır. **Güncel sürüm: v2.900.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.900 Onay yolu hızlandı (metin taraması önbelleği)** (2026-12-24):
+> Gerçek Chromium'da 900 bölüm × 2,4 KB metin: tek onay 2.252 ms → 249 ms (~9 kat). Sebep: onaydan sonra `looksLikeGarbage`/`hasMeaningfulTranscript`/`isHallucination` TÜM bölümler için yeniden taranıyordu. Sonuç yalnız metne bağlı olduğu için 4000 girdilik sınırlı önbellek eklendi (`*Raw` ham gövdeler korunur; test ham ile önbellekli sonucu karşılaştırır). Birim 5610, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.899 Kayıt sağlığı ve kayıt maliyeti** (2026-12-24):
 > Gerçek dosya 7 kayıt / 2.579 bölüm / ~3,85 MB; kayıt tüm durumu yazdığı için ~115 ms sürüyor. Artık son kayıt zamanı/süresi/boyutu ipucunda ve Ayarlar → Depolama'da görünür; 500 ms'yi geçen kayıt uyarır; 2 MB üstünde yazma aralığı 900 ms; boyut ölçümü 30 sn'de bir (kayıt başına ~30 ms kazanç). Sağlık kaydı `akis.saveHealth` (şema dışı, rapora/pakete girmez). Birim 5599, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

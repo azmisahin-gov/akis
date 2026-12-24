@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.899.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.900.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.900 — Onay yolu hızlandı (metin taraması önbelleği)
+
+> **Ölçüm (gerçek Chromium, 900 bölüm × 2,4 KB metin):** tek onay 2.252 ms
+> senkron işten **249 ms**'ye indi (~9 kat). Profil en pahalı iki fonksiyonu
+> gösterdi: `looksLikeGarbage` ve `hasMeaningfulTranscript` onaydan sonra
+> TÜM bölümler için yeniden çalışıyordu.
+
+### KULLANICI NE GÖRECEK
+- Onaydan sonra ekran artık saniyelerce kilitlenmiyor; bölüm rozetleri,
+  sayaçlar ve Özet aynı anda tazeleniyor ama iş kısa sürüyor.
+- Davranış değişmedi: onay, uyarı, rapor kapısı ve sayaçlar aynı sonucu verir.
+
+### TEKNİK
+- `assets/app.js`: `cachedTextScan(cache, text, fn)` — sonuç YALNIZ metne
+  bağlı olduğu için güvenli önbellek. `looksLikeGarbage`,
+  `hasMeaningfulTranscript`, `isHallucination` önbellekli sarmalayıcıya alındı;
+  ham gövdeler `*Raw` olarak durur (test ham ile önbellekli sonucu karşılaştırır).
+- Anahtarlar segment metinlerinin kendisidir; kopya üretilmez. Sınır
+  `TEXT_SCAN_CACHE_LIMIT = 4000`; aşılınca tümden temizlenir (bellek sınırlı).
+- Birim testleri: 11 yeni kontrol (ham/önbellekli eşitlik, çöp/etiket/normal
+  metin, null girdi, sınır aşımı).
 
 ## v2.899 — Kayıt sağlığı ve kayıt maliyeti
 
