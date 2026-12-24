@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.897';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.897';
-import { openInUdfEditor } from './udf-editor.js?v=2.897';
-import { HELP_HTML } from './help-content.js?v=2.897';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.897';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.897';
-import { createStorage } from './storage/index.js?v=2.897';
-import { createPlatform } from './platform/index.js?v=2.897';
-import { iconSvg } from './icons.js?v=2.897';
+} from './schema.js?v=2.898';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.898';
+import { openInUdfEditor } from './udf-editor.js?v=2.898';
+import { HELP_HTML } from './help-content.js?v=2.898';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.898';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.898';
+import { createStorage } from './storage/index.js?v=2.898';
+import { createPlatform } from './platform/index.js?v=2.898';
+import { iconSvg } from './icons.js?v=2.898';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -270,7 +270,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.897';
+} from './local-assistant.js?v=2.898';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -292,16 +292,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.897';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.897';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.897';
+} from './assistant-tasks.js?v=2.898';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.898';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.898';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.898';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.897';
+const APP_VERSION = '2.898';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1829,7 +1830,16 @@ async function persistNow() {
   // ÇOKLU SEKME KORUMASI (v2.84): iki sekmede aynı veri açıksa son yazan
   // diğerinin tüm işini ezer (kanıtlandı). Kilitlemek bilirkişiyi engeller;
   // bunun yerine bu sekmenin yazma hakkı olup olmadığı denetlenir.
-  if (!tabWriteGuard()) return;
+  if (!tabWriteGuard()) {
+    // Sessiz dönüş YOK (v2.898): yazma hakkı yokken kullanıcı bunu görmeli.
+    showTabLockBanner();
+    const st = $('#saveState');
+    if (st) {
+      st.textContent = '● BAŞKA SEKME AÇIK — bu sekme kaydetmiyor';
+      st.classList.add('danger');
+    }
+    return;
+  }
   try {
     // YAZILABİLİR KOPYA (v2.87 — kritik veri kaybı). appState içinde yalnız
     // kayda giren veri bulunmaz: ekranın kullandığı fonksiyonlar ve büyük
@@ -1953,6 +1963,36 @@ function hideSaveFailureBanner() {
   const el = $('#saveFailureBanner');
   if (el) el.hidden = true;
 }
+// YAZMA HAKKI BAŞKA SEKMEDE (v2.898). Kalıcı ve genişlikten BAĞIMSIZ: kapanış
+// düğmesi yoktur, hak geri gelince kendiliğinden kaybolur. Dar ekranda
+// `#saveState` gizlendiği için eski uyarı sessizce kayboluyordu; kullanıcı
+// saatlerce onaylayıp hiçbir şeyin yazılmadığını görmüyordu.
+function showTabLockBanner() {
+  let el = $('#tabLockBanner');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'tabLockBanner';
+    el.className = 'storage-banner tab-lock';
+    el.setAttribute('role', 'alert');
+    el.setAttribute('aria-live', 'assertive');
+    el.innerHTML =
+      '<div class="sb-body"><b>Bu sekme KAYDETMİYOR — uygulama başka bir sekmede açık</b>' +
+      '<small>Ekranda gördüğünüz değişiklikler tarayıcıya YAZILMIYOR; sayfayı yenilerseniz kaybolur. ' +
+      'Diğer AKİS sekmesini kapatın: yazma hakkı birkaç saniye içinde bu sekmeye kendiliğinden döner. ' +
+      'Hemen güvence istiyorsanız <b>Paket oluştur</b> ile çalışmanızı bilgisayarınıza alın.</small></div>' +
+      '<button class="button button-primary button-small" id="tabLockExport" type="button">Paket oluştur</button>' +
+      '<button class="button button-light button-small" id="tabLockReload" type="button">Sayfayı yenile</button>';
+    document.body.appendChild(el);
+    $('#tabLockExport')?.addEventListener('click', () => exportProject().catch((e) => showToast(e.message)));
+    // Yenileme hakkı KESİN geri verir: yeni sayfa açılışta sahip olur.
+    $('#tabLockReload')?.addEventListener('click', () => window.location.reload());
+  }
+  el.hidden = false;
+}
+function hideTabLockBanner() {
+  const el = $('#tabLockBanner');
+  if (el) el.hidden = true;
+}
 // ---- Geri alma (v2.75) ---------------------------------------------------
 // Her YIKICI işlemden önce durumun anlık görüntüsü saklanır (son 20 adım).
 // Ctrl+Z ile geri dönülür. Otomatik kaydın (her tuş vuruşu) geri alma
@@ -2058,15 +2098,14 @@ function renderUndoState() {
   renderUndoHistory();
 }
 
-// ---- Çoklu sekme yazma koruması (v2.84) -------------------------------
+// ---- Çoklu sekme yazma koruması (v2.84, hak geri alma v2.898) ----------
 // Aynı tarayıcıda iki sekme aynı dosyada çalışırsa, her sekme TÜM durumu
 // yazar; son yazan diğerinin değişikliklerini ezer. Kanıtlandı.
 // Çözüm: her sekme açılışta bir "sahip" damgası bırakır. Yeni sekme açılınca
 // eskisine BroadcastChannel ile haber verilir; eski sekme YAZMAYI BIRAKIR ve
-// kullanıcıyı uyarır. Böylece veri ezilmez ve iş kaybedilmez.
+// kullanıcıyı uyarır. Sahip kapanınca hak bekleyene GERİ DÖNER (v2.898).
 const TAB_ID = 'tab_' + Math.random().toString(36).slice(2) + Date.now().toString(36);
-let tabOwner = null;      // null = henüz belirlenmedi
-let tabIsWriter = true;   // bu sekme yazabilir mi
+const tabGuard = createTabGuard({ id: TAB_ID });
 let tabChannel = null;
 // v2.538 — Bilgi ipucu: masaüstünde hover/focus, dokunmada tıklama.
 // Aynı balon; bilgi yalnız ipucunda değildir. Esc ve dış tıklama kapatır.
@@ -2195,36 +2234,91 @@ function initMediaSession() {
   });
 }
 
+// v2.898 — HAK GERİ GELİR. Karar mantığı saf modüldedir (`tab-guard.js`);
+// burada yalnız yayın, yoklama ve arayüz bağlanır. Eskiden hak yalnız
+// BIRAKILIYOR, geri ALINMIYORDU: ikinci sekme kapanınca bu sekme sessizce
+// kaydetmemeye devam ediyordu (canlı kayıp, v2.898'de yeniden üretildi).
+const TAB_TICK_MS = 1000;
+let tabGuardTimer = null;
+function tabPost(msg) {
+  if (!msg || !tabChannel) return;
+  try {
+    tabChannel.postMessage(msg);
+  } catch (e) {}
+}
+// Yazma hakkı el değiştirdi: gösterge + kalıcı şerit + (hak geldiyse) yazma.
+function applyWriteRights(hasRights, reason) {
+  const el = $('#saveState');
+  if (hasRights) {
+    hideTabLockBanner();
+    if (el) {
+      el.textContent = '● Kayıt güncel';
+      el.classList.remove('danger');
+    }
+    // Bekleme sırasında biriken değişiklikler diskte yok: hakkı alınca yaz.
+    persist({ touch: false });
+    showToast(
+      reason === 'timeout'
+        ? 'Diğer sekme yanıt vermiyor; yazma hakkı bu sekmeye geçti.'
+        : 'Yazma hakkı bu sekmeye geçti; değişiklikler kaydediliyor.'
+    );
+    return;
+  }
+  showTabLockBanner();
+  if (el) {
+    el.textContent = '● BAŞKA SEKME AÇIK — bu sekme kaydetmiyor';
+    el.classList.add('danger');
+  }
+  showToast(
+    'Uygulama başka bir sekmede açıldı. Bu sekmedeki değişiklikler KAYDEDİLMİYOR. ' +
+      'Diğer sekmeyi kapatın; yazma hakkı birkaç saniye içinde kendiliğinden geri gelir.',
+    true
+  );
+}
+function tabTick() {
+  if (!tabChannel) return;
+  const r = tabGuard.tick();
+  if (!r) return;
+  if (r.ping) {
+    tabPost(r.ping);
+    return;
+  }
+  if (r.claim) tabPost(r.claim);
+  if (r.changed) applyWriteRights(r.writer, r.reason);
+}
 function initTabGuard() {
   try {
     if (typeof BroadcastChannel === 'undefined') return;
-    tabChannel = new BroadcastChannel('akis.tab');
+    tabChannel = new BroadcastChannel(TAB_CHANNEL_NAME);
     tabChannel.onmessage = (ev) => {
-      const m = ev.data || {};
-      if (m.type === 'claim' && m.id !== TAB_ID) {
-        // Başka bir sekme yazma hakkı istiyor: bu sekme bırakır.
-        if (tabIsWriter) {
-          tabIsWriter = false;
-          const el = $('#saveState');
-          if (el) {
-            el.textContent = '● BAŞKA SEKME AÇIK — bu sekme artık kaydetmiyor';
-            el.classList.add('danger');
-          }
-          showToast(
-            'Uygulama başka bir sekmede açıldı. Bu sekmedeki değişiklikler KAYDEDİLMİYOR. ' +
-              'Bu sekmeyi kapatın veya sayfayı yenileyin.'
-          );
-        }
+      const r = tabGuard.receive(ev.data);
+      if (!r) return;
+      if (r.reply) {
+        tabPost(r.reply);
+        return;
       }
-      if (m.type === 'claim' && m.id === TAB_ID) {
-        tabIsWriter = true;
-      }
+      if (r.changed) applyWriteRights(r.writer, 'message');
     };
-    tabChannel.postMessage({ type: 'claim', id: TAB_ID });
+    tabPost(tabGuard.announce());
+    if (tabGuardTimer) clearInterval(tabGuardTimer);
+    tabGuardTimer = setInterval(tabTick, TAB_TICK_MS);
+    // Kapanışta hak BIRAKILIR (yalnız yazıcı yayın yapar). Bekleyen sekme hakka
+    // saniyeler içinde kavuşur; süreç sessizce ölürse yoklama devralır.
+    window.addEventListener('pagehide', () => tabPost(tabGuard.unload()));
+    // bfcache'ten dönüş: sayfa bellekte geri geldi, hakkı yeniden ister.
+    window.addEventListener('pageshow', (e) => {
+      if (!e || !e.persisted) return;
+      tabPost(tabGuard.resume());
+      applyWriteRights(true, 'resume');
+    });
+    // Sekmeye dönüldüğünde hemen yokla (bir sonraki tiki bekleme).
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) tabTick();
+    });
   } catch (e) {}
 }
 function tabWriteGuard() {
-  return tabIsWriter;
+  return tabGuard.isWriter();
 }
 // persist() sık çağrılır (her tuş vuruşu). Yazmalar sıraya alınır ve 400 ms
 // içinde biriken çağrılar tek yazmada birleştirilir; böylece yazma yarışı
@@ -50781,6 +50875,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.898': {
+    title: 'Çoklu sekme: yazma hakkı geri geliyor',
+    body:
+      'Uygulama ikinci bir sekmede açılınca ilk sekme yazmayı bırakıyordu; ikinci sekme kapansa bile yazma hakkı geri gelmiyordu. Ekranda onayladığınız işler diske yazılmıyor, sayfayı yenileyince kayboluyordu. Artık: ikinci sekme kapanınca yazma hakkı birkaç saniye içinde ilk sekmeye kendiliğinden döner; sekme çökerek kapanırsa yoklama hakkı devralır; iki sekme aynı anda isterse tek yazıcı kalır. Yazma hakkı olmayan sekmede kapatılamayan bir uyarı şeridi çıkar (dar ekranda da görünür) ve şeritte “Paket oluştur” ile “Sayfayı yenile” durur. “Kaydetmiyor” durumu artık sessiz değil: üst göstergedeki uyarı dar ekranda gizlenmez.'
+  },
   '2.897': {
     title: 'Atölye: kabul et ve oku + rapor gibi okuma',
     body:

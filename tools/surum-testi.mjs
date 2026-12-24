@@ -96,7 +96,7 @@ if (helpMatch) {
   }
 }
 // 2b-4) v2.500 — görünüm ve komut kaydı modülleri de sürümlenir.
-for (const mod of ['views.js', 'commands.js', 'storage/index.js', 'platform/index.js', 'icons.js', 'local-assistant.js', 'assistant-tasks.js', 'context-menu.js']) {
+for (const mod of ['views.js', 'commands.js', 'storage/index.js', 'platform/index.js', 'icons.js', 'local-assistant.js', 'assistant-tasks.js', 'context-menu.js', 'tab-guard.js']) {
   const re = new RegExp(`from\\s+'\\./${mod.replace('.', '\\.')}([^']*)'`);
   const m = appSrc.match(re);
   check(`app.js ${mod} import satırı bulundu`, !!m, m ? m[0] : 'bulunamadı');
@@ -515,8 +515,10 @@ const hasFlush = /window\.addEventListener\('beforeunload'/.test(appJs);
 check('sayfa kapanışında yazma zorlanıyor (beforeunload)', hasFlush);
 check('pagehide/visibilitychange koruması var',
   /addEventListener\('pagehide'/.test(appJs) && /visibilitychange/.test(appJs));
+// v2.898 — karar mantığı saf modüle taşındı; kanal adı tek kaynaktan gelir.
 check('çoklu sekme yazma koruması var (BroadcastChannel)',
-  /new BroadcastChannel\('akis\.tab'\)/.test(appJs) && /tabWriteGuard/.test(appJs));
+  /new BroadcastChannel\(TAB_CHANNEL_NAME\)/.test(appJs) && /tabWriteGuard/.test(appJs) &&
+    /TAB_CHANNEL_NAME = 'akis\.tab'/.test(read('assets/tab-guard.js')));
 // loadState GÖVDESİNDE sessiz sıfırlama olmamalı (başlangıç değeri hariç).
 const loadFn = appJs.match(/async function loadState\(\)[\s\S]*?\n\}/);
 check('yükleme hatası veriyi silmiyor (showLoadFailure)',

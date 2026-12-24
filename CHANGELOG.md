@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.897.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.898.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,43 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.898 — Çoklu sekme: yazma hakkı geri geliyor
+
+> **Canlı veri kaybı düzeltmesi.** v2.84'ten beri koruma tek yönlüydü: ikinci
+> sekme açılınca ilk sekme yazmayı bırakıyor, ikinci sekme kapanınca **hak geri
+> gelmiyordu**. Kullanıcı onaylamaya devam ediyor, ekranda "onaylandı" görüyor,
+> hiçbir şey diske yazılmıyordu; 1200 px altı ekranda "kaydetmiyor" yazısı CSS
+> ile gizlendiği için kayıp **sessizdi** (v2.898'de gerçek Chromium'da yeniden
+> üretildi: 2. sekme kapandıktan sonra da onaylar diske yazılmadı).
+
+### KULLANICI NE GÖRECEK
+- **Yazma hakkı geri gelir:** ikinci AKİS sekmesini kapatınca ilk sekme birkaç
+  saniye içinde yazmaya döner ve biriken değişiklikleri hemen kaydeder.
+  Sekme çökerek kapanırsa (kapanış bildirimi gelmezse) yoklama hakkı devralır.
+- **Kayıp sessiz değil:** yazma hakkı olmayan sekmede kapatılamayan uyarı şeridi
+  çıkar; "Paket oluştur" ve "Sayfayı yenile" düğmeleri şerittedir. Şerit hak
+  gelince kendiliğinden kaybolur, dar ekranda da görünür.
+- **Üst göstergedeki uyarı gizlenmez:** 1200 px altında artık yalnız sağlıklı
+  "Kayıt güncel" yazısı gizlenir; "BAŞKA SEKME AÇIK — kaydetmiyor" görünür kalır.
+- Aynı anda iki sekme hak iddia ederse tek yazıcı kalır (kimlik sırası belirler);
+  iki sekmenin aynı anda yazıp birbirinin işini ezmesi engellenir.
+
+### TEKNİK
+- Yeni `assets/tab-guard.js`: DOM'suz durum makinesi (claim / release / ping /
+  alive / timeout / resume). `TAB_TAKEOVER_MS` = 3000, `TAB_PING_MS` = 1200.
+- `assets/app.js`: `BroadcastChannel` kablolaması modüle bağlandı; `pagehide` →
+  release, `pageshow(persisted)` → resume, 1 sn'lik yoklama, görünürlükte anında
+  yoklama. `persistNow()` yazma hakkı yokken **sessizce dönmez**: şerit + durum
+  yazısı gösterir. Hak geri gelince `persist({touch:false})` ile bekleyen iş yazılır.
+- `assets/reading-layer.css`: `@media (max-width:1200px)` kuralı
+  `#saveState:not(.danger)` oldu; `.storage-banner` artık `flex-wrap` ile sarar
+  (390 px'de düğmeler alt satıra iner, yatay taşma 0).
+- `assets/help-content.js`: çoklu sekme paragrafı yeni davranışı anlatır.
+- Yeni test: `tools/sekme-hakki-testi.mjs` (41 kontrol: durum geçişleri,
+  yoklama/devralma, eşzamanlı devralma, bozuk girdi, kablolama ve CSS).
+  `tools/test.sh` içine eklendi. `tools/birim-testleri.mjs` import haritasına
+  `tab-guard.js` eklendi.
 
 ## v2.897 — Atölye: kabul et ve oku + rapor gibi okuma
 

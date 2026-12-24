@@ -849,7 +849,8 @@ input::placeholder, textarea::placeholder {
 
 .storage-banner {
   position: fixed; left: 0; right: 0; top: 0; z-index: 90;
-  display: flex; align-items: center; gap: var(--sp-3);
+  /* v2.898 — dar ekranda düğmeler ALT satıra iner; metin sıkışıp kırpılmaz. */
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3);
   padding: var(--sp-3) var(--sp-4);
   background: var(--gold-soft); border-bottom: 2px solid var(--gold);
   box-shadow: 0 4px 16px rgba(0, 0, 0, .12);
@@ -6227,7 +6228,9 @@ input[type="radio"] {
    menüsünde ve Ayarlar'da okunur.
    ============================================================================ */
 @media (max-width: 1200px) {
-  #saveState,
+  /* v2.898 — SAĞLIKLI gösterge gizlenir, UYARI gizlenmez: "kaydetmiyor"
+     yazısı dar ekranda kaybolunca veri kaybı sessiz oluyordu. */
+  #saveState:not(.danger),
   [id="backupState"],
   #sbUndoWrap { display: none; }
 }
