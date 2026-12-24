@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.898.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.899.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.899 — Kayıt sağlığı ve kayıt maliyeti
+
+> **Ölçüm:** gerçek dosya 7 kayıt · 2.579 bölüm · 1.920 günlük girdisi ·
+> ~3,85 MB. Bölüm verisi toplamın ~%85'i, delil günlüğü ~%9. Her kayıt TÜM
+> durumu yazar; 4 MB durumda kayıt ~115 ms iş + disk yazımı sürüyor.
+
+### KULLANICI NE GÖRECEK
+- **Son kayıt görünür:** üstteki kayıt yazısının ipucunda ve
+  **Ayarlar → Depolama**'da "Son kayıt: 18:41:07 · 142 ms · 4,1 MB" yazar.
+  Sayfa yenilense de kalır (yalnız bu tarayıcıda tutulur; rapora ve pakete girmez).
+- **Yavaş kayıt uyarısı:** kayıt 500 ms'yi geçerse bir kez bildirim çıkar
+  (5 dakikada en çok bir kez); sebebi ve nerede ayrıntı olduğu yazılır.
+- **Büyük dosyada daha az yazma:** durum 2 MB'ı geçince yazma aralığı
+  400 ms → 900 ms olur. Tuş yolu değişmez; kapanışta bekleyen yazma yine zorlanır.
+- **Boyut ölçümü seyreltildi:** her kayıtta tam JSON üretilmiyor (4 MB'ta ~30 ms);
+  gösterge 30 saniyelik tazelikle doğru kalır.
+
+### TEKNİK
+- `assets/app.js`: `persistDelayFor(bytes)`, `shouldMeasureBytes(lastAt, now, force)`,
+  `measureSaveBytes(clean)`, `nowMs()`, `saveHealthText(h)`, `renderSaveHealth()`.
+  Sabitler: `PERSIST_DELAY_MS=400`, `PERSIST_DELAY_LARGE_MS=900`,
+  `LARGE_STATE_BYTES=2 MB`, `BYTES_MEASURE_MS=30000`, `SAVE_SLOW_MS=500`.
+- Kayıt sağlığı `localStorage` anahtarı `akis.saveHealth` (şema dışı; dava
+  verisine, rapora ve pakete girmez). Hata yolunda `ok:false` yazılır.
+- `renderStorageDataSummary()` ilk satırı son kayıt bilgisidir (tek kaynak).
+- Yardım metni: depolama paragrafında son kayıt bilgisi (boyut bütçesi içinde).
+- Birim testleri: 17 yeni kontrol (yazma aralığı eşikleri, ölçüm seyreltme,
+  sağlık metni biçimi ve bozuk girdi).
 
 ## v2.898 — Çoklu sekme: yazma hakkı geri geliyor
 

@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.898';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.898';
-import { openInUdfEditor } from './udf-editor.js?v=2.898';
-import { HELP_HTML } from './help-content.js?v=2.898';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.898';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.898';
-import { createStorage } from './storage/index.js?v=2.898';
-import { createPlatform } from './platform/index.js?v=2.898';
-import { iconSvg } from './icons.js?v=2.898';
+} from './schema.js?v=2.899';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.899';
+import { openInUdfEditor } from './udf-editor.js?v=2.899';
+import { HELP_HTML } from './help-content.js?v=2.899';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.899';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.899';
+import { createStorage } from './storage/index.js?v=2.899';
+import { createPlatform } from './platform/index.js?v=2.899';
+import { iconSvg } from './icons.js?v=2.899';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -270,7 +270,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.898';
+} from './local-assistant.js?v=2.899';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -292,17 +292,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.898';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.898';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.898';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.898';
+} from './assistant-tasks.js?v=2.899';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.899';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.899';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.899';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.898';
+const APP_VERSION = '2.899';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1807,6 +1807,83 @@ let usageInfo = { usage: 0, quota: 0, modelBytes: 0, dataBytes: 0 };
 let persistInfo = { supported: false, granted: false, checked: false };
 let persistPending = false;
 let persistChain = Promise.resolve();
+// ---- Kayıt sağlığı (v2.899) ---------------------------------------------
+// "Kaydetti mi?" sorusu tahmine kalmamalı: son başarılı yazmanın ZAMANI,
+// SÜRESİ ve BOYUTU tutulur. Kullanıcının dosyası 7 kayıt/2.579 bölümde
+// ~4 MB; her kayıt tüm durumu yazar. Bu yüzden ölçüm her yazmada değil,
+// 30 saniyede bir yapılır (JSON.stringify maliyeti ~30 ms) ve büyük durumda
+// yazma aralığı uzar. Kayıt sağlığı kaydı dava verisine GİRMEZ (şema dışı).
+const SAVE_HEALTH_KEY = 'akis.saveHealth';
+const SAVE_SLOW_MS = 500;
+const SAVE_SLOW_REPEAT_MS = 300000;
+const BYTES_MEASURE_MS = 30000;
+const PERSIST_DELAY_MS = 400;
+const PERSIST_DELAY_LARGE_MS = 900;
+const LARGE_STATE_BYTES = 2 * 1024 * 1024;
+let saveHealth = readSaveHealth();
+let lastMeasureAt = 0;
+let lastSlowWarnAt = 0;
+function readSaveHealth() {
+  try {
+    const raw = localStorage.getItem(SAVE_HEALTH_KEY);
+    if (!raw) return null;
+    const v = JSON.parse(raw);
+    return v && typeof v === 'object' && v.at ? v : null;
+  } catch (e) {
+    return null;
+  }
+}
+function writeSaveHealth(h) {
+  try {
+    localStorage.setItem(SAVE_HEALTH_KEY, JSON.stringify(h));
+  } catch (e) {}
+}
+// Bekleyen yazmayı geciktirme süresi: durum büyüdükçe yazma pahalılaşır;
+// tuş yolunda iş yapılmaz, birleştirme penceresi büyür (v2.899).
+function persistDelayFor(bytes) {
+  const n = Number(bytes);
+  return Number.isFinite(n) && n >= LARGE_STATE_BYTES ? PERSIST_DELAY_LARGE_MS : PERSIST_DELAY_MS;
+}
+// Boyut ölçümü seyreltilir: her yazmada tam JSON üretmek boşa maliyettir.
+// Ölçüm ~30 ms sürer (4 MB durumda); gösterge 30 sn tazelikle doğru kalır.
+function shouldMeasureBytes(lastAt, now = Date.now(), force = false) {
+  if (force) return true;
+  return !lastAt || now - lastAt >= BYTES_MEASURE_MS;
+}
+function measureSaveBytes(clean) {
+  if (shouldMeasureBytes(lastMeasureAt)) {
+    usageInfo.dataBytes = clean ? measurePayloadBytes(clean) : 0;
+    lastMeasureAt = Date.now();
+  } else if (!clean) {
+    usageInfo.dataBytes = 0;
+  }
+}
+function nowMs() {
+  return typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
+}
+function saveHealthText(h = saveHealth) {
+  if (!h || !h.at) return 'Son kayıt: henüz yazılmadı';
+  const d = new Date(h.at);
+  const saat = Number.isNaN(d.getTime())
+    ? '—'
+    : d.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const sure = Number.isFinite(h.ms) ? `${Math.round(h.ms)} ms` : '—';
+  const boyut = h.bytes ? fmtBytesShort(h.bytes) : '—';
+  return `Son kayıt: ${saat} · ${sure} · ${boyut}${h.ok === false ? ' · BAŞARISIZ' : ''}`;
+}
+// Durum çubuğu + Ayarlar → Depolama aynı kaynaktan okur (tek kaynak kuralı).
+function renderSaveHealth() {
+  const st = $('#saveState');
+  if (st) {
+    // Metin durum bildirimidir (kaydediyor/kaydetmiyor); sağlık bilgisi ipucunda.
+    st.title =
+      saveHealthText() +
+      '\nHer değişiklikte tüm dosya verisi tarayıcıya yazılır; büyük dosyada süre uzar.\n' +
+      'Ayrıntı: Ayarlar → Depolama. Güvence için Paket oluşturun.';
+  }
+  renderStorageDataSummary();
+}
+
 // Dava verisini değiştiren HER yazma `updatedAt`'i tazeler (v2.95).
 // NEDEN: `mergeCases`/`compareCases` "gelen daha yeniyse onun değeri alınır"
 // kuralını `updatedAt` ile uygular. Öncesinde yalnız `freshCase` ve
@@ -1854,7 +1931,8 @@ async function persistNow() {
     // varsa eski kayıt SİLİNİR. Aksi hâlde ilk açılışta hayalet kayıt
     // oluşur ya da silinen dosyalar yeniden yüklenir.
     const clean = payload ? sanitizeForStorage(payload) : null;
-    usageInfo.dataBytes = clean ? measurePayloadBytes(clean) : 0;
+    const startedAt = nowMs();
+    measureSaveBytes(clean);
     await storage.writeState(clean);
     // Kısa metin (v2.105): uzun hâli üst barda başlığı sıkıştırıyordu.
     // KRİTİK durum metinleri (KAYDEDİLMİYOR, DEPOLAMA DOLU, KAYIT OKUNAMADI)
@@ -1866,9 +1944,36 @@ async function persistNow() {
       storageFullWarned = false;
       hideStorageBanner();
     }
+    const tookMs = nowMs() - startedAt;
+    saveHealth = {
+      at: new Date().toISOString(),
+      ms: Math.round(tookMs),
+      bytes: usageInfo.dataBytes || 0,
+      version: APP_VERSION,
+      ok: true
+    };
+    writeSaveHealth(saveHealth);
+    renderSaveHealth();
+    // Yavaş kayıt SESSİZ geçmez (v2.899): sebebi ve ne yapılacağı yazılır.
+    if (tookMs >= SAVE_SLOW_MS && Date.now() - lastSlowWarnAt > SAVE_SLOW_REPEAT_MS) {
+      lastSlowWarnAt = Date.now();
+      showToast(
+        `Kayıt yavaş: ${Math.round(tookMs)} ms · ${fmtBytesShort(saveHealth.bytes)}. ` +
+          'Dosya büyüdükçe yazma uzar; ayrıntı Ayarlar → Depolama.'
+      );
+    }
     refreshUsage();
   } catch (e) {
     const full = e && (e.name === 'QuotaExceededError' || e.code === 22 || /quota/i.test(String(e.message || '')));
+    saveHealth = {
+      at: new Date().toISOString(),
+      ms: 0,
+      bytes: usageInfo.dataBytes || 0,
+      version: APP_VERSION,
+      ok: false
+    };
+    writeSaveHealth(saveHealth);
+    renderSaveHealth();
     console.warn('Kayıt başarısız:', e);
     // HER yazma hatası GÖRÜNÜR olmalı (v2.87). Öncesinde yalnız küçük durum
     // yazısı değişiyordu; bilirkişi uyarıyı görmedi ve işini kaybetti.
@@ -2343,7 +2448,7 @@ function persist(opts = {}) {
     persistChain = persistChain.then(persistNow, persistNow).then(() => {
       persistPending = false;
     });
-  }, 400);
+  }, persistDelayFor(usageInfo.dataBytes));
 }
 // Bekleyen yazmayı hemen diske indirir. Sayfa gizlenince/kapanınca çağrılır.
 // IndexedDB yazması eşzamansızdır; kapanışta tamamlanmayabilir, bu yüzden
@@ -50492,7 +50597,9 @@ function renderStorageDataSummary() {
         ? 'Kalıcı depolama: <b>açık</b>.'
         : 'Kalıcı depolama: <b>kapalı</b> — tarayıcı yer açmak için silebilir; düzenli paket oluşturun.';
   el.innerHTML =
-    `Dosya verisi (ölçülen): <b>${fmtBytes(actual)}</b> · ${cases.length} dosya · ${mats} ses` +
+    `<b>${esc(saveHealthText())}</b>` +
+    `<br><small>Her değişiklikte tüm dosya verisi yazılır; süre dosya büyüklüğüyle artar. Bilgi yalnız bu tarayıcıda tutulur, rapora ve pakete girmez.</small>` +
+    `<br>Dosya verisi (ölçülen): <b>${fmtBytes(actual)}</b> · ${cases.length} dosya · ${mats} ses` +
     `<br><small>Tarayıcı depolama tahmini: ${fmtBytes(browser)}. Fark, IndexedDB’nin geri kazanmadığı eski yazma kopyalarıdır; <b>elle silinecek kayıt yoktur</b>.</small>` +
     `<br><small>${persistLine}</small>`;
 }
@@ -50875,6 +50982,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.899': {
+    title: 'Kayıt sağlığı: son kayıt ne zaman, kaç ms, kaç MB',
+    body:
+      'Üstteki kayıt yazısının ipucunda ve Ayarlar → Depolama’da “Son kayıt: 18:41:07 · 142 ms · 4,1 MB” yazar; bilgi yalnız bu tarayıcıda tutulur, rapora ve pakete girmez. Kayıt 500 ms’yi geçerse bir kez uyarı çıkar. Büyük dosyada (2 MB üstü) uygulama daha az sıklıkta yazar (400 ms → 900 ms) ve dosya boyutu ölçümünü her kayıtta değil 30 saniyede bir yapar; tuş yolu ve kapanışta zorunlu yazma değişmez.'
+  },
   '2.898': {
     title: 'Çoklu sekme: yazma hakkı geri geliyor',
     body:
@@ -53598,6 +53710,8 @@ async function init() {
   // gösterirdi; bu yüzden beklenir.
   await loadState();
   usageInfo.dataBytes = measureDataBytes(appState);
+  // v2.899 — son kayıt bilgisi açılışta görünür (önceki oturumdan kalır).
+  renderSaveHealth();
   renderCaseSelect();
   populateCaseForm();
   populateQuestionsForm();

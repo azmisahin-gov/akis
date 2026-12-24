@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.898.**
+yazılır. **Güncel sürüm: v2.899.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.899 Kayıt sağlığı ve kayıt maliyeti** (2026-12-24):
+> Gerçek dosya 7 kayıt / 2.579 bölüm / ~3,85 MB; kayıt tüm durumu yazdığı için ~115 ms sürüyor. Artık son kayıt zamanı/süresi/boyutu ipucunda ve Ayarlar → Depolama'da görünür; 500 ms'yi geçen kayıt uyarır; 2 MB üstünde yazma aralığı 900 ms; boyut ölçümü 30 sn'de bir (kayıt başına ~30 ms kazanç). Sağlık kaydı `akis.saveHealth` (şema dışı, rapora/pakete girmez). Birim 5599, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.898 Çoklu sekme: yazma hakkı geri geliyor** (2026-12-24):
 > Veri kaybı düzeltmesi. İkinci sekme açılınca ilk sekme yazmayı bırakıyordu; ikinci sekme kapanınca hak geri gelmiyordu (ekranda onaylı, diskte yok; 1200 px altında uyarı CSS ile gizliydi). Artık sahip kapanınca `release` ile hak döner, süreç sessizce ölürse `ping`/`timeout` devralır (3 sn), eşzamanlı devralmada küçük kimlik kazanır, bfcache dönüşünde `resume`. Yazma hakkı yokken kapatılamayan uyarı şeridi (Paket oluştur / Sayfayı yenile), `#saveState:not(.danger)` ile dar ekranda uyarı görünür, `persistNow` sessiz dönmez. Yeni saf modül `assets/tab-guard.js`; yeni test `tools/sekme-hakki-testi.mjs` (41). Birim 5582, şema 648, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

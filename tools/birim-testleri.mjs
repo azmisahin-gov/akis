@@ -117,6 +117,9 @@ const EXPOSE = [
   'wavFormatFromHeader', 'pcmPeaksInto', 'computeWavPeaks', 'packSizeLimit',
   'asrProfile', 'asrProfileOptions', 'ASR_PROFILES',
   'sanitizeForStorage', 'showSaveFailureBanner', 'hideSaveFailureBanner',
+  'persistDelayFor', 'shouldMeasureBytes', 'saveHealthText', 'SAVE_SLOW_MS',
+  'LARGE_STATE_BYTES', 'PERSIST_DELAY_MS', 'PERSIST_DELAY_LARGE_MS', 'BYTES_MEASURE_MS',
+  'SAVE_HEALTH_KEY', 'saveHealth',
   'VERSION_NOTICES', 'maybeShowVersionNotice', 'APP_VERSION',
   'setSegmentText', 'applyTextEdit', 'reviewLabel', 'emptySegmentForTest', 'mergeSegmentWithNext',
   'snapshotSegmentText', 'approvalDroppedByEdit',
@@ -15227,6 +15230,35 @@ console.log('\n[v2.872] Maskeli paylaşım kopyası (yazdırma)');
   eq('maskeli metni taşır', /K1 0\*\*\*/.test(html), true);
   eq('HTML kaçışı yapar', /<script>/.test(T.maskedSharePrintHtml('<script>alert(1)</script>')), false);
   eq('boş metin boş döner', T.maskedSharePrintHtml('   '), '');
+}
+
+
+console.log('\n[v2.899] Kayıt sağlığı ve kayıt maliyeti');
+{
+  // Yazma aralığı: küçük durumda 400 ms, büyük durumda 900 ms.
+  eq('küçük durumda yazma aralığı', T.persistDelayFor(0), 400);
+  eq('1 MB durumda yazma aralığı', T.persistDelayFor(1024 * 1024), 400);
+  eq('2 MB sınırında yazma aralığı', T.persistDelayFor(2 * 1024 * 1024), 900);
+  eq('4 MB durumda yazma aralığı', T.persistDelayFor(4 * 1024 * 1024), 900);
+  eq('bilinmeyen boyutta güvenli varsayılan', T.persistDelayFor(NaN), 400);
+  eq('sınır sabiti 2 MB', T.LARGE_STATE_BYTES, 2097152);
+  eq('yavaş eşiği 500 ms', T.SAVE_SLOW_MS, 500);
+
+  // Boyut ölçümü seyreltme: ilk yazmada ölç, sonra 30 sn bekle.
+  eq('ilk ölçüm yapılır', T.shouldMeasureBytes(0, 1000), true);
+  eq('30 sn dolmadan ölçüm yok', T.shouldMeasureBytes(1000, 1000 + 29999), false);
+  eq('30 sn dolunca ölçüm', T.shouldMeasureBytes(1000, 1000 + 30000), true);
+  eq('zorla ölçüm', T.shouldMeasureBytes(1000, 1001, true), true);
+
+  // Sağlık metni: kayıt yoksa dürüst cümle, varsa zaman/süre/boyut.
+  eq('kayıt yoksa metin', T.saveHealthText(null), 'Son kayıt: henüz yazılmadı');
+  const h = { at: '2026-12-24T18:41:07.000Z', ms: 142, bytes: 4 * 1024 * 1024, ok: true };
+  const txt = T.saveHealthText(h);
+  eq('sağlık metni "Son kayıt" ile başlar', /^Son kayıt: /.test(txt), true);
+  eq('sağlık metni süreyi yazar', /142 ms/.test(txt), true);
+  eq('sağlık metni boyutu yazar', /4,0 MB/.test(txt), true);
+  eq('başarısız kayıt işaretlenir', /BAŞARISIZ/.test(T.saveHealthText({ ...h, ok: false })), true);
+  eq('bozuk tarih çökmez', /Son kayıt: —/.test(T.saveHealthText({ at: 'yok', ms: 5, bytes: 1 })), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
