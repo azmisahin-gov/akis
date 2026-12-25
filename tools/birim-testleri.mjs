@@ -15514,5 +15514,24 @@ console.log('\n[v2.906] Sınır önerisi: Geç kalıcı ve geri alınabilir');
   eq('yardım kalıcı olduğunu söyler', /bu tarayıcıda gizler/.test(help) && /Geri göster/.test(help), true);
 }
 
+console.log('\n[v2.907] Konuşma yoksa konuşmacı aranmaz');
+{
+  const S = (o) => Object.assign({ text: '', speaker: '', obs: {} }, o);
+  eq('telefon zili konuşmacı istemez', T.segSpeakerMissing(S({ text: '[telefon zili]' })), false);
+  eq('sessizlik etiketi istemez', T.segSpeakerMissing(S({ text: '[sessizlik]' })), false);
+  eq('boş metin istemez', T.segSpeakerMissing(S({ text: '' })), false);
+  eq('anlaşılmıyor etiketi istemez', T.segSpeakerMissing(S({ text: '[anlaşılmıyor]' })), false);
+  eq('gerçek söz konuşmacı ister', T.segSpeakerMissing(S({ text: 'Merhaba' })), true);
+  eq('kısmen anlaşılmıyor + söz ister', T.segSpeakerMissing(S({ text: '[kısmen anlaşılmıyor] merhaba' })), true);
+  eq('konuşma yok işareti istemez', T.segSpeakerMissing(S({ text: 'Merhaba', obs: { noSpeech: true } })), false);
+  eq('atanmış konuşmacı istemez', T.segSpeakerMissing(S({ text: 'Merhaba', speaker: 'S1' })), false);
+  const m = { id:'m907', name:'a.wav', duration: 30, speakers:[{id:'sp1',code:'S1',label:'A'}], segments:[
+    S({ id:'a', start:'00:00:00.000', end:'00:00:02.000', text:'[telefon zili]' }),
+    S({ id:'b', start:'00:00:02.000', end:'00:00:06.000', text:'Merhaba', speaker:'' }),
+    S({ id:'c', start:'00:00:06.000', end:'00:00:08.000', text:'Merhaba', speaker:'S1' })
+  ], log: [] };
+  eq('sayaç yalnız konuşan bölümü sayar', T.segCounts(m).noSpeaker, 1);
+}
+
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.906.**
+yazılır. **Güncel sürüm: v2.907.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.907 Konuşma yoksa konuşmacı aranmaz** (2026-12-25):
+> Telefon zili/sessizlik/müzik gibi yalnız ortam etiketli veya “konuşma yok” işaretli bölüm “Konuşmacı atanmamış” sayılmaz; rapor konuşmacı hücresi “—” kalır, olay Gözlem sütununda yazılır. Ölçüt: `segSpeakerMissing` = konuşmacı boş + noSpeech değil + anlamlı söz var. Sayaç/filtre/hazırlık/çip tek kaynak. Birim 5713, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.906 Geç kalıcı ve geri alınabilir** (2026-12-25):
 > Sınır önerisinde “Geç” artık dosya bazlı olarak bu tarayıcıda hatırlanır; diyaloglarda “Gizlenen sınır önerisi: N · Geri göster” vardır. `akis.boundaryDismissed` = {caseId: [signature]}; malzeme kimliği kullanılmaz, dosya başına 200 / toplam 50 sınır, bozuk JSON güvenli. Veriye/rapora/pakete yazılmaz. Birim 5704, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

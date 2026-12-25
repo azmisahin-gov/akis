@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.906.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.907.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.907 — Konuşma yoksa konuşmacı aranmaz
+
+> **Kullanıcı sorusu.** Metni yalnız “[telefon zili]” olan, gözlemi “telefon”
+> işaretli bölüm “Konuşmacı atanmamış” listesinde çıkıyordu. Oraya konuşmacı
+> atamak **yanlış beyan** olurdu; zil bir kişinin sözü değildir.
+
+### KULLANICI NE GÖRECEK
+- Metni yalnız ortam etiketi olan bölümler (“[telefon zili]”, “[sessizlik]”,
+  “[müzik/ses]”, “[gürültü]”, “[yankı]”…) artık **“Konuşmacı atanmamış”
+  sayılmaz**.
+- “Konuşma yok” (`noSpeech`) işaretli bölüm de konuşmacı istemez.
+- Konuşma içeren bölümde (etiketi çıkarınca gerçek söz varsa) konuşmacı yine
+  **zorunludur**.
+- Raporda böyle bölümün konuşmacı hücresi **“—”** kalır; olay **Gözlem**
+  sütununda yazılır (ör. “Telefon”). Uydurma konuşmacı yazılmaz.
+- Sayaç, filtre, hazırlık satırı ve satır çipi **aynı ölçütü** kullanır.
+
+### TEKNİK
+- `segSpeakerMissing`: konuşmacı boş **ve** `obs.noSpeech` değil **ve**
+  `hasMeaningfulTranscript(text)` doğruysa eksik sayılır. Etiketler
+  `hasMeaningfulTranscriptRaw` içinde zaten çıkarılıyor.
+- Test: `tools/birim-testleri.mjs` → 5713 birim (9 yeni: zil/sessizlik/boş/
+  anlaşılmıyor istemez; gerçek söz ister; noSpeech istemez; sayaç).
 
 ## v2.906 — “Geç” artık hatırlanıyor, liste temiz kalıyor
 

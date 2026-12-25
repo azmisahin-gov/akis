@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.906';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.906';
-import { openInUdfEditor } from './udf-editor.js?v=2.906';
-import { HELP_HTML } from './help-content.js?v=2.906';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.906';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.906';
-import { createStorage } from './storage/index.js?v=2.906';
-import { createPlatform } from './platform/index.js?v=2.906';
-import { iconSvg } from './icons.js?v=2.906';
+} from './schema.js?v=2.907';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.907';
+import { openInUdfEditor } from './udf-editor.js?v=2.907';
+import { HELP_HTML } from './help-content.js?v=2.907';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.907';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.907';
+import { createStorage } from './storage/index.js?v=2.907';
+import { createPlatform } from './platform/index.js?v=2.907';
+import { iconSvg } from './icons.js?v=2.907';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.906';
+} from './local-assistant.js?v=2.907';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.906';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.906';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.906';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.906';
+} from './assistant-tasks.js?v=2.907';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.907';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.907';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.907';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.906';
+const APP_VERSION = '2.907';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -15581,10 +15581,16 @@ function segmentIsLong(s) {
 }
 // v2.674 — TEK ÖLÇÜT: hazırlık satırı, liste filtresi ve sayaç aynı
 // fonksiyonları kullanır. Raporda konuşmacı hücresi `s.speaker` alanından
-// yazıldığı için ölçüt de bu alandır (kod çözümü değil).
+// yazılır.
+// v2.907 — KONUŞMA YOKSA KONUŞMACI ARANMAZ. Telefon zili, sessizlik, müzik,
+// yalnız gözlem etiketi içeren bölüme konuşmacı atamak yanlış beyan olur.
+// Ölçüt: metinde anlamlı söz var mı (etiketler çıkarıldıktan sonra) ve bölüm
+// "konuşma yok" olarak işaretlenmemiş mi? Söz varsa konuşmacı zorunludur.
 function segSpeakerMissing(s) {
   const name = String((s && s.speaker) || '').trim();
-  return !name || name === 'Belirtilmedi';
+  if (name && name !== 'Belirtilmedi') return false;
+  if (s && s.obs && s.obs.noSpeech) return false;
+  return hasMeaningfulTranscript(s && s.text);
 }
 function segBlankApproved(s) {
   return segReview(s) === 'approved' && isHallucination(s && s.text);
@@ -15837,7 +15843,7 @@ function nextWorkItems(m) {
   add(
     'noSpeaker',
     'Konuşmacı atanmamış',
-    'Bölümün konuşmacısını seçin; rapor konuşmacı sütunu boş kalmasın.',
+    'Konuşma içeren bölümün konuşmacısını seçin; rapor konuşmacı sütunu boş kalmasın.',
     countWhere(segSpeakerMissing),
     firstWhere(segSpeakerMissing),
     { tone: 'warn' }
@@ -51372,6 +51378,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.907': {
+    title: 'Telefon zili / sessizlik için konuşmacı istenmez',
+    body:
+      'Metni yalnız “[telefon zili]”, “[sessizlik]”, “[müzik/ses]” gibi ortam etiketi olan ya da “konuşma yok” işaretli bölümler artık “Konuşmacı atanmamış” sayılmaz. Böyle bir bölüme konuşmacı atamak yanlış beyan olurdu; rapor konuşmacı hücresi “—” kalır, Gözlem sütunu olayı yazar. Konuşma içeren bölümde konuşmacı yine zorunludur.'
+  },
   '2.906': {
     title: 'Sınır önerisinde “Geç” artık hatırlanıyor',
     body:
