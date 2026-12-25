@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.910';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.910';
-import { openInUdfEditor } from './udf-editor.js?v=2.910';
-import { HELP_HTML } from './help-content.js?v=2.910';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.910';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.910';
-import { createStorage } from './storage/index.js?v=2.910';
-import { createPlatform } from './platform/index.js?v=2.910';
-import { iconSvg } from './icons.js?v=2.910';
+} from './schema.js?v=2.911';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.911';
+import { openInUdfEditor } from './udf-editor.js?v=2.911';
+import { HELP_HTML } from './help-content.js?v=2.911';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.911';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.911';
+import { createStorage } from './storage/index.js?v=2.911';
+import { createPlatform } from './platform/index.js?v=2.911';
+import { iconSvg } from './icons.js?v=2.911';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.910';
+} from './local-assistant.js?v=2.911';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.910';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.910';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.910';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.910';
+} from './assistant-tasks.js?v=2.911';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.911';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.911';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.911';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.910';
+const APP_VERSION = '2.911';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19425,12 +19425,28 @@ function extendCoverageGap(id, a, b, side) {
   }
   invalidateSegmentSilence(target);
   invalidateSpeakerPitchForSegment(m, target);
-  logEvent(m, 'Kapsam boşluğu kapatıldı', `${timecode(a)}–${timecode(b)} ${side === 'prev' ? 'önceki' : 'sonraki'} bölüme eklendi (metin değişmedi)`);
+  // v2.911 — ZAMAN GENİŞLEDİYSE ONAY GEÇERSİZ. Yeni aralık, deşifresi
+  // yazılmamış söz içerebilir; bölüm “Onaylandı” kalırsa rapor eksik metni
+  // onaylı gösterirdi. Kullanıcı dinleyip metni tamamlayınca yeniden onaylar.
+  const wasFinal = isFinalSegmentReview(target);
+  if (wasFinal) {
+    setSegReview(target, 'pending');
+    target.__reviewDropped = true;
+  }
+  logEvent(
+    m,
+    'Kapsam boşluğu kapatıldı',
+    `${timecode(a)}–${timecode(b)} ${side === 'prev' ? 'önceki' : 'sonraki'} bölüme eklendi (metin değişmedi${wasFinal ? '; onay Kontrol bekliyor' : ''})`
+  );
   persist();
   const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
   if (card) renderSegments(m, card);
   renderCoveragePanel(m);
-  showToast(`Boşluk ${side === 'prev' ? 'önceki' : 'sonraki'} bölüme eklendi (${timecode(a)}–${timecode(b)}). Metin değişmedi.`);
+  showToast(
+    `Boşluk ${side === 'prev' ? 'önceki' : 'sonraki'} bölüme eklendi (${timecode(a)}–${timecode(b)}).${
+      wasFinal ? ' Zaman değişti; onay “Kontrol bekliyor”a düştü — yeni sözleri yazıp yeniden onaylayın.' : ' Metin değişmedi.'
+    }`
+  );
 }
 function coveragePanelHtml(m) {
   const cov = segmentCoverage(m.segments || [], Number(m.duration) || 0);
@@ -19874,28 +19890,11 @@ function addGapSegment(id, a, b) {
     return false;
   }
   snapshotForUndo('kapsam boşluğu bölüm olarak eklendi');
-  ensureSpeakers(m);
   const at = m.segments.findIndex((s) => secondsFromTimecode(s.start) > r.a);
   const idx = at < 0 ? m.segments.length : at;
-  const prev = m.segments[idx - 1] || m.segments[idx] || null;
-  let spk = prev ? speakerForSegment(m, prev) : null;
-  if (!spk) spk = speakerIndexList(m)[0] || null;
-  if (!spk) {
-    spk = {
-      id: uid(),
-      code: '',
-      name: 'Konuşmacı 1',
-      label: 'Konuşmacı 1',
-      role: 'unspecified',
-      gender: 'unspecified',
-      ageRange: '',
-      notes: '',
-      pitch: null,
-      pitchAt: null
-    };
-    m.speakers.push(spk);
-    assignSpeakerCodes(m.speakers);
-  }
+  // v2.911 — KONUŞMACI OTOMATİK ATANMAZ. Boşluk kimi zaman önceki, kimi zaman
+  // sonraki konuşmacının sözüdür; tahminle atamak yanlış beyan olur. Yeni bölüm
+  // konuşmacısız doğar; “Konuşmacı atanmamış” işi kullanıcıyı uyarır.
   const seg = {
     id: newId('sg'),
     start: timecode(r.a),
@@ -19907,15 +19906,17 @@ function addGapSegment(id, a, b) {
     review: 'pending',
     textRev: 0
   };
-  setSegmentSpeakerByName(m, seg, spk.name);
   m.segments.splice(idx, 0, seg);
   m.activeSeg = idx;
+  logEvent(m, 'Kapsam boşluğu bölüm olarak eklendi', `${timecode(r.a)}–${timecode(r.b)} · konuşmacı ve metin kullanıcıya bırakıldı`);
   persist();
   const card = $(`[data-transcribe="${CSS.escape(id)}"]`)?.closest('.audio-card');
   if (card) renderSegments(m, card);
   renderSpeakersPanel(m);
   renderOverview();
-  showToast(`Boşluk bölüm olarak eklendi: ${timecode(r.a)} – ${timecode(r.b)}. Metni dinleyerek siz yazın.`);
+  seekToSegmentStart(m, idx);
+  revealSegDetail(m);
+  showToast(`Boşluk bölüm olarak eklendi: ${timecode(r.a)} – ${timecode(r.b)}. Konuşmacıyı seçin, metni dinleyerek yazın.`, false);
   return true;
 }
 // Dar ekranda (≤900 px) düzenleme alanı listenin ALTINDA kalır; ölçüm
@@ -51479,6 +51480,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.911': {
+    title: 'Boşluk bölümü konuşmacı uydurmaz; zaman genişletince onay düşer',
+    body:
+      'Kapsam boşluğunda “Bölüm ekle” yeni bölüme önceki konuşmacıyı kendiliğinden atıyordu; boşluk kimi zaman sonraki kişinin sözü olduğu için bu yanlış beyan riskiydi. Artık yeni bölüm konuşmacısız doğar, seçilir ve oynatıcı boşluğun başına gelir; konuşmacıyı siz seçersiniz. “Öncekine/Sonrakine ekle” ile zaman genişletilince bölümün onayı “Kontrol bekliyor”a düşer: yeni aralık, deşifresi yazılmamış söz içerebilir. Metin değişmez; dinleyip yeni sözleri yazınca yeniden onaylarsınız.'
+  },
   '2.910': {
     title: 'Sessizlik uyarısı artık konuşan bölümü işaretlemiyor',
     body:

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.910.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.911.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,38 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.911 — Boşluk bölümü konuşmacı uydurmaz; genişletme onayı düşürür
+
+> **Kullanıcı akışı.** Kapsam boşluklarını dinleyip “Bölüm ekle” ile
+> düzeltiyordu; bazı boşluklar önceki, bazıları sonraki konuşmacının sözüydü.
+> “Bölüm ekle” yeni bölüme **önceki konuşmacıyı kendiliğinden** atıyordu.
+> “Öncekine/Sonrakine ekle” ise zamanı genişletiyor ama **onayı düşürmüyordu**:
+> deşifresi yazılmamış yeni sözler “Onaylandı” görünebiliyordu.
+
+### KULLANICI NE GÖRECEK
+- **Bölüm ekle:** yeni bölüm **konuşmacısız** doğar; bölüm seçilir, oynatıcı
+  boşluğun başına gelir. Konuşmacıyı siz seçersiniz; “Konuşmacı atanmamış”
+  işi sizi uyarır. Metni dinleyerek yazarsınız.
+- **Öncekine/Sonrakine ekle:** boşluğun zamanı komşu bölüme katılır; o bölümün
+  onayı **“Kontrol bekliyor”a düşer** (yeni aralıkta yazılmamış söz olabilir).
+  Metin kendiliğinden değişmez; dinleyip yeni sözleri siz yazarsınız.
+- Her iki işlem **geri alınabilir** ve delil günlüğüne yazılır.
+
+### ÖNERİLEN SIRA (boşlukta)
+1. **Dinle** (bölüm eklemeden).
+2. Ses **önceki bölümün devamıysa** → “Öncekine ekle”; metni tamamla; yeniden onayla.
+3. Ses **sonraki bölümün başıysa** → “Sonrakine ekle”; aynı.
+4. **Ayrı kişi/ayrı sözse** → “Bölüm ekle”; konuşmacıyı seç, metni yaz.
+5. **Sessizlikse** → dokunma; en sonda “Boşlukları dinledim — konuşma yok”.
+   (Beyan, sonradan sınır değişirse geçersiz olur; yeniden verilir.)
+
+### TEKNİK
+- `addGapSegment`: otomatik `setSegmentSpeakerByName` kaldırıldı; `seekToSegmentStart`
+  + `revealSegDetail`; `logEvent` eklendi.
+- `extendCoverageGap`: onaylı bölümde `setSegReview(target,'pending')` +
+  `__reviewDropped`; günlük ve toast nedeni söyler.
+- Test: `tools/birim-testleri.mjs` → 5739 birim (4 yeni statik kontrol).
 
 ## v2.910 — Sessizlik uyarısı konuşan bölümü işaretlemez
 

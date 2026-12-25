@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.910.**
+yazılır. **Güncel sürüm: v2.911.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.911 Boşluk bölümü ve genişletme güvenli** (2026-12-25):
+> “Bölüm ekle” artık konuşmacı atamaz (yanlış beyan riski); yeni bölüm seçilir, oynatıcı boşluğun başına gelir. “Öncekine/Sonrakine ekle” zamanı genişletince onay “Kontrol bekliyor”a düşer; metin değişmez, yeni sözler yazılır. İkisi de geri alınabilir ve günlüğe yazılır. Birim 5739, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.910 Sessizlik uyarısı konuşan bölümü işaretlemez** (2026-12-25):
 > Ölçüm 20 ms RMS ile enerji tahminidir; kısık telefon konuşması yüksek “sessizlik” verebiliyordu. Uyarı artık yalnız anlamlı metni olmayan ve ortam sesi olmayan bölümde. Rapor “konuşma tespit edilemedi” cümlesi yalnız karara bağlanmış metinsiz bölümleri sayar (önce sessizlik ölçümü olan her bölümü sayıyordu). Birim 5735, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

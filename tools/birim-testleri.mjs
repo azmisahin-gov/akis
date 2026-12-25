@@ -15609,5 +15609,14 @@ console.log('\n[v2.910] Sessizlik uyarısı konuşan bölümü işaretlemez');
   eq('bekleyen bölüm rapora yazılmaz', T.narrativeFacts(pending.c).silenceSegments, 0);
 }
 
+console.log('\n[v2.911] Boşluk bölümü ve zaman genişletme güvenli');
+{
+  const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('boşluk bölümü konuşmacı atamaz', !/kapsam boşluğu bölüm olarak eklendi'\)[\s\S]{0,1200}setSegmentSpeakerByName/.test(src), true);
+  eq('boşluk bölümü yeni bölüme konumlanır', /Kapsam boşluğu bölüm olarak eklendi[\s\S]{0,700}seekToSegmentStart\(m, idx\)/.test(src), true);
+  eq('zaman genişletince onay düşer', /function extendCoverageGap[\s\S]{0,2600}setSegReview\(target, 'pending'\)/.test(src), true);
+  eq('genişletme onay düşmesini söyler', /onay “Kontrol bekliyor”a düştü/.test(src), true);
+}
+
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
