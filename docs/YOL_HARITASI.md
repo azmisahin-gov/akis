@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.902.**
+yazılır. **Güncel sürüm: v2.903.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.903 Panel görünür yere konur** (2026-12-25):
+> “Sınır önerisi → Git” paneli araç çubuğunun altında yer olmayınca ekran dışına taşıyordu; düğmeleri erişilemiyordu (“bir şey olmadı”). Artık `panelPlacement` alt → üst → görünür alanın tamamı sırasıyla konumlar, yüksekliği %45 ile sınırlar ve panel kendi içinde kayar. Kapsama paneli de aynı yolu kullanır; “Boşlukları dinledim — konuşma yok” düğmesine ulaşılır. Birim 5672, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.902 Sıradaki iş düğmeleri ve Rapor Kontrol çekmecesi** (2026-12-25):
 > Gerçek kullanım hatası: “Tümünü işaretle / Metne ekle” düğmeleri `data-nw-apply` olarak madde anahtarı yazıyordu; `applyNextWork` eylem anahtarı aradığı için hiçbir şey olmuyordu. Artık eylem anahtarı (`overlap`, `inaudible`, `tags`) yazılır ve liste yerinde tazelenir. “Git” başka ekrandayken de hedef kaydı/bölümü açar (kart çizilemezse neden söylenir). Rapor → Kontrol çekmecesinden “git” sonrası çekmece ve görünmez perde kapanır (ekran kilitlenmez); kapalı çekmeceye “kapat” demek rapor modu tercihini bozmaz. Kayıt değişince durum çubuğu tazelenir. “Sıradaki iş” listesi kayıt adını ve “yalnız bu kaydı kapsar” notunu taşır. Kapsam boşluğu karar bekleyen bölümden sonra gelir, toplam süreyi yazar. İç içe bölümün metni toplu etiketlemede değişmez. Birim 5661, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

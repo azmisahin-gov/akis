@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.902.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.903.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.903 — Sınır önerisi / Kapsama paneli görünür yerde
+
+> **Canlı kullanım hatası.** “Sıradaki iş → Sınır önerisi → Git” deyince panel
+> açılıyordu ama araç çubuğunun **altında yer olmadığı için ekranın altına**
+> taşıyordu. Kullanıcı yalnız ince bir şerit görüyor ya da hiçbir şey
+> görmüyordu; “Git / Birleştir / Geç” düğmeleri erişilemiyordu. “Kapsam %…”
+> panelinde de aynı hesap vardı: 1494 boşluklu kayıtta listenin altındaki
+> “Boşlukları dinledim — konuşma yok” düğmesine ulaşılamıyordu.
+
+### KULLANICI NE GÖRECEK
+- “Sınır önerisi → Git” deyince panel **görünür**: alta sığmazsa **üstte**
+  açılır; iki taraf da yetmezse görünür alanın tamamını kullanır ve kendi
+  içinde kayar. “Git / Birleştir / Geç” düğmeleri ekranda kalır.
+- Aynı düzeltme “Kapsam %…” panelinde: boşluk listesi uzun olsa da
+  “Boşlukları dinledim — konuşma yok” düğmesine ulaşılır.
+- Panel içeriği uzunsa (çok sayıda boşluk/öneri) panel ekran yüksekliğinin
+  %45’ini aşmaz; içeriği kendi içinde kaydırırsınız.
+
+### TEKNİK
+- Yeni saf hesap `panelPlacement({ viewportH, btnTop, btnBottom, rootTop,
+  contentH })` → `{ top, maxH }`. Sıra: alt → üst → görünür alanın tamamı.
+  `placePanelNearButton` bu hesabı uygular; `positionCoveragePanel` ve
+  `positionBoundaryPanel` aynı yolu kullanır (tek kaynak).
+- Test: `tools/birim-testleri.mjs` → 5672 birim (11 yeni: alt/üst/tam alan,
+  %45 sınırı, ölçüsüz durum).
 
 ## v2.902 — Sıradaki iş düğmeleri ve Rapor Kontrol çekmecesi
 

@@ -178,7 +178,7 @@ const EXPOSE = [
   'segmentTimeIssues', 'segmentTimeIssueIndexes', 'segmentTimeIssueLabel',
   'segmentIndexAtTime', 'segmentTimeIssueAt', 'followStripIndex', 'segHeadParts',
   'segmentSpanSec', 'segmentsAtTime', 'overlapIntervals', 'liveSpeakerState', 'liveStripBodyHtml', 'refreshLiveStrip', 'segmentHasEnvSound', 'ENV_SOUND_TAGS',
-  'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'coverageGapRange', 'coverageGapSignature', 'gapReviewState',
+  'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'panelPlacement', 'coverageGapRange', 'coverageGapSignature', 'gapReviewState',
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'segFilterLabel', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead', 'readingLayout',
   'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
@@ -15408,6 +15408,27 @@ console.log('\n[v2.902] Sıradaki iş: toplu düğmeler ve iç içe bölüm');
   eq('Git hedef ekranı kendisi açar', /function goNextWork\(m, key\) \{[\s\S]{0,900}ensureAudio/.test(src), true);
   eq('toplu uygulama listeyi tazeler', /function applyNextWork[\s\S]{0,4000}refreshNextWorkDialog\(m\)/.test(src), true);
   eq('kayıt değişince durum çubuğu tazelenir', /function setActiveMaterial\(id\)[\s\S]{0,400}renderStatusBar\(\)/.test(src), true);
+}
+
+console.log('\n[v2.903] Panel görünür yere konur');
+{
+  // Canlı kusur: "Sınır önerisi → Git" paneli araç çubuğunun altına konuyordu;
+  // kısa ekranda ekran dışına taşıyor, Git/Uygula/Geç düğmeleri erişilemiyordu.
+  const below = T.panelPlacement({ viewportH: 1000, btnTop: 500, btnBottom: 540, rootTop: 480, contentH: 300 });
+  eq('alt sığıyorsa alta konur', below.top, 66);
+  eq('yükseklik içerik kadar', below.maxH, 300);
+  const above = T.panelPlacement({ viewportH: 1000, btnTop: 800, btnBottom: 840, rootTop: 780, contentH: 300 });
+  eq('alta sığmazsa üste konur', above.top, -286);
+  eq('üstte de içerik kadar', above.maxH, 300);
+  eq('üst konum görünür alanda', 780 + above.top >= 0, true);
+  eq('üst konum düğmeyi aşmaz', 780 + above.top + above.maxH <= 800, true);
+  const both = T.panelPlacement({ viewportH: 300, btnTop: 140, btnBottom: 180, rootTop: 90, contentH: 300 });
+  eq('iki taraf da yetmezse tam görünür alan', both.top, -82);
+  eq('tam görünür alan yüksekliği', both.maxH, 284);
+  eq('panel ekran altını aşmaz', 90 + both.top + both.maxH <= 300, true);
+  const tall = T.panelPlacement({ viewportH: 1000, btnTop: 500, btnBottom: 540, rootTop: 480, contentH: 3000 });
+  eq('uzun içerik %45 ile sınırlanır', tall.maxH, 450);
+  eq('ölçü yoksa konum üretilmez', T.panelPlacement({ viewportH: 0, contentH: 300 }), null);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

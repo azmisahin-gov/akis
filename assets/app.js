@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.902';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.902';
-import { openInUdfEditor } from './udf-editor.js?v=2.902';
-import { HELP_HTML } from './help-content.js?v=2.902';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.902';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.902';
-import { createStorage } from './storage/index.js?v=2.902';
-import { createPlatform } from './platform/index.js?v=2.902';
-import { iconSvg } from './icons.js?v=2.902';
+} from './schema.js?v=2.903';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.903';
+import { openInUdfEditor } from './udf-editor.js?v=2.903';
+import { HELP_HTML } from './help-content.js?v=2.903';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.903';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.903';
+import { createStorage } from './storage/index.js?v=2.903';
+import { createPlatform } from './platform/index.js?v=2.903';
+import { iconSvg } from './icons.js?v=2.903';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.902';
+} from './local-assistant.js?v=2.903';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.902';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.902';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.902';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.902';
+} from './assistant-tasks.js?v=2.903';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.903';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.903';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.903';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.902';
+const APP_VERSION = '2.903';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19329,16 +19329,53 @@ function coveragePanelHtml(m) {
   }
   return head + parts.join('');
 }
+// v2.903 — PANEL GÖRÜNÜR YERE KONUR. Panel eskiden yalnız araç çubuğunun
+// ALTINA konuyordu; altında yer yoksa (kısa ekran/uzun panel) ekran dışına
+// taşıyor, Git/Uygula/Geç düğmeleri erişilemiyordu ("Git'e bastım, bir şey
+// olmadı"). Sıra: alt → üst → görünür alanın tamamı (panel içinde kayar).
+// Saf hesap: DOM'a yazmaz; test edilebilir.
+function panelPlacement(o) {
+  const vh = Number(o && o.viewportH) || 0;
+  if (!(vh > 0)) return null;
+  const gap = 6;
+  const margin = 8;
+  const cap = Math.max(120, Math.floor(vh * 0.45));
+  const content = Math.max(0, Number(o.contentH) || 0);
+  const need = Math.min(content || cap, cap);
+  const btnTop = Number(o.btnTop) || 0;
+  const btnBottom = Number(o.btnBottom) || 0;
+  const rootTop = Number(o.rootTop) || 0;
+  const belowTop = btnBottom + gap;
+  const spaceBelow = vh - margin - belowTop;
+  const spaceAbove = btnTop - gap - margin;
+  if (need <= spaceBelow) return { top: belowTop - rootTop, maxH: need };
+  if (need <= spaceAbove) return { top: btnTop - gap - need - rootTop, maxH: need };
+  return { top: margin - rootTop, maxH: Math.max(160, vh - 2 * margin) };
+}
+function placePanelNearButton(panel, root, btn) {
+  if (!panel || !root || !btn) return;
+  const vh = window.innerHeight || document.documentElement.clientHeight || 0;
+  const br = btn.getBoundingClientRect();
+  const rr = root.getBoundingClientRect();
+  const place = panelPlacement({
+    btnTop: br.top,
+    btnBottom: br.bottom,
+    rootTop: rr.top,
+    viewportH: vh,
+    contentH: panel.scrollHeight
+  });
+  if (!place) return;
+  panel.style.top = `${Math.round(place.top)}px`;
+  panel.style.maxHeight = `${Math.round(place.maxH)}px`;
+  panel.style.right = '8px';
+}
 function positionCoveragePanel(m) {
   const panel = $(`#coverage-panel-${CSS.escape(m.id)}`);
   if (!panel) return;
   const root = panel.closest('.segments-root');
   const btn = root && root.querySelector('[data-coverage]');
   if (!root || !btn) return;
-  const rr = root.getBoundingClientRect();
-  const br = btn.getBoundingClientRect();
-  panel.style.top = `${Math.max(0, Math.round(br.bottom - rr.top + 6))}px`;
-  panel.style.right = '8px';
+  placePanelNearButton(panel, root, btn);
 }
 function renderCoveragePanel(m) {
   const panel = $(`#coverage-panel-${CSS.escape(m.id)}`);
@@ -19368,13 +19405,10 @@ function positionBoundaryPanel(m) {
   const panel = $(`#boundary-panel-${CSS.escape(m.id)}`);
   if (!panel) return;
   const root = panel.closest('.segments-root');
-  // Giriş noktası "Sıradaki iş" (⚠) listesidir; panel o düğmenin altında açılır.
+  // Giriş noktası "Sıradaki iş" (⚠) listesidir; panel o düğmenin yanında açılır.
   const btn = root && (root.querySelector('[data-boundary-open]') || root.querySelector('[data-next-work-open]'));
   if (!root || !btn) return;
-  const rr = root.getBoundingClientRect();
-  const br = btn.getBoundingClientRect();
-  panel.style.top = `${Math.max(0, Math.round(br.bottom - rr.top + 6))}px`;
-  panel.style.right = '8px';
+  placePanelNearButton(panel, root, btn);
 }
 function boundaryItemHtml(sug) {
   const badge = sug.kind === 'merge' ? 'BİRLEŞTİR' : 'BÖL';
@@ -51126,6 +51160,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.903': {
+    title: 'Sınır önerisi ve Kapsama paneli artık görünür yerde',
+    body:
+      '“Sıradaki iş → Sınır önerisi → Git” deyince panel açılıyordu ama araç çubuğunun altında yer olmadığı için ekranın altına taşıyor, “Git / Birleştir / Geç” düğmeleri görünmüyordu; “bir şey olmadı” gibi duruyordu. Artık panel alta sığmıyorsa üstte açılır; hiçbir taraf yetmezse görünür alanın tamamını kullanır ve kendi içinde kayar. Aynı düzeltme “Kapsam %…” panelinde de geçerli: boşluk listesinin altındaki “Boşlukları dinledim — konuşma yok” düğmesine ulaşılabilir.'
+  },
   '2.902': {
     title: 'Sıradaki iş düğmeleri çalışıyor; Kontrol çekmecesi ekranı kilitlemiyor',
     body:
