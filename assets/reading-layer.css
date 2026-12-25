@@ -6354,6 +6354,17 @@ input[type="radio"] {
 .boundary-panel .bnd-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
 /* v2.905 — "Durak bul" başarısız olunca neden kalıcı yazılır (toast kaybolmaz).
    Metin uyarı tonunda; renk tek başına anlam taşımaz. */
+.boundary-panel .bnd-hidden {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+}
 .boundary-panel .bnd-main .bnd-note {
   margin-top: 5px;
   padding: 6px 8px;

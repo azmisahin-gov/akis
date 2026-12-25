@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.905';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.905';
-import { openInUdfEditor } from './udf-editor.js?v=2.905';
-import { HELP_HTML } from './help-content.js?v=2.905';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.905';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.905';
-import { createStorage } from './storage/index.js?v=2.905';
-import { createPlatform } from './platform/index.js?v=2.905';
-import { iconSvg } from './icons.js?v=2.905';
+} from './schema.js?v=2.906';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.906';
+import { openInUdfEditor } from './udf-editor.js?v=2.906';
+import { HELP_HTML } from './help-content.js?v=2.906';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.906';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.906';
+import { createStorage } from './storage/index.js?v=2.906';
+import { createPlatform } from './platform/index.js?v=2.906';
+import { iconSvg } from './icons.js?v=2.906';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.905';
+} from './local-assistant.js?v=2.906';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.905';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.905';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.905';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.905';
+} from './assistant-tasks.js?v=2.906';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.906';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.906';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.906';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.905';
+const APP_VERSION = '2.906';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -15150,7 +15150,70 @@ const BOUNDARY_RULES = Object.freeze({
 const CONTINUATION_START_RE =
   /^(ama|fakat|ancak|yani|işte|çünkü|ki|ve|da|de|sonra|böylece|oysa|halbuki|üstelik|hatta|ayrıca|bir de)(?=\s|$|[,.!?…])/;
 const INCOMPLETE_TEXT_TAGS = ['[anlaşılmıyor]', '[kısmen anlaşılmıyor]'];
-let boundaryDismissed = new Set();
+// v2.906 — "Geç" artık bu tarayıcıda hatırlanır (veriye/rapora yazılmaz).
+// Anahtar: akis.boundaryDismissed = { [caseId]: [signature, ...] }.
+// Sınır imzası bölüm kimliğine/dayanağa bağlıdır; bölüm değişirse öneri
+// kendiliğinden düşer. Geri alma: "Geri göster".
+const BOUNDARY_DISMISS_KEY = 'akis.boundaryDismissed';
+const BOUNDARY_DISMISS_MAX = 200;
+const BOUNDARY_DISMISS_CASES = 50;
+let boundaryDismissCache = { caseId: '', set: new Set() };
+function boundaryDismissStore() {
+  try {
+    const raw = localStorage.getItem(BOUNDARY_DISMISS_KEY);
+    const obj = raw ? JSON.parse(raw) : {};
+    return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+  } catch (e) {
+    return {};
+  }
+}
+function boundaryDismissCaseId(m) {
+  // Gizleme KAYIT (dosya) düzeyindedir: malzeme kimlikleri (m1) dosyalar arasında
+  // tekrar edebilir; yalnız m.id ile saklamak başka dosyanın önerisini gizler.
+  const c = currentCase();
+  return (c && c.id) || '';
+}
+function boundaryDismissedFor(m) {
+  const id = boundaryDismissCaseId(m);
+  if (!id) return new Set();
+  if (boundaryDismissCache.caseId === id) return boundaryDismissCache.set;
+  const store = boundaryDismissStore();
+  const arr = Array.isArray(store[id]) ? store[id].filter((x) => typeof x === 'string') : [];
+  boundaryDismissCache = { caseId: id, set: new Set(arr.slice(-BOUNDARY_DISMISS_MAX)) };
+  return boundaryDismissCache.set;
+}
+function saveBoundaryDismissed(id, set) {
+  if (!id) return;
+  try {
+    const store = boundaryDismissStore();
+    store[id] = [...set].slice(-BOUNDARY_DISMISS_MAX);
+    const keys = Object.keys(store);
+    if (keys.length > BOUNDARY_DISMISS_CASES) {
+      for (const k of keys.slice(0, keys.length - BOUNDARY_DISMISS_CASES)) delete store[k];
+    }
+    localStorage.setItem(BOUNDARY_DISMISS_KEY, JSON.stringify(store));
+  } catch (e) {}
+  boundaryDismissCache = { caseId: id, set: new Set(set) };
+}
+function restoreBoundaryDismissed(m) {
+  const caseId = boundaryDismissCaseId(m);
+  if (!caseId) return;
+  try {
+    const store = boundaryDismissStore();
+    delete store[caseId];
+    localStorage.setItem(BOUNDARY_DISMISS_KEY, JSON.stringify(store));
+  } catch (e) {}
+  boundaryDismissCache = { caseId, set: new Set() };
+  refreshBoundarySurface(m);
+  refreshNextWorkDialog(m);
+  renderOverview();
+  showToast('Gizlenen sınır önerileri geri getirildi.');
+}
+function hiddenBoundaryCount(m) {
+  const dismissed = boundaryDismissedFor(m);
+  if (!dismissed.size) return 0;
+  return boundarySuggestions(m, { dismissed: new Set() }).filter((x) => dismissed.has(x.signature)).length;
+}
 
 function segWordCount(s) {
   const t = String((s && s.text) || '').trim();
@@ -15280,7 +15343,7 @@ function boundarySuggestions(m, opts = {}) {
 // böylece "Sınır" filtresi çiftin iki tarafını da gösterir.
 function boundaryRowIndexes(m) {
   const set = new Set();
-  for (const sug of boundarySuggestions(m, { dismissed: boundaryDismissed })) {
+  for (const sug of boundarySuggestions(m, { dismissed: boundaryDismissedFor(m) })) {
     set.add(sug.index);
     if (sug.kind === 'merge') set.add(sug.index2);
   }
@@ -15888,7 +15951,7 @@ function nextWorkItems(m) {
   );
 
   // 9b. Sınır önerisi (v2.815): bölme/birleştirme için gerekçeli öneri.
-  const boundary = boundarySuggestions(m, { dismissed: boundaryDismissed });
+  const boundary = boundarySuggestions(m, { dismissed: boundaryDismissedFor(m) });
   add(
     'boundary',
     'Sınır önerisi',
@@ -15976,7 +16039,13 @@ function nextWorkSummary(m) {
 function nextWorkListHtml(m) {
   const { items, top } = nextWorkSummary(m);
   if (!top) {
-    return `<p class="nw-clear" role="status"><b>✓ Sırada bekleyen iş yok.</b> Tüm bölümler dinlendi ve işaretlendi.</p>`;
+    const hidden = hiddenBoundaryCount(m);
+    return (
+      `<p class="nw-clear" role="status"><b>✓ Sırada bekleyen iş yok.</b> Tüm bölümler dinlendi ve işaretlendi.</p>` +
+      (hidden
+        ? `<p class="nw-note">Gizlenen sınır önerisi: ${hidden}. <button type="button" class="mini-button" data-nw-restore="1" title="Gizlenen sınır önerilerini yeniden göster">Geri göster</button></p>`
+        : '')
+    );
   }
   const list = items
     .map(
@@ -15999,6 +16068,9 @@ function nextWorkListHtml(m) {
       items.length > 1 ? `+${items.length - 1} iş` : 'tek iş'
     }</span></p>` +
     `<div class="nw-list" role="list">${list}</div>` +
+    (hiddenBoundaryCount(m)
+      ? `<p class="nw-note">Gizlenen sınır önerisi: ${hiddenBoundaryCount(m)}. <button type="button" class="mini-button" data-nw-restore="1" title="Gizlenen sınır önerilerini yeniden göster">Geri göster</button></p>`
+      : '') +
     `<p class="nw-note">Bu liste yalnız bu kaydı kapsar. Dosyanın tamamı ve rapor engelleri için Rapor → Kontrol.</p>`
   );
 }
@@ -17069,7 +17141,7 @@ function segListHtml(m) {
   // v2.816 — sınır önerisi olan satır listede rozetle görünür. Öneri listesi
   // bir kez hesaplanır; her satır için yeniden hesaplanmaz.
   const boundaryAt = new Map();
-  for (const sug of boundarySuggestions(m, { dismissed: boundaryDismissed })) {
+  for (const sug of boundarySuggestions(m, { dismissed: boundaryDismissedFor(m) })) {
     if (!boundaryAt.has(sug.index)) boundaryAt.set(sug.index, sug);
     if (sug.kind === 'merge' && !boundaryAt.has(sug.index2)) boundaryAt.set(sug.index2, sug);
   }
@@ -17120,7 +17192,7 @@ function updateSegListItem(m, i) {
   // DOM'unu koru; aksi hâlde her tuş vuruşunda metin alanı yeniden kurulur ve
   // odak/imleç kaybolur.
   const boundary =
-    boundarySuggestions(m, { dismissed: boundaryDismissed }).find(
+    boundarySuggestions(m, { dismissed: boundaryDismissedFor(m) }).find(
       (x) => x.index === i || (x.kind === 'merge' && x.index2 === i)
     ) || null;
   const tmp = document.createElement('div');
@@ -17264,7 +17336,7 @@ function workChipsHtml(m, s, i) {
       `<button type="button" class="st-chip info st-action" data-obs="${i}|inaudible" title="Durum “Anlaşılmadı”. Tıkla: aynı gözlemi GÖZLEM sütununa da işaretle. Metin değişmez.">Anlaşılmıyor gözlemi ekle</button>`
     );
   }
-  const bnd = boundarySuggestions(m, { dismissed: boundaryDismissed }).find(
+  const bnd = boundarySuggestions(m, { dismissed: boundaryDismissedFor(m) }).find(
     (x) => x.index === i || (x.kind === 'merge' && x.index2 === i)
   );
   if (bnd) {
@@ -19459,19 +19531,19 @@ function boundaryItemHtml(sug) {
     `<div class="bnd-actions">` +
     `<button type="button" class="mini-button" data-bnd-go="${esc(sug.signature)}" title="Bölümü seç ve konumlan; uygulamaz">Git</button>` +
     `<button type="button" class="mini-button primary" data-bnd-apply="${esc(sug.signature)}" title="${esc(actionTitle)}">${action}</button>` +
-    `<button type="button" class="mini-button" data-bnd-skip="${esc(sug.signature)}" title="Bu öneriyi bu oturumda gizle">Geç</button>` +
+    `<button type="button" class="mini-button" data-bnd-skip="${esc(sug.signature)}" title="Bu öneriyi bu tarayıcıda gizle; “Geri göster” ile döner">Geç</button>` +
     `</div></div>`
   );
 }
 function boundaryItemsHtml(m) {
-  const list = boundarySuggestions(m, { dismissed: boundaryDismissed });
+  const list = boundarySuggestions(m, { dismissed: boundaryDismissedFor(m) });
   if (!list.length) {
     return '<div class="term-empty">Şu an öneri yok. Ölçüt: 45 sn üstü bölüm, 30 sn üstü + durak, metinde anlaşılmıyor etiketi, aynı konuşmacıda kısa/kırık bölüm. Öneri yoksa bölme/birleştirme kararı sizde kalır.</div>';
   }
   return list.map((sug) => boundaryItemHtml(sug)).join('');
 }
 function boundaryPanelHtml(m) {
-  const list = boundarySuggestions(m, { dismissed: boundaryDismissed });
+  const list = boundarySuggestions(m, { dismissed: boundaryDismissedFor(m) });
   const head =
     `<div class="term-head"><b>Sınır önerisi${list.length ? ` (${list.length})` : ''}</b>` +
     '<small>Ölçüme dayalı öneri; hiçbiri kendiliğinden uygulanmaz. Karar sizde. Bölme yeri cümle sonu veya duraktır; kelime ortasından bölünmez.</small>' +
@@ -19482,12 +19554,16 @@ function boundaryPanelHtml(m) {
 // ekran dışına taşıyordu. Liste artık ortada, kaydırılabilir diyalogda; karar
 // yine kullanıcınındır, hiçbir öneri kendiliğinden uygulanmaz.
 function boundaryDialogHtml(m) {
-  const list = boundarySuggestions(m, { dismissed: boundaryDismissed });
+  const list = boundarySuggestions(m, { dismissed: boundaryDismissedFor(m) });
+  const hidden = hiddenBoundaryCount(m);
   return (
     `<p class="bnd-lead"><b>Sınır önerisi${list.length ? ` (${list.length})` : ''}</b> — ` +
     'Ölçüme dayalı öneri; hiçbiri kendiliğinden uygulanmaz. Bölme yeri cümle sonu veya duraktır; kelime ortasından bölünmez. ' +
-    'Bölmek zorunlu değil: “Geç” öneriyi bu oturumda gizler, metindeki etiket olduğu gibi kalır.</p>' +
-    boundaryItemsHtml(m)
+    'Bölmek zorunlu değil: “Geç” öneriyi bu tarayıcıda gizler (“Geri göster” ile döner), metindeki etiket olduğu gibi kalır.</p>' +
+    boundaryItemsHtml(m) +
+    (hidden
+      ? `<p class="bnd-hidden">Bu kayıtta ${hidden} sınır önerisi gizli. <button type="button" class="mini-button" data-bnd-restore="1" title="Gizlenen önerileri yeniden göster">Geri göster</button></p>`
+      : '')
   );
 }
 function boundaryDialogMaterial() {
@@ -19576,7 +19652,7 @@ function noteBoundaryIssue(signature, kind, minSil) {
   main.insertAdjacentHTML('beforeend', `<small class="bnd-note">${esc(boundaryIssueNote(kind, minSil))}</small>`);
 }
 function findBoundarySuggestion(m, signature) {
-  return boundarySuggestions(m, { dismissed: boundaryDismissed }).find((x) => x.signature === signature) || null;
+  return boundarySuggestions(m, { dismissed: boundaryDismissedFor(m) }).find((x) => x.signature === signature) || null;
 }
 // Panel içinde öneriyi görünür alana getirir. `scrollIntoView` kullanılmaz;
 // kaydırma panelin kendi scrollTop'u ile mutlak hesaplanır.
@@ -19626,8 +19702,11 @@ async function applyBoundarySuggestion(m, signature) {
   renderOverview();
 }
 function dismissBoundarySuggestion(m, signature) {
-  boundaryDismissed.add(signature);
+  const set = boundaryDismissedFor(m);
+  set.add(signature);
+  saveBoundaryDismissed(boundaryDismissCaseId(m), set);
   refreshBoundarySurface(m);
+  refreshNextWorkDialog(m);
   renderOverview();
 }
 // "Git": oynatıcıyı boşluğun başına getirir; oynatmayı KENDİLİĞİNDEN başlatmaz.
@@ -50310,7 +50389,8 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
     const id = dlg && dlg.dataset.materialId;
     const m = c && id ? (c.materials || []).find((x) => x.id === id) : null;
     if (!m) return;
-    if (b.dataset.nwGo !== undefined) goNextWork(m, b.dataset.nwGo);
+    if (b.dataset.nwRestore !== undefined) restoreBoundaryDismissed(m);
+    else if (b.dataset.nwGo !== undefined) goNextWork(m, b.dataset.nwGo);
     else if (b.dataset.nwApply !== undefined) applyNextWork(m, b.dataset.nwApply);
   });
   // v2.904 — Sınır önerisi diyaloğu kendi tıklamasını işler: diyalog #view-audio
@@ -50324,6 +50404,10 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
     }
     const m = boundaryDialogMaterial();
     if (!m) return;
+    if (b.dataset.bndRestore !== undefined) {
+      restoreBoundaryDismissed(m);
+      return;
+    }
     if (b.dataset.bndGo !== undefined) goBoundarySuggestion(m, b.dataset.bndGo);
     else if (b.dataset.bndApply !== undefined) applyBoundarySuggestion(m, b.dataset.bndApply).catch(() => {});
     else if (b.dataset.bndSkip !== undefined) dismissBoundarySuggestion(m, b.dataset.bndSkip);
@@ -51288,6 +51372,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.906': {
+    title: 'Sınır önerisinde “Geç” artık hatırlanıyor',
+    body:
+      'Bilinçli olarak geçtiğiniz sınır önerileri sayfa yenilenince geri geliyordu. Artık “Geç” bu tarayıcıda hatırlanır; sıradaki iş listesi temiz kalır. Diyaloglarda “Gizlenen sınır önerisi: N · Geri göster” satırı vardır; tek tıkla geri gelir. Dosya bazlıdır (başka dosyanın önerisini gizlemez), veriye/rapora/pakete yazılmaz; yalnız bu tarayıcıda tutulur.'
+  },
   '2.905': {
     title: 'Sınır önerisi: “Durak bul” neden bölmediğini artık yazıyor',
     body:

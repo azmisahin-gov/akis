@@ -147,7 +147,7 @@ const EXPOSE = [
   'shouldAutoCurtain', 'privacyCurtainPref', 'setPrivacyCurtainPref', 'screenPrivacyPanelHtml', 'initPrivacyCurtain', 'showPrivacyCurtain', 'hidePrivacyCurtain', 'privacyCurtainVisible', 'maskedSharePrintHtml', 'printMaskedShare',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
-  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'boundaryIssueNote', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
+  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'boundaryIssueNote', 'boundaryDismissedFor', 'saveBoundaryDismissed', 'hiddenBoundaryCount', 'BOUNDARY_DISMISS_KEY', 'BOUNDARY_DISMISS_MAX', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
@@ -15477,7 +15477,41 @@ console.log('\n[v2.905] Sınır önerisi: durak yok açıklaması');
   const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('durak yok durumu döner', /return 'no-silence';/.test(src), true);
   eq('başarısızlık diyalogda kalıcı yazılır', /if \(failed\) noteBoundaryIssue\(signature, failed, minSilence\);/.test(src), true);
-  eq('diyalog girişi bölmenin zorunlu olmadığını söyler', /Bölmek zorunlu değil: “Geç” öneriyi bu oturumda gizler/.test(src), true);
+  eq('diyalog girişi bölmenin zorunlu olmadığını söyler', /Bölmek zorunlu değil: “Geç” öneriyi bu tarayıcıda gizler/.test(src), true);
+}
+
+console.log('\n[v2.906] Sınır önerisi: Geç kalıcı ve geri alınabilir');
+{
+  const obs = () => ({ noise:false, overlap:false, inaudible:false, music:false, phone:false, noSpeech:false, echo:false, dropout:false, notAudible:false, distance:false, distortion:false, foreignLanguage:false });
+  const sg = (id,a,b,spk,text,review) => ({ id, start:a, end:b, speakerId:spk, speaker:spk, speakerAuto:false, text, asrText:'', asrModel:'', asrAt:'', textRev:0, proposal:null, lastEditBy:'', reviewedBy:review==='approved'?'tm':'', reviewedAt:review==='approved'?'2026-12-20T10:00:00.000Z':'', review, obs:obs(), history:[], silence:null, words:[] });
+  const m = { id:'cHD', duration:20, speakers:[{id:'s1',code:'S1',label:'A'}],
+    segments:[ sg('a','00:00:00.000','00:00:03.000','s1','Dün akşam','pending'), sg('b','00:00:03.200','00:00:06.000','s1','marketten ekmek aldım','pending') ], log:[] };
+
+  const cHD = T.emptyCaseForTest({ id: 'cHD' });
+  cHD.materials = [m];
+  T.setAppState({ cases: [cHD], activeCaseId: 'cHD' });
+  T.store.setItem(T.BOUNDARY_DISMISS_KEY, JSON.stringify({ cHD: ['merge:a+b'] }));
+  eq('kalıcı gizleme okunur', T.boundaryDismissedFor(m).has('merge:a+b'), true);
+  eq('gizlenen sayısı', T.hiddenBoundaryCount(m), 1);
+  const dlg = T.boundaryDialogHtml(m);
+  eq('diyalogda geri göster var', /data-bnd-restore=/.test(dlg) && /Geri göster/.test(dlg), true);
+  const nw = T.nextWorkListHtml(m);
+  eq('sıradaki işte geri göster var', /data-nw-restore=/.test(nw) && /Gizlenen sınır önerisi: 1/.test(nw), true);
+
+  T.setAppState({ cases: [T.emptyCaseForTest({ id: 'cBad' })], activeCaseId: 'cBad' });
+  T.store.setItem(T.BOUNDARY_DISMISS_KEY, 'bozuk-json');
+  eq('bozuk kayıt çökmez', T.boundaryDismissedFor(m).size, 0);
+
+  const big = new Set();
+  for (let i = 0; i < 250; i++) big.add('split:s' + i + ':no-cut');
+  T.saveBoundaryDismissed('cBig', big);
+  const stored = JSON.parse(T.store.getItem(T.BOUNDARY_DISMISS_KEY))['cBig'];
+  eq('gizleme listesi sınırlı', stored.length, T.BOUNDARY_DISMISS_MAX);
+
+  const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  const help = fs.readFileSync(path.join(ROOT, 'assets/help-content.js'), 'utf8');
+  eq('Geç kalıcı yazar', /function dismissBoundarySuggestion[\s\S]{0,300}saveBoundaryDismissed/.test(src), true);
+  eq('yardım kalıcı olduğunu söyler', /bu tarayıcıda gizler/.test(help) && /Geri göster/.test(help), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

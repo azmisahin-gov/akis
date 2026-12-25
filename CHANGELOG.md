@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.905.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.906.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.906 — “Geç” artık hatırlanıyor, liste temiz kalıyor
+
+> **Kullanıcı isteği.** Bilinçli olarak geçilen 4 sınır önerisi sayfa
+> yenilenince geri geliyordu; liste sürekli “temizlenmiyor” gibi duruyordu.
+
+### KULLANICI NE GÖRECEK
+- Sınır önerisinde **Geç** artık **bu tarayıcıda hatırlanır**. Sayfayı
+  yenileyince aynı öneri geri gelmez; sıradaki iş listesi temiz kalır.
+- Diyaloglarda **“Gizlenen sınır önerisi: N · Geri göster”** satırı vardır;
+  tek tıkla hepsi geri gelir. (Sıradaki iş penceresi ve sınır penceresi.)
+- Gizleme **dosya bazlıdır**: başka dosyanın önerisini gizlemez.
+- Veriye, rapora, `.akis` paketine **yazılmaz**; yalnız bu tarayıcının yerel
+  deposunda tutulur. Tarayıcı verisi temizlenirse sıfırlanır.
+
+### TEKNİK
+- `akis.boundaryDismissed` = `{ [caseId]: [signature…] }`. Anahtar **dosya
+  kimliği**dir; malzeme kimliği (m1) dosyalar arasında tekrar ettiği için
+  kullanılmaz (tarayıcıda yakalandı).
+- `boundaryDismissedFor` küçük bir önbellek kullanır; `saveBoundaryDismissed`
+  dosya başına 200, toplam 50 dosya ile sınırlar; bozuk JSON çökmez.
+- `restoreBoundaryDismissed` dosya kaydını siler ve açık yüzeyleri tazeler.
+- Sınır imzası bölüm kimliğine bağlıdır; bölüm değişirse öneri kendiliğinden
+  düşer, gizleme kaydı zarar vermez.
+- Test: `tools/birim-testleri.mjs` → 5704 birim (10 yeni: kalıcı okuma, dosya
+  bazlı anahtar, gizlenen sayısı, geri göster satırları, bozuk kayıt, sınır).
 
 ## v2.905 — “Durak bul” neden bölmediğini yazıyor
 

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.905.**
+yazılır. **Güncel sürüm: v2.906.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.906 Geç kalıcı ve geri alınabilir** (2026-12-25):
+> Sınır önerisinde “Geç” artık dosya bazlı olarak bu tarayıcıda hatırlanır; diyaloglarda “Gizlenen sınır önerisi: N · Geri göster” vardır. `akis.boundaryDismissed` = {caseId: [signature]}; malzeme kimliği kullanılmaz, dosya başına 200 / toplam 50 sınır, bozuk JSON güvenli. Veriye/rapora/pakete yazılmaz. Birim 5704, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.905 Durak yok açıklaması** (2026-12-25):
 > “Durak bul” sessizlik bulamayınca kısa toast kayboluyordu. Artık önerinin altında kalıcı yazı: eşik, “bölmek zorunlu değil”, etiketin metinde/raporda kaldığı, “Böl ve dinlet”/“Geç” seçenekleri. `splitAtSilence` durum döndürür; `boundaryIssueNote` saf metin. Birim 5696, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
