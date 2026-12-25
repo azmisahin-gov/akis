@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.912';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.912';
-import { openInUdfEditor } from './udf-editor.js?v=2.912';
-import { HELP_HTML } from './help-content.js?v=2.912';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.912';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.912';
-import { createStorage } from './storage/index.js?v=2.912';
-import { createPlatform } from './platform/index.js?v=2.912';
-import { iconSvg } from './icons.js?v=2.912';
+} from './schema.js?v=2.913';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.913';
+import { openInUdfEditor } from './udf-editor.js?v=2.913';
+import { HELP_HTML } from './help-content.js?v=2.913';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.913';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.913';
+import { createStorage } from './storage/index.js?v=2.913';
+import { createPlatform } from './platform/index.js?v=2.913';
+import { iconSvg } from './icons.js?v=2.913';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.912';
+} from './local-assistant.js?v=2.913';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.912';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.912';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.912';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.912';
+} from './assistant-tasks.js?v=2.913';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.913';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.913';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.913';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.912';
+const APP_VERSION = '2.913';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19451,6 +19451,46 @@ function extendCoverageGap(id, a, b, side) {
     }`
   );
 }
+// v2.913 — Boşluğun KOMŞU bölümleri. “Bu ses öncekinin mi, sonrakinin mi?”
+// sorusu listeden görünsün: panelde “önceki B12 · sonraki B13” yazar; Git
+// komşuyu seçer. Karar yine kullanıcınındır; hiçbir şey otomatik atanmaz.
+function coverageGapNeighbors(m, a, b) {
+  const segs = (m && m.segments) || [];
+  const lo = Number(a);
+  const hi = Number(b);
+  let prev = -1;
+  let next = -1;
+  for (let i = 0; i < segs.length; i++) {
+    const st = secondsFromTimecode(segs[i].start);
+    const en = secondsFromTimecode(segs[i].end);
+    if (en <= lo + 0.08) prev = i;
+    if (next < 0 && st >= hi - 0.08) next = i;
+  }
+  return { prev, next };
+}
+// v2.913 — BAĞLAMLI DİNLEME ARALIĞI: boşluğun 1,2 sn öncesi ve sonrası.
+// Yalnız boşluk dinlenince “öncekinin devamı mı, sonrakinin başı mı?”
+// anlaşılmıyordu. Aralık kayıt sınırlarına kırpılır.
+function coveragePlayRange(m, a, b, pad = 1.2) {
+  const p = Math.max(0, Number(pad) || 0);
+  const dur = Number(m && m.duration) || 0;
+  const lo = Math.max(0, Number(a) - p);
+  const hiRaw = Number(b) + p;
+  const hi = dur > 0 ? Math.min(dur, hiRaw) : hiRaw;
+  return { lo, hi: Math.max(lo, hi) };
+}
+function coverageGapAt(m, a) {
+  const cov = segmentCoverage((m && m.segments) || [], Number(m && m.duration) || 0);
+  if (!cov.ok) return null;
+  return (cov.gaps || []).find((g) => Math.abs(g.a - Number(a)) < 0.01) || null;
+}
+function gapNeighborsText(m, a, b) {
+  const { prev, next } = coverageGapNeighbors(m, a, b);
+  return [
+    prev >= 0 ? `önceki ${segmentNoLabel(prev + 1)}` : 'önceki yok',
+    next >= 0 ? `sonraki ${segmentNoLabel(next + 1)}` : 'sonraki yok'
+  ].join(' · ');
+}
 function coveragePanelHtml(m) {
   const cov = segmentCoverage(m.segments || [], Number(m.duration) || 0);
   const head =
@@ -19481,8 +19521,9 @@ function coveragePanelHtml(m) {
         .map(
           (g) =>
             `<div class="cov-gap"><span class="cov-range">${timecode(g.a)} – ${timecode(g.b)}</span><span class="cov-len">${(g.b - g.a).toFixed(1)} sn</span>` +
-              `<button class="mini-button" data-cov-goto="${esc(m.id)}|${g.a}" title="Oynatıcıyı bu aralığın başına getir">Git</button>` +
-              `<button class="mini-button" data-cov-play="${esc(m.id)}|${g.a}|${g.b}" title="Bu aralığı kısa süre dinlet">Dinle</button>` +
+              `<span class="cov-neighbors" title="Bu boşluğun komşu bölümleri">${esc(gapNeighborsText(m, g.a, g.b))}</span>` +
+              `<button class="mini-button" data-cov-goto="${esc(m.id)}|${g.a}" title="Oynatıcıyı bu aralığın başına getirir ve komşu bölümü seçer">Git</button>` +
+              `<button class="mini-button" data-cov-play="${esc(m.id)}|${g.a}|${g.b}" title="Boşluğu 1,2 sn önce/sonra bağlamıyla dinletir">Dinle</button>` +
               `<button class="mini-button" data-cov-add="${esc(m.id)}|${g.a}|${g.b}" title="Bu aralığı boş bir deşifre bölümü olarak ekle; metni siz doldurun">Bölüm ekle</button>` +
               (segs.some((s) => Math.abs(secondsFromTimecode(s.end) - g.a) < 0.08)
                 ? `<button class="mini-button" data-cov-extend="${esc(m.id)}|${g.a}|${g.b}|prev" title="Boşluğu ÖNCEKİ bölümün sonuna ekle (yalnız zaman; metin değişmez). Önce dinleyin.">Öncekine ekle</button>`
@@ -19871,7 +19912,7 @@ function seekPlayerTo(m, sec, card) {
 }
 // "Dinle": boşluğun ilk 4 saniyesini (en az 0,6 sn) dinletir; sonra durur.
 // Oynatma başlatılamazsa sessiz kalmaz.
-function playRangePreview(m, a, b, card) {
+function playRangePreview(m, a, b, card, opts = {}) {
   const player = (card || document).querySelector('audio');
   if (!player || (!player.src && !player.currentSrc)) {
     showToast('Ses dosyası bu tarayıcıda yüklenmedi; aralık dinlenemiyor. Kaydı yeniden ekleyin.', true);
@@ -19889,7 +19930,7 @@ function playRangePreview(m, a, b, card) {
     showToast('Oynatma başlatılamadı: ' + e.message, true);
     return false;
   }
-  const ms = Math.max(600, Math.min(4000, (hi - lo) * 1000));
+  const ms = Math.max(600, Math.min(Number(opts.maxMs) || 4000, (hi - lo) * 1000));
   rangePreviewTimer = setTimeout(() => {
     try {
       player.pause();
@@ -46634,13 +46675,29 @@ document.addEventListener('click', (e) => {
       const [id, at] = b.dataset.covGoto.split('|');
       const m = c.materials.find((x) => x.id === id);
       if (m) {
-        seekPlayerTo(m, Number(at), b.closest('.audio-card'));
-        closeCoveragePanel(m);
+        // v2.913 — GİT: boşlukta bölüm yok; oynatıcıyı boşluğun başına getirir
+        // ve KOMŞU bölümü seçip listeyi oraya kaydırır. Böylece “kime ait?”
+        // sorusu listeden görülür. Panel açık kalır (v2.912).
+        const gap = coverageGapAt(m, Number(at));
+        const { prev, next } = coverageGapNeighbors(m, Number(at), gap ? gap.b : Number(at));
+        const idx = next >= 0 ? next : prev;
+        const card = b.closest('.audio-card');
+        if (idx >= 0) {
+          if (segFilter(m) !== 'all') m.uiFilter = 'all';
+          goToSegment(m, idx, card);
+        }
+        seekPlayerTo(m, Number(at), card);
+        showToast(`Boşluk ${timecode(Number(at))}${gap ? `–${timecode(gap.b)}` : ''} · ${gapNeighborsText(m, Number(at), gap ? gap.b : Number(at))}`);
       }
     } else if (b.dataset.covPlay !== undefined) {
       const [id, a, bb] = b.dataset.covPlay.split('|');
       const m = c.materials.find((x) => x.id === id);
-      if (m) playRangePreview(m, Number(a), Number(bb), b.closest('.audio-card'));
+      if (m) {
+        // v2.913 — BAĞLAMLI DİNLE: 1,2 sn önce ve sonra. Yalnız boşluk
+        // dinlenince “öncekinin devamı mı, sonrakinin başı mı?” anlaşılmıyordu.
+        const range = coveragePlayRange(m, Number(a), Number(bb), 1.2);
+        playRangePreview(m, range.lo, range.hi, b.closest('.audio-card'), { maxMs: 15000 });
+      }
     } else if (b.dataset.covAdd !== undefined) {
       const [id, a, bb] = b.dataset.covAdd.split('|');
       // v2.912 — Panel KAPATILMAZ: boşluklar sırayla dinlenip bölüm eklenir.
@@ -51502,6 +51559,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.913': {
+    title: 'Boşlukta komşu bölüm görünür; Dinle bağlamlı çalar',
+    body:
+      'Kapsam boşluğunda yalnız boşluk dinlenince “bu ses önceki bölümün devamı mı, sonraki bölümün başı mı?” anlaşılmıyordu. Artık her boşluk satırında “önceki B012 · sonraki B013” yazar; Dinle boşluğu 1,2 sn önce ve sonra ile çalar; Git oynatıcıyı boşluğun başına getirir, komşu bölümü seçer ve listeyi oraya kaydırır. Panel açık kalır. Karar yine sizde: Öncekine/Sonrakine ekle veya Bölüm ekle.'
+  },
   '2.912': {
     title: 'Kapsam paneli “Bölüm ekle” sonrası açık kalıyor',
     body:

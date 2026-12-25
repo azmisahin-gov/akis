@@ -1705,6 +1705,12 @@ body.curtain-open { overflow: hidden; }
   font-variant-numeric: tabular-nums;
 }
 .cov-len { color: var(--ink-3); }
+/* v2.913 — Boşluğun komşu bölümleri: “önceki B12 · sonraki B13”. */
+.cov-neighbors {
+  flex: 1 1 100%;
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+}
 
 /* ============================================================================
    v2.150 — RAPOR HAZIRLIĞI KARTI

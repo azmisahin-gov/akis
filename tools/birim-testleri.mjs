@@ -178,7 +178,7 @@ const EXPOSE = [
   'segmentTimeIssues', 'segmentTimeIssueIndexes', 'segmentTimeIssueLabel',
   'segmentIndexAtTime', 'segmentTimeIssueAt', 'followStripIndex', 'segHeadParts',
   'segmentSpanSec', 'segmentsAtTime', 'overlapIntervals', 'liveSpeakerState', 'liveStripBodyHtml', 'refreshLiveStrip', 'segmentHasEnvSound', 'ENV_SOUND_TAGS',
-  'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'panelPlacement', 'coverageGapRange', 'coverageGapSignature', 'gapReviewState',
+  'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'panelPlacement', 'coverageGapNeighbors', 'gapNeighborsText', 'coveragePlayRange', 'coverageGapRange', 'coverageGapSignature', 'gapReviewState',
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'segFilterLabel', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead', 'readingLayout',
   'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
@@ -15625,6 +15625,33 @@ console.log('\n[v2.912] Kapsam paneli boşluk işleminden sonra açık kalır');
   eq('panel açık bayrağı taşır', /m\.__coverageOpen = true/.test(src), true);
   eq('yeniden çizimde panel açılır', /if \(m\.__coverageOpen\) renderCoveragePanel\(m\)/.test(src), true);
   eq('panel kaydırması korunur', /__coverageScroll/.test(src), true);
+}
+
+console.log('\n[v2.913] Boşluk komşuları ve bağlamlı dinleme');
+{
+  const S = (id,a,b) => ({ id, start:a, end:b, text:'metin', review:'approved', speaker:'S1', speakerId:'S1', obs:{}, history:[], silence:null, words:[] });
+  const m = { id:'m913', name:'a.wav', duration: 10, speakers:[{id:'sp1',code:'S1',label:'A'}], segments:[
+    S('a','00:00:00.000','00:00:03.000'), S('b','00:00:05.000','00:00:08.000')
+  ], log: [] };
+  const n1 = T.coverageGapNeighbors(m, 3, 5);
+  eq('ilk boşluğun önceki komşusu', n1.prev, 0);
+  eq('ilk boşluğun sonraki komşusu', n1.next, 1);
+  eq('komşu metni', T.gapNeighborsText(m, 3, 5), 'önceki B001 · sonraki B002');
+  const n2 = T.coverageGapNeighbors(m, 8, 10);
+  eq('son boşluğun önceki komşusu', n2.prev, 1);
+  eq('son boşluğun sonraki komşusu yok', n2.next, -1);
+  eq('son boşluk metni', T.gapNeighborsText(m, 8, 10), 'önceki B002 · sonraki yok');
+  const r = T.coveragePlayRange(m, 3, 5);
+  eq('dinleme aralığı önce 1,2 sn', r.lo, 1.8);
+  eq('dinleme aralığı sonra 1,2 sn', r.hi, 6.2);
+  const r0 = T.coveragePlayRange(m, 0.4, 1.2);
+  eq('başlangıç 0’a kırpılır', r0.lo, 0);
+  const r9 = T.coveragePlayRange(m, 8, 10);
+  eq('bitiş kayıt sonuna kırpılır', r9.hi, 10);
+  const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('panel komşuları yazar', /cov-neighbors/.test(src) && /gapNeighborsText\(m, g\.a, g\.b\)/.test(src), true);
+  eq('dinle bağlamlı aralık kullanır', /coveragePlayRange\(m, Number\(a\), Number\(bb\)/.test(src), true);
+  eq('git komşuyu seçer', /coverageGapNeighbors\(m, Number\(at\)/.test(src) && /goToSegment\(m, idx, card\)/.test(src), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.912.**
+yazılır. **Güncel sürüm: v2.913.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.913 Boşluk komşuları ve bağlamlı dinleme** (2026-12-25):
+> Boşluk satırında “önceki B012 · sonraki B013”; Dinle 1,2 sn önce/sonra bağlamıyla çalar; Git komşu bölümü seçer, listeyi kaydırır, panel açık kalır. `coverageGapNeighbors`/`gapNeighborsText`/`coveragePlayRange` saf ve testli. Birim 5756, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.912 Kapsam paneli açık kalır** (2026-12-25):
 > “Bölüm ekle”/“Öncekine ekle” sonrası panel kapanıyordu; her boşluk için yeniden açılıyordu. Artık `m.__coverageOpen`/`__coverageScroll` ile açık ve kaydırma korunur; `renderSegments` paneli yeniden açar. Panel yalnız Kapat/kayıt değişiminde kapanır. Birim 5743, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
