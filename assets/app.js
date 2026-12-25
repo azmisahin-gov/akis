@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.901';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.901';
-import { openInUdfEditor } from './udf-editor.js?v=2.901';
-import { HELP_HTML } from './help-content.js?v=2.901';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.901';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.901';
-import { createStorage } from './storage/index.js?v=2.901';
-import { createPlatform } from './platform/index.js?v=2.901';
-import { iconSvg } from './icons.js?v=2.901';
+} from './schema.js?v=2.902';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.902';
+import { openInUdfEditor } from './udf-editor.js?v=2.902';
+import { HELP_HTML } from './help-content.js?v=2.902';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.902';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.902';
+import { createStorage } from './storage/index.js?v=2.902';
+import { createPlatform } from './platform/index.js?v=2.902';
+import { iconSvg } from './icons.js?v=2.902';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.901';
+} from './local-assistant.js?v=2.902';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.901';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.901';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.901';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.901';
+} from './assistant-tasks.js?v=2.902';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.902';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.902';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.902';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.901';
+const APP_VERSION = '2.902';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -3613,6 +3613,15 @@ function switchView(name, opts = {}) {
   const fromRoute = !!opts.fromRoute;
   // v2.888 — Atölye kapsam çekmecesi görünümle birlikte kapanır.
   if (name !== 'atolye') setSummaryScopeDrawer(false);
+  // v2.902 — RAPOR ÇEKMECELERİ BAŞKA EKRANIN ÜSTÜNDE KALMAZ. "git" ile
+  // İnceleme'ye geçince açık kalan çekmece görünmez ama arkasındaki perde
+  // tıklamayı kesiyordu ("ekran dondu"). Kapatma burada tek yerden yapılır.
+  if (name !== 'report') {
+    setReportSettings(false);
+    setReportEditor(false);
+    setReportSkeletonDrawer(false);
+    setLetterSettings(false);
+  }
   // v2.406 — rapor/üst yazı dışına çıkınca ürün başlığı geri gelir.
   if (name !== 'report') restoreAppDocumentTitle();
   if (name !== 'review' && name !== 'audio') setDetailFocus(false);
@@ -8150,6 +8159,9 @@ function setActiveMaterial(id) {
   persist();
   renderMaterialList();
   renderMaterialDetail();
+  // Durum çubuğundaki "Sıradaki iş" AÇIK kayda aittir; kayıt değişince
+  // tazelenmezse önceki kaydın sayısını gösteriyordu (v2.902).
+  renderStatusBar();
 }
 // Kayıt kimliği TEK yoldan çözülür. Kart varsa kartın içindeki
 // [data-transcribe] işaretinden, yoksa içinde bulunulan [data-material-id]
@@ -15808,17 +15820,6 @@ function nextWorkItems(m) {
     { tone: 'info', apply: 'overlap' }
   );
 
-  // 6. Kapsam boşluğu (hiçbir bölüme girmeyen ses).
-  const cov = segmentCoverage(segs, Number(m && m.duration) || 0);
-  add(
-    'coverage',
-    'Kapsam boşluğu',
-    'Hiçbir bölüme girmeyen ses aralığı var; dinleyip karar verin.',
-    cov.ok ? cov.gaps.length : 0,
-    -1,
-    { tone: 'info' }
-  );
-
   // 7. Kontrol bekleyen bölüm — en yüksek inceleme önceliği başta.
   const pending = [];
   for (let i = 0; i < segs.length; i++) if (!isReviewed(segs[i])) pending.push(i);
@@ -15844,6 +15845,22 @@ function nextWorkItems(m) {
     'Hızlı onay ölçütünü geçiyor; onay yine dinleyerek verilir.',
     ready.length,
     ready.length ? ready[0] : -1,
+    { tone: 'info' }
+  );
+
+  // 7b. Kapsam boşluğu (hiçbir bölüme girmeyen ses). Karar bekleyen bölümden
+  // SONRA gelir: boşlukların çoğu konuşma arası doğal duraktır ve tek tek
+  // dinlenmez. Sayı ve toplam süre ölçümdür; toplu beyan kapsama panelindedir.
+  const cov = segmentCoverage(segs, Number(m && m.duration) || 0);
+  const covGapSec = cov.ok ? cov.gaps.reduce((n, g) => n + (g.b - g.a), 0) : 0;
+  add(
+    'coverage',
+    'Kapsam boşluğu',
+    cov.ok && cov.gaps.length
+      ? `Hiçbir bölüme girmeyen ${cov.gaps.length} aralık · toplam ${workDurationText(covGapSec)}. Çoğu konuşma arası doğal duraktır; kapsama panelinde topluca “Boşlukları dinledim — konuşma yok” diyebilirsiniz.`
+      : 'Hiçbir bölüme girmeyen ses aralığı var; dinleyip karar verin.',
+    cov.ok ? cov.gaps.length : 0,
+    -1,
     { tone: 'info' }
   );
 
@@ -15967,7 +15984,7 @@ function nextWorkListHtml(m) {
         `<span class="nw-item-count" title="Etkilenen bölüm/iş sayısı">${it.count}</span>` +
         `<button type="button" class="mini-button" data-nw-go="${esc(it.key)}" title="Bu işin ilk örneğine git">Git</button>` +
         (it.apply
-          ? `<button type="button" class="mini-button primary" data-nw-apply="${esc(it.key)}" title="Bu işi tüm uygun bölümlerde uygula">${
+          ? `<button type="button" class="mini-button primary" data-nw-apply="${esc(it.apply)}" title="Bu işi tüm uygun bölümlerde uygula">${
               it.apply === 'overlap' ? 'Tümünü işaretle' : it.apply === 'tags' ? 'Metne ekle' : 'Tümüne ekle'
             }</button>`
           : '') +
@@ -15975,11 +15992,12 @@ function nextWorkListHtml(m) {
     )
     .join('');
   return (
-    `<p class="nw-lead"><span class="nw-kicker">Sıradaki iş</span> <b>${esc(top.label)}</b> ` +
+    `<p class="nw-lead"><span class="nw-kicker">Sıradaki iş · ${esc(uiRecordName(m))}</span> <b>${esc(top.label)}</b> ` +
     `<span class="nw-count">${top.count}</span> <span class="nw-more">${
       items.length > 1 ? `+${items.length - 1} iş` : 'tek iş'
     }</span></p>` +
-    `<div class="nw-list" role="list">${list}</div>`
+    `<div class="nw-list" role="list">${list}</div>` +
+    `<p class="nw-note">Bu liste yalnız bu kaydı kapsar. Dosyanın tamamı ve rapor engelleri için Rapor → Kontrol.</p>`
   );
 }
 // Diyalog hangi kayda ait? Açık kayıt; yoksa bölümü olan ilk kayıt.
@@ -16006,6 +16024,14 @@ function openNextWorkDialog(m) {
 function closeNextWorkDialog() {
   const dlg = $('#nextWorkDialog');
   if (dlg && dlg.open) dlg.close();
+}
+// Toplu uygulamadan sonra liste YERİNDE tazelenir: kullanıcı sayının düştüğünü
+// görür. Diyalog kapanmaz; "yaptım ama bir şey olmadı" belirsizliği kalmaz.
+function refreshNextWorkDialog(m) {
+  const dlg = $('#nextWorkDialog');
+  const body = $('#nextWorkBody');
+  if (!dlg || !dlg.open || !body) return;
+  body.innerHTML = nextWorkListHtml(m);
 }
 // v2.787 — SES PROFİLİ KARŞILAŞTIRMA DİYALOĞU. İki bölümün akustik özeti
 // ve ortalama spektrumu. Kimlik tespiti değildir; tanımlayıcı ölçümdür.
@@ -16163,53 +16189,77 @@ function openVoiceCompare(m, index) {
 function goNextWork(m, key) {
   const item = nextWorkItems(m).find((x) => x.key === key);
   if (!item) return;
+  closeNextWorkDialog();
+  // "Git" HER ekrandan çalışır: deşifre görünümü kapalıysa önce açılır.
+  // Önceki kod kart yoksa sessizce dönüyordu ("Git'e basıyorum, hiçbir şey
+  // olmuyor"). Artık kart çizilene kadar beklenir; açılamazsa neden söylenir.
+  const audioReady = () => !!($(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card'));
+  const ensureAudio = (fn) => {
+    if (document.body.dataset.view === 'review' && audioReady()) {
+      fn();
+      return;
+    }
+    setActiveMaterial(m.id);
+    switchView('audio');
+    renderAudioList()
+      .then(() => {
+        if (!audioReady()) {
+          showToast('İşin bulunduğu kayıt açılamadı; İnceleme ekranından kaydı açın.', true);
+          return;
+        }
+        fn();
+      })
+      .catch(() => showToast('İşin bulunduğu kayıt açılamadı; İnceleme ekranından kaydı açın.', true));
+  };
   if (item.key === 'coverage') {
-    closeNextWorkDialog();
-    const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
-    const btn = card && card.querySelector('[data-coverage]');
-    if (btn) btn.click();
+    ensureAudio(() => {
+      const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+      const btn = card && card.querySelector('[data-coverage]');
+      if (btn) btn.click();
+      else showToast('Kapsama paneli açılamadı; İnceleme ekranından kaydı açın.', true);
+    });
     return;
   }
   if (item.key === 'levelsIssue') {
-    closeNextWorkDialog();
-    const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
-    const btn = card && card.querySelector(`[data-inspector-toggle="${CSS.escape(m.id)}"]`);
-    if (btn) btn.click();
-    showToast(`${item.detail} Ölçümler: kayıt kartı → Inspector → Ölçümler.`);
+    ensureAudio(() => {
+      const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+      const btn = card && card.querySelector(`[data-inspector-toggle="${CSS.escape(m.id)}"]`);
+      if (btn) btn.click();
+      showToast(`${item.detail} Ölçümler: kayıt kartı → Inspector → Ölçümler.`);
+    });
     return;
   }
   if (item.key === 'empty') {
-    closeNextWorkDialog();
-    const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
-    const btn = card && card.querySelector(`[data-transcribe="${CSS.escape(m.id)}"]`);
-    if (btn) btn.focus({ preventScroll: true });
-    showToast('Bölüm yok. Üstteki “Çözümle” düğmesiyle kaydı çözümleyin veya “＋ Bölüm” ile elle ekleyin.');
+    ensureAudio(() => {
+      const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+      const btn = card && card.querySelector(`[data-transcribe="${CSS.escape(m.id)}"]`);
+      if (btn) btn.focus({ preventScroll: true });
+      showToast('Bölüm yok. Üstteki “Çözümle” düğmesiyle kaydı çözümleyin veya “＋ Bölüm” ile elle ekleyin.');
+    });
     return;
   }
   if (item.key === 'boundary') {
-    closeNextWorkDialog();
-    const already = document.body.dataset.view === 'review' && activeMaterial()?.id === m.id;
-    setActiveMaterial(m.id);
-    if (already) {
-      renderBoundaryPanel(m);
-    } else {
-      switchView('audio');
-      renderAudioList()
-        .then(() => renderBoundaryPanel(m))
-        .catch(() => {});
-    }
+    ensureAudio(() => renderBoundaryPanel(m));
     return;
   }
-  if (!Number.isInteger(item.index) || item.index < 0) return;
-  closeNextWorkDialog();
-  if (segFilter(m) !== 'all') {
-    m.uiFilter = 'all';
-    const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
-    if (card) renderSegments(m, card);
+  if (!Number.isInteger(item.index) || item.index < 0) {
+    showToast('Bu iş için gidilecek tek bir bölüm yok; listeyi inceleyin.', true);
+    return;
   }
-  setActiveSegment(m, item.index);
-  revealSegDetail(m);
-  showToast(`${item.label} — bölüm ${item.index + 1}.`);
+  const wasReady = document.body.dataset.view === 'review' && audioReady();
+  const filterChanged = segFilter(m) !== 'all';
+  if (filterChanged) m.uiFilter = 'all';
+  ensureAudio(() => {
+    // Görünüm zaten açıksa liste eski süzgeçle çizilmişti; süzgeç
+    // değiştiyse yeniden çizilir ki hedef satır görünür olsun.
+    if (wasReady && filterChanged) {
+      const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+      if (card) renderSegments(m, card);
+    }
+    setActiveSegment(m, item.index);
+    revealSegDetail(m);
+    showToast(`${item.label} — bölüm ${item.index + 1}.`);
+  });
 }
 // Zaman damgası ve durum alanından KESİN türetilebilen iki iş toplu uygulanır.
 // Konuşmacı ataması, metin ve onay kararı ASLA otomatik yazılmaz.
@@ -16223,7 +16273,11 @@ function applyNextWork(m, key) {
       if (!s) continue;
       const t = String(s.text || '');
       const add = [];
-      if (s.obs && s.obs.overlap && !t.includes('[eşzamanlı konuşma]')) add.push('[eşzamanlı konuşma]');
+      // İç içe bölümün metni VERBATIM kalır (v2.788): sözler ayrılabildiği
+      // için [eşzamanlı konuşma] etiketi istenmez. Liste sayısı ile uygulanan
+      // sayı aynı kalmalı.
+      const nested = nestedOverlapPair(segs, i) >= 0;
+      if (s.obs && s.obs.overlap && !nested && !t.includes('[eşzamanlı konuşma]')) add.push('[eşzamanlı konuşma]');
       if (s.obs && s.obs.inaudible && !t.includes('[anlaşılmıyor]')) add.push('[anlaşılmıyor]');
       if (add.length) targets.push({ i, add });
     }
@@ -16247,7 +16301,7 @@ function applyNextWork(m, key) {
     const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
     if (card) renderSegments(m, card);
     renderOverview();
-    closeNextWorkDialog();
+    refreshNextWorkDialog(m);
     showToast(
       `${targets.length} bölümün metnine gözlem etiketi eklendi. Metin değiştiği için onay "Kontrol bekliyor"a düştü; yeniden dinleyin.`
     );
@@ -16262,7 +16316,7 @@ function applyNextWork(m, key) {
     }
     for (const i of [...simSet].sort((a, b) => a - b)) {
       const s = segs[i];
-      if (s && !(s.obs && s.obs.overlap)) targets.push(i);
+      if (s && !(s.obs && s.obs.overlap) && nestedOverlapPair(segs, i) < 0) targets.push(i);
     }
   } else {
     for (let i = 0; i < segs.length; i++) {
@@ -16289,7 +16343,7 @@ function applyNextWork(m, key) {
   const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
   if (card) renderSegments(m, card);
   renderOverview();
-  closeNextWorkDialog();
+  refreshNextWorkDialog(m);
   showToast(
     `${targets.length} bölümde ${key === 'overlap' ? '“eşzamanlı”' : '“anlaşılmıyor”'} gözlemi işaretlendi. Metin ve onay değişmedi.`
   );
@@ -30232,6 +30286,11 @@ function setReportEditor(open, openerArg) {
   const ed = $('#reportSectionEditor');
   const b = $('#reportDrawerBackdrop');
   if (!ed) return;
+  const wasOpen = ed.classList.contains('open');
+  if (!open && !wasOpen) {
+    if (b) b.hidden = true;
+    return;
+  }
   const opener = openerArg || document.activeElement;
   ed.classList.toggle('open', !!open);
   ed.setAttribute('aria-hidden', open ? 'false' : 'true');
@@ -30250,6 +30309,14 @@ function setReportSettings(open) {
   const d = $('#reportSide');
   const b = $('#reportDrawerBackdrop');
   if (!d) return;
+  const wasOpen = d.classList.contains('open');
+  // Zaten kapalıyken "kapat" çağrısı durumu (ve rapor modu tercihini)
+  // değiştirmez. Önceki kod görünüm değişiminde tercihi 'edit'e çekiyordu;
+  // düğme "Kontrol" derken çekmece açık kalıyordu (v2.902).
+  if (!open && !wasOpen) {
+    if (b) b.hidden = true;
+    return;
+  }
   const opener = document.activeElement;
   if (open) {
     try {
@@ -30289,6 +30356,11 @@ function setReportSkeletonDrawer(open) {
   const d = $('#reportSectionsBox');
   const b = $('#reportDrawerBackdrop');
   if (!d) return;
+  const wasOpen = d.classList.contains('open');
+  if (!open && !wasOpen) {
+    if (b) b.hidden = true;
+    return;
+  }
   const opener = document.activeElement;
   if (open) {
     setReportSettings(false);
@@ -36508,6 +36580,12 @@ function setLetterSettings(open, tab) {
   const d = $('#letterSide');
   const b = $('#letterDrawerBackdrop');
   if (!d) return;
+  const wasOpen = d.classList.contains('open');
+  // Kapanmış çekmeceye "kapat" demek rapor modunu 'edit'e çekmez (v2.902).
+  if (!open && !wasOpen) {
+    if (b) b.hidden = true;
+    return;
+  }
   const opener = document.activeElement;
   if (open) {
     try {
@@ -51046,6 +51124,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.902': {
+    title: 'Sıradaki iş düğmeleri çalışıyor; Kontrol çekmecesi ekranı kilitlemiyor',
+    body:
+      '“Sıradaki iş” listesindeki toplu düğmeler (“Tümünü işaretle”, “Tümüne ekle”, “Metne ekle”) basılıyor ama hiçbir şey olmuyordu; artık çalışıyor ve liste yerinde tazeleniyor, sayıların düştüğünü görüyorsunuz. “Git” başka ekrandayken (ör. Rapor) sessizce hiçbir şey yapmıyordu; artık işin bulunduğu kaydı ve bölümü açıyor. Rapor → Kontrol çekmecesinden bir maddeye “git” deyince çekmece İnceleme ekranının üstünde kalıyor ve görünmez perde tıklamayı kesiyordu (“ekran dondu”); artık çekmece kapanıyor ve ekran normal çalışıyor. Kayıt değiştirince durum çubuğundaki “Sıradaki iş” artık önceki kaydın sayısını göstermiyor. İç içe (üst üste yazılmış) bölümün metni toplu etiketlemede değişmiyor. “Kapsam boşluğu” işi artık karar bekleyen bölümlerden sonra gelir ve toplam boşluk süresini yazar; çoğu doğal duraktır, kapsama panelinde toplu beyan verilebilir.'
+  },
   '2.901': {
     title: 'Jan (1337) desteği ve okunur sunucu hatası',
     body:

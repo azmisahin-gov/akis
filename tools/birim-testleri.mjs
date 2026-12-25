@@ -147,7 +147,7 @@ const EXPOSE = [
   'shouldAutoCurtain', 'privacyCurtainPref', 'setPrivacyCurtainPref', 'screenPrivacyPanelHtml', 'initPrivacyCurtain', 'showPrivacyCurtain', 'hidePrivacyCurtain', 'privacyCurtainVisible', 'maskedSharePrintHtml', 'printMaskedShare',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
-  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
+  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
@@ -15345,6 +15345,68 @@ console.log('\n[v2.900] Metin taraması önbelleği (onay yolu hızı)');
   const after = T.textScanCacheSize();
   eq('önbellek sınırı aşmıyor', after <= T.TEXT_SCAN_CACHE_LIMIT * 3, true);
   eq('önbellek boşaltılıp yeniden doluyor', after > 0, true);
+}
+
+console.log('\n[v2.902] Sıradaki iş: toplu düğmeler ve iç içe bölüm');
+{
+  // Canlı kusur: düğme `data-nw-apply` olarak MADDE anahtarını yazıyordu
+  // (overlapObs / tagMissing); applyNextWork ise EYLEM anahtarını arıyor
+  // (overlap / inaudible / tags). Düğme basılıyor, hiçbir şey olmuyordu.
+  const obs = () => ({
+    noise: false, overlap: false, inaudible: false, music: false, phone: false,
+    noSpeech: false, echo: false, dropout: false, notAudible: false, distance: false,
+    distortion: false, foreignLanguage: false
+  });
+  const seg = (id, start, end, spk, text, review, o) => ({
+    id, start, end, speakerId: spk, speaker: spk, speakerAuto: false, text,
+    asrText: '', asrModel: '', asrAt: '', textRev: 0, proposal: null, lastEditBy: '',
+    reviewedBy: review === 'approved' ? 'tm' : '', reviewedAt: review === 'approved' ? '2026-12-20T10:00:00.000Z' : '',
+    review, obs: { ...obs(), ...(o || {}) }, history: [], silence: null, words: []
+  });
+  const m = {
+    id: 'mNW2', name: 'k2.wav', duration: 30,
+    speakers: [{ id: 'sp1', code: 'S1', label: 'A' }, { id: 'sp2', code: 'S2', label: 'B' }],
+    segments: [
+      seg('a', '00:00:06.000', '00:00:09.000', 'sp1', 'Birinci söz.', 'pending'),
+      seg('b', '00:00:07.500', '00:00:10.500', 'sp2', 'İkinci söz.', 'pending'),
+      seg('c', '00:00:12.000', '00:00:20.000', 'sp2', 'Ana söz uzun.', 'approved'),
+      seg('d', '00:00:14.000', '00:00:16.000', 'sp1', 'Araya giren söz.', 'approved'),
+      seg('e', '00:00:22.000', '00:00:25.000', 'sp1', 'Etiketsiz gözlem.', 'approved', { overlap: true })
+    ],
+    log: []
+  };
+  const c = T.emptyCaseForTest({ id: 'cNW2' });
+  c.materials = [m];
+  T.setAppState({ cases: [c], activeCaseId: 'cNW2' });
+  const html = T.nextWorkListHtml(m);
+  eq('eşzamanlı düğmesi EYLEM anahtarı taşır', /data-nw-apply="overlap"/.test(html), true);
+  eq('etiket düğmesi EYLEM anahtarı taşır', /data-nw-apply="tags"/.test(html), true);
+  eq('madde anahtarı düğmeye yazılmaz', /data-nw-apply="(overlapObs|tagMissing|inaudibleMismatch)"/.test(html), false);
+  eq('kayıt adı listede yazar', /Sıradaki iş · KAYIT-01/.test(html), true);
+  eq('liste kayıt kapsamını söyler', /yalnız bu kaydı kapsar/.test(html), true);
+
+  // Toplu uygulama GERÇEKTEN yazar; iç içe bölüm (d) etiketlenmez (v2.788).
+  T.applyNextWork(m, 'overlap');
+  eq('çakışan 1. bölüm işaretlendi', m.segments[0].obs.overlap, true);
+  eq('çakışan 2. bölüm işaretlendi', m.segments[1].obs.overlap, true);
+  eq('iç içe ana bölüm işaretlenmez', m.segments[2].obs.overlap, false);
+  eq('iç içe alt bölüm işaretlenmez', m.segments[3].obs.overlap, false);
+  eq('gözlem işareti metni değiştirmez', m.segments[0].text, 'Birinci söz.');
+
+  T.applyNextWork(m, 'tags');
+  eq('etiket metne eklendi', /\[eşzamanlı konuşma\]$/.test(m.segments[0].text), true);
+  eq('iç içe alt bölüm metni DEĞİŞMEDİ', m.segments[3].text, 'Araya giren söz.');
+  eq('iç içe ana bölüm metni DEĞİŞMEDİ', m.segments[2].text, 'Ana söz uzun.');
+  eq('onaysız madde sayısı = uygulanan sayı', T.nextWorkItems(m).some((x) => x.key === 'tagMissing'), false);
+
+  // Canlı kusur 2: Rapor → Kontrol çekmecesinden "git" ile İnceleme'ye geçince
+  // çekmece ve görünmez perde açık kalıyor, ekran tıklama kabul etmiyordu.
+  const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('görünüm değişince rapor çekmeleri kapanır', /if \(name !== 'report'\) \{[\s\S]{0,220}setReportSettings\(false\)/.test(src), true);
+  eq('kapalı çekmeceye kapat demek modu bozmaz', /function setReportSettings\(open\) \{[\s\S]{0,320}wasOpen/.test(src), true);
+  eq('Git hedef ekranı kendisi açar', /function goNextWork\(m, key\) \{[\s\S]{0,900}ensureAudio/.test(src), true);
+  eq('toplu uygulama listeyi tazeler', /function applyNextWork[\s\S]{0,4000}refreshNextWorkDialog\(m\)/.test(src), true);
+  eq('kayıt değişince durum çubuğu tazelenir', /function setActiveMaterial\(id\)[\s\S]{0,400}renderStatusBar\(\)/.test(src), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

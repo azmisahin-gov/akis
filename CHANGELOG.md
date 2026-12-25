@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.901.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.902.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,52 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.902 — Sıradaki iş düğmeleri ve Rapor Kontrol çekmecesi
+
+> **Gerçek kullanım hatası.** Kullanıcı “Sıradaki iş” listesinde “Tümünü
+> işaretle / Metne ekle” düğmelerine basıyordu, hiçbir şey olmuyordu. Rapor →
+> Kontrol çekmecesinden bir maddeye “git” deyince çekmece İnceleme ekranının
+> üstünde kalıyor, görünmez perde tıklamayı kesiyordu (“ekran dondu, girmiyor”).
+
+### KULLANICI NE GÖRECEK
+- **Toplu düğmeler çalışıyor:** “Tümünü işaretle”, “Tümüne ekle”, “Metne ekle”
+  gözlem işaretini/metin etiketini gerçekten yazar. Diyalog kapanmaz; liste
+  yerinde tazelenir ve sayıların düştüğünü görürsünüz.
+- **“Git” her ekrandan çalışır:** Rapor veya Özet ekranındayken de işin
+  bulunduğu kaydı ve bölümü açar. Açılamazsa nedenini söyler (sessiz kalmaz).
+- **Kontrol çekmecesi ekranı kilitlemez:** “git” ile başka ekrana geçince
+  çekmece ve arkasındaki perde kapanır; İnceleme ekranı normal tıklanır.
+- **Durum çubuğu tazelenir:** Kayıt değiştirince “Sıradaki iş” önceki kaydın
+  sayısını göstermez; açık kaydın işini yazar.
+- **Sıradaki iş listesi kaydı söyler:** Başlıkta “Sıradaki iş · KAYIT-02”;
+  altında “Bu liste yalnız bu kaydı kapsar; dosyanın tamamı için Rapor →
+  Kontrol” notu vardır.
+- **Kapsam boşluğu gürültü yapmaz:** Karar bekleyen bölümlerden sonra gelir ve
+  toplam boşluk süresini yazar (“6 aralık · toplam 9 sn”). Çoğu konuşma arası
+  doğal duraktır; kapsama panelinde toplu “Boşlukları dinledim — konuşma yok”
+  beyanı verilebilir.
+- **İç içe bölüm korunur:** Üst üste yazılmış (iç içe) bölümün metni toplu
+  etiketlemede değişmez; liste sayısı ile uygulanan sayı aynıdır.
+
+### TEKNİK
+- `nextWorkListHtml` artık `data-nw-apply` olarak MADDE anahtarını değil EYLEM
+  anahtarını yazar (`overlap`, `inaudible`, `tags`). Önceki kod
+  `overlapObs/tagMissing/inaudibleMismatch` yazıyordu; `applyNextWork` bu
+  anahtarları tanımadığı için sessizce dönüyordu.
+- `goNextWork` hedef ekranı kendisi açar: deşifre görünümü kapalıysa
+  `switchView('audio')` + `renderAudioList()` beklenir; kart çizilemezse
+  `role=alert` ile neden söylenir.
+- `switchView` rapor dışına çıkarken `setReportSettings/setReportEditor/
+  setReportSkeletonDrawer/setLetterSettings` çekmelerini kapatır. Bu
+  setter'lar “zaten kapalı” durumda rapor modu tercihini `edit`e çekmez;
+  düğme durumu ile çekmece durumu çelişmez.
+- `setActiveMaterial` durum çubuğunu tazeler.
+- `applyNextWork` iç içe çiftte (`nestedOverlapPair`) etiket/gözlem yazmaz.
+- “Kapsam boşluğu” maddesi karar bekleyen bölümden sonra eklenir; ayrıntıda
+  `workDurationText` ile toplam boşluk süresi yazar.
+- Test: `tools/birim-testleri.mjs` → 5660 birim (yeni 19 kontrol: düğme
+  anahtarı, iç içe bölüm koruması, çekmece kapanışı, liste tazeleme).
 
 ## v2.901 — Jan desteği: hazır adres, okunabilir sunucu hatası, model doğrulama
 

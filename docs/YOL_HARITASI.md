@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.901.**
+yazılır. **Güncel sürüm: v2.902.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.902 Sıradaki iş düğmeleri ve Rapor Kontrol çekmecesi** (2026-12-25):
+> Gerçek kullanım hatası: “Tümünü işaretle / Metne ekle” düğmeleri `data-nw-apply` olarak madde anahtarı yazıyordu; `applyNextWork` eylem anahtarı aradığı için hiçbir şey olmuyordu. Artık eylem anahtarı (`overlap`, `inaudible`, `tags`) yazılır ve liste yerinde tazelenir. “Git” başka ekrandayken de hedef kaydı/bölümü açar (kart çizilemezse neden söylenir). Rapor → Kontrol çekmecesinden “git” sonrası çekmece ve görünmez perde kapanır (ekran kilitlenmez); kapalı çekmeceye “kapat” demek rapor modu tercihini bozmaz. Kayıt değişince durum çubuğu tazelenir. “Sıradaki iş” listesi kayıt adını ve “yalnız bu kaydı kapsar” notunu taşır. Kapsam boşluğu karar bekleyen bölümden sonra gelir, toplam süreyi yazar. İç içe bölümün metni toplu etiketlemede değişmez. Birim 5660, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.901 Jan desteği ve okunabilir sunucu hatası** (2026-12-25):
 > Gerçek vaka: Jan (1337) hatalı model adına 502 + hex gövde döndü; uygulama yalnız "HTTP 502" diyordu. Artık `serverErrorDetail` gövdeyi çözer (hex, JSON `error.message`, aktarımın `Body:` içeriği), `assistantServerErrorText` HTTP kodu + sunucu nedeni + model önerisini birlikte yazar. `matchAssistantModel` model adını `/v1/models` listesiyle karşılaştırır; yakın yazım farkı (`…_X` → `…_XL`) bağlantı testinde düzeltilip bildirilir. Hazır adres: Jan · 1337. Birim 5641, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
