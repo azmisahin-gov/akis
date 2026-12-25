@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.917.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.918.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,36 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.918 — Her boşlukta “Dinledim”; liste hafifliyor
+
+> **Kullanıcı sorusu.** Boşlukları tek tek dinliyoruz; dinlediklerim listede
+> kalmaya devam ediyor. En sondaki “Boşlukları dinledim — konuşma yok”a mı
+> basmalıyız, yoksa her boşluk için “dinledim” mi olmalı?
+
+### KULLANICI NE GÖRECEK
+- Her boşluk satırında **Dinledim** düğmesi: basınca o boşluk **“Dinlendi ✓”**
+  olur ve varsayılan **Kalan** süzgecinden düşer; liste hafifler.
+- Üstte **“N dinlendi · M kalan”** ve **Kalan / Tümü** süzgeci.
+- **Tümü** ile işaretliler soluk görünür; işaret geri alınabilir.
+- Bu işaret **yalnız bu tarayıcıda** tutulur; **rapora “konuşma yok” yazmaz**,
+  pakete girmez.
+- **“Boşlukları dinledim — konuşma yok”** ise **gerçek beyandır**: kayda yazılır,
+  raporu bağlar. Yalnız kalan boşluklar gerçekten sessizse **en sonda** kullanın;
+  basınca tüm boşluklar “dinlendi” işaretlenir.
+
+### ÖNERİLEN AKIŞ
+1. Boşlukta **Dinle** (ses var mı?) → ses yoksa **Dinledim**.
+2. Ses varsa **Bağlam** (kime ait?) → **Öncekine/Sonrakine ekle** veya
+   **Bölüm ekle**. Boşluk kapandığı için listeden düşer.
+3. Kalan boşluklar bitince, gerçekten sessizse **en sonda** toplu beyanı ver.
+
+### TEKNİK
+- `akis.gapListened` = `{ "caseId|materialId": ["a-b", ...] }` (tarayıcı);
+  dosya/başına 500, toplam 50.
+- `gapKey`, `gapListenedFor`, `setGapListened`; panelde sayaç, süzgeç,
+  `data-gap-done`; `setGapReview(true)` tüm işaretleri koyar.
+- Test: `tools/birim-testleri.mjs` → 5774 birim (8 yeni).
 
 ## v2.917 — Geri alma görünümü korur
 

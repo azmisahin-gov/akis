@@ -1705,6 +1705,10 @@ body.curtain-open { overflow: hidden; }
   font-variant-numeric: tabular-nums;
 }
 .cov-len { color: var(--ink-3); }
+/* v2.918 — Boşluk başına “Dinledim” ve kalan/tümü süzgeci. */
+.cov-filter { display: flex; flex-wrap: wrap; gap: 6px; margin: -2px 0 6px; }
+.cov-gap.is-done { opacity: .55; }
+
 /* v2.913 — Boşluğun komşu bölümleri: “önceki B12 · sonraki B13”. */
 .cov-neighbors {
   flex: 1 1 100%;

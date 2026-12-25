@@ -178,7 +178,7 @@ const EXPOSE = [
   'segmentTimeIssues', 'segmentTimeIssueIndexes', 'segmentTimeIssueLabel',
   'segmentIndexAtTime', 'segmentTimeIssueAt', 'followStripIndex', 'segHeadParts',
   'segmentSpanSec', 'segmentsAtTime', 'overlapIntervals', 'liveSpeakerState', 'liveStripBodyHtml', 'refreshLiveStrip', 'segmentHasEnvSound', 'ENV_SOUND_TAGS',
-  'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'panelPlacement', 'coverageGapNeighbors', 'gapNeighborsText', 'coveragePlayRange', 'coverageGapRange', 'coverageGapSignature', 'gapReviewState',
+  'segmentCoverage', 'coveragePctText', 'coveragePanelHtml', 'panelPlacement', 'coverageGapNeighbors', 'gapNeighborsText', 'coveragePlayRange', 'gapKey', 'gapListenedFor', 'setGapListened', 'GAP_LISTENED_KEY', 'coverageGapRange', 'coverageGapSignature', 'gapReviewState',
   'mergeCandidateAt', 'mergeCandidateIndexes', 'MERGE_CANDIDATE', 'SEG_FILTERS', 'CONDITIONAL_FILTERS', 'segFilterChipsHtml', 'segFilterLabel', 'nextMergeFilter',
   'reviewSelectOptions', 'syncNarrowBarHeight', 'segmentLengthInfo', 'SEG_LENGTH', 'readingGroupsFor', 'readingHead', 'readingLayout',
   'caseState', 'identityComplete', 'hasReviewedSegment', 'caseGate', 'nextStep', 'exportGateInfo', 'createCase', 'syncActiveCase', 'loadState', 'measureDataBytes', 'measurePayloadBytes', 'renderUsage', 'renderUndoState', 'renderUndoHistory', 'toggleUndoPanel',
@@ -15682,6 +15682,30 @@ console.log('\n[v2.917] Geri alma görünümü korur');
   eq('geri alma görünümü geri koyar', /function restoreUndoView[\s\S]{0,1600}restoreSegScroll\(m, v\.scroll, focusIdx\)/.test(src), true);
   eq('undoLast görünümü kullanır', /const view = captureUndoView\(\)[\s\S]{0,1200}restoreUndoView\(view\)/.test(src), true);
   eq('odaklı satır geri verilir', /focusSeg[\s\S]{0,900}data-seg-item="\$\{focusIdx\}"/.test(src), true);
+}
+
+console.log('\n[v2.918] Boşluk başına “Dinledim”');
+{
+  eq('boşluk anahtarı', T.gapKey({ a: 3, b: 5 }), '3.000-5.000');
+  const S = (id,a,b) => ({ id, start:a, end:b, text:'metin', review:'approved', speaker:'S1', speakerId:'S1', obs:{}, history:[], silence:null, words:[] });
+  const m = { id:'m918', name:'a.wav', duration: 10, speakers:[{id:'sp1',code:'S1',label:'A'}], segments:[
+    S('a','00:00:00.000','00:00:03.000'), S('b','00:00:05.000','00:00:08.000')
+  ], log: [] };
+  const c = T.emptyCaseForTest({ id: 'c918' });
+  c.materials = [m];
+  T.setAppState({ cases:[c], activeCaseId:'c918' });
+  T.store.removeItem(T.GAP_LISTENED_KEY);
+  eq('başlangıçta işaret yok', T.gapListenedFor(m).size, 0);
+  T.setGapListened(m, '3.000-5.000', true);
+  eq('işaret yazıldı', T.gapListenedFor(m).has('3.000-5.000'), true);
+  const html = T.coveragePanelHtml(m);
+  eq('satırda Dinledim düğmesi', /data-gap-done=/.test(html) && /Dinledim/.test(html), true);
+  eq('süzgeç düğmeleri', /data-gap-filter="remaining"/.test(html) && /data-gap-filter="all"/.test(html), true);
+  eq('sayaç dinlendi/kalan', /1 dinlendi/.test(html) && /1 kalan/.test(html), true);
+  T.setGapListened(m, '3.000-5.000', false);
+  eq('işaret geri alındı', T.gapListenedFor(m).size, 0);
+  const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('beyan tüm işaretleri koyar', /m\.gapReview =[\s\S]{0,400}saveGapListened\(m, seen\)/.test(src), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

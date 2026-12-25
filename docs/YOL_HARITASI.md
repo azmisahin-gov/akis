@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.917.**
+yazılır. **Güncel sürüm: v2.918.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.918 Boşluk başına Dinledim** (2026-12-25):
+> Her boşlukta “Dinledim” (tarayıcıda, rapora yazmaz), Kalan/Tümü süzgeci ve “N dinlendi · M kalan”. Toplu beyan gerçek kayıttır ve tüm işaretleri koyar. Birim 5774, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.917 Geri alma görünümü korur** (2026-12-25):
 > Ctrl+Z listeyi yeniden kuruyor, aktif bölüm/scroll/panel/odak kayboluyordu. `captureUndoView`/`restoreUndoView` ile bölüm, liste/detay kaydırması, kapsam paneli ve odak (metin/satır) geri konur. Birim 5766, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

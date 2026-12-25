@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.917';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.917';
-import { openInUdfEditor } from './udf-editor.js?v=2.917';
-import { HELP_HTML } from './help-content.js?v=2.917';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.917';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.917';
-import { createStorage } from './storage/index.js?v=2.917';
-import { createPlatform } from './platform/index.js?v=2.917';
-import { iconSvg } from './icons.js?v=2.917';
+} from './schema.js?v=2.918';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.918';
+import { openInUdfEditor } from './udf-editor.js?v=2.918';
+import { HELP_HTML } from './help-content.js?v=2.918';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.918';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.918';
+import { createStorage } from './storage/index.js?v=2.918';
+import { createPlatform } from './platform/index.js?v=2.918';
+import { iconSvg } from './icons.js?v=2.918';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.917';
+} from './local-assistant.js?v=2.918';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.917';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.917';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.917';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.917';
+} from './assistant-tasks.js?v=2.918';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.918';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.918';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.918';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.917';
+const APP_VERSION = '2.918';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -15099,6 +15099,10 @@ function setGapReview(m, on) {
       return;
     }
     m.gapReview = { sig: coverageGapSignature(cov), at: new Date().toISOString() };
+    // Beyan tüm boşlukları kapsar; “dinledim” işaretleri de bunu yansıtsın.
+    const seen = gapListenedFor(m);
+    for (const g of cov.gaps) seen.add(gapKey(g));
+    saveGapListened(m, seen);
     logEvent(m, 'Boşluklar dinlendi', `${cov.gaps.length} aralık · konuşma yok beyanı`);
     showToast('Boşluklar dinlendi olarak işaretlendi; rapor bu aralıklarda konuşma bulunmadığını yazar.');
   } else {
@@ -19568,6 +19572,56 @@ function gapNeighborsText(m, a, b) {
     next >= 0 ? `sonraki ${segmentNoLabel(next + 1)}` : 'sonraki yok'
   ].join(' · ');
 }
+// v2.918 — BOŞLUK BAŞINA “DİNLEDİM” İŞARETİ. Beyandan AYRIDIR: dinleme
+// ilerlemesini gösterir, rapora “konuşma yok” yazmaz. Tarayıcıda tutulur;
+// pakete/rapora girmez. En sondaki toplu beyan (gapReview) kayıt verisidir.
+const GAP_LISTENED_KEY = 'akis.gapListened';
+const GAP_LISTENED_MAX = 500;
+const GAP_LISTENED_CASES = 50;
+let gapListenedCache = { id: '', set: new Set() };
+function gapListenedStore() {
+  try {
+    const raw = localStorage.getItem(GAP_LISTENED_KEY);
+    const obj = raw ? JSON.parse(raw) : {};
+    return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+  } catch (e) {
+    return {};
+  }
+}
+function gapKey(g) {
+  return `${Number(g && g.a).toFixed(3)}-${Number(g && g.b).toFixed(3)}`;
+}
+function gapListenedFor(m) {
+  const c = currentCase();
+  const id = c && m ? `${c.id}|${m.id}` : '';
+  if (!id) return new Set();
+  if (gapListenedCache.id === id) return gapListenedCache.set;
+  const store = gapListenedStore();
+  const arr = Array.isArray(store[id]) ? store[id].filter((x) => typeof x === 'string') : [];
+  gapListenedCache = { id, set: new Set(arr.slice(-GAP_LISTENED_MAX)) };
+  return gapListenedCache.set;
+}
+function saveGapListened(m, set) {
+  const c = currentCase();
+  const id = c && m ? `${c.id}|${m.id}` : '';
+  if (!id) return;
+  try {
+    const store = gapListenedStore();
+    store[id] = [...set].slice(-GAP_LISTENED_MAX);
+    const keys = Object.keys(store);
+    if (keys.length > GAP_LISTENED_CASES) {
+      for (const k of keys.slice(0, keys.length - GAP_LISTENED_CASES)) delete store[k];
+    }
+    localStorage.setItem(GAP_LISTENED_KEY, JSON.stringify(store));
+  } catch (e) {}
+  gapListenedCache = { id, set: new Set(set) };
+}
+function setGapListened(m, key, on) {
+  const set = gapListenedFor(m);
+  if (on) set.add(key);
+  else set.delete(key);
+  saveGapListened(m, set);
+}
 function coveragePanelHtml(m) {
   const cov = segmentCoverage(m.segments || [], Number(m.duration) || 0);
   const head =
@@ -19582,8 +19636,16 @@ function coveragePanelHtml(m) {
     );
   } else {
     const gapSec = cov.gaps.reduce((n, g) => n + (g.b - g.a), 0);
+    const listened = gapListenedFor(m);
+    const doneCount = cov.gaps.filter((g) => listened.has(gapKey(g))).length;
+    const remaining = cov.gaps.length - doneCount;
+    const filter = m.gapFilter === 'all' ? 'all' : 'remaining';
     parts.push(
-      `<div class="cov-line">${cov.gaps.length} boşluk · toplam ${gapSec.toFixed(1)} sn · kapsanan ${fmtShort(cov.coveredSec)} / ${fmtShort(cov.totalSec)} (%${Math.floor(cov.pct)})</div>`
+      `<div class="cov-line">${cov.gaps.length} boşluk · toplam ${gapSec.toFixed(1)} sn · kapsanan ${fmtShort(cov.coveredSec)} / ${fmtShort(cov.totalSec)} (%${Math.floor(cov.pct)}) · <b>${doneCount} dinlendi</b> · ${remaining} kalan</div>` +
+        `<div class="cov-filter" role="group" aria-label="Boşluk süzgeci">` +
+        `<button type="button" class="mini-button${filter === 'remaining' ? ' primary' : ''}" data-gap-filter="remaining" title="Yalnız dinlenmemiş boşlukları göster">Kalan (${remaining})</button>` +
+        `<button type="button" class="mini-button${filter === 'all' ? ' primary' : ''}" data-gap-filter="all" title="Dinlenenler dâhil tüm boşlukları göster">Tümü (${cov.gaps.length})</button>` +
+        `</div>`
     );
     // v2.718 — Boşluk kontrol beyanı: rapor cümlesi buna göre yazılır.
     const gr = gapReviewState(m, cov);
@@ -19593,11 +19655,22 @@ function coveragePanelHtml(m) {
         : `<div class="cov-review"><span>Boşlukları dinlediyseniz ve konuşma yoksa işaretleyin; rapor bunu “konuşma bulunmadı” diye yazar. İşaretlemezseniz rapor “kontrol edilmelidir” der.</span><button type="button" class="mini-button" data-gap-review="${esc(m.id)}" title="Boşlukları dinledim; konuşma yok">Boşlukları dinledim — konuşma yok</button></div>`
     );
     const segs = m.segments || [];
+    const visibleGaps = filter === 'all' ? cov.gaps : cov.gaps.filter((g) => !listened.has(gapKey(g)));
+    if (!visibleGaps.length) {
+      parts.push(
+        `<div class="cov-line cov-ok">${remaining ? 'Boşluk kalmadı.' : 'Tüm boşluklar “Dinledim” olarak işaretli.'} ${
+          remaining ? '' : 'Aşağıdaki toplu beyanı yalnız konuşma yoksa verin.'
+        }</div>`
+      );
+    }
     parts.push(
-      cov.gaps
+      visibleGaps
         .map(
-          (g) =>
-            `<div class="cov-gap"><span class="cov-range">${timecode(g.a)} – ${timecode(g.b)}</span><span class="cov-len">${(g.b - g.a).toFixed(1)} sn</span>` +
+          (g) => {
+            const isDone = listened.has(gapKey(g));
+            return (
+            `<div class="cov-gap${isDone ? ' is-done' : ''}"><span class="cov-range">${timecode(g.a)} – ${timecode(g.b)}</span><span class="cov-len">${(g.b - g.a).toFixed(1)} sn</span>` +
+              `<button class="mini-button${isDone ? '' : ' primary'}" data-gap-done="${esc(m.id)}|${g.a}|${g.b}" title="${isDone ? 'Dinlendi işaretini geri al' : 'Bu boşluğu dinledim (rapora yazmaz; yalnız bu tarayıcıda)'}">${isDone ? 'Dinlendi ✓' : 'Dinledim'}</button>` +
               `<span class="cov-neighbors" title="Bu boşluğun komşu bölümleri">${esc(gapNeighborsText(m, g.a, g.b))}</span>` +
               `<button class="mini-button" data-cov-goto="${esc(m.id)}|${g.a}" title="Oynatıcıyı bu aralığın başına getirir ve komşu bölümü seçer">Git</button>` +
               `<button class="mini-button" data-cov-play="${esc(m.id)}|${g.a}|${g.b}" title="YALNIZ bu boşluğu dinletir; gerçekten sessiz mi diye bakın">Dinle</button>` +
@@ -19610,6 +19683,8 @@ function coveragePanelHtml(m) {
                 ? `<button class="mini-button" data-cov-extend="${esc(m.id)}|${g.a}|${g.b}|next" title="Boşluğu SONRAKİ bölümün başına ekle (yalnız zaman; metin değişmez). Önce dinleyin.">Sonrakine ekle</button>`
                 : '') +
               `</div>`
+            );
+          }
         )
         .join('')
     );
@@ -46792,6 +46867,23 @@ document.addEventListener('click', (e) => {
     } else if (b.dataset.covExtend !== undefined) {
       const [id, a, bb, side] = b.dataset.covExtend.split('|');
       extendCoverageGap(id, Number(a), Number(bb), side);
+    } else if (b.dataset.gapDone !== undefined) {
+      const [id, a, bb] = b.dataset.gapDone.split('|');
+      const m = c.materials.find((x) => x.id === id);
+      if (m) {
+        const key = gapKey({ a: Number(a), b: Number(bb) });
+        const set = gapListenedFor(m);
+        const on = !set.has(key);
+        setGapListened(m, key, on);
+        renderCoveragePanel(m);
+        showToast(on ? 'Boşluk “dinledim” olarak işaretlendi (yalnız bu tarayıcıda; rapora yazmaz).' : 'Dinlendi işareti geri alındı.');
+      }
+    } else if (b.dataset.gapFilter !== undefined) {
+      const m = c.materials.find((x) => x.id === materialIdFromEl(b));
+      if (m) {
+        m.gapFilter = b.dataset.gapFilter === 'all' ? 'all' : 'remaining';
+        renderCoveragePanel(m);
+      }
     } else if (b.dataset.gapReview !== undefined) {
       const m = c.materials.find((x) => x.id === b.dataset.gapReview);
       if (m) setGapReview(m, true);
@@ -51646,6 +51738,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.918': {
+    title: 'Her boşlukta “Dinledim”; liste hafifliyor',
+    body:
+      'Boşlukları tek tek dinlerken işaretlemek için her satırda “Dinledim” düğmesi var. İşaretlenen boşluk varsayılan “Kalan” süzgecinden düşer; “Tümü” ile geri görünür. Üstte “N dinlendi · M kalan” yazar. Bu işaret yalnız bu tarayıcıda tutulur, rapora “konuşma yok” yazmaz. En sondaki “Boşlukları dinledim — konuşma yok” ise gerçek beyandır (kayda yazılır, raporu bağlar); onu ancak kalan boşluklar gerçekten sessizse kullanın.'
+  },
   '2.917': {
     title: 'Ctrl+Z sonrası liste, panel ve odak yerinde kalıyor',
     body:
