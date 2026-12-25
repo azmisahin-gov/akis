@@ -147,7 +147,7 @@ const EXPOSE = [
   'shouldAutoCurtain', 'privacyCurtainPref', 'setPrivacyCurtainPref', 'screenPrivacyPanelHtml', 'initPrivacyCurtain', 'showPrivacyCurtain', 'hidePrivacyCurtain', 'privacyCurtainVisible', 'maskedSharePrintHtml', 'printMaskedShare',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
-  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
+  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'boundaryIssueNote', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
@@ -15460,6 +15460,24 @@ console.log('\n[v2.904] Sınır önerisi diyaloğu');
   eq('rozet/çip diyaloğu açar', /dataset\.boundaryOpen[\s\S]{0,300}openBoundaryDialog\(m/.test(src), true);
   eq('sıradaki iş sınırı diyalogla açar', /item.key === 'boundary'[\s\S]{0,160}openBoundaryDialog\(m\)/.test(src), true);
   eq('diyalog kendi tıklamasını işler', /\$\('#boundaryDialog'\)\?\.addEventListener\('click'/.test(src), true);
+}
+
+console.log('\n[v2.905] Sınır önerisi: durak yok açıklaması');
+{
+  const noSil = T.boundaryIssueNote('no-silence', 1.5);
+  eq('durak yok nedeni yazar', /bölmeye uygun sessizlik yok/.test(noSil), true);
+  eq('eşik yazar', /1\.50 sn/.test(noSil), true);
+  eq('bölmenin zorunlu olmadığını söyler', /Bölmek zorunlu değil/.test(noSil), true);
+  eq('etiketin kaldığını söyler', /kısmen anlaşılmıyor/.test(noSil), true);
+  eq('alternatif yol gösterir', /Böl ve dinlet/.test(noSil) && /Geç/.test(noSil), true);
+  const noAudio = T.boundaryIssueNote('no-audio', 0);
+  eq('ses yoksa paketten yüklemeyi söyler', /Paketten yükle/.test(noAudio), true);
+  eq('ses yoksa da zorunlu değil', /Bölmek zorunlu değil/.test(noAudio), true);
+
+  const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('durak yok durumu döner', /return 'no-silence';/.test(src), true);
+  eq('başarısızlık diyalogda kalıcı yazılır', /if \(failed\) noteBoundaryIssue\(signature, failed, minSilence\);/.test(src), true);
+  eq('diyalog girişi bölmenin zorunlu olmadığını söyler', /Bölmek zorunlu değil: “Geç” öneriyi bu oturumda gizler/.test(src), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

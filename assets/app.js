@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.904';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.904';
-import { openInUdfEditor } from './udf-editor.js?v=2.904';
-import { HELP_HTML } from './help-content.js?v=2.904';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.904';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.904';
-import { createStorage } from './storage/index.js?v=2.904';
-import { createPlatform } from './platform/index.js?v=2.904';
-import { iconSvg } from './icons.js?v=2.904';
+} from './schema.js?v=2.905';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.905';
+import { openInUdfEditor } from './udf-editor.js?v=2.905';
+import { HELP_HTML } from './help-content.js?v=2.905';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.905';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.905';
+import { createStorage } from './storage/index.js?v=2.905';
+import { createPlatform } from './platform/index.js?v=2.905';
+import { iconSvg } from './icons.js?v=2.905';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.904';
+} from './local-assistant.js?v=2.905';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.904';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.904';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.904';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.904';
+} from './assistant-tasks.js?v=2.905';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.905';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.905';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.905';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.904';
+const APP_VERSION = '2.905';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19443,6 +19443,12 @@ function boundaryItemHtml(sug) {
   const target =
     sug.kind === 'merge' ? `Bölüm ${sug.index + 1} + ${sug.index2 + 1}` : `Bölüm ${sug.index + 1}`;
   const action = sug.kind === 'merge' ? 'Birleştir' : sug.at ? 'Böl' : 'Durak bul';
+  const actionTitle =
+    sug.kind === 'merge'
+      ? 'Sonraki bölümle birleştirir; onay “Kontrol bekliyor”a düşer, geri alınabilir'
+      : sug.at
+        ? 'Ölçülen duraktan böler; onay “Kontrol bekliyor”a düşer, geri alınabilir'
+        : 'Ses içinde sessizlik arar; bulursa onay ister, bulamazsa bölmez (zorunlu değil)';
   return (
     `<div class="bnd-item bnd-${esc(sug.kind)}" data-bnd-sig="${esc(sug.signature)}">` +
     `<span class="bnd-badge">${badge}</span>` +
@@ -19452,7 +19458,7 @@ function boundaryItemHtml(sug) {
     `<span class="bnd-conf ${esc(sug.confidence)}">${conf}</span>` +
     `<div class="bnd-actions">` +
     `<button type="button" class="mini-button" data-bnd-go="${esc(sug.signature)}" title="Bölümü seç ve konumlan; uygulamaz">Git</button>` +
-    `<button type="button" class="mini-button primary" data-bnd-apply="${esc(sug.signature)}" title="Bu öneriyi uygula; işlem geri alınabilir">${action}</button>` +
+    `<button type="button" class="mini-button primary" data-bnd-apply="${esc(sug.signature)}" title="${esc(actionTitle)}">${action}</button>` +
     `<button type="button" class="mini-button" data-bnd-skip="${esc(sug.signature)}" title="Bu öneriyi bu oturumda gizle">Geç</button>` +
     `</div></div>`
   );
@@ -19479,7 +19485,8 @@ function boundaryDialogHtml(m) {
   const list = boundarySuggestions(m, { dismissed: boundaryDismissed });
   return (
     `<p class="bnd-lead"><b>Sınır önerisi${list.length ? ` (${list.length})` : ''}</b> — ` +
-    'Ölçüme dayalı öneri; hiçbiri kendiliğinden uygulanmaz. Bölme yeri cümle sonu veya duraktır; kelime ortasından bölünmez.</p>' +
+    'Ölçüme dayalı öneri; hiçbiri kendiliğinden uygulanmaz. Bölme yeri cümle sonu veya duraktır; kelime ortasından bölünmez. ' +
+    'Bölmek zorunlu değil: “Geç” öneriyi bu oturumda gizler, metindeki etiket olduğu gibi kalır.</p>' +
     boundaryItemsHtml(m)
   );
 }
@@ -19548,6 +19555,26 @@ function refreshBoundaryPanel(m) {
   const panel = $(`#boundary-panel-${CSS.escape(m.id)}`);
   if (panel && !panel.hidden) panel.innerHTML = boundaryPanelHtml(m);
 }
+// v2.905 — "Durak bul" başarısız olunca neden KISA bir toast'ta kaybolmasın:
+// açık diyalogdaki önerinin altında kalıcı açıklama olarak yazılır.
+function boundaryIssueNote(kind, minSil) {
+  if (kind === 'no-audio') {
+    return 'Ses dosyası bu tarayıcıda yok; bölmek için “Paketten yükle” ile sesi ekleyin. Bölmek zorunlu değil: metindeki etiket olduğu gibi kalır.';
+  }
+  const n = Math.max(0.2, Number(minSil) || 0.35).toFixed(2);
+  return (
+    `Bu bölümde bölmeye uygun sessizlik yok (en az ${n} sn, kenarlardan 0,4 sn uzakta). ` +
+    'Bölmek zorunlu değil: metindeki [kısmen anlaşılmıyor] etiketi olduğu gibi kalır ve rapora yazılır. ' +
+    'İstersen imleci istediğin yere getirip satır menüsünden “Böl ve dinlet”i kullan, ya da “Geç” de.'
+  );
+}
+function noteBoundaryIssue(signature, kind, minSil) {
+  const body = $('#boundaryDialogBody');
+  if (!body) return;
+  const main = body.querySelector(`[data-bnd-sig="${CSS.escape(signature)}"] .bnd-main`);
+  if (!main || main.querySelector('.bnd-note')) return;
+  main.insertAdjacentHTML('beforeend', `<small class="bnd-note">${esc(boundaryIssueNote(kind, minSil))}</small>`);
+}
 function findBoundarySuggestion(m, signature) {
   return boundarySuggestions(m, { dismissed: boundaryDismissed }).find((x) => x.signature === signature) || null;
 }
@@ -19578,20 +19605,24 @@ function goBoundarySuggestion(m, signature) {
 async function applyBoundarySuggestion(m, signature) {
   const sug = findBoundarySuggestion(m, signature);
   if (!sug) return;
+  let failed = '';
+  let minSilence = 0;
   if (sug.kind === 'merge') {
     mergeSegmentWithNext(m, sug.index);
   } else if (sug.at) {
     splitSegmentAt(m, sug.index, secondsFromTimecode(sug.at));
   } else {
-    const minSilenceSec =
+    minSilence =
       sug.durationSec > BOUNDARY_RULES.splitHardSec
         ? BOUNDARY_RULES.splitHardPauseSec
         : BOUNDARY_RULES.splitSoftPauseSec;
-    await splitAtSilence(m, sug.index, { minSilenceSec });
+    const res = await splitAtSilence(m, sug.index, { minSilenceSec: minSilence });
+    if (res === 'no-silence' || res === 'no-audio') failed = res;
   }
   // Yapısal işlem listeyi yeniden çizer; açık yüzey (diyalog/panel) tazelenir
   // ki sıradaki öneri görünsün. Hiçbir öneri kendiliğinden uygulanmaz.
   refreshBoundarySurface(m);
+  if (failed) noteBoundaryIssue(signature, failed, minSilence);
   renderOverview();
 }
 function dismissBoundarySuggestion(m, signature) {
@@ -23517,20 +23548,20 @@ function splitSegmentAt(m, index, cut) {
 // sonra yapılır. Ses çözülemezse sessiz kalmaz, nedenini söyler.
 async function splitAtSilence(m, index, { minSilenceSec = 0.35 } = {}) {
   const s = (m && m.segments || [])[index];
-  if (!s) return;
+  if (!s) return 'none';
   const minSil = Math.max(0.2, Number(minSilenceSec) || 0.35);
   const c = currentCase();
-  if (!c) return;
+  if (!c) return 'none';
   const blob = await getAudioBlob(c, m);
   if (!blob) {
     showToast('Ses dosyası bulunamadı; sessizlikten bölme yapılamaz. Paketten yükleyin.', true);
-    return;
+    return 'no-audio';
   }
   const nativeRate = Number(m.tech?.sampleRate) || 0;
   const audio = await decodeAnalysisBuffer(blob, m, analysisRateFor(m, nativeRate));
   if (!audio) {
     showToast('Ses çözümlenemedi; sessizlikten bölme yapılamaz.', true);
-    return;
+    return 'no-audio';
   }
   const channels = [];
   for (let ch = 0; ch < audio.numberOfChannels; ch++) channels.push(audio.getChannelData(ch));
@@ -23545,7 +23576,7 @@ async function splitAtSilence(m, index, { minSilenceSec = 0.35 } = {}) {
     showToast(
       `Bu bölümde bölmeye uygun sessizlik yok (en az ${minSil.toFixed(2)} sn, kenarlardan 0,4 sn uzakta).`
     );
-    return;
+    return 'no-silence';
   }
   const cut = cuts[0];
   const ok = await askConfirm(
@@ -23553,8 +23584,9 @@ async function splitAtSilence(m, index, { minSilenceSec = 0.35 } = {}) {
     `Bölüm ${index + 1} içinde ${cut.dur.toFixed(2)} sn sessizlik var (${timecode(cut.mid)}). ` +
       'Buradan bölünsün mü? Metin kesim noktasına göre paylaştırılır; iki bölümü de kontrol edin.'
   );
-  if (!ok) return;
+  if (!ok) return 'cancelled';
   splitSegmentAt(m, index, cut.mid);
+  return 'split';
 }
 // v2.774 — BÖL VE DİNLET. Oynatma imlecinden böler, yeni sağ bölümü hemen
 // çalar. Sınır ve metin kuralları `splitSegmentAt` ile aynıdır.
@@ -51256,6 +51288,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.905': {
+    title: 'Sınır önerisi: “Durak bul” neden bölmediğini artık yazıyor',
+    body:
+      'İçinde “[kısmen anlaşılmıyor]” etiketi olan bölümler için “Böl” önerisi çıkar; ama ses içinde en az 1,5 sn (45 sn üstü bölümde 0,8 sn) sessizlik yoksa uygulama kelime ortasından bölmez. Bu durumda kısa bir uyarı kayboluyordu; artık önerinin altında kalıcı yazıyor: neden bölünmediği, bölmenin zorunlu olmadığı, etiketin metinde ve raporda kaldığı, istersen imleçten “Böl ve dinlet” veya “Geç” kullanabileceğin. “Zayıf” etiketi “durak ölçülmedi” demektir; karar sende.'
+  },
   '2.904': {
     title: 'Sınır önerisi artık ortada bir pencerede açılıyor',
     body:

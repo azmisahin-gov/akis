@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.904.**
+yazılır. **Güncel sürüm: v2.905.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.905 Durak yok açıklaması** (2026-12-25):
+> “Durak bul” sessizlik bulamayınca kısa toast kayboluyordu. Artık önerinin altında kalıcı yazı: eşik, “bölmek zorunlu değil”, etiketin metinde/raporda kaldığı, “Böl ve dinlet”/“Geç” seçenekleri. `splitAtSilence` durum döndürür; `boundaryIssueNote` saf metin. Birim 5696, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.904 Sınır önerisi diyaloğu** (2026-12-25):
 > Kısa ekranda deşifre listesi 0 px’e indiği için çapalı panel ekran dışında kalıyordu; satır rozeti de tıklanamıyordu. Sınır önerileri artık `#boundaryDialog` içinde ortada, kaydırılabilir pencerede açılır (rozet, çip ve Sıradaki iş → Git aynı yolu kullanır). Uygula sonrası liste tazelenir; Git kapatıp bölümü seçer; Geç oturumluk gizler. `panelPlacement` çapayı ekran dışında olsa bile paneli görünür alana sıkıştırır. Birim 5686, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

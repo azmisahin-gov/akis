@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.904.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.905.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,36 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.905 — “Durak bul” neden bölmediğini yazıyor
+
+> **Canlı kullanım geri bildirimi.** Bölüm 75/126/216/293 için “BÖL” önerisi
+> çıktı ama “Durak bul” deyince yalnız kısa bir uyarı yanıp söndü: “bu bölümde
+> bölmeye uygun sessizlik yok”. Kullanıcı ne olduğunu anlamadı; bölümler ona
+> zaten düzgün görünüyordu (“bu ne işe yarıyor?”).
+
+### KULLANICI NE GÖRECEK
+- “Durak bul” bölünemezse **neden** artık önerinin altında **kalıcı** yazar:
+  - ses içinde en az **1,5 sn** (45 sn üstü bölümde 0,8 sn) sessizlik yok,
+  - **bölmek zorunlu değil**; metindeki `[kısmen anlaşılmıyor]` etiketi olduğu
+    gibi kalır ve rapora yazılır,
+  - istersen imleci istediğin yere getirip satır menüsünden **“Böl ve dinlet”**
+    kullan; ya da **“Geç”**.
+- Ses dosyası bu tarayıcıda yoksa aynı yerde “Paketten yükle” denir.
+- Diyalog girişinde ve düğme ipucunda ne olacağı yazar: **Durak bul** sessizlik
+  arar; bulursa onay ister, bulamazsa bölmez. “Zayıf” = durak ölçülmedi.
+
+### NEDEN BU ÖNERİ ÇIKIYOR
+- Bölüm metninde **anlaşılmıyor** etiketi **ve** gerçek söz varsa, anlaşılmayan
+  kısmın ayrı zaman aralığında görünmesi için bölme **önerilir**. Zorunlu
+  değildir; durak yoksa kelime ortasından bölünmez. Karar bilirkişinindir.
+
+### TEKNİK
+- `splitAtSilence` artık durum döndürür (`no-silence`, `no-audio`, `cancelled`,
+  `split`). `applyBoundarySuggestion` başarısızlığı `noteBoundaryIssue` ile açık
+  diyalogdaki önerinin altına yazar (toast kaybolsa da kalır).
+- `boundaryIssueNote(kind, minSil)` saf metin üretir; test edilir.
+- Test: `tools/birim-testleri.mjs` → 5696 birim (10 yeni).
 
 ## v2.904 — Sınır önerisi ortada bir pencerede
 

@@ -6352,6 +6352,18 @@ input[type="radio"] {
 .boundary-panel .bnd-conf.strong { color: var(--green); border-color: var(--green); background: var(--green-soft); }
 .boundary-panel .bnd-conf.weak { color: var(--gold); border-color: var(--gold); background: var(--gold-soft); }
 .boundary-panel .bnd-actions { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; }
+/* v2.905 — "Durak bul" başarısız olunca neden kalıcı yazılır (toast kaybolmaz).
+   Metin uyarı tonunda; renk tek başına anlam taşımaz. */
+.boundary-panel .bnd-main .bnd-note {
+  margin-top: 5px;
+  padding: 6px 8px;
+  border-left: 3px solid var(--gold);
+  border-radius: var(--r-sm);
+  background: var(--gold-soft);
+  color: var(--ink-2);
+  font-size: var(--fs-2xs);
+  line-height: 1.45;
+}
 @media (max-width: 640px) {
   .boundary-panel .bnd-item { grid-template-columns: auto 1fr; }
   .boundary-panel .bnd-conf { grid-column: 2; justify-self: start; }
