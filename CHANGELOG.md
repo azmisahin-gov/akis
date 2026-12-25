@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.903.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.904.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,40 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.904 — Sınır önerisi ortada bir pencerede
+
+> **Canlı kullanım hatası (devam).** Kısa ekranlı dizüstünde (1366×768 veya
+> %125 ölçek) deşifre listesi alanı neredeyse **0 px** kalıyor. “Sınır önerisi”
+> paneli listenin yanına konduğu için çapa ekran dışında kalıyor, panel
+> görünmüyor ya da yalnız ince bir şerit görünüyordu. Satır “Sınır” rozeti de
+> liste görünmediği için tıklanamıyordu. Kullanıcı: “hâlâ çalışmıyor, bir şey
+> açılmıyor.”
+
+### KULLANICI NE GÖRECEK
+- **“Sınır önerisi” artık ekranın ortasında bir pencere.** Üç giriş de aynı
+  pencereyi açar: satırdaki **Sınır** rozeti, sağdaki **“Sınır: Birleştir/Böl”**
+  çipi ve **Sıradaki iş → Sınır önerisi → Git**.
+- Her öneri kartında **Git / Birleştir (Böl) / Geç** görünür; pencere kendi
+  içinde kayar, küçük ekranda da düğmeler ekranda kalır. **Esc** veya **×**
+  kapatır.
+- **Uygula** sonrası pencere açık kalır ve liste tazelenir (sıradaki öneri
+  görünür). **Git** pencereyi kapatır, bölümü seçer ve oynatıcıyı sınıra
+  getirir. **Geç** öneriyi yalnız bu oturumda gizler.
+- **Kapsama paneli** de ekran dışına taşmayacak biçimde sınırlandı (çapa ekran
+  dışında olsa bile görünür alana sıkıştırılır).
+
+### TEKNİK
+- Yeni `#boundaryDialog` (`index.html`) + `boundaryDialogHtml`,
+  `openBoundaryDialog`, `closeBoundaryDialog`, `refreshBoundaryDialog`,
+  `focusBoundaryDialogItem`, `refreshBoundarySurface`. Diyalog kendi tıklama
+  işleyicisini taşır (`#view-audio` dışında olduğu için).
+- Eski `#boundary-panel-*` ve `boundaryPanelHtml` yedek yol olarak korunur
+  (diyalog yoksa panel açılır).
+- `panelPlacement` görünür alana sıkıştırır: çapa ekran dışındaysa bile panel
+  `margin…vh-margin` arasında kalır.
+- Test: `tools/birim-testleri.mjs` → 5686 birim (13 yeni: diyalog içeriği,
+  üç düğme, boş durum, çapa kırpma, giriş noktaları).
 
 ## v2.903 — Sınır önerisi / Kapsama paneli görünür yerde
 

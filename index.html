@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.903'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.904'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.903">
-  <link rel="stylesheet" href="assets/app.css?v=2.903">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.904">
+  <link rel="stylesheet" href="assets/app.css?v=2.904">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.903">
+  <link rel="stylesheet" href="assets/shell.css?v=2.904">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.903">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.903">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.904">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.904">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.903"></script>
+  <script type="module" src="assets/app.js?v=2.904"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -902,6 +902,12 @@
   <dialog id="nextWorkDialog" class="help-dialog" aria-label="Sıradaki iş">
     <div class="dialog-head"><div><div class="eyebrow">SIRADAKİ İŞ</div><h2>Deşifre iş listesi</h2></div><button id="closeNextWork" class="icon-button" type="button" aria-label="Kapat">×</button></div>
     <div class="dialog-body" id="nextWorkBody"></div>
+  </dialog>
+  <!-- v2.904 — SINIR ÖNERİSİ DİYALOĞU. Panel ekran dışına taşıyordu; liste
+       artık ortada, kaydırılabilir bir diyalogda. Karar yine kullanıcınındır. -->
+  <dialog id="boundaryDialog" class="help-dialog" aria-label="Sınır önerisi">
+    <div class="dialog-head"><div><div class="eyebrow">SINIR ÖNERİSİ</div><h2>Bölme / birleştirme önerisi</h2></div><button id="closeBoundary" class="icon-button" type="button" aria-label="Kapat">×</button></div>
+    <div class="dialog-body boundary-panel" id="boundaryDialogBody"></div>
   </dialog>
   <dialog id="voiceCompareDialog" class="help-dialog voice-compare-dialog" aria-label="Ses profili karşılaştır">
     <div class="dialog-head"><div><div class="eyebrow">SES PROFİLİ</div><h2>İki bölümü karşılaştır</h2></div><button id="closeVoiceCompare" class="icon-button" type="button" aria-label="Kapat">×</button></div>

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.903.**
+yazılır. **Güncel sürüm: v2.904.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.904 Sınır önerisi diyaloğu** (2026-12-25):
+> Kısa ekranda deşifre listesi 0 px’e indiği için çapalı panel ekran dışında kalıyordu; satır rozeti de tıklanamıyordu. Sınır önerileri artık `#boundaryDialog` içinde ortada, kaydırılabilir pencerede açılır (rozet, çip ve Sıradaki iş → Git aynı yolu kullanır). Uygula sonrası liste tazelenir; Git kapatıp bölümü seçer; Geç oturumluk gizler. `panelPlacement` çapayı ekran dışında olsa bile paneli görünür alana sıkıştırır. Birim 5686, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.903 Panel görünür yere konur** (2026-12-25):
 > “Sınır önerisi → Git” paneli araç çubuğunun altında yer olmayınca ekran dışına taşıyordu; düğmeleri erişilemiyordu (“bir şey olmadı”). Artık `panelPlacement` alt → üst → görünür alanın tamamı sırasıyla konumlar, yüksekliği %45 ile sınırlar ve panel kendi içinde kayar. Kapsama paneli de aynı yolu kullanır; “Boşlukları dinledim — konuşma yok” düğmesine ulaşılır. Birim 5672, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

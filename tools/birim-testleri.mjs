@@ -147,7 +147,7 @@ const EXPOSE = [
   'shouldAutoCurtain', 'privacyCurtainPref', 'setPrivacyCurtainPref', 'screenPrivacyPanelHtml', 'initPrivacyCurtain', 'showPrivacyCurtain', 'hidePrivacyCurtain', 'privacyCurtainVisible', 'maskedSharePrintHtml', 'printMaskedShare',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
-  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
+  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
@@ -15429,6 +15429,37 @@ console.log('\n[v2.903] Panel görünür yere konur');
   const tall = T.panelPlacement({ viewportH: 1000, btnTop: 500, btnBottom: 540, rootTop: 480, contentH: 3000 });
   eq('uzun içerik %45 ile sınırlanır', tall.maxH, 450);
   eq('ölçü yoksa konum üretilmez', T.panelPlacement({ viewportH: 0, contentH: 300 }), null);
+}
+
+console.log('\n[v2.904] Sınır önerisi diyaloğu');
+{
+  const obs = () => ({ noise:false, overlap:false, inaudible:false, music:false, phone:false, noSpeech:false, echo:false, dropout:false, notAudible:false, distance:false, distortion:false, foreignLanguage:false });
+  const sg = (id,a,b,spk,text) => ({ id, start:a, end:b, speakerId:spk, speaker:spk, speakerAuto:false, text, asrText:'', asrModel:'', asrAt:'', textRev:0, proposal:null, lastEditBy:'', reviewedBy:'', reviewedAt:'', review:'pending', obs:obs(), history:[], silence:null, words:[] });
+  const m = { id:'mBD', name:'a.wav', duration: 20, speakers:[{id:'s1',code:'S1',label:'A'}],
+    segments: [ sg('a','00:00:00.000','00:00:03.000','s1','Dün akşam'), sg('b','00:00:03.200','00:00:06.000','s1','marketten ekmek aldım') ], log: [] };
+  const h = T.boundaryDialogHtml(m);
+  eq('diyalog öneriyi listeler', /data-bnd-sig=/.test(h) && /data-bnd-apply=/.test(h), true);
+  eq('diyalog üç düğme taşır', /Git/.test(h) && /Birleştir/.test(h) && /Geç/.test(h), true);
+  eq('diyalog kararın kullanıcıda olduğunu söyler', /kendiliğinden uygulanmaz/.test(h), true);
+  const empty = T.boundaryDialogHtml({ id:'e', duration:5, segments:[ sg('x','00:00:00.000','00:00:03.000','s1','Bitti.') ], log:[] });
+  eq('öneri yoksa neden yazar', /Şu an öneri yok/.test(empty), true);
+
+  // Çapa ekran dışında olsa bile panel görünür alana sıkıştırılır.
+  const off = T.panelPlacement({ viewportH: 614, btnTop: 635, btnBottom: 659, rootTop: 616, contentH: 372 });
+  eq('ekran dışı çapa: üst konum korunur', off.top, -263);
+  eq('ekran dışı çapa: yükseklik kırpılır', off.maxH, 253);
+  eq('ekran dışı çapa: panel ekran altını aşmaz', 616 + off.top + off.maxH <= 614 - 8, true);
+  const far = T.panelPlacement({ viewportH: 614, btnTop: 900, btnBottom: 930, rootTop: 600, contentH: 300 });
+  eq('çok uzak çapa: tam görünür alan', far.top, -592);
+  eq('çok uzak çapa: yükseklik', far.maxH, 598);
+  eq('çok uzak çapa: alt sınır', 600 + far.top + far.maxH <= 606, true);
+
+  const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  eq('sınır diyaloğu sayfada var', /id="boundaryDialog"/.test(html), true);
+  eq('rozet/çip diyaloğu açar', /dataset\.boundaryOpen[\s\S]{0,300}openBoundaryDialog\(m/.test(src), true);
+  eq('sıradaki iş sınırı diyalogla açar', /item.key === 'boundary'[\s\S]{0,160}openBoundaryDialog\(m\)/.test(src), true);
+  eq('diyalog kendi tıklamasını işler', /\$\('#boundaryDialog'\)\?\.addEventListener\('click'/.test(src), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

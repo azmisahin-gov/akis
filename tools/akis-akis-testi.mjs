@@ -349,10 +349,13 @@ async function run() {
     // Giriş noktası "Sıradaki iş" listesidir; burada panelin kendisi sınanır.
     // Görünmez bir tetikleyici eklenip kaldırılır; kullanıcı arayüzü değişmez.
     await ev("(()=>{const card=document.querySelector('#audioDetail .audio-card');if(!card)return false;const b=document.createElement('button');b.setAttribute('data-boundary-open','1');b.style.display='none';card.appendChild(b);b.click();b.remove();return true;})()");
-    await waitFor("!!document.querySelector('#audioDetail [id^=\"boundary-panel-\"]:not([hidden])')", 4000, 'sınır önerisi paneli');
-    check('sınır önerisi paneli açılır', await ev("!!document.querySelector('#audioDetail [id^=\"boundary-panel-\"]:not([hidden])')"));
+    // v2.904 — Öneriler artık ortada diyalogda; eski panel yedek yol olarak kalır.
+    const boundaryOpen = "!!document.querySelector('#boundaryDialog[open]') || !!document.querySelector('#audioDetail [id^=\"boundary-panel-\"]:not([hidden])')";
+    await waitFor(boundaryOpen, 4000, 'sınır önerisi penceresi');
+    check('sınır önerisi penceresi açılır', await ev(boundaryOpen));
     check('sınır önerisi veriyi değiştirmez', (await ev("document.querySelectorAll('#audioDetail .seg-item').length")) === segCountBeforeBoundary);
-    await click('#audioDetail [data-bnd-close]');
+    if (await ev("!!document.querySelector('#boundaryDialog[open]')")) await click('#closeBoundary');
+    else await click('#audioDetail [data-bnd-close]');
     await sleep(150);
 
     // v2.731 — Liste kelime vurgusu: metin kelimelere ayrılır, tıklama konum

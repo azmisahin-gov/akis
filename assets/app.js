@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.903';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.903';
-import { openInUdfEditor } from './udf-editor.js?v=2.903';
-import { HELP_HTML } from './help-content.js?v=2.903';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.903';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.903';
-import { createStorage } from './storage/index.js?v=2.903';
-import { createPlatform } from './platform/index.js?v=2.903';
-import { iconSvg } from './icons.js?v=2.903';
+} from './schema.js?v=2.904';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.904';
+import { openInUdfEditor } from './udf-editor.js?v=2.904';
+import { HELP_HTML } from './help-content.js?v=2.904';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.904';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.904';
+import { createStorage } from './storage/index.js?v=2.904';
+import { createPlatform } from './platform/index.js?v=2.904';
+import { iconSvg } from './icons.js?v=2.904';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.903';
+} from './local-assistant.js?v=2.904';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.903';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.903';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.903';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.903';
+} from './assistant-tasks.js?v=2.904';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.904';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.904';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.904';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.903';
+const APP_VERSION = '2.904';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -16241,7 +16241,7 @@ function goNextWork(m, key) {
     return;
   }
   if (item.key === 'boundary') {
-    ensureAudio(() => renderBoundaryPanel(m));
+    ensureAudio(() => openBoundaryDialog(m));
     return;
   }
   if (!Number.isInteger(item.index) || item.index < 0) {
@@ -19348,9 +19348,36 @@ function panelPlacement(o) {
   const belowTop = btnBottom + gap;
   const spaceBelow = vh - margin - belowTop;
   const spaceAbove = btnTop - gap - margin;
-  if (need <= spaceBelow) return { top: belowTop - rootTop, maxH: need };
-  if (need <= spaceAbove) return { top: btnTop - gap - need - rootTop, maxH: need };
-  return { top: margin - rootTop, maxH: Math.max(160, vh - 2 * margin) };
+  let top;
+  let maxH;
+  if (need <= spaceBelow) {
+    top = belowTop - rootTop;
+    maxH = need;
+  } else if (need <= spaceAbove) {
+    top = btnTop - gap - need - rootTop;
+    maxH = need;
+  } else {
+    top = margin - rootTop;
+    maxH = Math.max(160, vh - 2 * margin);
+  }
+  // GÖRÜNÜR ALANA SIKIŞTIR. Çapa ekran dışındaysa (kısa ekranda liste 0 px
+  // olabiliyor) "üstte" seçimi bile ekran altını aşabilir; panel görünmez olur.
+  let visTop = rootTop + top;
+  const maxBottom = vh - margin;
+  if (visTop < margin) {
+    top = margin - rootTop;
+    visTop = margin;
+  }
+  if (visTop + maxH > maxBottom) {
+    const room = maxBottom - visTop;
+    if (room >= 160) {
+      maxH = room;
+    } else {
+      top = margin - rootTop;
+      maxH = Math.max(160, vh - 2 * margin);
+    }
+  }
+  return { top, maxH };
 }
 function placePanelNearButton(panel, root, btn) {
   if (!panel || !root || !btn) return;
@@ -19430,19 +19457,78 @@ function boundaryItemHtml(sug) {
     `</div></div>`
   );
 }
+function boundaryItemsHtml(m) {
+  const list = boundarySuggestions(m, { dismissed: boundaryDismissed });
+  if (!list.length) {
+    return '<div class="term-empty">Şu an öneri yok. Ölçüt: 45 sn üstü bölüm, 30 sn üstü + durak, metinde anlaşılmıyor etiketi, aynı konuşmacıda kısa/kırık bölüm. Öneri yoksa bölme/birleştirme kararı sizde kalır.</div>';
+  }
+  return list.map((sug) => boundaryItemHtml(sug)).join('');
+}
 function boundaryPanelHtml(m) {
   const list = boundarySuggestions(m, { dismissed: boundaryDismissed });
   const head =
     `<div class="term-head"><b>Sınır önerisi${list.length ? ` (${list.length})` : ''}</b>` +
     '<small>Ölçüme dayalı öneri; hiçbiri kendiliğinden uygulanmaz. Karar sizde. Bölme yeri cümle sonu veya duraktır; kelime ortasından bölünmez.</small>' +
     '<button type="button" class="mini-button" data-bnd-close="1" title="Sınır önerisi panelini kapat">Kapat</button></div>';
-  if (!list.length) {
-    return (
-      head +
-      '<div class="term-empty">Şu an öneri yok. Ölçüt: 45 sn üstü bölüm, 30 sn üstü + durak, metinde anlaşılmıyor etiketi, aynı konuşmacıda kısa/kırık bölüm. Öneri yoksa bölme/birleştirme kararı sizde kalır.</div>'
-    );
+  return head + boundaryItemsHtml(m);
+}
+// v2.904 — SINIR ÖNERİSİ DİYALOĞU. Panel, kısa ekranda (liste alanı 0 px iken)
+// ekran dışına taşıyordu. Liste artık ortada, kaydırılabilir diyalogda; karar
+// yine kullanıcınındır, hiçbir öneri kendiliğinden uygulanmaz.
+function boundaryDialogHtml(m) {
+  const list = boundarySuggestions(m, { dismissed: boundaryDismissed });
+  return (
+    `<p class="bnd-lead"><b>Sınır önerisi${list.length ? ` (${list.length})` : ''}</b> — ` +
+    'Ölçüme dayalı öneri; hiçbiri kendiliğinden uygulanmaz. Bölme yeri cümle sonu veya duraktır; kelime ortasından bölünmez.</p>' +
+    boundaryItemsHtml(m)
+  );
+}
+function boundaryDialogMaterial() {
+  const c = currentCase();
+  const dlg = $('#boundaryDialog');
+  const id = dlg && dlg.dataset.materialId;
+  return c && id ? (c.materials || []).find((x) => x.id === id) || null : null;
+}
+function openBoundaryDialog(m, focusSig) {
+  const dlg = $('#boundaryDialog');
+  const body = $('#boundaryDialogBody');
+  if (!dlg || !body || !m) {
+    if (m) renderBoundaryPanel(m);
+    return;
   }
-  return head + list.map((sug) => boundaryItemHtml(sug)).join('');
+  closeBoundaryPanel(m);
+  body.innerHTML = boundaryDialogHtml(m);
+  dlg.dataset.materialId = m.id;
+  if (!dlg.open) dlg.showModal();
+  if (focusSig) focusBoundaryDialogItem(focusSig);
+}
+function closeBoundaryDialog() {
+  const dlg = $('#boundaryDialog');
+  if (dlg && dlg.open) dlg.close();
+}
+function refreshBoundaryDialog(m) {
+  const dlg = $('#boundaryDialog');
+  const body = $('#boundaryDialogBody');
+  if (!dlg || !dlg.open || !body || !m || dlg.dataset.materialId !== m.id) return;
+  body.innerHTML = boundaryDialogHtml(m);
+}
+function focusBoundaryDialogItem(signature) {
+  const body = $('#boundaryDialogBody');
+  if (!body) return;
+  const item = body.querySelector(`[data-bnd-sig="${CSS.escape(signature)}"]`);
+  if (!item) return;
+  body.scrollTop = Math.max(0, item.offsetTop - 8);
+  item.classList.add('is-focus');
+  setTimeout(() => item.classList.remove('is-focus'), 1600);
+}
+// Panel ve diyalog tek yüzey: hangisi açıksa o tazelenir (tek kaynak).
+function refreshBoundarySurface(m) {
+  const dlg = $('#boundaryDialog');
+  if (dlg && dlg.open) {
+    refreshBoundaryDialog(m);
+    return;
+  }
+  refreshBoundaryPanel(m);
 }
 function renderBoundaryPanel(m) {
   const panel = $(`#boundary-panel-${CSS.escape(m.id)}`);
@@ -19484,6 +19570,7 @@ function goBoundarySuggestion(m, signature) {
   const s = (m.segments || [])[sug.index];
   if (!s) return;
   closeBoundaryPanel(m);
+  closeBoundaryDialog();
   setActiveSegment(m, sug.index);
   const at = sug.at ? secondsFromTimecode(sug.at) : secondsFromTimecode(s.start);
   seekPlayerTo(m, at, document.querySelector('.audio-card'));
@@ -19502,14 +19589,14 @@ async function applyBoundarySuggestion(m, signature) {
         : BOUNDARY_RULES.splitSoftPauseSec;
     await splitAtSilence(m, sug.index, { minSilenceSec });
   }
-  // Yapısal işlem listeyi yeniden çizer; panel de yeniden açılır ki sıradaki
-  // öneri görünsün. Hiçbir öneri kendiliğinden uygulanmaz.
-  renderBoundaryPanel(m);
+  // Yapısal işlem listeyi yeniden çizer; açık yüzey (diyalog/panel) tazelenir
+  // ki sıradaki öneri görünsün. Hiçbir öneri kendiliğinden uygulanmaz.
+  refreshBoundarySurface(m);
   renderOverview();
 }
 function dismissBoundarySuggestion(m, signature) {
   boundaryDismissed.add(signature);
-  refreshBoundaryPanel(m);
+  refreshBoundarySurface(m);
   renderOverview();
 }
 // "Git": oynatıcıyı boşluğun başına getirir; oynatmayı KENDİLİĞİNDEN başlatmaz.
@@ -46290,13 +46377,7 @@ document.addEventListener('click', (e) => {
       const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) {
-        const focus = b.dataset.bndFocus || '';
-        const panel = $(`#boundary-panel-${CSS.escape(m.id)}`);
-        if (panel && !panel.hidden && !focus) closeBoundaryPanel(m);
-        else {
-          renderBoundaryPanel(m);
-          if (focus) focusBoundaryItem(m, focus);
-        }
+        openBoundaryDialog(m, b.dataset.bndFocus || '');
       }
     } else if (b.dataset.bndClose !== undefined) {
       const id = materialIdFromEl(b);
@@ -50200,6 +50281,21 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
     if (b.dataset.nwGo !== undefined) goNextWork(m, b.dataset.nwGo);
     else if (b.dataset.nwApply !== undefined) applyNextWork(m, b.dataset.nwApply);
   });
+  // v2.904 — Sınır önerisi diyaloğu kendi tıklamasını işler: diyalog #view-audio
+  // dışında durur; deşifre kabuğunun dinleyicisi ona ulaşmaz.
+  $('#boundaryDialog')?.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('button') : null;
+    if (!b) return;
+    if (b.id === 'closeBoundary' || b.dataset.bndClose !== undefined) {
+      closeBoundaryDialog();
+      return;
+    }
+    const m = boundaryDialogMaterial();
+    if (!m) return;
+    if (b.dataset.bndGo !== undefined) goBoundarySuggestion(m, b.dataset.bndGo);
+    else if (b.dataset.bndApply !== undefined) applyBoundarySuggestion(m, b.dataset.bndApply).catch(() => {});
+    else if (b.dataset.bndSkip !== undefined) dismissBoundarySuggestion(m, b.dataset.bndSkip);
+  });
 
   // --- Arşiv (v2.107) ---------------------------------------------------
   // Eksik dökümüne tıklayınca yalnız kontrol edilmemiş bölümler listelenir.
@@ -51160,6 +51256,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.904': {
+    title: 'Sınır önerisi artık ortada bir pencerede açılıyor',
+    body:
+      'Kısa ekranlı dizüstünde (ör. 1366×768 veya %125 ölçek) deşifre listesi alanı neredeyse sıfıra iniyor; “Sınır önerisi” paneli listenin yanına konduğu için ekran dışına taşıyor ve “Git / Birleştir / Geç” düğmeleri görünmüyordu. Artık sınır önerileri ekranın ortasında, kendi içinde kaydırılabilen bir pencerede açılıyor; “Sınır” rozetine, satır altındaki “Sınır: Birleştir” çipine veya Sıradaki iş → Sınır önerisi → Git’e bastığınızda aynı pencere gelir. Uygula’dan sonra liste tazelenir; Git bölümü seçip oynatıcıyı sınıra getirir; Geç öneriyi bu oturumda gizler. Kapsama paneli de ekran dışına taşmayacak biçimde sınırlandı.'
+  },
   '2.903': {
     title: 'Sınır önerisi ve Kapsama paneli artık görünür yerde',
     body:
