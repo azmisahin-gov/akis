@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.919.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.920.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,24 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.920 — Kapsam beyanı verildiyse mesaj net
+
+> **Denetimde bulundu.** Tüm boşluklar dinlenip beyan verildiğinde panel hâlâ
+> “Aşağıdaki toplu beyanı yalnız konuşma yoksa verin” diyordu; oysa toplu beyan
+> **yukarıda** ve zaten verilmişti.
+
+### KULLANICI NE GÖRECEK
+- Beyan verildiyse: **“Beyan verildi; bölüm sınırı değişirse beyan geçersiz
+  olur.”**
+- Beyan verilmediyse ve tüm boşluklar “Dinledim” ise: **“Kalan yok; konuşma
+  yoksa yukarıdaki toplu beyanı verebilirsiniz.”**
+- “Aşağıdaki” ifadesi kaldırıldı (toplu beyan yukarıda).
+
+### TEKNİK
+- `coveragePanelHtml` boş liste mesajı `gapReviewState(...).reviewed` durumuna
+  göre tek cümle üretir.
+- Test: `tools/birim-testleri.mjs` → 5787 birim (3 yeni).
 
 ## v2.919 — WebGPU’da Large-v3-turbo önerilir; “Fısıltı” profili
 

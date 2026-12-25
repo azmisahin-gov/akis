@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.919';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.919';
-import { openInUdfEditor } from './udf-editor.js?v=2.919';
-import { HELP_HTML } from './help-content.js?v=2.919';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.919';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.919';
-import { createStorage } from './storage/index.js?v=2.919';
-import { createPlatform } from './platform/index.js?v=2.919';
-import { iconSvg } from './icons.js?v=2.919';
+} from './schema.js?v=2.920';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.920';
+import { openInUdfEditor } from './udf-editor.js?v=2.920';
+import { HELP_HTML } from './help-content.js?v=2.920';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.920';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.920';
+import { createStorage } from './storage/index.js?v=2.920';
+import { createPlatform } from './platform/index.js?v=2.920';
+import { iconSvg } from './icons.js?v=2.920';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.919';
+} from './local-assistant.js?v=2.920';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.919';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.919';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.919';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.919';
+} from './assistant-tasks.js?v=2.920';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.920';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.920';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.920';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.919';
+const APP_VERSION = '2.920';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19657,11 +19657,14 @@ function coveragePanelHtml(m) {
     const segs = m.segments || [];
     const visibleGaps = filter === 'all' ? cov.gaps : cov.gaps.filter((g) => !listened.has(gapKey(g)));
     if (!visibleGaps.length) {
-      parts.push(
-        `<div class="cov-line cov-ok">${remaining ? 'Boşluk kalmadı.' : 'Tüm boşluklar “Dinledim” olarak işaretli.'} ${
-          remaining ? '' : 'Aşağıdaki toplu beyanı yalnız konuşma yoksa verin.'
-        }</div>`
-      );
+      // v2.920 — Beyan verildiyse “aşağıdaki toplu beyanı verin” demek yanıltıcı:
+      // toplu beyan YUKARIDA ve zaten verilmiş. Duruma göre tek cümle yaz.
+      const tail = gr.reviewed
+        ? 'Beyan verildi; bölüm sınırı değişirse beyan geçersiz olur.'
+        : remaining
+          ? 'Boşluk kalmadı.'
+          : 'Kalan yok; konuşma yoksa yukarıdaki toplu beyanı verebilirsiniz.';
+      parts.push(`<div class="cov-line cov-ok">Tüm boşluklar “Dinledim” olarak işaretli. ${tail}</div>`);
     }
     parts.push(
       visibleGaps
@@ -51762,6 +51765,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.920': {
+    title: 'Kapsam beyanı verildiyse mesaj net',
+    body:
+      'Tüm boşluklar dinlenip beyan verildiğinde panel hâlâ “Aşağıdaki toplu beyanı yalnız konuşma yoksa verin” diyordu; oysa toplu beyan yukarıda ve zaten verilmişti. Artık “Beyan verildi; bölüm sınırı değişirse beyan geçersiz olur” yazar. Beyan verilmemişse “yukarıdaki toplu beyanı verebilirsiniz” denir.'
+  },
   '2.919': {
     title: 'WebGPU’da Large-v3-turbo önerilir; “Fısıltı” profili eklendi',
     body:

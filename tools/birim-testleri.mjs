@@ -15721,5 +15721,26 @@ console.log('\n[v2.919] Model önerisi ve fısıltı profili');
   eq('öneriyi uygula düğmesi var', /id="applyRecommendedModel"/.test(html), true);
 }
 
+console.log('\n[v2.920] Kapsam beyanı mesajı');
+{
+  const S = (id,a,b) => ({ id, start:a, end:b, text:'metin', review:'approved', speaker:'S1', speakerId:'S1', obs:{}, history:[], silence:null, words:[] });
+  const m = { id:'m920', name:'a.wav', duration: 10, speakers:[{id:'sp1',code:'S1',label:'A'}], segments:[
+    S('a','00:00:00.000','00:00:03.000'), S('b','00:00:05.000','00:00:08.000')
+  ], log: [] };
+  const c = T.emptyCaseForTest({ id: 'c920' });
+  c.materials = [m];
+  T.setAppState({ cases:[c], activeCaseId:'c920' });
+  T.store.removeItem(T.GAP_LISTENED_KEY);
+  const cov = T.segmentCoverage(m.segments, 10);
+  for (const g of cov.gaps) T.setGapListened(m, T.gapKey(g), true);
+  m.gapReview = { sig: T.coverageGapSignature(cov), at: '2026-12-25T20:00:00.000Z' };
+  const html = T.coveragePanelHtml(m);
+  eq('beyan verildi yazar', /Beyan verildi/.test(html), true);
+  eq('aşağıdaki toplu beyan denmez', /Aşağıdaki toplu beyanı/.test(html), false);
+  m.gapReview = null;
+  const html2 = T.coveragePanelHtml(m);
+  eq('beyan yokken yukarıdaki denir', /yukarıdaki toplu beyanı/.test(html2), true);
+}
+
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
