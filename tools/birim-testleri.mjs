@@ -15669,5 +15669,11 @@ console.log('\n[v2.915] Dinle boşluğun tamamını çalar');
   eq('tam boşluk maxMs ile çalınır', /playRangePreview\(m, Number\(a\), Number\(bb\)[\s\S]{0,80}maxMs: gapMs/.test(src), true);
 }
 
+console.log('\n[v2.916] Kapsam paneli kaydırması Git’te korunur');
+{
+  const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('kaydırma yeniden çizimden önce alınır', /function renderSegments[\s\S]{0,600}__coverageScroll = covPanel\.scrollTop/.test(src), true);
+}
+
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

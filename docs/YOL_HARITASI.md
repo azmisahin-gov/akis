@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.915.**
+yazılır. **Güncel sürüm: v2.916.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.916 Panel kaydırması korunur** (2026-12-25):
+> Git komşu bölümü seçerken kapsam paneli başa dönüyordu; kaydırma yeniden çizimden önce alınıp geri uygulanıyor. Birim 5762, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.915 Dinle tam boşluk** (2026-12-25):
 > “Dinle” 4 sn’de kesiliyordu; artık boşluğun tamamını çalar (en çok 30 sn). Bağlam 1,2 sn komşularla; Git komşuyu seçer. Birim 5761, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

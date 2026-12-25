@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.915';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.915';
-import { openInUdfEditor } from './udf-editor.js?v=2.915';
-import { HELP_HTML } from './help-content.js?v=2.915';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.915';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.915';
-import { createStorage } from './storage/index.js?v=2.915';
-import { createPlatform } from './platform/index.js?v=2.915';
-import { iconSvg } from './icons.js?v=2.915';
+} from './schema.js?v=2.916';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.916';
+import { openInUdfEditor } from './udf-editor.js?v=2.916';
+import { HELP_HTML } from './help-content.js?v=2.916';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.916';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.916';
+import { createStorage } from './storage/index.js?v=2.916';
+import { createPlatform } from './platform/index.js?v=2.916';
+import { iconSvg } from './icons.js?v=2.916';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.915';
+} from './local-assistant.js?v=2.916';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.915';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.915';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.915';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.915';
+} from './assistant-tasks.js?v=2.916';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.916';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.916';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.916';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.915';
+const APP_VERSION = '2.916';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -18708,6 +18708,13 @@ function renderReviewSegmentPanel(m) {
 function renderSegments(m, card) {
   const root = $(`#segments-${CSS.escape(m.id)}`, card || document);
   if (!root) return;
+  // v2.916 — Kapsama paneli açıksa KAYDIRMA KONUMU listeyi yeniden çizmeden
+  // ÖNCE alınır. “Git” komşu bölümü seçince liste yeniden çiziliyor; panel
+  // başa dönüyordu (“yerimi kaybediyorum”). Panel açık kalır, yer korunur.
+  if (m.__coverageOpen) {
+    const covPanel = $(`#coverage-panel-${CSS.escape(m.id)}`);
+    if (covPanel && !covPanel.hidden) m.__coverageScroll = covPanel.scrollTop || 0;
+  }
   // Liste yeniden kurulurken kaydırma korunur. Önceki sürümde yalnız birleştirme
   // ve bölme koruyordu; çoğaltma, toplu işaretleme ve konuşmacı işlemleri
   // listeyi başa döndürüyordu. Tek yerden korunur; çağıran her işlem kapsanır.
@@ -51569,6 +51576,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.916': {
+    title: '“Git” kapsam panelindeki yerinizi korur',
+    body:
+      'Kapsam panelinde aşağı kaydırıp bir boşlukta “Git” deyince panel yeniden çiziliyor ve başa dönüyordu. Artık kaydırma konumu liste yeniden çizilmeden önce alınır; panel açık kalır ve aynı yerde durur. Komşu bölüm seçilir, panel yerinden oynamaz.'
+  },
   '2.915': {
     title: '“Dinle” boşluğun tamamını çalar',
     body:

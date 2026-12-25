@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.915.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.916.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,24 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.916 — “Git” kapsam panelindeki yerinizi korur
+
+> **Kullanıcı geri bildirimi.** Kapsam panelinde aşağı kaydırıp bir boşlukta
+> “Git” deyince panel yeniden çiziliyor ve **başa dönüyordu** (“yerimi
+> kaybediyorum”).
+
+### KULLANICI NE GÖRECEK
+- Kapsam paneli **açık kalır** ve **kaydırma konumu korunur**. “Git” komşu
+  bölümü seçer; panel aynı yerde durur.
+- “Bölüm ekle / Öncekine ekle” sonrası da aynı (v2.912).
+- Panel yalnız **Kapat**’a basınca kapanır.
+
+### TEKNİK
+- `renderSegments` liste HTML’ini değiştirmeden **önce** açık panelin
+  `scrollTop` değerini `m.__coverageScroll`a alır; yeniden çizimde
+  `renderCoveragePanel` bu değeri geri uygular.
+- Test: `tools/birim-testleri.mjs` → 5762 birim (1 yeni).
 
 ## v2.915 — “Dinle” boşluğun tamamını çalar
 
