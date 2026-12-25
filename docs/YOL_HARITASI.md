@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.918.**
+yazılır. **Güncel sürüm: v2.919.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.919 Large önerisi + fısıltı profili** (2026-12-25):
+> WebGPU’da Large-v3-turbo önerilir (ölçülmedi uyarısıyla); kayıtlı seçim korunur, “Öneriyi uygula” tek tıkla seçer. “Fısıltı / çok kısık (ipucu)” profili yalnız istem ekler; ayrı model değildir. Birim 5784, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.918 Boşluk başına Dinledim** (2026-12-25):
 > Her boşlukta “Dinledim” (tarayıcıda, rapora yazmaz), Kalan/Tümü süzgeci ve “N dinlendi · M kalan”. Toplu beyan gerçek kayıttır ve tüm işaretleri koyar. Birim 5774, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

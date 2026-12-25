@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.918';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.918';
-import { openInUdfEditor } from './udf-editor.js?v=2.918';
-import { HELP_HTML } from './help-content.js?v=2.918';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.918';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.918';
-import { createStorage } from './storage/index.js?v=2.918';
-import { createPlatform } from './platform/index.js?v=2.918';
-import { iconSvg } from './icons.js?v=2.918';
+} from './schema.js?v=2.919';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.919';
+import { openInUdfEditor } from './udf-editor.js?v=2.919';
+import { HELP_HTML } from './help-content.js?v=2.919';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.919';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.919';
+import { createStorage } from './storage/index.js?v=2.919';
+import { createPlatform } from './platform/index.js?v=2.919';
+import { iconSvg } from './icons.js?v=2.919';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.918';
+} from './local-assistant.js?v=2.919';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.918';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.918';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.918';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.918';
+} from './assistant-tasks.js?v=2.919';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.919';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.919';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.919';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.918';
+const APP_VERSION = '2.919';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -28050,6 +28050,16 @@ const ASR_PROFILES = [
     hint: 'Dar bantlı telefon kaydı için bağlam istemi; bant genişliğini geri getirmez.',
     prompt: 'Kayıt dar bantlı bir telefon görüşmesidir.',
     language: 'turkish'
+  },
+  {
+    id: 'whisper',
+    short: 'Fısıltı',
+    label: 'Fısıltı / çok kısık (ipucu)',
+    hint:
+      'Yalnız bağlam istemi ekler; fısıltı tanıma modeli DEĞİLDİR. Duyulmayan sözü uydurmaz; ' +
+      'metni yine kayıttan doğrulayın.',
+    prompt: 'Konuşma fısıltıyla ve çok kısık olabilir; yalnız duyduğun sözleri yaz, duymadığın yeri boş bırak.',
+    language: 'turkish'
   }
 ];
 const ASR_PROFILE_KEY = 'akis.asrProfile';
@@ -48219,6 +48229,17 @@ document.addEventListener('click', (e) => {
     });
   // Çözümleme profili: aynı modelin yönlendirilebilir ayarı. Seçim hatırlanır;
   // yeni çözümleme bu profille yapılır. Ayrı model DEĞİLDİR (bkz. ASR_PROFILES).
+  // v2.919 — ÖNERİYİ UYGULA: kayıtlı seçim öneriyi ezse bile tek tıkla
+  // önerilen modeli (WebGPU'da Large-v3-turbo) seçip hatırlatır.
+  $('#applyRecommendedModel')?.addEventListener('click', () => {
+    const rec = recommendModel();
+    const sel = $('#modelSelect');
+    if (!sel) return;
+    sel.value = rec.id;
+    saveModelPref(rec.id);
+    updateModelBadge();
+    showToast(`Model seçildi: ${modelShortName(rec.id)}. Yüklemek için “Modeli yükle”ye basın.`);
+  });
   const profSel = $('#asrProfileSelect');
   if (profSel) {
     profSel.innerHTML = ASR_PROFILES.map(
@@ -51493,8 +51514,11 @@ async function clearModelCache() {
 function recommendModel(device = asrDevice) {
   if (device === 'webgpu')
     return {
-      id: 'onnx-community/whisper-medium-ONNX',
-      why: 'WebGPU kullanılabilir; ölçülen en yüksek doğruluğu veren orta model önerilir.'
+      id: 'onnx-community/whisper-large-v3-turbo',
+      why:
+        'WebGPU kullanılabilir; en yüksek doğruluk için Large-v3-turbo önerilir. ' +
+        'Bu model bu ortamda ÖLÇÜLMEDİ; ilk yükleme büyük (GPU ~1,54 GB) ve CPU’da yavaş olabilir. ' +
+        'Hız/kararlılık öncelikliyse listeden Orta veya Küçük modeli seçebilirsiniz.'
     };
   return {
     id: 'onnx-community/whisper-small',
@@ -51738,6 +51762,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.919': {
+    title: 'WebGPU’da Large-v3-turbo önerilir; “Fısıltı” profili eklendi',
+    body:
+      'WebGPU varsa önerilen model artık Large-v3-turbo (ölçülmedi; ilk yükleme büyük). Kayıtlı bir model seçiminiz varsa o korunur; “Öneriyi uygula” ile tek tıkla Large’ı seçebilirsiniz. Ayrıca çözümleme profillerine “Fısıltı / çok kısık (ipucu)” eklendi; bu yalnız bağlam istemidir, fısıltı tanıma modeli değildir. Duyulmayan sözü uydurmaz; metni kayıttan doğrulayın.'
+  },
   '2.918': {
     title: 'Her boşlukta “Dinledim”; liste hafifliyor',
     body:

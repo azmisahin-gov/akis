@@ -1040,7 +1040,7 @@ console.log('\n[7g] Model yöneticisi');
   eq('model kimliği', T.modelIdFromUrl(full[0]), 'onnx-community/whisper-small');
   eq('model dışı URL', T.modelIdFromUrl('https://example.com/x.json'), null);
   // Donanım önerisi.
-  eq('WebGPU -> orta model', T.recommendModel('webgpu').id, 'onnx-community/whisper-medium-ONNX');
+  eq('WebGPU -> Large-v3-turbo', T.recommendModel('webgpu').id, 'onnx-community/whisper-large-v3-turbo');
   eq('CPU -> küçük model', T.recommendModel('wasm').id, 'onnx-community/whisper-small');
   // Duyarlılık (dtype): kalite öncelikli. WebGPU fp16, bellek yetmezse q4.
   // WASM fp32. Bileşen-bazlı nesne KULLANILMAZ (fp32 decoder bellek taşırır).
@@ -15706,6 +15706,19 @@ console.log('\n[v2.918] Boşluk başına “Dinledim”');
   eq('işaret geri alındı', T.gapListenedFor(m).size, 0);
   const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('beyan tüm işaretleri koyar', /m\.gapReview =[\s\S]{0,400}saveGapListened\(m, seen\)/.test(src), true);
+}
+
+console.log('\n[v2.919] Model önerisi ve fısıltı profili');
+{
+  eq('WebGPU önerisi Large', T.recommendModel('webgpu').id, 'onnx-community/whisper-large-v3-turbo');
+  eq('Large ölçülmedi denir', /ÖLÇÜLMEDİ/.test(T.recommendModel('webgpu').why), true);
+  eq('CPU önerisi küçük', T.recommendModel('wasm').id, 'onnx-community/whisper-small');
+  eq('fısıltı profili var', T.ASR_PROFILES.some((p) => p.id === 'whisper'), true);
+  const w = T.asrProfileOptions('whisper');
+  eq('fısıltı profili istem taşır', typeof w[0].prompt === 'string' && /fısılt/.test(w[0].prompt), true);
+  eq('fısıltı profili Türkçe kalır', w.every((o) => o.language === 'turkish' && o.task === 'transcribe'), true);
+  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  eq('öneriyi uygula düğmesi var', /id="applyRecommendedModel"/.test(html), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

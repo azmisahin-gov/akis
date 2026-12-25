@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.918.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.919.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.919 — WebGPU’da Large-v3-turbo önerilir; “Fısıltı” profili
+
+> **Kullanıcı isteği.** Çözümlemede orta model yüklendi; Large varsayılan
+> olmalıydı. Ayrıca fısıltılı çocuk sesi için profil soruldu.
+
+### KULLANICI NE GÖRECEK
+- **WebGPU varsa önerilen model: Large-v3-turbo.** Bu model bu ortamda
+  **ölçülmedi**; ilk yükleme büyük (GPU ~1,54 GB), CPU’da yavaş olabilir.
+- **Kayıtlı model seçiminiz varsa o korunur.** “Öneriyi uygula” düğmesi tek
+  tıkla önerilen modeli (Large) seçer ve bu tarayıcıda hatırlar; yüklemek için
+  “Modeli yükle”ye basın.
+- Çözümleme profillerine **“Fısıltı / çok kısık (ipucu)”** eklendi. Bu **ayrı
+  model değildir**; yalnız bağlam istemi ekler. Duyulmayan sözü uydurmaz;
+  metni kayıttan doğrulayın. Anlaşılmayan yerde `[anlaşılmıyor]` / “Anlaşılmadı”
+  kullanın.
+
+### TEKNİK
+- `recommendModel('webgpu')` → `whisper-large-v3-turbo`; gerekçe “ölçülmedi”
+  uyarısını taşır. CPU’da küçük model önerisi korunur.
+- `ASR_PROFILES` + `whisper` (yalnız `prompt`; dil/görev kilidi aynı).
+- `#applyRecommendedModel` düğmesi seçimi kaydeder.
+- Test: `tools/birim-testleri.mjs` → 5784 birim (7 yeni/güncel).
 
 ## v2.918 — Her boşlukta “Dinledim”; liste hafifliyor
 
