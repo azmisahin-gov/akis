@@ -15650,8 +15650,16 @@ console.log('\n[v2.913] Boşluk komşuları ve bağlamlı dinleme');
   eq('bitiş kayıt sonuna kırpılır', r9.hi, 10);
   const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('panel komşuları yazar', /cov-neighbors/.test(src) && /gapNeighborsText\(m, g\.a, g\.b\)/.test(src), true);
-  eq('dinle bağlamlı aralık kullanır', /coveragePlayRange\(m, Number\(a\), Number\(bb\)/.test(src), true);
+  eq('bağlam aralığı kullanılır', /coveragePlayRange\(m, Number\(a\), Number\(bb\)/.test(src), true);
   eq('git komşuyu seçer', /coverageGapNeighbors\(m, Number\(at\)/.test(src) && /goToSegment\(m, idx, card\)/.test(src), true);
+}
+
+console.log('\n[v2.914] Dinle yalnız boşluk, Bağlam komşularla');
+{
+  const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('bağlam düğmesi var', /data-cov-context=/.test(src) && />Bağlam</.test(src), true);
+  eq('Dinle yalnız boşluğu çalar', /dataset\.covPlay !== undefined[\s\S]{0,420}playRangePreview\(m, Number\(a\), Number\(bb\)/.test(src), true);
+  eq('Bağlam bağlamlı aralık kullanır', /dataset\.covContext !== undefined[\s\S]{0,520}coveragePlayRange/.test(src), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

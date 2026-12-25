@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.913.**
+yazılır. **Güncel sürüm: v2.914.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.914 Dinle ve Bağlam ayrıldı** (2026-12-25):
+> “Dinle” yalnız boşluğu çalar (ses var mı?); “Bağlam” 1,2 sn önce/sonra ile çalar (kime ait?). Git komşu bölümü seçer. Birim 5759, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.913 Boşluk komşuları ve bağlamlı dinleme** (2026-12-25):
 > Boşluk satırında “önceki B012 · sonraki B013”; Dinle 1,2 sn önce/sonra bağlamıyla çalar; Git komşu bölümü seçer, listeyi kaydırır, panel açık kalır. `coverageGapNeighbors`/`gapNeighborsText`/`coveragePlayRange` saf ve testli. Birim 5756, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

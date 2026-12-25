@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.913.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.914.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.914 — Dinle yalnız boşluğu çalar, Bağlam komşularla
+
+> **Kullanıcı geri bildirimi.** Bağlamlı dinleme (1,2 sn önce/sonra) “gerçekten
+> boşluk mu?” sorusunu bulandırıyordu. İki ayrı ihtiyaç var: (1) bu aralıkta ses
+> var mı, (2) ses kime ait.
+
+### KULLANICI NE GÖRECEK
+- **Dinle**: **yalnız boşluğu** çalar. Sessizse ses duyulmaz; konuşma varsa
+  duyulur. “Gerçekten boşluk mu?” sorusunun cevabı budur.
+- **Bağlam**: boşluğu **1,2 sn önce + 1,2 sn sonra** ile çalar. “Öncekinin
+  devamı mı, sonrakinin başı mı?” sorusunun cevabı budur.
+- **Git**: oynatıcıyı boşluğa getirir, komşu bölümü seçer, listeyi kaydırır.
+- Satırda **önceki B012 · sonraki B013** yazar.
+
+### ÖNERİLEN KULLANIM
+1. **Dinle** → ses yoksa boşluk gerçektir; dokunma, en sonda beyan ver.
+2. Ses varsa **Bağlam** → kime ait olduğunu duy.
+3. Ona göre **Öncekine/Sonrakine ekle** veya **Bölüm ekle**.
+
+### TEKNİK
+- `covPlay` yalnız `[a,b]` aralığını çalar; `covContext` `coveragePlayRange`
+  (1,2 sn ped) kullanır. `playRangePreview` bağlamda `maxMs: 15000`.
+- Test: `tools/birim-testleri.mjs` → 5759 birim (3 yeni).
 
 ## v2.913 — Boşlukta komşu bölüm görünür, Dinle bağlamlı
 

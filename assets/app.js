@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.913';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.913';
-import { openInUdfEditor } from './udf-editor.js?v=2.913';
-import { HELP_HTML } from './help-content.js?v=2.913';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.913';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.913';
-import { createStorage } from './storage/index.js?v=2.913';
-import { createPlatform } from './platform/index.js?v=2.913';
-import { iconSvg } from './icons.js?v=2.913';
+} from './schema.js?v=2.914';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.914';
+import { openInUdfEditor } from './udf-editor.js?v=2.914';
+import { HELP_HTML } from './help-content.js?v=2.914';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.914';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.914';
+import { createStorage } from './storage/index.js?v=2.914';
+import { createPlatform } from './platform/index.js?v=2.914';
+import { iconSvg } from './icons.js?v=2.914';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.913';
+} from './local-assistant.js?v=2.914';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.913';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.913';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.913';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.913';
+} from './assistant-tasks.js?v=2.914';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.914';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.914';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.914';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.913';
+const APP_VERSION = '2.914';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -19523,7 +19523,8 @@ function coveragePanelHtml(m) {
             `<div class="cov-gap"><span class="cov-range">${timecode(g.a)} – ${timecode(g.b)}</span><span class="cov-len">${(g.b - g.a).toFixed(1)} sn</span>` +
               `<span class="cov-neighbors" title="Bu boşluğun komşu bölümleri">${esc(gapNeighborsText(m, g.a, g.b))}</span>` +
               `<button class="mini-button" data-cov-goto="${esc(m.id)}|${g.a}" title="Oynatıcıyı bu aralığın başına getirir ve komşu bölümü seçer">Git</button>` +
-              `<button class="mini-button" data-cov-play="${esc(m.id)}|${g.a}|${g.b}" title="Boşluğu 1,2 sn önce/sonra bağlamıyla dinletir">Dinle</button>` +
+              `<button class="mini-button" data-cov-play="${esc(m.id)}|${g.a}|${g.b}" title="YALNIZ bu boşluğu dinletir; gerçekten sessiz mi diye bakın">Dinle</button>` +
+              `<button class="mini-button" data-cov-context="${esc(m.id)}|${g.a}|${g.b}" title="1,2 sn önce/sonra ile dinletir; ses kime ait, onu anlamak için">Bağlam</button>` +
               `<button class="mini-button" data-cov-add="${esc(m.id)}|${g.a}|${g.b}" title="Bu aralığı boş bir deşifre bölümü olarak ekle; metni siz doldurun">Bölüm ekle</button>` +
               (segs.some((s) => Math.abs(secondsFromTimecode(s.end) - g.a) < 0.08)
                 ? `<button class="mini-button" data-cov-extend="${esc(m.id)}|${g.a}|${g.b}|prev" title="Boşluğu ÖNCEKİ bölümün sonuna ekle (yalnız zaman; metin değişmez). Önce dinleyin.">Öncekine ekle</button>`
@@ -46689,15 +46690,19 @@ document.addEventListener('click', (e) => {
         seekPlayerTo(m, Number(at), card);
         showToast(`Boşluk ${timecode(Number(at))}${gap ? `–${timecode(gap.b)}` : ''} · ${gapNeighborsText(m, Number(at), gap ? gap.b : Number(at))}`);
       }
-    } else if (b.dataset.covPlay !== undefined) {
-      const [id, a, bb] = b.dataset.covPlay.split('|');
+    } else if (b.dataset.covContext !== undefined) {
+      const [id, a, bb] = b.dataset.covContext.split('|');
       const m = c.materials.find((x) => x.id === id);
       if (m) {
-        // v2.913 — BAĞLAMLI DİNLE: 1,2 sn önce ve sonra. Yalnız boşluk
-        // dinlenince “öncekinin devamı mı, sonrakinin başı mı?” anlaşılmıyordu.
+        // v2.914 — BAĞLAM: 1,2 sn önce/sonra. “Kime ait?” sorusu için.
         const range = coveragePlayRange(m, Number(a), Number(bb), 1.2);
         playRangePreview(m, range.lo, range.hi, b.closest('.audio-card'), { maxMs: 15000 });
       }
+    } else if (b.dataset.covPlay !== undefined) {
+      // v2.914 — DİNLE: YALNIZ boşluk. “Gerçekten sessiz mi?” sorusu için.
+      const [id, a, bb] = b.dataset.covPlay.split('|');
+      const m = c.materials.find((x) => x.id === id);
+      if (m) playRangePreview(m, Number(a), Number(bb), b.closest('.audio-card'));
     } else if (b.dataset.covAdd !== undefined) {
       const [id, a, bb] = b.dataset.covAdd.split('|');
       // v2.912 — Panel KAPATILMAZ: boşluklar sırayla dinlenip bölüm eklenir.
@@ -51559,6 +51564,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.914': {
+    title: 'Dinle yalnız boşluğu çalar; Bağlam komşularla',
+    body:
+      'Bağlamlı dinleme “gerçekten boşluk mu?” sorusunu bulandırıyordu. Artık iki düğme var: “Dinle” yalnız boşluğu çalar (ses var mı?), “Bağlam” 1,2 sn önce/sonra ile çalar (ses kime ait?). “Git” komşu bölümü seçer; satırda “önceki B012 · sonraki B013” yazar.'
+  },
   '2.913': {
     title: 'Boşlukta komşu bölüm görünür; Dinle bağlamlı çalar',
     body:
