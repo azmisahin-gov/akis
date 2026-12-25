@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.909.**
+yazılır. **Güncel sürüm: v2.910.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.910 Sessizlik uyarısı konuşan bölümü işaretlemez** (2026-12-25):
+> Ölçüm 20 ms RMS ile enerji tahminidir; kısık telefon konuşması yüksek “sessizlik” verebiliyordu. Uyarı artık yalnız anlamlı metni olmayan ve ortam sesi olmayan bölümde. Rapor “konuşma tespit edilemedi” cümlesi yalnız karara bağlanmış metinsiz bölümleri sayar (önce sessizlik ölçümü olan her bölümü sayıyordu). Birim 5735, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.909 Boşluk beyanı kapsam satırını kaldırır** (2026-12-25):
 > “Boşlukları dinledim — konuşma yok” beyanı geçerliyse (imza güncel) sıradaki iş listesindeki “Kapsam boşluğu” satırı kalkar; bölüm sınırı değişirse beyan geçersiz olur ve satır geri gelir. `nextWorkItems` → `gapReviewState(...).reviewed`. Birim 5727, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

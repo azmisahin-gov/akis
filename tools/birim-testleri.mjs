@@ -10093,7 +10093,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
         mkSeg('questions', '00:00:10', '00:00:20', 'inaudible'),
         mkSeg('examinedItems', '00:00:20', '00:00:30', 'ambiguous', { speaker: 'S2', speakerId: 'S2', reading1: 'a', reading2: 'b', chosen: 'a' }),
         mkSeg('method', '00:00:30', '00:00:40', 'pending'),
-        mkSeg('findings', '00:00:40', '00:00:50', 'approved', { silence: { ok: true, schema: 2, ratio: 0.4 } }),
+        mkSeg('findings', '00:00:40', '00:00:50', 'approved', { text: '[sessizlik]', silence: { ok: true, schema: 2, ratio: 0.4 } }),
         mkSeg('conclusion', '00:00:50', '00:01:00', 'relisten'),
         mkSeg('s7', '00:01:00', '00:02:00', 'pending'),
         mkSeg('s8', '00:02:00', '00:02:10', 'pending')
@@ -15576,6 +15576,37 @@ console.log('\n[v2.909] Boşluk beyanı verilince kapsam satırı kalkar');
   eq('beyan geçerliyse satır kalkar', !!T.nextWorkItems(m).find((x) => x.key === 'coverage'), false);
   m.gapReview = { sig: 'eski-imza', at: '2026-12-20T10:00:00.000Z' };
   eq('imza değişince satır geri gelir', !!T.nextWorkItems(m).find((x) => x.key === 'coverage'), true);
+}
+
+console.log('\n[v2.910] Sessizlik uyarısı konuşan bölümü işaretlemez');
+{
+  const S = (o) => Object.assign({ id:'s', start:'00:00:00.000', end:'00:00:05.000', speakerId:'sp1', speaker:'S1', speakerAuto:false, text:'Merhaba', asrText:'', asrModel:'', asrAt:'', textRev:0, proposal:null, lastEditBy:'', reviewedBy:'t', reviewedAt:'2026-12-20T10:00:00.000Z', review:'approved', obs:{}, history:[], silence:null, words:[] }, o);
+  const mkCase = (seg) => {
+    const m = { id:'m910', name:'a.wav', duration: 5, speakers:[{id:'sp1',code:'S1',label:'A'}], segments:[seg], log: [] };
+    const c = T.emptyCaseForTest({ id: 'c910' });
+    c.materials = [m];
+    return { c, m };
+  };
+  const sil = { ok:true, schema:T.SILENCE_SCHEMA, ratio:0.9 };
+  const speech = mkCase(S({ text:'Telefonda konuşuyor.', silence:sil }));
+  T.setAppState({ cases:[speech.c], activeCaseId:'c910' });
+  eq('konuşan bölümde sessizlik uyarısı çıkmaz', !!T.nextWorkItems(speech.m).find((x) => x.key === 'silenceHigh'), false);
+  eq('konuşan bölüm rapora “konuşma yok” yazmaz', T.narrativeFacts(speech.c).silenceSegments, 0);
+  eq('sınırlılıkta konuşma yok cümlesi yok', /konuşma tespit edilememiştir/.test(T.limitsMeasuredLines(speech.c).join(' ')), false);
+
+  const noText = mkCase(S({ text:'- - -', silence:sil }));
+  T.setAppState({ cases:[noText.c], activeCaseId:'c910' });
+  eq('metinsiz bölümde sessizlik uyarısı çıkar', !!T.nextWorkItems(noText.m).find((x) => x.key === 'silenceHigh'), true);
+  eq('metinsiz bölüm raporda sayılır', T.narrativeFacts(noText.c).silenceSegments, 1);
+  eq('sınırlılıkta konuşma yok cümlesi var', /konuşma tespit edilememiştir/.test(T.limitsMeasuredLines(noText.c).join(' ')), true);
+
+  const env = mkCase(S({ text:'[telefon zili]', silence:sil }));
+  T.setAppState({ cases:[env.c], activeCaseId:'c910' });
+  eq('ortam sesinde sessizlik uyarısı çıkmaz', !!T.nextWorkItems(env.m).find((x) => x.key === 'silenceHigh'), false);
+
+  const pending = mkCase(S({ text:'- - -', review:'pending', silence:sil }));
+  T.setAppState({ cases:[pending.c], activeCaseId:'c910' });
+  eq('bekleyen bölüm rapora yazılmaz', T.narrativeFacts(pending.c).silenceSegments, 0);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

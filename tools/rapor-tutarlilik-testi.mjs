@@ -2714,6 +2714,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   m.levels = { ok: true, schema: LEVELS_SCHEMA, clippedSamples: 3 };
   m.voiceCheck = { ok: true, outliers: [{ index: 0 }] };
   m.origin = { embedded: { software: 'PhoneRecorder' } };
+  // v2.910 — “konuşma tespit edilemedi” yalnız metinsiz bölüm için; fixture'ı
+  // konuşmasız yap (etiket metni anlamlı söz sayılmaz).
+  m.segments[0].text = '[sessizlik]';
   m.segments[0].silence = { ok: true, schema: 2, ratio: 0.3 };
   base.report = {};
   const c = S.normalizeCase(base);

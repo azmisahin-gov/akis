@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.909.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.910.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,37 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.910 — Sessizlik uyarısı konuşan bölümü işaretlemez
+
+> **Kullanıcı sorusu.** “Sessizlik oranı yüksek” denilen bölümde kişi telefonda
+> konuşuyordu; ses vardı. Ölçüm mü yanlış, işaret mi?
+
+### ÖLÇÜM NASIL YAPILIYOR
+- Ses, **20 ms** pencerelere bölünür ve her pencerenin **RMS enerjisi** ölçülür.
+- **Gürültü zemini** = alt %10, **konuşma düzeyi** = üst %5.
+- Eşik: zemin ile konuşma düzeyi ayrışıyorsa `zemin + farkın %30'u`; ayrışmıyorsa
+  tepe değerin yarısı (en az 0,002).
+- **Sessizlik oranı** = eşiğin altında kalan pencere sayısı / toplam pencere.
+- Bu bir **enerji tahminidir**, konuşma tanıma değildir. Kısık/telefon bantlı
+  konuşma, uzun duraklar ve sıkıştırılmış ses “sessiz” görünebilir.
+
+### DÜZELTME
+- “Sessizlik oranı yüksek” uyarısı artık **yalnız metninde anlamlı söz olmayan**
+  ve **ortam sesi etiketi taşımayan** bölümde çıkar. Konuşan bölümde çıkmaz;
+  oraya “sessizlik” işaretlemek yanlış beyan olurdu.
+- **Rapor:** “N bölümde anlaşılabilir konuşma tespit edilemedi / deşifre metni
+  oluşmadı” satırı artık **sessizlik ölçümü olan her bölümü** değil, yalnız
+  **karara bağlanmış ve anlamlı metni olmayan** bölümleri sayar. Konuşması olan
+  bölüm bu cümleye girmez. (Önceki davranış yanlış beyan üretebiliyordu.)
+
+### TEKNİK
+- `silenceHigh`: `ratio>=0.6` + `!hasMeaningfulTranscript(text)` +
+  `!segmentHasEnvSound(s)` + `review!=inaudible` + `!obs.noSpeech`.
+- `narrativeFacts`: `silenceSegments` = `isFinalSegmentReview(s) &&
+  !hasMeaningfulTranscript(s.text)`; `maxSilencePct` bu kümeden.
+- Test: `tools/birim-testleri.mjs` → 5735 birim (8 yeni: konuşan/metinsiz/ortam/
+  bekleyen; rapor cümlesi var-yok).
 
 ## v2.909 — Boşluk beyanı kapsam satırını kaldırır
 

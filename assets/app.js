@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.909';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.909';
-import { openInUdfEditor } from './udf-editor.js?v=2.909';
-import { HELP_HTML } from './help-content.js?v=2.909';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.909';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.909';
-import { createStorage } from './storage/index.js?v=2.909';
-import { createPlatform } from './platform/index.js?v=2.909';
-import { iconSvg } from './icons.js?v=2.909';
+} from './schema.js?v=2.910';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.910';
+import { openInUdfEditor } from './udf-editor.js?v=2.910';
+import { HELP_HTML } from './help-content.js?v=2.910';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.910';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.910';
+import { createStorage } from './storage/index.js?v=2.910';
+import { createPlatform } from './platform/index.js?v=2.910';
+import { iconSvg } from './icons.js?v=2.910';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.909';
+} from './local-assistant.js?v=2.910';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.909';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.909';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.909';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.909';
+} from './assistant-tasks.js?v=2.910';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.910';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.910';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.910';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.909';
+const APP_VERSION = '2.910';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -16036,11 +16036,17 @@ function nextWorkItems(m) {
   );
 
   // 10. Sessizlik oranı yüksek bölüm (ölçüm varsa).
+  // v2.910 — SESSİZLİK UYARISI YALNIZ KONUŞMASIZ BÖLÜM İÇİN. Ölçüm enerji
+  // tabanlıdır (20 ms RMS); kısık/duraklı konuşma da "sessiz" görünebilir.
+  // Metinde anlamlı söz varsa uyarı anlamsızdır: uzman “sessizlik” işaretlese
+  // yanlış beyan olur. Ortam sesi (telefon zili vb.) de sessizlik değildir.
   const silenceHigh = (s) =>
     s.silence &&
     s.silence.ok &&
     s.silence.schema === SILENCE_SCHEMA &&
     s.silence.ratio >= 0.6 &&
+    !hasMeaningfulTranscript(s.text) &&
+    !segmentHasEnvSound(s) &&
     segReview(s) !== 'inaudible' &&
     !(s.obs && s.obs.noSpeech);
   add(
@@ -34684,7 +34690,15 @@ function narrativeFacts(c) {
   }
   const levels = materials.filter((m) => m && m.levels && m.levels.ok && m.levels.schema === LEVELS_SCHEMA);
   const clipped = levels.filter((m) => Number(m.levels.clippedSamples) > 0).length;
-  const silenceSegs = segs.filter((s) => s && s.silence && s.silence.ok && s.silence.schema === SILENCE_SCHEMA);
+  // v2.910 — RAPORDA “KONUŞMA TESPİT EDİLEMEDİ” YALNIZ METİNSİZ BÖLÜM İÇİN.
+  // Önce sessizlik ÖLÇÜMÜ olan her bölüm sayılıyordu; konuşması olan bölüm
+  // bile “deşifre metni oluşmamıştır” diye yazılabiliyordu. Ölçüt: karara
+  // bağlanmış ve anlamlı metni olmayan bölüm. Sessizlik oranı varsa en yükseği
+  // yine gösterilir.
+  const noTextSegs = segs.filter((s) => s && isFinalSegmentReview(s) && !hasMeaningfulTranscript(s.text));
+  const silenceSegs = noTextSegs.filter(
+    (s) => s.silence && s.silence.ok && s.silence.schema === SILENCE_SCHEMA
+  );
   const maxSilence = silenceSegs.reduce((x, s) => Math.max(x, Number(s.silence.ratio) || 0), 0);
   const voice = materials.filter((m) => m && m.voiceCheck && m.voiceCheck.ok);
   const voiceOutliers = voice.reduce(
@@ -34733,7 +34747,7 @@ function narrativeFacts(c) {
     speakerCodes,
     levelsMeasured: levels.length,
     clipped,
-    silenceSegments: silenceSegs.length,
+    silenceSegments: noTextSegs.length,
     maxSilencePct: maxSilence ? Math.round(maxSilence * 100) : 0,
     voiceMeasured: voice.length,
     voiceOutliers,
@@ -51465,6 +51479,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.910': {
+    title: 'Sessizlik uyarısı artık konuşan bölümü işaretlemiyor',
+    body:
+      'Sessizlik oranı, 20 ms’lik ses pencerelerinin enerjisiyle ölçülür (alt %10 gürültü zemini, üst %5 konuşma düzeyi). Telefonda konuşan kişinin sesi kısık/duraklıysa bu ölçüm yüksek “sessizlik” verebiliyordu; uyarı konuşan bölümde çıkıyordu. Artık uyarı yalnız metninde anlamlı söz olmayan bölümde ve ortam sesi (telefon zili vb.) olmayan bölümde çıkar. Ayrıca rapor, sessizlik ölçümü olan her bölümü “konuşma tespit edilemedi” diye saymıyor; yalnız karara bağlanmış ve deşifre metni olmayan bölümleri sayıyor.'
+  },
   '2.909': {
     title: 'Boşluk beyanı verilince “Kapsam boşluğu” satırı kalkıyor',
     body:
