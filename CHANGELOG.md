@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.911.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.912.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.912 — Kapsam paneli “Bölüm ekle” sonrası açık kalır
+
+> **Kullanıcı akışı.** Boşlukları sırayla dinliyor, ses olan yerlere “Bölüm
+> ekle” diyordu. Panel her eklemede kapanıyor; her boşluk için yeniden açmak
+> gerekiyordu.
+
+### KULLANICI NE GÖRECEK
+- **Bölüm ekle** sonrası kapsama paneli **açık kalır**; boşluk listesi tazelenir
+  ve kaldığınız yerden devam edersiniz. Panelin kaydırma konumu korunur.
+- **Öncekine/Sonrakine ekle** için de aynı.
+- Panel yalnız **Kapat**’a basınca veya kaydı değiştirince kapanır.
+- Akış: **Dinle → karar → Bölüm ekle / Öncekine ekle → sonraki boşluk**.
+  Sonda bir kez “Boşlukları dinledim — konuşma yok” dersiniz.
+
+### TEKNİK
+- Panel durumu oturumluk `m.__coverageOpen` / `m.__coverageScroll` ile taşınır
+  (şemaya/pakete yazılmaz).
+- `renderSegments` panel açıksa sonunda yeniden açar; `renderCoveragePanel`
+  kaydırmayı korur.
+- `covAdd` tıklama işleyicisindeki gereksiz `closeCoveragePanel` kaldırıldı.
+- Test: `tools/birim-testleri.mjs` → 5743 birim (4 yeni statik kontrol).
 
 ## v2.911 — Boşluk bölümü konuşmacı uydurmaz; genişletme onayı düşürür
 

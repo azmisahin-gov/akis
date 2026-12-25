@@ -15618,5 +15618,14 @@ console.log('\n[v2.911] Boşluk bölümü ve zaman genişletme güvenli');
   eq('genişletme onay düşmesini söyler', /onay “Kontrol bekliyor”a düştü/.test(src), true);
 }
 
+console.log('\n[v2.912] Kapsam paneli boşluk işleminden sonra açık kalır');
+{
+  const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('bölüm ekle paneli kapatmaz', !/dataset\.covAdd !== undefined[\s\S]{0,320}closeCoveragePanel/.test(src), true);
+  eq('panel açık bayrağı taşır', /m\.__coverageOpen = true/.test(src), true);
+  eq('yeniden çizimde panel açılır', /if \(m\.__coverageOpen\) renderCoveragePanel\(m\)/.test(src), true);
+  eq('panel kaydırması korunur', /__coverageScroll/.test(src), true);
+}
+
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

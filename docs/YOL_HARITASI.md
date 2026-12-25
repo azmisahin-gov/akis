@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.911.**
+yazılır. **Güncel sürüm: v2.912.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.912 Kapsam paneli açık kalır** (2026-12-25):
+> “Bölüm ekle”/“Öncekine ekle” sonrası panel kapanıyordu; her boşluk için yeniden açılıyordu. Artık `m.__coverageOpen`/`__coverageScroll` ile açık ve kaydırma korunur; `renderSegments` paneli yeniden açar. Panel yalnız Kapat/kayıt değişiminde kapanır. Birim 5743, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.911 Boşluk bölümü ve genişletme güvenli** (2026-12-25):
 > “Bölüm ekle” artık konuşmacı atamaz (yanlış beyan riski); yeni bölüm seçilir, oynatıcı boşluğun başına gelir. “Öncekine/Sonrakine ekle” zamanı genişletince onay “Kontrol bekliyor”a düşer; metin değişmez, yeni sözler yazılır. İkisi de geri alınabilir ve günlüğe yazılır. Birim 5739, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

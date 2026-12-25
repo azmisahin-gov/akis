@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.911';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.911';
-import { openInUdfEditor } from './udf-editor.js?v=2.911';
-import { HELP_HTML } from './help-content.js?v=2.911';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.911';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.911';
-import { createStorage } from './storage/index.js?v=2.911';
-import { createPlatform } from './platform/index.js?v=2.911';
-import { iconSvg } from './icons.js?v=2.911';
+} from './schema.js?v=2.912';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.912';
+import { openInUdfEditor } from './udf-editor.js?v=2.912';
+import { HELP_HTML } from './help-content.js?v=2.912';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.912';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.912';
+import { createStorage } from './storage/index.js?v=2.912';
+import { createPlatform } from './platform/index.js?v=2.912';
+import { iconSvg } from './icons.js?v=2.912';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.911';
+} from './local-assistant.js?v=2.912';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.911';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.911';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.911';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.911';
+} from './assistant-tasks.js?v=2.912';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.912';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.912';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.912';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.911';
+const APP_VERSION = '2.912';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -18767,6 +18767,8 @@ function renderSegments(m, card) {
   // ve ancak bir sonraki çizimde (bölüm/Teknik) görünüyordu.
   refreshAudioState(m);
   renderReviewSegmentPanel(m);
+  // v2.912 — Kapsama paneli açıksa yeniden çizimde de açık kalır.
+  if (m.__coverageOpen) renderCoveragePanel(m);
   if (Number.isFinite(m.__playheadSec) && m.__playheadSec > 0) refreshLiveStrip(m, m.__playheadSec);
   if (scroll) restoreSegScroll(m, scroll, Number.isInteger(m.activeSeg) ? m.activeSeg : null);
   // Bölüm sayısı/kontrol oranı değiştiyse kart başlığındaki durum ve sol
@@ -19416,6 +19418,7 @@ function extendCoverageGap(id, a, b, side) {
     return;
   }
   snapshotForUndo('kapsam boşluğu kapatıldı');
+  const covSnap = captureCoveragePanel(m);
   if (side === 'prev') {
     const limit = nextIdx >= 0 ? secondsFromTimecode(segs[nextIdx].start) : b;
     target.end = timecode(Math.min(b, limit));
@@ -19441,7 +19444,7 @@ function extendCoverageGap(id, a, b, side) {
   persist();
   const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
   if (card) renderSegments(m, card);
-  renderCoveragePanel(m);
+  restoreCoveragePanel(m, covSnap);
   showToast(
     `Boşluk ${side === 'prev' ? 'önceki' : 'sonraki'} bölüme eklendi (${timecode(a)}–${timecode(b)}).${
       wasFinal ? ' Zaman değişti; onay “Kontrol bekliyor”a düştü — yeni sözleri yazıp yeniden onaylayın.' : ' Metin değişmedi.'
@@ -19579,11 +19582,28 @@ function positionCoveragePanel(m) {
   if (!root || !btn) return;
   placePanelNearButton(panel, root, btn);
 }
+// v2.912 — Kapsama paneli “Bölüm ekle / Öncekine ekle” sonrası AÇIK KALIR.
+// Panel segment kabuğunun içinde; liste yeniden çizilince kapanıyordu.
+// Kullanıcı boşlukları sırayla dinleyip bölüm eklemeye devam edemiyordu.
+function captureCoveragePanel(m) {
+  const panel = $(`#coverage-panel-${CSS.escape(m.id)}`);
+  return panel && !panel.hidden ? { open: true, scrollTop: panel.scrollTop || 0 } : { open: false, scrollTop: 0 };
+}
+function restoreCoveragePanel(m, snap) {
+  if (!snap || !snap.open) return;
+  renderCoveragePanel(m);
+  const panel = $(`#coverage-panel-${CSS.escape(m.id)}`);
+  if (panel) panel.scrollTop = snap.scrollTop || 0;
+}
 function renderCoveragePanel(m) {
   const panel = $(`#coverage-panel-${CSS.escape(m.id)}`);
   if (!panel) return;
+  const keepScroll = panel.hidden ? Number(m.__coverageScroll) || 0 : panel.scrollTop || 0;
   panel.hidden = false;
   panel.innerHTML = coveragePanelHtml(m);
+  panel.scrollTop = keepScroll;
+  m.__coverageOpen = true;
+  m.__coverageScroll = panel.scrollTop || 0;
   positionCoveragePanel(m);
 }
 function closeCoveragePanel(m) {
@@ -19592,6 +19612,7 @@ function closeCoveragePanel(m) {
     panel.hidden = true;
     panel.innerHTML = '';
   }
+  m.__coverageOpen = false;
 }
 function refreshCoverage(m, root) {
   const scope = root || $(`#segments-${CSS.escape(m.id)}`);
@@ -19890,6 +19911,7 @@ function addGapSegment(id, a, b) {
     return false;
   }
   snapshotForUndo('kapsam boşluğu bölüm olarak eklendi');
+  const covSnap = captureCoveragePanel(m);
   const at = m.segments.findIndex((s) => secondsFromTimecode(s.start) > r.a);
   const idx = at < 0 ? m.segments.length : at;
   // v2.911 — KONUŞMACI OTOMATİK ATANMAZ. Boşluk kimi zaman önceki, kimi zaman
@@ -19916,6 +19938,7 @@ function addGapSegment(id, a, b) {
   renderOverview();
   seekToSegmentStart(m, idx);
   revealSegDetail(m);
+  restoreCoveragePanel(m, covSnap);
   showToast(`Boşluk bölüm olarak eklendi: ${timecode(r.a)} – ${timecode(r.b)}. Konuşmacıyı seçin, metni dinleyerek yazın.`, false);
   return true;
 }
@@ -46620,9 +46643,8 @@ document.addEventListener('click', (e) => {
       if (m) playRangePreview(m, Number(a), Number(bb), b.closest('.audio-card'));
     } else if (b.dataset.covAdd !== undefined) {
       const [id, a, bb] = b.dataset.covAdd.split('|');
+      // v2.912 — Panel KAPATILMAZ: boşluklar sırayla dinlenip bölüm eklenir.
       addGapSegment(id, Number(a), Number(bb));
-      const m = c.materials.find((x) => x.id === id);
-      if (m) closeCoveragePanel(m);
     } else if (b.dataset.covExtend !== undefined) {
       const [id, a, bb, side] = b.dataset.covExtend.split('|');
       extendCoverageGap(id, Number(a), Number(bb), side);
@@ -51480,6 +51502,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.912': {
+    title: 'Kapsam paneli “Bölüm ekle” sonrası açık kalıyor',
+    body:
+      'Boşlukları sırayla dinlerken “Bölüm ekle” deyince kapsama paneli kapanıyordu; her boşluk için yeniden açmak gerekiyordu. Artık panel açık kalır, boşluk listesi tazelenir ve kaldığınız yerden devam edersiniz. “Öncekine/Sonrakine ekle” için de aynı. Panel yalnız siz Kapat’a basınca veya kaydı değiştirince kapanır.'
+  },
   '2.911': {
     title: 'Boşluk bölümü konuşmacı uydurmaz; zaman genişletince onay düşer',
     body:
