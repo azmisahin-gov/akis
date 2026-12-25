@@ -27,6 +27,7 @@ export const LA_PROVIDER_IDS = Object.freeze(Object.keys(LA_PROVIDER_DEFS));
 
 export const LA_COMMON_ENDPOINTS = Object.freeze([
   Object.freeze({ id: 'llamawin', label: 'Llama Windows · 9931', provider: 'openai', baseUrl: 'http://localhost:9931' }),
+  Object.freeze({ id: 'jan', label: 'Jan · 1337', provider: 'openai', baseUrl: 'http://localhost:1337' }),
   Object.freeze({ id: 'ollama', label: 'Ollama · 11434', provider: 'ollama', baseUrl: 'http://localhost:11434' }),
   Object.freeze({ id: 'llamacpp', label: 'llama.cpp · 8080', provider: 'openai', baseUrl: 'http://localhost:8080' }),
   Object.freeze({ id: 'lmstudio', label: 'LM Studio · 1234', provider: 'openai', baseUrl: 'http://localhost:1234' }),
@@ -440,6 +441,155 @@ export function assistantErrorText(err, { provider = '' } = {}) {
     return `Sunucuya ulaşılamadı. Yerel sunucu açık mı? CORS / Private Network Access izni var mı?${ollama}`;
   }
   return `Bağlantı kurulamadı: ${msg || 'bilinmeyen hata'}`;
+}
+
+// Bazı yerel sunucular hata gövdesini hex olarak döndürür (Jan 502'de görüldü).
+// Okunur metne çevrilmezse kullanıcı nedeni göremez.
+function hexBodyToText(value) {
+  const t = String(value == null ? '' : value).trim();
+  if (t.length < 16 || t.length % 2 !== 0 || !/^[0-9a-f]+$/i.test(t)) return '';
+  const bytes = new Uint8Array(t.length / 2);
+  for (let i = 0; i < bytes.length; i += 1) bytes[i] = parseInt(t.slice(i * 2, i * 2 + 2), 16);
+  let text = '';
+  try {
+    text = new TextDecoder('utf-8', { fatal: false }).decode(bytes);
+  } catch (e) {
+    return '';
+  }
+  const printable = text.replace(/[^\t\n\r\x20-\x7e\u00a0-\uffff]/g, '');
+  return printable.length >= text.length * 0.9 ? text : '';
+}
+
+function messageFromJsonBody(text) {
+  const t = String(text == null ? '' : text).trim();
+  if (!t.startsWith('{') && !t.startsWith('[')) return '';
+  let data;
+  try {
+    data = JSON.parse(t);
+  } catch (e) {
+    return '';
+  }
+  const pick = (v) => (typeof v === 'string' && v.trim() ? v.trim() : '');
+  if (Array.isArray(data)) {
+    for (const item of data) {
+      const found = pick(item && (item.message || item.error));
+      if (found) return found;
+    }
+    return '';
+  }
+  if (!data || typeof data !== 'object') return '';
+  const err = data.error;
+  const direct = pick(err) || pick(data.message) || pick(data.detail) || pick(data.error_description);
+  if (direct) return direct;
+  if (err && typeof err === 'object') return pick(err.message) || pick(err.error) || pick(err.detail) || pick(err.type);
+  return '';
+}
+
+// Sunucunun hata gövdesini kullanıcıya gösterilecek tek satıra çevirir.
+export function serverErrorDetail(raw, { maxLength = 240 } = {}) {
+  let text = String(raw == null ? '' : raw).trim();
+  const decoded = hexBodyToText(text);
+  if (decoded) text = decoded.trim();
+  let msg = messageFromJsonBody(text);
+  // Aktarım katmanı gövdesi: "... Body: {json}" — asıl neden iç JSON'dadır.
+  const bodyAt = text.indexOf('Body:');
+  if (bodyAt >= 0) {
+    const inner = messageFromJsonBody(text.slice(bodyAt + 5).trim());
+    if (inner) msg = inner;
+  }
+  if (!msg) msg = text;
+  msg = msg.replace(/\s+/g, ' ').trim();
+  const limit = Number(maxLength);
+  if (limit > 0 && msg.length > limit) msg = `${msg.slice(0, limit - 1).trimEnd()}…`;
+  return msg;
+}
+
+function modelKey(value) {
+  return String(value == null ? '' : value).toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
+function editDistance(a, b) {
+  if (a === b) return 0;
+  if (!a.length) return b.length;
+  if (!b.length) return a.length;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i += 1) {
+    const row = [i];
+    for (let j = 1; j <= b.length; j += 1) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      row[j] = Math.min(prev[j] + 1, row[j - 1] + 1, prev[j - 1] + cost);
+    }
+    prev = row;
+  }
+  return prev[b.length];
+}
+
+// Model adı sunucudaki listeyle karşılaştırılır; yakın yazım farkında öneri verir.
+export function matchAssistantModel(model, models) {
+  const wanted = String(model == null ? '' : model).trim();
+  const list = (Array.isArray(models) ? models : [])
+    .map((m) => String(m == null ? '' : m).trim())
+    .filter(Boolean);
+  if (!list.length) return { ok: false, reason: 'unknown-list', model: '', suggestion: '', models: [] };
+  if (!wanted) return { ok: false, reason: 'empty', model: '', suggestion: list[0], models: list };
+  const exact = list.find((m) => m === wanted);
+  if (exact) return { ok: true, reason: '', model: exact, suggestion: '', models: list };
+  const sameIgnoreCase = list.find((m) => m.toLowerCase() === wanted.toLowerCase());
+  if (sameIgnoreCase) return { ok: false, reason: 'case', model: '', suggestion: sameIgnoreCase, models: list };
+  const target = modelKey(wanted);
+  let best = '';
+  let bestScore = Infinity;
+  for (const m of list) {
+    const score = editDistance(target, modelKey(m));
+    if (score < bestScore) {
+      bestScore = score;
+      best = m;
+    }
+  }
+  const suggestion = target && bestScore <= 3 ? best : '';
+  return { ok: false, reason: 'missing', model: '', suggestion, models: list };
+}
+
+// Sohbet isteği başarısız olduğunda gösterilecek okunur metin.
+export function assistantServerErrorText({ status, detail = '', model = '', models = [], label = '' } = {}) {
+  const s = Number(status);
+  let reason = '';
+  let next = '';
+  if (s === 401 || s === 403) {
+    reason = `Sunucu yetki istedi (HTTP ${s}).`;
+    next = 'API anahtarını veya sunucunun yetki ayarını kontrol edin.';
+  } else if (s === 404) {
+    reason = 'Sunucu adresi ya da model bulunamadı (HTTP 404).';
+    next = 'Adresi, sağlayıcı türünü ve model adını kontrol edin.';
+  } else if (s === 400 || s === 422) {
+    reason = `Sunucu isteği reddetti (HTTP ${s}).`;
+    next = 'Model adını ve bağlam sınırını kontrol edin.';
+  } else if (s >= 500) {
+    reason = `Sunucu iç hatası verdi (HTTP ${s}).`;
+    next = 'Yerel sunucunun günlüğüne bakın; model yüklü mü, bağlam penceresi yeterli mi?';
+  } else if (s) {
+    reason = `Sunucu HTTP ${s} döndürdü.`;
+    next = 'Adresi, modeli ve bağlam sınırını kontrol edin.';
+  } else {
+    reason = 'Sunucuya ulaşılamadı.';
+    next = 'Yerel sunucu açık mı? CORS / Private Network Access iznini kontrol edin.';
+  }
+  const parts = [`${label}${reason}`];
+  const detailText = String(detail == null ? '' : detail).trim();
+  if (detailText) parts.push(`Sunucu: ${/[.!?…]$/.test(detailText) ? detailText : `${detailText}.`}`);
+  const check = matchAssistantModel(model, models);
+  if (models && models.length && !check.ok) {
+    const wanted = String(model == null ? '' : model).trim();
+    if (!wanted) {
+      parts.push(`Model alanı boş; sunucudaki modeller: ${check.models.slice(0, 5).join(', ')}.`);
+    } else if (check.suggestion) {
+      parts.push(`Model “${wanted}” sunucudaki listede yok; en yakın ad: ${check.suggestion}.`);
+    } else {
+      parts.push(`Model “${wanted}” sunucudaki listede yok; sunucudaki modeller: ${check.models.slice(0, 5).join(', ')}.`);
+    }
+  }
+  parts.push(next);
+  return parts.join(' ');
 }
 
 // Yalnız GET /api/tags veya GET /v1/models. Metin göndermez.

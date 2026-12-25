@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.900.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.901.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.901 — Jan desteği: hazır adres, okunabilir sunucu hatası, model doğrulama
+
+> **Gerçek vaka:** Jan'ın yerel API sunucusu (1337) hatalı model adına 502
+> döndü ve gövdeye hex kodlanmış metin koydu. Uygulama yalnız "Sunucu HTTP 502
+> döndü" diyordu; kullanıcı nedeni göremiyordu. Gövde çözülünce neden açıktı:
+> `unknown engine route: Jan-v3.5-4B-Q4_K_X` (doğrusu `..._XL`).
+
+### KULLANICI NE GÖRECEK
+- Ayarlar → Yardımcı'da yeni hazır adres: **Jan · 1337** (OpenAI uyumlu).
+- "Bağlantıyı test et" model adını sunucunun bildirdiği listeyle karşılaştırır.
+  Yakın yazım farkı varsa adı düzeltir ve "Model adı düzeltildi: … → …" diye
+  yazar; eşleşme yoksa sunucudaki modelleri listeler.
+- Sunucu isteği reddederse mesaj artık nedeni taşır: HTTP kodu, sunucunun kendi
+  hata metni ve mümkünse doğru model adı. Hex gövde, JSON `error.message` ve
+  aktarım katmanının `Body:` içeriği okunur biçime çevrilir.
+- Metin, anahtar veya model listesi yeni bir yere yazılmaz; liste oturumluk.
+
+### TEKNİK
+- `assets/local-assistant.js`: saf yardımcılar `serverErrorDetail` (hex + JSON +
+  `Body:` çözümleme, 240 karakter sınırı), `matchAssistantModel` (tam,
+  büyük/küçük harf ve yakın yazım; düzenleme uzaklığı ≤ 3 için öneri),
+  `assistantServerErrorText` (401/403/404/400/422/5xx için ayrı metin + model
+  önerisi). `LA_COMMON_ENDPOINTS` altı adres; `jan` = `http://localhost:1337`.
+- `assets/app.js`: sohbet hatasında gövde okunur (`res.text()`); bağlantı
+  testinde model doğrulanır, yakın yazım farkı düzeltilip bildirilir. Hata
+  mesajı `role=alert` ile görünür (sessiz hata yok).
+- Birim testleri: 31 yeni kontrol (hex gövde, JSON biçimleri, kırpma, model
+  eşleştirme/öneri, hata metni, altı hazır adres).
 
 ## v2.900 — Onay yolu hızlandı (metin taraması önbelleği)
 

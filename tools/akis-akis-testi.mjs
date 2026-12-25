@@ -251,6 +251,17 @@ async function run() {
       await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
       await sleep(300);
     }
+    // Sürüm şeridi her yeni sürümde BİR KEZ açılır ve ekranın üstüne biner.
+    // Kullanıcı × ile kapatır; test de aynısını yapar — aksi hâlde üstteki
+    // öğelerin tıklanabilirlik ölçümü şeridin altında kalır (v2.901'de görüldü:
+    // Inspector'ın üst noktası #versionNotice'a düşüyordu).
+    if (
+      await ev(
+        "(()=>{const n=document.querySelector('#versionNotice');if(!n||n.hidden)return false;n.querySelector('#versionNoticeClose')?.click();return true})()"
+      )
+    ) {
+      await sleep(200);
+    }
 
     // ---- S0: dosya yok -----------------------------------------------------
     check('S0 dosya seçici pasif', await ev("!!document.querySelector('#caseSelect')?.disabled"));

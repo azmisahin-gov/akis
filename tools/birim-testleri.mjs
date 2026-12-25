@@ -13412,7 +13412,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('ollama token kullanımı', om.usage.total_tokens, 14);
   eq('boş içerik metin sayılmaz', LA.parseChatResponse('openai', { choices: [{ message: { content: '' } }] }).ok, false);
   const endpoints = LA.LA_COMMON_ENDPOINTS || [];
-  eq('beş yaygın adres', endpoints.length, 5);
+  eq('altı yaygın adres', endpoints.length, 6);
   eq('Llama Windows hazır adresi', endpoints.some((e) => e.id === 'llamawin' && e.baseUrl === 'http://localhost:9931' && e.provider === 'openai'), true);
   eq('Ollama hazır adresi', endpoints.some((e) => e.id === 'ollama' && e.provider === 'ollama'), true);
   eq('llama.cpp hazır adresi', endpoints.some((e) => e.id === 'llamacpp' && e.baseUrl === 'http://localhost:8080'), true);
@@ -13507,6 +13507,61 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   const pub = await LA.testLocalAssistantConnection({ provider: 'ollama', baseUrl: 'https://example.com' }, '', { fetchImpl: async (...a) => { pubCalls.push(a); return { ok: true, json: async () => ({}) }; } });
   eq('genel adres istek yapmaz', pubCalls.length, 0);
   eq('genel adres hata verir', pub.ok, false);
+}
+
+// [289b] v2.901 — JAN HAZIR ADRESİ, SUNUCU HATA GÖVDESİ, MODEL ADI DOĞRULAMA.
+{
+  console.log('\n[289b] Jan desteği ve okunabilir sunucu hatası (v2.901)');
+  const LA = __localAssistantMod;
+  const endpoints = LA.LA_COMMON_ENDPOINTS || [];
+  eq('altı yaygın adres', endpoints.length, 6);
+  eq(
+    'Jan hazır adresi',
+    endpoints.some((e) => e.id === 'jan' && e.baseUrl === 'http://localhost:1337' && e.provider === 'openai'),
+    true
+  );
+  // Jan 502 gövdesini hex olarak döndürdü (gerçek vaka): okunur nedene çevrilmeli.
+  const janHex =
+    '557073747265616d2072657475726e65642048545450203430303a205765622073747265616d206572726f7220666f72206d6f64656c20274a616e2d76332e352d34422d51345f4b5f582028616461707465723a204f70656e414929272e0a43617573653a2048545450206572726f722e0a5374617475733a203430302042616420526571756573742042616420526571756573740a426f64793a207b226572726f72223a7b22636f6465223a3430302c226d657373616765223a22756e6b6e6f776e20656e67696e6520726f7574653a204a616e2d76332e352d34422d51345f4b5f58227d7d';
+  const janDetail = LA.serverErrorDetail(janHex);
+  eq('hex gövde çözülür', /unknown engine route/.test(janDetail), true);
+  eq('iç gövde mesajı öncelikli', janDetail, 'unknown engine route: Jan-v3.5-4B-Q4_K_X');
+  eq('JSON hata mesajı okunur', LA.serverErrorDetail('{"error":{"code":400,"message":"model yok"}}'), 'model yok');
+  eq('düz JSON hata metni', LA.serverErrorDetail('{"error":"yetki yok"}'), 'yetki yok');
+  eq('message alanı okunur', LA.serverErrorDetail('{"message":"bozuk istek"}'), 'bozuk istek');
+  eq('düz metin gövde', LA.serverErrorDetail('  Not Found  '), 'Not Found');
+  eq('boş gövde boş döner', LA.serverErrorDetail(''), '');
+  eq('bozuk JSON düz metin sayılır', LA.serverErrorDetail('{bozuk'), '{bozuk');
+  eq('uzun gövde kırpılır', LA.serverErrorDetail('a'.repeat(400), { maxLength: 20 }).length, 20);
+  eq('kırpılan gövde … ile biter', /…$/.test(LA.serverErrorDetail('a'.repeat(400), { maxLength: 20 })), true);
+  eq('hex olmayan kısa metin bozulmaz', LA.serverErrorDetail('deadbeef'), 'deadbeef');
+  const models = ['Jan-v3.5-4B-Q4_K_XL', 'sentence-transformer-mini'];
+  eq('tam model eşleşir', LA.matchAssistantModel('Jan-v3.5-4B-Q4_K_XL', models).ok, true);
+  const typo = LA.matchAssistantModel('Jan-v3.5-4B-Q4_K_X', models);
+  eq('eksik harfli model eşleşmez', typo.ok, false);
+  eq('eksik harfli model için öneri', typo.suggestion, 'Jan-v3.5-4B-Q4_K_XL');
+  eq('büyük/küçük harf önerisi', LA.matchAssistantModel('jan-v3.5-4b-q4_k_xl', models).suggestion, 'Jan-v3.5-4B-Q4_K_XL');
+  eq('boş model: ilk model önerilir', LA.matchAssistantModel('', models).suggestion, 'Jan-v3.5-4B-Q4_K_XL');
+  eq('boş model nedeni', LA.matchAssistantModel('', models).reason, 'empty');
+  eq('alakasız model önerilmez', LA.matchAssistantModel('llama3.2:3b', models).suggestion, '');
+  eq('boş liste doğrulanamaz', LA.matchAssistantModel('x', []).ok, false);
+  eq('boş liste nedeni', LA.matchAssistantModel('x', []).reason, 'unknown-list');
+  const msg502 = LA.assistantServerErrorText({
+    status: 502,
+    detail: 'unknown engine route: Jan-v3.5-4B-Q4_K_X',
+    model: 'Jan-v3.5-4B-Q4_K_X',
+    models,
+    label: 'Deşifre: '
+  });
+  eq('502 iletisi etiketi taşır', msg502.startsWith('Deşifre: '), true);
+  eq('502 iletisi HTTP kodunu yazar', /HTTP 502/.test(msg502), true);
+  eq('502 iletisi sunucu nedenini yazar', /unknown engine route/.test(msg502), true);
+  eq('502 iletisi doğru modeli önerir', /Jan-v3\.5-4B-Q4_K_XL/.test(msg502), true);
+  eq('sunucu nedeni noktayla ayrılır', /Jan-v3\.5-4B-Q4_K_X\. Model/.test(msg502), true);
+  eq('noktalı neden ikinci nokta almaz', /yok\.\./.test(LA.assistantServerErrorText({ status: 400, detail: 'reddedildi.', model: '', models })), false);
+  eq('yetki hatası anahtar ister', /anahtar|yetki/i.test(LA.assistantServerErrorText({ status: 401 })), true);
+  eq('ulaşılamadı metni', /ulaşılamadı/i.test(LA.assistantServerErrorText({})), true);
+  eq('boş model adı listeyi gösterir', /Jan-v3\.5-4B-Q4_K_XL/.test(LA.assistantServerErrorText({ status: 400, models, model: '' })), true);
 }
 
 

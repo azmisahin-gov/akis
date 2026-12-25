@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.900'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.901'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.900">
-  <link rel="stylesheet" href="assets/app.css?v=2.900">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.901">
+  <link rel="stylesheet" href="assets/app.css?v=2.901">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.900">
+  <link rel="stylesheet" href="assets/shell.css?v=2.901">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.900">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.900">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.901">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.901">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.900"></script>
+  <script type="module" src="assets/app.js?v=2.901"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -719,7 +719,7 @@
         <p id="laStatus" class="assistant-status" role="status" aria-live="polite">Kapalı. Bağlantı testi için bir sağlayıcı seçin.</p>
         <p id="laMetrics" class="assistant-note" role="status">Bu oturum: henüz istek yok. Metin/anahtar tutulmaz.</p>
         <div class="assistant-actions"><button id="laMetricsReset" class="mini-button" type="button">Oturum sayacını sıfırla</button></div>
-        <p class="assistant-note">API anahtarı <b>kaydedilmez</b>; sekme kapanınca silinir. Genel internet adresi varsayılan reddedilir. Hazır adresler: Llama Windows 9931, Ollama 11434, llama.cpp 8080, LM Studio 1234, vLLM 8000. CORS/Private Network Access engeli olursa hata görünür; Ollama için <code>OLLAMA_ORIGINS</code> ayarı gerekebilir. Deşifrede seçili metin için öneri → fark → kabul/ret akışı ortak yardımcı penceresinde çalışır.</p>
+        <p class="assistant-note">API anahtarı <b>kaydedilmez</b>; sekme kapanınca silinir. Genel internet adresi varsayılan reddedilir. Hazır adresler: Llama Windows 9931, Jan 1337, Ollama 11434, llama.cpp 8080, LM Studio 1234, vLLM 8000. Bağlantı testi model adını sunucunun bildirdiği listeyle karşılaştırır; yakın yazım farkını düzeltip yazar. Sunucu isteği reddederse nedeni gösterilir (hex gövde ve JSON <code>error.message</code> dâhil). CORS/Private Network Access engeli olursa hata görünür; Ollama için <code>OLLAMA_ORIGINS</code> ayarı gerekebilir. Deşifrede seçili metin için öneri → fark → kabul/ret akışı ortak yardımcı penceresinde çalışır.</p>
       </div>
       <div class="panel storage-panel" data-settings-section="storage"><div class="panel-heading"><div><div class="eyebrow">MODEL YÖNETİCİSİ</div><h3>İndirilen modeller ve depolama<span class="info-i" tabindex="0" data-tip="Modeller tarayıcının Cache Storage alanında saklanır. Tamamlanan her dosya hemen yazıldığı için kesilen indirme baştan başlamaz." role="button" aria-label="Modeller tarayıcının Cache Storage alanında saklanır.">i</span></h3></div><button id="refreshStorageBtn" class="button button-light button-small" type="button">Yenile</button></div><div id="storageDataSummary" class="storage-summary"></div><div id="storageSummary" class="storage-summary">Önbellek okunuyor…</div><div id="storageList" class="storage-list"></div><div class="storage-actions"><button id="clearAllModelsBtn" class="button button-light button-small" type="button">Tüm model önbelleğini temizle</button></div><p class="storage-note">Modeller tarayıcının Cache Storage alanında saklanır. Tarayıcı, indirmeyi teknik olarak duraklatıp kaldığı yerden sürdürmeye izin vermez; ancak tamamlanan her dosya hemen önbelleğe yazıldığı için kesilen bir indirme yeniden başlatıldığında tamamlanmış dosyaları yeniden indirmez.</p></div>
     </div>

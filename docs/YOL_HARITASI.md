@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.900.**
+yazılır. **Güncel sürüm: v2.901.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.901 Jan desteği ve okunabilir sunucu hatası** (2026-12-25):
+> Gerçek vaka: Jan (1337) hatalı model adına 502 + hex gövde döndü; uygulama yalnız "HTTP 502" diyordu. Artık `serverErrorDetail` gövdeyi çözer (hex, JSON `error.message`, aktarımın `Body:` içeriği), `assistantServerErrorText` HTTP kodu + sunucu nedeni + model önerisini birlikte yazar. `matchAssistantModel` model adını `/v1/models` listesiyle karşılaştırır; yakın yazım farkı (`…_X` → `…_XL`) bağlantı testinde düzeltilip bildirilir. Hazır adres: Jan · 1337. Birim 5641, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.900 Onay yolu hızlandı (metin taraması önbelleği)** (2026-12-24):
 > Gerçek Chromium'da 900 bölüm × 2,4 KB metin: tek onay 2.252 ms → 249 ms (~9 kat). Sebep: onaydan sonra `looksLikeGarbage`/`hasMeaningfulTranscript`/`isHallucination` TÜM bölümler için yeniden taranıyordu. Sonuç yalnız metne bağlı olduğu için 4000 girdilik sınırlı önbellek eklendi (`*Raw` ham gövdeler korunur; test ham ile önbellekli sonucu karşılaştırır). Birim 5610, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

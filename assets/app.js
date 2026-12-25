@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.900';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.900';
-import { openInUdfEditor } from './udf-editor.js?v=2.900';
-import { HELP_HTML } from './help-content.js?v=2.900';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.900';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.900';
-import { createStorage } from './storage/index.js?v=2.900';
-import { createPlatform } from './platform/index.js?v=2.900';
-import { iconSvg } from './icons.js?v=2.900';
+} from './schema.js?v=2.901';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.901';
+import { openInUdfEditor } from './udf-editor.js?v=2.901';
+import { HELP_HTML } from './help-content.js?v=2.901';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.901';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.901';
+import { createStorage } from './storage/index.js?v=2.901';
+import { createPlatform } from './platform/index.js?v=2.901';
+import { iconSvg } from './icons.js?v=2.901';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -264,13 +264,16 @@ import {
   assistantErrorText,
   assistantResponseMeta,
   assistantRetryTokens,
+  assistantServerErrorText,
+  matchAssistantModel,
+  serverErrorDetail,
   buildChatRequest,
   parseChatResponse,
   normalizeLocalAssistantConfig,
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.900';
+} from './local-assistant.js?v=2.901';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -292,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.900';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.900';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.900';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.900';
+} from './assistant-tasks.js?v=2.901';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.901';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.901';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.901';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.900';
+const APP_VERSION = '2.901';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -41567,6 +41570,8 @@ const LOCAL_ASSISTANT_KEY_STORE = 'akis.localAssistantKey';
 const LOCAL_ASSISTANT_REMEMBER_KEY = 'akis.localAssistantRememberKey';
 let localAssistantApiKey = '';
 let localAssistantRememberKey = false;
+// Son başarılı bağlantı testinde sunucunun bildirdiği modeller (oturumluk).
+let localAssistantModels = [];
 
 function persistAssistantKey() {
   try {
@@ -41714,21 +41719,34 @@ async function testAssistantConnection() {
     const result = await testLocalAssistantConnection(c, localAssistantApiKey);
     if (result.ok) {
       const models = result.models || [];
+      localAssistantModels = models;
       const shown = models.slice(0, 6);
       const modelList = $('#laModelList');
       if (modelList) modelList.innerHTML = models.map((m) => `<option value="${esc(m)}"></option>`).join('');
       const modelEl = $('#laModel');
-      let autoModel = '';
-      if (modelEl && !modelEl.value.trim() && models.length) {
-        modelEl.value = models[0];
-        autoModel = models[0];
-        saveLocalAssistantConfig(readAssistantForm());
+      let modelNote = '';
+      let tone = 'ok';
+      if (models.length) {
+        const typed = modelEl ? modelEl.value.trim() : '';
+        const check = matchAssistantModel(typed, models);
+        if (!typed && check.suggestion) {
+          if (modelEl) modelEl.value = check.suggestion;
+          modelNote = ` · Model alanına yazıldı: ${check.suggestion}`;
+          saveLocalAssistantConfig(readAssistantForm());
+        } else if (check.suggestion && !check.ok) {
+          if (modelEl) modelEl.value = check.suggestion;
+          modelNote = ` · Model adı düzeltildi: “${typed}” → ${check.suggestion}`;
+          saveLocalAssistantConfig(readAssistantForm());
+        } else if (!check.ok) {
+          modelNote = ` · Model “${typed}” listede yok; sunucudaki modeller: ${models.slice(0, 5).join(', ')}`;
+          tone = 'error';
+        }
       }
       setAssistantStatus(
         models.length
-          ? `Bağlantı kuruldu · ${models.length} model: ${shown.join(', ')}${models.length > shown.length ? '…' : ''}${autoModel ? ` · Model alanına yazıldı: ${autoModel}` : ''}`
+          ? `Bağlantı kuruldu · ${models.length} model: ${shown.join(', ')}${models.length > shown.length ? '…' : ''}${modelNote}`
           : 'Bağlantı kuruldu; model listesi boş. Model adını elle girebilirsiniz.',
-        'ok'
+        tone
       );
     } else {
       setAssistantStatus(result.error || 'Bağlantı kurulamadı.', 'error');
@@ -42080,7 +42098,23 @@ async function requestAssistantText(st, messages, label = '') {
         signal: ctrl ? ctrl.signal : undefined,
         cache: 'no-store'
       });
-      if (!res.ok) throw { userMessage: `${label}Sunucu HTTP ${res.status} döndü. Adresi, modeli ve bağlam sınırını kontrol edin.` };
+      if (!res.ok) {
+        let raw = '';
+        try {
+          raw = await res.text();
+        } catch (e) {
+          raw = '';
+        }
+        throw {
+          userMessage: assistantServerErrorText({
+            status: res.status,
+            detail: serverErrorDetail(raw),
+            model: st.config.model,
+            models: localAssistantModels,
+            label
+          })
+        };
+      }
       try {
         data = await res.json();
       } catch (e) {
@@ -51012,6 +51046,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.901': {
+    title: 'Jan (1337) desteği ve okunur sunucu hatası',
+    body:
+      'Ayarlar → Yardımcı bölümünde Jan · 1337 hazır adresi var. “Bağlantıyı test et” model adını sunucunun bildirdiği listeyle karşılaştırır; yakın yazım farkı varsa adı düzeltir ve “Model adı düzeltildi: … → …” diye yazar. Sunucu bir isteği reddederse mesaj artık nedeni taşır: HTTP kodu, sunucunun kendi hata metni ve mümkünse doğru model adı. Gerçek vakada Jan 502 döndürüp gövdeye hex kodlanmış metin koymuştu; uygulama yalnız “HTTP 502” diyordu, artık nedeni gösteriyor.'
+  },
   '2.900': {
     title: 'Onay artık anında: ekran saniyelerce kilitlenmiyor',
     body:
