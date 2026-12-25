@@ -15658,8 +15658,15 @@ console.log('\n[v2.914] Dinle yalnız boşluk, Bağlam komşularla');
 {
   const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('bağlam düğmesi var', /data-cov-context=/.test(src) && />Bağlam</.test(src), true);
-  eq('Dinle yalnız boşluğu çalar', /dataset\.covPlay !== undefined[\s\S]{0,420}playRangePreview\(m, Number\(a\), Number\(bb\)/.test(src), true);
+  eq('Dinle yalnız boşluğu çalar', /dataset\.covPlay !== undefined[\s\S]{0,700}playRangePreview\(m, Number\(a\), Number\(bb\)/.test(src), true);
   eq('Bağlam bağlamlı aralık kullanır', /dataset\.covContext !== undefined[\s\S]{0,520}coveragePlayRange/.test(src), true);
+}
+
+console.log('\n[v2.915] Dinle boşluğun tamamını çalar');
+{
+  const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('boşluk süresine göre dinleme sınırı', /const gapMs = Math\.max\(4000, Math\.min\(30000/.test(src), true);
+  eq('tam boşluk maxMs ile çalınır', /playRangePreview\(m, Number\(a\), Number\(bb\)[\s\S]{0,80}maxMs: gapMs/.test(src), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

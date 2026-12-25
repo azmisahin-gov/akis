@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.914.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.915.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,23 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.915 — “Dinle” boşluğun tamamını çalar
+
+> **Ayrıntı.** “Dinle” önizlemesi 4 saniyede kesiliyordu; 4 saniyeden uzun
+> boşlukta sesin tamamı duyulmuyor, “gerçekten boşluk mu?” sorusu eksik
+> kalıyordu.
+
+### KULLANICI NE GÖRECEK
+- **Dinle**: boşluğun **tamamını** çalar (en çok 30 sn). Ses yoksa gerçekten
+  boşluktur; varsa duyulur.
+- 30 sn’den uzun boşlukta **Bağlam** veya oynatıcıyı kullanın.
+- **Bağlam**: 1,2 sn önce/sonra ile çalar (kime ait?).
+- **Git**: komşu bölümü seçer.
+
+### TEKNİK
+- `covPlay` `maxMs` = boşluk süresi + 0,5 sn, 4–30 sn aralığında.
+- Test: `tools/birim-testleri.mjs` → 5761 birim (2 yeni).
 
 ## v2.914 — Dinle yalnız boşluğu çalar, Bağlam komşularla
 

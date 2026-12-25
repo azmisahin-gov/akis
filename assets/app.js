@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.914';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.914';
-import { openInUdfEditor } from './udf-editor.js?v=2.914';
-import { HELP_HTML } from './help-content.js?v=2.914';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.914';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.914';
-import { createStorage } from './storage/index.js?v=2.914';
-import { createPlatform } from './platform/index.js?v=2.914';
-import { iconSvg } from './icons.js?v=2.914';
+} from './schema.js?v=2.915';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.915';
+import { openInUdfEditor } from './udf-editor.js?v=2.915';
+import { HELP_HTML } from './help-content.js?v=2.915';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.915';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.915';
+import { createStorage } from './storage/index.js?v=2.915';
+import { createPlatform } from './platform/index.js?v=2.915';
+import { iconSvg } from './icons.js?v=2.915';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.914';
+} from './local-assistant.js?v=2.915';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.914';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.914';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.914';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.914';
+} from './assistant-tasks.js?v=2.915';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.915';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.915';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.915';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.914';
+const APP_VERSION = '2.915';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -46700,9 +46700,14 @@ document.addEventListener('click', (e) => {
       }
     } else if (b.dataset.covPlay !== undefined) {
       // v2.914 — DİNLE: YALNIZ boşluk. “Gerçekten sessiz mi?” sorusu için.
+      // v2.915 — 4 sn önizleme sınırı boşluğu kesmesin: tamamı çalar (30 sn üst
+      // sınır; daha uzun boşlukta Bağlam/oynatıcı kullanılır).
       const [id, a, bb] = b.dataset.covPlay.split('|');
       const m = c.materials.find((x) => x.id === id);
-      if (m) playRangePreview(m, Number(a), Number(bb), b.closest('.audio-card'));
+      if (m) {
+        const gapMs = Math.max(4000, Math.min(30000, (Number(bb) - Number(a)) * 1000 + 500));
+        playRangePreview(m, Number(a), Number(bb), b.closest('.audio-card'), { maxMs: gapMs });
+      }
     } else if (b.dataset.covAdd !== undefined) {
       const [id, a, bb] = b.dataset.covAdd.split('|');
       // v2.912 — Panel KAPATILMAZ: boşluklar sırayla dinlenip bölüm eklenir.
@@ -51564,6 +51569,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.915': {
+    title: '“Dinle” boşluğun tamamını çalar',
+    body:
+      'Önizleme 4 saniyede kesiliyordu; 4 saniyeden uzun boşlukta sesin tamamı duyulmuyordu. “Dinle” artık boşluğun tamamını çalar (en çok 30 sn); daha uzun aralıkta “Bağlam” veya oynatıcıyı kullanın. “Bağlam” yine 1,2 sn önce/sonra ile çalar.'
+  },
   '2.914': {
     title: 'Dinle yalnız boşluğu çalar; Bağlam komşularla',
     body:
