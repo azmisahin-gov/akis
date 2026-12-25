@@ -15026,6 +15026,7 @@ console.log('\n[v2.866] Kayıt satırı tıklanabilir; günlük hedef kayıtlara
 
   const h = T.todayPlanHtml(c);
   eq('bugün dağıtımı görünür', /Bugün dağıtımı/.test(h), true);
+  eq('dağıtımın hedef olduğu yazar', /hedefin kayıtlara bölünmesi/.test(h) && /bugün fiilen yapılan değil/.test(h), true);
   eq('dağıtım çipi sayı taşır', /wl-split-chip/.test(h) && new RegExp(`<b>${split[0].n}</b>`).test(h), true);
 
   // Kayıt satırı: düğme + ilk kalan bölüm.

@@ -5715,12 +5715,14 @@ function todayPlanHtml(c) {
     (() => {
       const split = t.target ? todaySplit(c, t) : [];
       if (split.length < 2) return '';
+      // "Bugün dağıtımı" GÜNLÜK HEDEFİN kayıtlara bölünmesidir; bugün fiilen
+      // yapılan iş değildir. Karıştırılmasın diye başlık ve ipucu bunu söyler.
       return (
-        `<div class="wl-today-split"><span class="wl-split-label">Bugün dağıtımı</span>` +
+        `<div class="wl-today-split"><span class="wl-split-label" title="Günlük hedefin kayıtlara bölünmesi; bugün fiilen yapılan iş değil">Bugün dağıtımı · hedefin kayıtlara bölünmesi</span>` +
         split
           .map(
             (x) =>
-              `<span class="wl-split-chip" title="${esc(x.name)}: ${x.n} bölüm">${esc(shortRecordName(x.name))} <b>${x.n}</b></span>`
+              `<span class="wl-split-chip" title="${esc(x.name)}: hedefin ${x.n} bölümü (bugün fiilen yapılan değil)">${esc(shortRecordName(x.name))} <b>${x.n}</b></span>`
           )
           .join('') +
         `</div>`

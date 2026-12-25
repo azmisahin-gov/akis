@@ -43,6 +43,9 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 - **Sıradaki iş listesi kaydı söyler:** Başlıkta “Sıradaki iş · KAYIT-02”;
   altında “Bu liste yalnız bu kaydı kapsar; dosyanın tamamı için Rapor →
   Kontrol” notu vardır.
+- **“Bugün dağıtımı” yanlış okunmaz:** Çipler artık “Bugün dağıtımı · hedefin
+  kayıtlara bölünmesi” başlığını taşır; ipucu “bugün fiilen yapılan değil”
+  der. Bugün fiilen karara bağlanan sayı üstteki “138 / 92” toplamıdır.
 - **Kapsam boşluğu gürültü yapmaz:** Karar bekleyen bölümlerden sonra gelir ve
   toplam boşluk süresini yazar (“6 aralık · toplam 9 sn”). Çoğu konuşma arası
   doğal duraktır; kapsama panelinde toplu “Boşlukları dinledim — konuşma yok”
@@ -66,7 +69,7 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 - `applyNextWork` iç içe çiftte (`nestedOverlapPair`) etiket/gözlem yazmaz.
 - “Kapsam boşluğu” maddesi karar bekleyen bölümden sonra eklenir; ayrıntıda
   `workDurationText` ile toplam boşluk süresi yazar.
-- Test: `tools/birim-testleri.mjs` → 5660 birim (yeni 19 kontrol: düğme
+- Test: `tools/birim-testleri.mjs` → 5661 birim (yeni 20 kontrol: düğme
   anahtarı, iç içe bölüm koruması, çekmece kapanışı, liste tazeleme).
 
 ## v2.901 — Jan desteği: hazır adres, okunabilir sunucu hatası, model doğrulama
