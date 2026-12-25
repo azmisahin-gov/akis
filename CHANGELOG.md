@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.907.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.908.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,33 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.908 — Metin etiketi denetimi dosya bazında gizlenir
+
+> **Kullanıcı isteği.** “Gözlem var, metin etiketi yok” satırı 62 bölümle
+> listede kalınca dosya bitmemiş gibi görünüyordu. Metne etiket yazmak zorunlu
+> değil (gözlemler raporda ayrı yazılır); ama satırın da sürekli durması
+> yanıltıcıydı.
+
+### KULLANICI NE GÖRECEK
+- “Gözlem var, metin etiketi yok” satırında artık **Geç** düğmesi vardır.
+  Basınca bu denetim **yalnız o dosyada** gizlenir; liste temiz kalır.
+- Gizliyken sıradaki iş penceresinde **“Metin etiketi denetimi bu dosyada
+  gizli (N bölüm) — gözlemler raporda ayrı yazılır · Geri göster”** satırı
+  durur; tek tıkla denetim geri gelir.
+- **Metne ekle** isteyenler için duruyor; metin değişir, onay **“Kontrol
+  bekliyor”a düşer**.
+- Gizleme veriye, rapora, `.akis` paketine **yazılmaz**; yalnız bu tarayıcıda
+  tutulur. Tarayıcı verisi temizlenirse sıfırlanır.
+
+### TEKNİK
+- `akis.textTagsHidden` = `{ [caseId]: true }`; dosya kimliği kullanılır,
+  toplam 50 dosya ile sınırlanır, bozuk JSON güvenli.
+- `nextWorkItems` bu dosyada `tagMissing` maddesini üretmez;
+  `textTagsHiddenNote` geri göster satırını üretir.
+- `hiddenTextTagsCount` gizli bölüm sayısını aynı kuralla sayar.
+- Test: `tools/birim-testleri.mjs` → 5724 birim (11 yeni: gizleme, geri açma,
+  gizli sayısı, liste maddesi, satır düğmeleri).
 
 ## v2.907 — Konuşma yoksa konuşmacı aranmaz
 

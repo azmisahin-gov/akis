@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.907';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.907';
-import { openInUdfEditor } from './udf-editor.js?v=2.907';
-import { HELP_HTML } from './help-content.js?v=2.907';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.907';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.907';
-import { createStorage } from './storage/index.js?v=2.907';
-import { createPlatform } from './platform/index.js?v=2.907';
-import { iconSvg } from './icons.js?v=2.907';
+} from './schema.js?v=2.908';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.908';
+import { openInUdfEditor } from './udf-editor.js?v=2.908';
+import { HELP_HTML } from './help-content.js?v=2.908';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.908';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.908';
+import { createStorage } from './storage/index.js?v=2.908';
+import { createPlatform } from './platform/index.js?v=2.908';
+import { iconSvg } from './icons.js?v=2.908';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.907';
+} from './local-assistant.js?v=2.908';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.907';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.907';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.907';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.907';
+} from './assistant-tasks.js?v=2.908';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.908';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.908';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.908';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.907';
+const APP_VERSION = '2.908';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -15209,6 +15209,67 @@ function restoreBoundaryDismissed(m) {
   renderOverview();
   showToast('Gizlenen sınır önerileri geri getirildi.');
 }
+// v2.908 — METİN ETİKETİ DENETİMİ dosya bazında gizlenebilir. Gözlem
+// işaretleri raporda ayrı yazıldığı için metne [etiket] yazmak zorunlu değil.
+// Gizleme veriye/rapora/pakete yazılmaz; yalnız bu tarayıcıda tutulur.
+const TEXT_TAGS_HIDDEN_KEY = 'akis.textTagsHidden';
+const TEXT_TAGS_HIDDEN_CASES = 50;
+let textTagsHiddenCache = { caseId: '', on: false };
+function textTagsHiddenStore() {
+  try {
+    const raw = localStorage.getItem(TEXT_TAGS_HIDDEN_KEY);
+    const obj = raw ? JSON.parse(raw) : {};
+    return obj && typeof obj === 'object' && !Array.isArray(obj) ? obj : {};
+  } catch (e) {
+    return {};
+  }
+}
+function textTagsHiddenFor(m) {
+  const id = boundaryDismissCaseId(m);
+  if (!id) return false;
+  if (textTagsHiddenCache.caseId === id) return textTagsHiddenCache.on;
+  const store = textTagsHiddenStore();
+  const on = store[id] === true;
+  textTagsHiddenCache = { caseId: id, on };
+  return on;
+}
+function setTextTagsHidden(m, on) {
+  const id = boundaryDismissCaseId(m);
+  if (!id) return;
+  try {
+    const store = textTagsHiddenStore();
+    if (on) store[id] = true;
+    else delete store[id];
+    const keys = Object.keys(store);
+    if (keys.length > TEXT_TAGS_HIDDEN_CASES) {
+      for (const k of keys.slice(0, keys.length - TEXT_TAGS_HIDDEN_CASES)) delete store[k];
+    }
+    localStorage.setItem(TEXT_TAGS_HIDDEN_KEY, JSON.stringify(store));
+  } catch (e) {}
+  textTagsHiddenCache = { caseId: id, on: !!on };
+}
+function hiddenTextTagsCount(m) {
+  if (!textTagsHiddenFor(m)) return 0;
+  const segs = (m && m.segments) || [];
+  let n = 0;
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i];
+    if (!s) continue;
+    const t = String(s.text || '');
+    const nested = nestedOverlapPair(segs, i) >= 0;
+    if ((s.obs && s.obs.overlap && !nested && !t.includes('[eşzamanlı konuşma]')) ||
+        (s.obs && s.obs.inaudible && !t.includes('[anlaşılmıyor]'))) n++;
+  }
+  return n;
+}
+function textTagsHiddenNote(m) {
+  if (!textTagsHiddenFor(m)) return '';
+  const n = hiddenTextTagsCount(m);
+  return (
+    `<p class="nw-note">Metin etiketi denetimi bu dosyada gizli${n ? ` (${n} bölüm)` : ''} — gözlemler raporda ayrı yazılır. ` +
+    `<button type="button" class="mini-button" data-nw-texttags-on="1" title="Metin etiketi denetimini yeniden göster">Geri göster</button></p>`
+  );
+}
 function hiddenBoundaryCount(m) {
   const dismissed = boundaryDismissedFor(m);
   if (!dismissed.size) return 0;
@@ -15815,7 +15876,8 @@ function nextWorkItems(m) {
       count,
       index: Number.isInteger(index) ? index : -1,
       tone: opts.tone || 'info',
-      apply: opts.apply || ''
+      apply: opts.apply || '',
+      skip: opts.skip || ''
     });
   };
   const firstWhere = (fn) => {
@@ -15994,14 +16056,16 @@ function nextWorkItems(m) {
     if (s.obs && s.obs.inaudible && !t.includes('[anlaşılmıyor]')) return true;
     return false;
   };
-  add(
-    'tagMissing',
-    'Gözlem var, metin etiketi yok',
-    'GÖZLEM işareti var; metinde karşılık gelen [etiket] yok. İsterseniz “Etiket ekle” ile yazın.',
-    countWhere(tagMissing),
-    firstWhere(tagMissing),
-    { tone: 'info', apply: 'tags' }
-  );
+  if (!textTagsHiddenFor(m)) {
+    add(
+      'tagMissing',
+      'Gözlem var, metin etiketi yok',
+      'GÖZLEM işareti var; metinde karşılık gelen [etiket] yok. İsterseniz “Etiket ekle” ile yazın; zorunlu değil, gözlemler raporda ayrı yazılır.',
+      countWhere(tagMissing),
+      firstWhere(tagMissing),
+      { tone: 'info', apply: 'tags', skip: 'tags' }
+    );
+  }
 
   // 11b. Tırnak dengesi (v2.823): aktarılan söz tırnağı açılıp kapanmamış.
   // Uyarıdır; çıktıyı KİLİTLEMEZ ve otomatik düzeltme yapmaz.
@@ -16050,7 +16114,8 @@ function nextWorkListHtml(m) {
       `<p class="nw-clear" role="status"><b>✓ Sırada bekleyen iş yok.</b> Tüm bölümler dinlendi ve işaretlendi.</p>` +
       (hidden
         ? `<p class="nw-note">Gizlenen sınır önerisi: ${hidden}. <button type="button" class="mini-button" data-nw-restore="1" title="Gizlenen sınır önerilerini yeniden göster">Geri göster</button></p>`
-        : '')
+        : '') +
+      textTagsHiddenNote(m)
     );
   }
   const list = items
@@ -16065,6 +16130,9 @@ function nextWorkListHtml(m) {
               it.apply === 'overlap' ? 'Tümünü işaretle' : it.apply === 'tags' ? 'Metne ekle' : 'Tümüne ekle'
             }</button>`
           : '') +
+        (it.skip
+          ? `<button type="button" class="mini-button" data-nw-skip="${esc(it.skip)}" title="Bu dosyada bu denetimi gizle; “Geri göster” ile döner">Geç</button>`
+          : '') +
         `</div>`
     )
     .join('');
@@ -16077,6 +16145,7 @@ function nextWorkListHtml(m) {
     (hiddenBoundaryCount(m)
       ? `<p class="nw-note">Gizlenen sınır önerisi: ${hiddenBoundaryCount(m)}. <button type="button" class="mini-button" data-nw-restore="1" title="Gizlenen sınır önerilerini yeniden göster">Geri göster</button></p>`
       : '') +
+    textTagsHiddenNote(m) +
     `<p class="nw-note">Bu liste yalnız bu kaydı kapsar. Dosyanın tamamı ve rapor engelleri için Rapor → Kontrol.</p>`
   );
 }
@@ -50396,7 +50465,19 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
     const m = c && id ? (c.materials || []).find((x) => x.id === id) : null;
     if (!m) return;
     if (b.dataset.nwRestore !== undefined) restoreBoundaryDismissed(m);
-    else if (b.dataset.nwGo !== undefined) goNextWork(m, b.dataset.nwGo);
+    else if (b.dataset.nwTexttagsOn !== undefined) {
+      setTextTagsHidden(m, false);
+      refreshNextWorkDialog(m);
+      renderStatusBar();
+      renderOverview();
+      showToast('Metin etiketi denetimi yeniden açıldı.');
+    } else if (b.dataset.nwSkip === 'tags') {
+      setTextTagsHidden(m, true);
+      refreshNextWorkDialog(m);
+      renderStatusBar();
+      renderOverview();
+      showToast('Metin etiketi denetimi bu dosyada gizlendi. Gözlemler raporda ayrı yazılır; “Geri göster” ile döner.');
+    } else if (b.dataset.nwGo !== undefined) goNextWork(m, b.dataset.nwGo);
     else if (b.dataset.nwApply !== undefined) applyNextWork(m, b.dataset.nwApply);
   });
   // v2.904 — Sınır önerisi diyaloğu kendi tıklamasını işler: diyalog #view-audio
@@ -51378,6 +51459,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.908': {
+    title: '“Gözlem var, metin etiketi yok” dosya bazında gizlenebilir',
+    body:
+      'Gözlem işaretleri raporda ayrı yazıldığı için metne [eşzamanlı konuşma] gibi etiket yazmak zorunlu değil; ama bu hatırlatma listede kalınca iş bitmemiş gibi görünüyordu. Artık o satırdaki “Geç” ile bu denetim yalnız o dosyada gizlenir; “Metin etiketi denetimi bu dosyada gizli (N bölüm) · Geri göster” satırından tek tıkla döner. Veriye/rapora/pakete yazılmaz; yalnız bu tarayıcıda tutulur. Metne etiket eklemek isteyenler için “Metne ekle” duruyor (metin değişir, onay düşer).'
+  },
   '2.907': {
     title: 'Telefon zili / sessizlik için konuşmacı istenmez',
     body:

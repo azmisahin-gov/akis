@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.907.**
+yazılır. **Güncel sürüm: v2.908.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.908 Metin etiketi denetimi gizlenebilir** (2026-12-25):
+> “Gözlem var, metin etiketi yok” satırında Geç: denetim dosya bazında gizlenir, “(N bölüm) · Geri göster” ile döner. Metne etiket yazmak zorunlu değil; gözlemler raporda ayrı yazılır. `akis.textTagsHidden` yalnız tarayıcıda, pakete/rapora girmez. Birim 5724, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.
 
 > **v2.907 Konuşma yoksa konuşmacı aranmaz** (2026-12-25):
 > Telefon zili/sessizlik/müzik gibi yalnız ortam etiketli veya “konuşma yok” işaretli bölüm “Konuşmacı atanmamış” sayılmaz; rapor konuşmacı hücresi “—” kalır, olay Gözlem sütununda yazılır. Ölçüt: `segSpeakerMissing` = konuşmacı boş + noSpeech değil + anlamlı söz var. Sayaç/filtre/hazırlık/çip tek kaynak. Birim 5713, şema 648, sekme 41, akış 550; tasarım/duzen yeşil; UI denetimi 0; CSS ölü 0.

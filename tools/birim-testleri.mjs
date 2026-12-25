@@ -147,7 +147,7 @@ const EXPOSE = [
   'shouldAutoCurtain', 'privacyCurtainPref', 'setPrivacyCurtainPref', 'screenPrivacyPanelHtml', 'initPrivacyCurtain', 'showPrivacyCurtain', 'hidePrivacyCurtain', 'privacyCurtainVisible', 'maskedSharePrintHtml', 'printMaskedShare',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
-  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'boundaryIssueNote', 'boundaryDismissedFor', 'saveBoundaryDismissed', 'hiddenBoundaryCount', 'BOUNDARY_DISMISS_KEY', 'BOUNDARY_DISMISS_MAX', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
+  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'boundaryIssueNote', 'boundaryDismissedFor', 'saveBoundaryDismissed', 'hiddenBoundaryCount', 'textTagsHiddenFor', 'setTextTagsHidden', 'hiddenTextTagsCount', 'TEXT_TAGS_HIDDEN_KEY', 'BOUNDARY_DISMISS_KEY', 'BOUNDARY_DISMISS_MAX', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
@@ -15531,6 +15531,35 @@ console.log('\n[v2.907] Konuşma yoksa konuşmacı aranmaz');
     S({ id:'c', start:'00:00:06.000', end:'00:00:08.000', text:'Merhaba', speaker:'S1' })
   ], log: [] };
   eq('sayaç yalnız konuşan bölümü sayar', T.segCounts(m).noSpeaker, 1);
+}
+
+console.log('\n[v2.908] Metin etiketi denetimi dosya bazında gizlenir');
+{
+  const S = (o) => Object.assign({ id:'s', start:'00:00:00.000', end:'00:00:03.000', speakerId:'sp1', speaker:'S1', speakerAuto:false, text:'Merhaba', asrText:'', asrModel:'', asrAt:'', textRev:0, proposal:null, lastEditBy:'', reviewedBy:'t', reviewedAt:'2026-12-20T10:00:00.000Z', review:'approved', obs:{}, history:[], silence:null, words:[] }, o);
+  const m = { id:'m908', name:'a.wav', duration: 10, speakers:[{id:'sp1',code:'S1',label:'A'}], segments:[
+    S({ id:'a', obs:{ overlap:true } }),
+    S({ id:'b', start:'00:00:04.000', end:'00:00:06.000', obs:{ inaudible:true } })
+  ], log: [] };
+  const c = T.emptyCaseForTest({ id: 'c908' });
+  c.materials = [m];
+  T.setAppState({ cases: [c], activeCaseId: 'c908' });
+  T.store.removeItem(T.TEXT_TAGS_HIDDEN_KEY);
+  eq('başlangıçta denetim açık', T.textTagsHiddenFor(m), false);
+  eq('iki etiketsiz gözlem sayılır', (T.nextWorkItems(m).find((x) => x.key === 'tagMissing') || {}).count, 2);
+  T.setTextTagsHidden(m, true);
+  eq('gizleme yazıldı', T.textTagsHiddenFor(m), true);
+  eq('gizli sayısı', T.hiddenTextTagsCount(m), 2);
+  eq('liste maddesi kalkar', !!T.nextWorkItems(m).find((x) => x.key === 'tagMissing'), false);
+  const html = T.nextWorkListHtml(m);
+  eq('geri göster satırı var', /Metin etiketi denetimi bu dosyada gizli/.test(html) && /data-nw-texttags-on=/.test(html), true);
+  T.setTextTagsHidden(m, false);
+  eq('geri açılır', T.textTagsHiddenFor(m), false);
+  eq('madde döner', (T.nextWorkItems(m).find((x) => x.key === 'tagMissing') || {}).count, 2);
+
+  const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('satırda Geç düğmesi', /data-nw-skip="\$\{esc\(it\.skip\)\}"/.test(src), true);
+  eq('gizleme tıklaması işlenir', /dataset\.nwSkip === 'tags'[\s\S]{0,300}setTextTagsHidden\(m, true\)/.test(src), true);
+  eq('geri göster tıklaması işlenir', /dataset\.nwTexttagsOn !== undefined[\s\S]{0,200}setTextTagsHidden\(m, false\)/.test(src), true);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
