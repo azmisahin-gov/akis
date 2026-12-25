@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.916';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.916';
-import { openInUdfEditor } from './udf-editor.js?v=2.916';
-import { HELP_HTML } from './help-content.js?v=2.916';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.916';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.916';
-import { createStorage } from './storage/index.js?v=2.916';
-import { createPlatform } from './platform/index.js?v=2.916';
-import { iconSvg } from './icons.js?v=2.916';
+} from './schema.js?v=2.917';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.917';
+import { openInUdfEditor } from './udf-editor.js?v=2.917';
+import { HELP_HTML } from './help-content.js?v=2.917';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.917';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.917';
+import { createStorage } from './storage/index.js?v=2.917';
+import { createPlatform } from './platform/index.js?v=2.917';
+import { iconSvg } from './icons.js?v=2.917';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.916';
+} from './local-assistant.js?v=2.917';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.916';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.916';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.916';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.916';
+} from './assistant-tasks.js?v=2.917';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.917';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.917';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.917';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.916';
+const APP_VERSION = '2.917';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2122,12 +2122,74 @@ function snapshotForUndo(label) {
     console.warn('Geri alma kaydı alınamadı', e);
   }
 }
+// v2.917 — GERİ ALMA GÖRÜNÜMÜ KORUR. Undo tüm ses listesini yeniden kuruyordu;
+// aktif bölüm, liste kaydırması, kapsam paneli ve klavye odağı kayboluyordu.
+// Önce görünüm alınır, render sonrası geri konur.
+function captureUndoView() {
+  const m = activeMaterial();
+  if (!m) return null;
+  const cov = $(`#coverage-panel-${CSS.escape(m.id)}`);
+  const active = document.activeElement;
+  const textFocused = !!(active && active.matches && active.matches('#segmentPanelBody textarea[data-key="text"]'));
+  const rowEl = active && active.closest ? active.closest('.seg-item') : null;
+  const rowFocused = !!rowEl;
+  const focusSeg = rowEl ? Number(rowEl.dataset.segItem) : -1;
+  const seg = Number.isInteger(m.activeSeg) ? m.activeSeg : 0;
+  return {
+    materialId: m.id,
+    seg,
+    scroll: captureSegScroll(m),
+    covOpen: !!(cov && !cov.hidden),
+    covScroll: cov ? cov.scrollTop || 0 : 0,
+    textFocused,
+    rowFocused,
+    focusSeg
+  };
+}
+function restoreUndoView(v) {
+  if (!v) return;
+  const c = currentCase();
+  if (!c) return;
+  const m = (c.materials || []).find((x) => x.id === v.materialId) || activeMaterial();
+  if (!m) return;
+  const segs = m.segments || [];
+  if (!segs.length) return;
+  const idx = Math.max(0, Math.min(segs.length - 1, v.seg));
+  m.activeSeg = idx;
+  setActiveSegment(m, idx, { scroll: false });
+  const focusIdx = v.rowFocused && Number.isInteger(v.focusSeg) && v.focusSeg >= 0
+    ? Math.max(0, Math.min(segs.length - 1, v.focusSeg))
+    : idx;
+  restoreSegScroll(m, v.scroll, focusIdx);
+  if (v.covOpen) {
+    renderCoveragePanel(m);
+    const panel = $(`#coverage-panel-${CSS.escape(m.id)}`);
+    if (panel) panel.scrollTop = v.covScroll || 0;
+  }
+  if (v.textFocused) {
+    const ta = $('#segmentPanelBody textarea[data-key="text"]');
+    if (ta) {
+      try {
+        ta.focus({ preventScroll: true });
+        ta.setSelectionRange(ta.value.length, ta.value.length);
+      } catch (e) {}
+    }
+  } else if (v.rowFocused) {
+    const row = document.querySelector(`#seg-list-${CSS.escape(m.id)} .seg-item[data-seg-item="${focusIdx}"]`);
+    if (row) {
+      try {
+        row.focus({ preventScroll: true });
+      } catch (e) {}
+    }
+  }
+}
 async function undoLast() {
   if (!undoStack.length) {
     showToast('Geri alınacak işlem yok.');
     return;
   }
   const snap = undoStack.pop();
+  const view = captureUndoView();
   appState.cases = snap.cases;
   appState.activeCaseId = snap.activeCaseId;
   for (const c of appState.cases) {
@@ -2144,6 +2206,14 @@ async function undoLast() {
   // Çalışma notları da geri gelir; çekmece açıkken liste TAZELENMELİ (v2.356).
   renderNotebook();
   await renderAudioList();
+  // Aktif kayıt değiştiyse önce onu aç; sonra görünümü geri koy.
+  const vc = currentCase();
+  if (view && vc && vc.activeMaterialId !== view.materialId && (vc.materials || []).some((x) => x.id === view.materialId)) {
+    vc.activeMaterialId = view.materialId;
+    persist();
+    await renderAudioList();
+  }
+  restoreUndoView(view);
   // v2.369 — GERİ ALMA RAPORU DA TAZELER: yerleşim/başlık/ek gibi rapor
   // değişiklikleri geri alınınca #reportPreview eski kalıyordu (ölçüldü:
   // "Teknik bölümleri eklere taşı" geri alınınca ekler görünür kalıyordu).
@@ -51576,6 +51646,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.917': {
+    title: 'Ctrl+Z sonrası liste, panel ve odak yerinde kalıyor',
+    body:
+      'Geri alma tüm ses listesini yeniden kurduğu için aktif bölüm, liste kaydırması, kapsam paneli ve klavye odağı kayboluyordu. Artık geri almadan önce görünüm alınır; sonra aktif bölüm, liste/panel kaydırması ve odak (metin alanı veya satır) geri konur. Veri yine gerçekten geri alınır; yalnız görünüm korunur.'
+  },
   '2.916': {
     title: '“Git” kapsam panelindeki yerinizi korur',
     body:

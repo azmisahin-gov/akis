@@ -3180,7 +3180,7 @@ console.log('\n[2ee] Tek düz liste + 32 bölüm (v2.380 · v2.412)');
   check('grup anahtarı meta veri', /group: 'records'/.test(schema) && /group: 'close'/.test(schema));
   check('iskelette EK düğmesi YOK', !/data-report-place/.test(app) && !/data-rse-place/.test(app));
   check('Varsayılan düzen düğmesi YOK', !/data-report-default-layout/.test(app));
-  check('geri alma raporu tazeler', /async function undoLast[\s\S]{0,1200}renderReport\(\)/.test(app));
+  check('geri alma raporu tazeler', /async function undoLast[\s\S]{0,2600}renderReport\(\)/.test(app));
 }
 
 console.log('\n[2ef] Sürükle-bırak gövde sırası (v2.380)');

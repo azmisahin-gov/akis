@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.916.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.917.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,25 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.917 — Geri alma görünümü korur
+
+> **Kullanıcı geri bildirimi.** Ctrl+Z tüm ses listesini yeniden kuruyor;
+> aktif bölüm, liste kaydırması, kapsam paneli ve klavye odağı kayboluyordu.
+
+### KULLANICI NE GÖRECEK
+- Ctrl+Z sonrası **aynı bölümde**, **aynı kaydırma yerinde** ve **aynı odakta**
+  kalırsınız (satır veya deşifre metni).
+- Kapsam paneli açıksa **açık ve aynı kaydırma yerinde** kalır.
+- Veri gerçekten geri alınır; yalnız **görünüm** korunur.
+
+### TEKNİK
+- `captureUndoView` / `restoreUndoView`: aktif kayıt, bölüm indeksi, liste/detay
+  kaydırması, kapsam paneli (açık + scrollTop), odak (metin alanı veya odaklı
+  satır indeksi `focusSeg`).
+- Aktif kayıt değiştiyse önce o kayıt açılır, sonra görünüm geri konur.
+- `restoreSegScroll(..., focusIdx)` odaklı satırı görünür tutar.
+- Test: `tools/birim-testleri.mjs` → 5766 birim (4 yeni).
 
 ## v2.916 — “Git” kapsam panelindeki yerinizi korur
 

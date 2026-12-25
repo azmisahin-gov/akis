@@ -15675,5 +15675,14 @@ console.log('\n[v2.916] Kapsam paneli kaydırması Git’te korunur');
   eq('kaydırma yeniden çizimden önce alınır', /function renderSegments[\s\S]{0,600}__coverageScroll = covPanel\.scrollTop/.test(src), true);
 }
 
+console.log('\n[v2.917] Geri alma görünümü korur');
+{
+  const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  eq('geri alma görünümü alır', /function captureUndoView[\s\S]{0,700}focusSeg/.test(src), true);
+  eq('geri alma görünümü geri koyar', /function restoreUndoView[\s\S]{0,1600}restoreSegScroll\(m, v\.scroll, focusIdx\)/.test(src), true);
+  eq('undoLast görünümü kullanır', /const view = captureUndoView\(\)[\s\S]{0,1200}restoreUndoView\(view\)/.test(src), true);
+  eq('odaklı satır geri verilir', /focusSeg[\s\S]{0,900}data-seg-item="\$\{focusIdx\}"/.test(src), true);
+}
+
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);
