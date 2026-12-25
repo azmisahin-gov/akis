@@ -15562,5 +15562,21 @@ console.log('\n[v2.908] Metin etiketi denetimi dosya bazında gizlenir');
   eq('geri göster tıklaması işlenir', /dataset\.nwTexttagsOn !== undefined[\s\S]{0,200}setTextTagsHidden\(m, false\)/.test(src), true);
 }
 
+console.log('\n[v2.909] Boşluk beyanı verilince kapsam satırı kalkar');
+{
+  const m = { id:'m909', name:'a.wav', duration: 20, speakers:[{id:'sp1',code:'S1',label:'A'}], segments:[
+    { id:'a', start:'00:00:00.000', end:'00:00:05.000', speakerId:'sp1', speaker:'S1', speakerAuto:false, text:'Merhaba', asrText:'', asrModel:'', asrAt:'', textRev:0, proposal:null, lastEditBy:'', reviewedBy:'t', reviewedAt:'2026-12-20T10:00:00.000Z', review:'approved', obs:{}, history:[], silence:null, words:[] }
+  ], log: [] };
+  const c = T.emptyCaseForTest({ id: 'c909' });
+  c.materials = [m];
+  T.setAppState({ cases: [c], activeCaseId: 'c909' });
+  eq('beyan yokken kapsam satırı var', !!T.nextWorkItems(m).find((x) => x.key === 'coverage'), true);
+  const cov = T.segmentCoverage(m.segments, 20);
+  m.gapReview = { sig: T.coverageGapSignature(cov), at: '2026-12-20T10:00:00.000Z' };
+  eq('beyan geçerliyse satır kalkar', !!T.nextWorkItems(m).find((x) => x.key === 'coverage'), false);
+  m.gapReview = { sig: 'eski-imza', at: '2026-12-20T10:00:00.000Z' };
+  eq('imza değişince satır geri gelir', !!T.nextWorkItems(m).find((x) => x.key === 'coverage'), true);
+}
+
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);
 process.exit(failures === 0 ? 0 : 1);

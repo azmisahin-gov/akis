@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.908';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.908';
-import { openInUdfEditor } from './udf-editor.js?v=2.908';
-import { HELP_HTML } from './help-content.js?v=2.908';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.908';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.908';
-import { createStorage } from './storage/index.js?v=2.908';
-import { createPlatform } from './platform/index.js?v=2.908';
-import { iconSvg } from './icons.js?v=2.908';
+} from './schema.js?v=2.909';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.909';
+import { openInUdfEditor } from './udf-editor.js?v=2.909';
+import { HELP_HTML } from './help-content.js?v=2.909';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.909';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.909';
+import { createStorage } from './storage/index.js?v=2.909';
+import { createPlatform } from './platform/index.js?v=2.909';
+import { iconSvg } from './icons.js?v=2.909';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.908';
+} from './local-assistant.js?v=2.909';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.908';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.908';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.908';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.908';
+} from './assistant-tasks.js?v=2.909';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.909';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.909';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.909';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.908';
+const APP_VERSION = '2.909';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -15986,16 +15986,22 @@ function nextWorkItems(m) {
   // dinlenmez. Sayı ve toplam süre ölçümdür; toplu beyan kapsama panelindedir.
   const cov = segmentCoverage(segs, Number(m && m.duration) || 0);
   const covGapSec = cov.ok ? cov.gaps.reduce((n, g) => n + (g.b - g.a), 0) : 0;
-  add(
-    'coverage',
-    'Kapsam boşluğu',
-    cov.ok && cov.gaps.length
-      ? `Hiçbir bölüme girmeyen ${cov.gaps.length} aralık · toplam ${workDurationText(covGapSec)}. Çoğu konuşma arası doğal duraktır; kapsama panelinde topluca “Boşlukları dinledim — konuşma yok” diyebilirsiniz.`
-      : 'Hiçbir bölüme girmeyen ses aralığı var; dinleyip karar verin.',
-    cov.ok ? cov.gaps.length : 0,
-    -1,
-    { tone: 'info' }
-  );
+  // v2.909 — Boşluk beyanı geçerliyse (imza güncel) satır KAYBOLUR: uzman
+  // dinleyip “konuşma yok” demiştir. Bölüm sınırı değişirse imza değişir ve
+  // satır geri gelir.
+  const covDeclared = cov.ok && gapReviewState(m, cov).reviewed;
+  if (!covDeclared) {
+    add(
+      'coverage',
+      'Kapsam boşluğu',
+      cov.ok && cov.gaps.length
+        ? `Hiçbir bölüme girmeyen ${cov.gaps.length} aralık · toplam ${workDurationText(covGapSec)}. Çoğu konuşma arası doğal duraktır; kapsama panelinde topluca “Boşlukları dinledim — konuşma yok” diyebilirsiniz.`
+        : 'Hiçbir bölüme girmeyen ses aralığı var; dinleyip karar verin.',
+      cov.ok ? cov.gaps.length : 0,
+      -1,
+      { tone: 'info' }
+    );
+  }
 
   // 8. Birleştirme adayı.
   const mergeSet = mergeCandidateIndexes(segs);
@@ -51459,6 +51465,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.909': {
+    title: 'Boşluk beyanı verilince “Kapsam boşluğu” satırı kalkıyor',
+    body:
+      'Kapsam panelinde “Boşlukları dinledim — konuşma yok” dedikten sonra sıradaki iş listesindeki “Kapsam boşluğu” satırı kalıyordu; iş bitmemiş gibi görünüyordu. Artık beyan geçerliyse satır kaybolur. Bölüm sınırı değişirse beyan geçersiz olur ve satır geri gelir; yeniden dinleyip beyan vermeniz gerekir.'
+  },
   '2.908': {
     title: '“Gözlem var, metin etiketi yok” dosya bazında gizlenebilir',
     body:

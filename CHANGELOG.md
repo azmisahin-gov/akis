@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.908.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.909.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.909 — Boşluk beyanı kapsam satırını kaldırır
+
+> **Kullanıcı akışı.** Kapsam panelinde “Boşlukları dinledim — konuşma yok”
+> dendikten sonra “Kapsam boşluğu” satırı listede kalıyordu; dosya bitmemiş
+> gibi görünüyordu.
+
+### KULLANICI NE GÖRECEK
+- Boşluk beyanı **geçerliyse** (imza güncel) sıradaki iş listesindeki
+  **Kapsam boşluğu** satırı **kaybolur**.
+- Bölüm sınırı/metni değişirse beyan geçersiz olur; satır **geri gelir** ve
+  yeniden dinleyip beyan vermeniz gerekir. (Bu, sessiz kabul değildir.)
+- Beyan kapsama panelinde görünmeye devam eder; rapor “konuşma bulunmadı”
+  cümlesini bu beyana dayandırır.
+
+### TEKNİK
+- `nextWorkItems` kapsam satırını `gapReviewState(m, cov).reviewed` ise
+  üretmez. İmza `coverageGapSignature` ile bölüm sınırlarına bağlıdır.
+- Test: `tools/birim-testleri.mjs` → 5727 birim (3 yeni: beyan yok/geçerli/
+  eski imza).
 
 ## v2.908 — Metin etiketi denetimi dosya bazında gizlenir
 
