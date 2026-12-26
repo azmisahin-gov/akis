@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.926.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.927.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,37 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.927 — Boşluk dinlemesi tam sınırda durur; Git düğmesi kalktı
+
+> **Kullanıcı geri bildirimi.** Kapsam denetiminde boşluk dinlenirken sesin
+> tam oturmadığından şüphelenildi. Ölçüm doğruladı: 5,000–7,971 sn boşlukta
+> çalma **7,896** sn'de kesiliyordu (75 ms kuyruk dışarıda). Ayrıca kısa
+> boşlukta "en az 4 sn" kuralı sesi sonraki bölüme taşıyordu.
+
+### KULLANICI NE GÖRECEK
+- **Dinle** boşluğun tamamını çalar ve **boşluğun tam sonunda** durur. Durma
+  hedefi duvar saati değil **ses konumudur**; arama gecikmesi süreyi kısaltmaz,
+  taşma da olmaz.
+- **Bağlam** 1,2 sn önce/sonra çalar ve **+1,2 sn'de tam durur**; uzun
+  boşlukta 15 sn'lik eski kesme kaldırıldı.
+- **Ayrı "Git" düğmesi kaldırıldı:** Dinle ve Bağlam aynı zamanda o boşluğa
+  gider ve komşu bölümü seçer. Bir tık daha az.
+- Gezinmeyle açılan bölüm listede **en alta yapışmaz; göz hizasına (ortaya)**
+  gelir. Kapsam paneli %62 yüksekliğe kadar açılır: ilk boşluğun
+  Dinle/Bağlam düğmeleri artık katlanma çizgisinin altında kalmaz.
+- Boşluk aralıkları zaten **tam** hesaplanıyordu (1 ms tolerans; uçlar bölüm
+  zamanlarıyla aynı). Değişen şey çalmanın durduğu yerdir; kayıt, metin ve
+  rapor değişmez.
+
+### TEKNİK
+- `playRangePreview` artık `player.__segStop.stopAt` + `armSegStop` kullanır
+  (ses konumu); emniyet ağı hedefe varmadan kesmez.
+- `focusCoverageGap()`: Dinle/Bağlam → komşu seçimi + boşluğa konum.
+- `centeredScrollTop()` / `scrollListToItemCentered()`: açık gezinmede satır
+  ortalanır; canlı takip minimal kaydırmayı korur.
+- Akış testi 555/555 (gerçek boşluk dinleme + bağlam ölçümü); birim 5863; UI
+  denetimi 0 bulgu.
 
 ## v2.926 — Dalgada tek tık bölümü seçer
 

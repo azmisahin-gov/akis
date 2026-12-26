@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.926.**
+yazılır. **Güncel sürüm: v2.927.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.927 Boşluk dinlemesi tam sınırda** (2026-12-26):
+> Dinle boşluğun tamamını çalar, tam sonunda durur (duvar saati değil ses konumu; ölçülen 75 ms kesinti giderildi, kısa boşlukta taşma yok). Bağlam 1,2 sn komşularla, +1,2 sn'de tam durur. Ayrı Git kaldırıldı: Dinle/Bağlam boşluğa gider ve komşuyu seçer; seçilen satır listede ortalanır; kapsam paneli %62 yüksekliğe kadar açılır (düğmeler katlanmaz). Akış 555/555, birim 5863; UI 0.
 
 > **v2.926 Dalgada tek tık seçer** (2026-12-26):
 > Dalgada banda tek tık konuma gider ve o bölümü seçer; sınıra 14 px yakın tıklama sınırı sürükler, boşlukta seçim değişmez, sınır paneli açıkken bölüm sabittir. Akış 551/551 (gerçek fare tıklaması), birim 5854; UI denetimi 0.

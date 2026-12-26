@@ -146,7 +146,7 @@ const EXPOSE = [
   'privacyEntriesFor', 'privacyClipboardText', 'privacyPanelHtml', 'privacyCopyPref', 'setPrivacyCopyPref', 'privacyMaskEntries', 'maskShareText', 'privacyCopyPayload', 'shareCopyText', 'maskedShareText', 'initPrivacyCopy', 'shareTextForView', 'shareFieldLabel', 'shareFieldValue',
   'shouldAutoCurtain', 'privacyCurtainPref', 'setPrivacyCurtainPref', 'screenPrivacyPanelHtml', 'initPrivacyCurtain', 'showPrivacyCurtain', 'hidePrivacyCurtain', 'privacyCurtainVisible', 'maskedSharePrintHtml', 'printMaskedShare',
   'loopStopTarget', 'LOOP_KEYS',
-  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'recentWorkPace', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'nextScrollTop', 'centeredScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'recentWorkPace', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'simultaneousSpeakerChoices', 'SIMULTANEOUS_EDGE_TOL', 'isCaseLocked', 'lockSignature', 'captureLockBaselines', 'captureCaseLockBaseline', 'revertLockedCases', 'lockBlockedSegKey', 'LOCK_TRANSIENT_KEYS', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'boundaryIssueNote', 'boundaryDismissedFor', 'saveBoundaryDismissed', 'hiddenBoundaryCount', 'textTagsHiddenFor', 'setTextTagsHidden', 'hiddenTextTagsCount', 'TEXT_TAGS_HIDDEN_KEY', 'BOUNDARY_DISMISS_KEY', 'BOUNDARY_DISMISS_MAX', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
@@ -2781,6 +2781,42 @@ console.log('\n== [41] Bölüm listesi kaydırma (son öğe görünmeli)');
     st = T.nextScrollTop({ listTop: 100, listBottom: 600, itemTop: 580 - st, itemBottom: 640 - st, scrollTop: st, maxScroll: 3227 });
   }
   eq('kaydırma idempotent (birikmez)', st, 40);
+}
+
+console.log('\n== [41b] Gezinmede satır ORTALANIR (v2.927)');
+{
+  // Kullanıcı: "Git diyince bölüm listesi hep en altta getiriyor."
+  // `nextScrollTop` yalnız görünür alana sokar; açık gezinmede satır ortalanır.
+  eq('centeredScrollTop tanımlı', typeof T.centeredScrollTop, 'function');
+  // Liste 100..600 (500 px), öğe 580..640 (merkez 610; liste merkezi 350).
+  eq(
+    'alt satır ortalanır',
+    T.centeredScrollTop({ listTop: 100, listBottom: 600, itemTop: 580, itemBottom: 640, scrollTop: 0, maxScroll: 3227 }),
+    260
+  );
+  // Zaten ortada olan öğe kaydırmaz.
+  eq(
+    'ortadaki öğe değişmez',
+    T.centeredScrollTop({ listTop: 100, listBottom: 600, itemTop: 320, itemBottom: 380, scrollTop: 200, maxScroll: 3227 }),
+    200
+  );
+  // Başta/sonda sınırlara kırpılır.
+  eq(
+    'başta 0 sınırı',
+    T.centeredScrollTop({ listTop: 100, listBottom: 600, itemTop: 100, itemBottom: 160, scrollTop: 0, maxScroll: 3227 }),
+    0
+  );
+  eq(
+    'sonda maxScroll sınırı',
+    T.centeredScrollTop({ listTop: 100, listBottom: 600, itemTop: 900, itemBottom: 960, scrollTop: 3200, maxScroll: 3227 }),
+    3227
+  );
+  // Görünmeyen (yüksekliği 0) listede kaydırma yok.
+  eq(
+    'kapalı listede kaydırma yok',
+    T.centeredScrollTop({ listTop: 0, listBottom: 0, itemTop: 0, itemBottom: 0, scrollTop: 120, maxScroll: 300 }),
+    120
+  );
 }
 
 // --- 42. "%100 olmuyor" — eksik bölümler görünür olmalı (v2.114) ----------
@@ -10477,8 +10513,10 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
     ]
   };
   const html = T.coveragePanelHtml(m);
-  eq('kapsam paneli Git düğmesi', html.includes('data-cov-goto='), true);
+  // v2.927 — Ayrı "Git" düğmesi kaldırıldı; Dinle/Bağlam aynı zamanda gider.
+  eq('kapsam paneli ayrı Git düğmesi taşımaz', html.includes('data-cov-goto='), false);
   eq('kapsam paneli Dinle düğmesi', html.includes('data-cov-play='), true);
+  eq('Dinle komşuyu seçtiğini söyler', /komşu bölümü seçer/.test(html), true);
   eq('kapsam paneli Bölüm ekle düğmesi', html.includes('data-cov-add='), true);
   eq('kapsam paneli otomatik bölünmez der', /Otomatik bölünmez/.test(html), true);
   eq('kapsam aralığı sınırlanır', JSON.stringify(T.coverageGapRange(-1, 12, 10)), JSON.stringify({ a: 0, b: 10 }));
@@ -15515,7 +15553,11 @@ console.log('\n[v2.903] Panel görünür yere konur');
   eq('tam görünür alan yüksekliği', both.maxH, 284);
   eq('panel ekran altını aşmaz', 90 + both.top + both.maxH <= 300, true);
   const tall = T.panelPlacement({ viewportH: 1000, btnTop: 500, btnBottom: 540, rootTop: 480, contentH: 3000 });
-  eq('uzun içerik %45 ile sınırlanır', tall.maxH, 450);
+  // v2.927 — %62 cap sığdığında uygulanır; iki taraf da yetmezse panel tam
+  // görünür alanı kullanır (eski davranış korunur).
+  eq('iki taraf da yetmezse tam görünür alan', tall.maxH, 984);
+  const tall2 = T.panelPlacement({ viewportH: 1000, btnTop: 700, btnBottom: 740, rootTop: 480, contentH: 3000 });
+  eq('uzun içerik %62 ile sınırlanır (sığdığında)', tall2.maxH, 620);
   eq('ölçü yoksa konum üretilmez', T.panelPlacement({ viewportH: 0, contentH: 300 }), null);
 }
 
@@ -15534,8 +15576,8 @@ console.log('\n[v2.904] Sınır önerisi diyaloğu');
 
   // Çapa ekran dışında olsa bile panel görünür alana sıkıştırılır.
   const off = T.panelPlacement({ viewportH: 614, btnTop: 635, btnBottom: 659, rootTop: 616, contentH: 372 });
-  eq('ekran dışı çapa: üst konum korunur', off.top, -263);
-  eq('ekran dışı çapa: yükseklik kırpılır', off.maxH, 253);
+  eq('ekran dışı çapa: üst konum korunur', off.top, -359);
+  eq('ekran dışı çapa: yükseklik kırpılır', off.maxH, 349);
   eq('ekran dışı çapa: panel ekran altını aşmaz', 616 + off.top + off.maxH <= 614 - 8, true);
   const far = T.panelPlacement({ viewportH: 614, btnTop: 900, btnBottom: 930, rootTop: 600, contentH: 300 });
   eq('çok uzak çapa: tam görünür alan', far.top, -592);
@@ -15739,7 +15781,8 @@ console.log('\n[v2.913] Boşluk komşuları ve bağlamlı dinleme');
   const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
   eq('panel komşuları yazar', /cov-neighbors/.test(src) && /gapNeighborsText\(m, g\.a, g\.b\)/.test(src), true);
   eq('bağlam aralığı kullanılır', /coveragePlayRange\(m, Number\(a\), Number\(bb\)/.test(src), true);
-  eq('git komşuyu seçer', /coverageGapNeighbors\(m, Number\(at\)/.test(src) && /goToSegment\(m, idx, card\)/.test(src), true);
+  // v2.927 — Git kaldırıldı; Dinle/Bağlam komşuyu seçip o boşluğa gider.
+  eq('Dinle komşuyu seçer ve boşluğa gider', /function focusCoverageGap[\s\S]{0,1400}coverageGapNeighbors[\s\S]{0,700}goToSegment\(m, idx, c\)/.test(src), true);
 }
 
 console.log('\n[v2.914] Dinle yalnız boşluk, Bağlam komşularla');
@@ -15750,11 +15793,12 @@ console.log('\n[v2.914] Dinle yalnız boşluk, Bağlam komşularla');
   eq('Bağlam bağlamlı aralık kullanır', /dataset\.covContext !== undefined[\s\S]{0,520}coveragePlayRange/.test(src), true);
 }
 
-console.log('\n[v2.915] Dinle boşluğun tamamını çalar');
+console.log('\n[v2.927] Boşluk dinlemesi TAM sınırda durur (duvar saati değil)');
 {
   const src = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
-  eq('boşluk süresine göre dinleme sınırı', /const gapMs = Math\.max\(4000, Math\.min\(30000/.test(src), true);
-  eq('tam boşluk maxMs ile çalınır', /playRangePreview\(m, Number\(a\), Number\(bb\)[\s\S]{0,80}maxMs: gapMs/.test(src), true);
+  eq('durma hedefi ses konumudur', /__segStop\.stopAt = hi/.test(src) && /armSegStop\(player\)/.test(src), true);
+  eq('duvar saatiyle kesme kodu kalmadı', /maxMs: gapMs|Math\.max\(4000, Math\.min\(30000/.test(src), false);
+  eq('Dinle tam aralığı çalar', /dataset\.covPlay !== undefined[\s\S]{0,800}playRangePreview\(m, Number\(a\), Number\(bb\)/.test(src), true);
 }
 
 console.log('\n[v2.916] Kapsam paneli kaydırması Git’te korunur');

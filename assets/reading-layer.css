@@ -6318,7 +6318,10 @@ input[type="radio"] {
   right: 8px;
   left: auto;
   width: min(560px, calc(100% - 16px));
-  max-height: 45vh;
+  /* v2.927 — 45vh'de ilk boşluğun Dinle/Bağlam düğmeleri katlanma çizgisinin
+     ALTINDA kalıyordu (ölçüm: düğmeler y=585, panel altı 578). 62vh ile
+     düğmeler kaydırmadan görünür; panel yine kendi içinde kayar. */
+  max-height: 62vh;
   overflow-y: auto;
   margin: 0;
   z-index: 30;

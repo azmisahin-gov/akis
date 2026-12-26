@@ -2305,6 +2305,54 @@ async function run() {
       waveSegCount >= 2 && activeBeforeClick === String(waveSegCount - 1) && activeAfterClick === '0',
       `${waveSegCount} bölüm · önce ${activeBeforeClick} → sonra ${activeAfterClick}`
     );
+
+    // ---- v2.927 — Kapsam boşluğu: "Dinle" YALNIZ boşluğu çalar -----------
+    // 2. bölümün başlangıcı dalgada 8 sn'ye sürüklenir → 5–8 sn boşluk doğar.
+    // Eski kod boşluk kısa diye en az 4 sn çalıyor, sonraki bölüme taşıyordu.
+    await ev("document.querySelector('#audioDetail .seg-item[data-seg-item=\"1\"]').click()");
+    await sleep(300);
+    const dragInfo = await ev("(()=>{const c=document.querySelector('#audioDetail canvas.wave-canvas');const p=document.querySelector('#audioDetail audio');if(!c||!p)return null;const b=c.getBoundingClientRect();const d=Number(p.duration)||47;return {x:b.x,y:b.y,w:b.width,h:b.height,d};})()");
+    if (!dragInfo) throw new Error('dalga/oynatıcı yok');
+    const dx5 = Math.round(dragInfo.x + dragInfo.w * (5 / dragInfo.d));
+    const dx8 = Math.round(dragInfo.x + dragInfo.w * (8 / dragInfo.d));
+    const dy = Math.round(dragInfo.y + dragInfo.h / 2);
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: dx5, y: dy, button: 'left', clickCount: 1 });
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: dx8, y: dy, button: 'left' });
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: dx8, y: dy, button: 'left', clickCount: 1 });
+    await sleep(500);
+    await ev("document.querySelector('#audioDetail [data-coverage]').click()");
+    await waitFor("!!document.querySelector('#audioDetail .coverage-panel:not([hidden]) [data-cov-play]')", 5000, 'kapsam boşluğu');
+    await shot('92-kapsam-boslugu');
+    const gapRangeText = await ev("document.querySelector('#audioDetail .coverage-panel .cov-range')?.textContent||''");
+    const gapEnd = (() => {
+      const m2 = String(gapRangeText).match(/(\d+):(\d+)\.(\d+)\s*$/);
+      return m2 ? Number(m2[1]) * 60 + Number(m2[2]) + Number('0.' + m2[3]) : NaN;
+    })();
+    await ev("document.querySelector('#audioDetail .coverage-panel [data-cov-play]').click()");
+    await sleep(400);
+    const gapActive = await ev("document.querySelector('#audioDetail .seg-item.is-active')?.dataset.segItem");
+    await sleep(4100);
+    const gapPos = await ev("(()=>{const p=document.querySelector('#audioDetail audio');return p?Number(p.currentTime):-1})()");
+    check(
+      'boşluk dinlemesi boşluğun TAM sonunda durur',
+      /00:00:05\.000/.test(gapRangeText) && Number.isFinite(gapEnd) && Math.abs(gapPos - gapEnd) <= 0.04,
+      `${gapRangeText.trim()} · durdu ${gapPos.toFixed(3)} (uç ${gapEnd}) · seçili ${gapActive}`
+    );
+    check('boşluk Dinle komşu bölümü seçer (ayrı Git yok)', gapActive === '1', `seçili ${gapActive}`);
+
+    // Bağlam: 1,2 sn önce başlar, 1,2 sn sonra TAM durur (duvar saati yok).
+    await ev("document.querySelector('#audioDetail .coverage-panel [data-cov-context]').click()");
+    await sleep(500);
+    const ctxStart = await ev("(()=>{const p=document.querySelector('#audioDetail audio');return p?Number(p.currentTime):-1})()");
+    await sleep(5700);
+    const ctxEnd = await ev("(()=>{const p=document.querySelector('#audioDetail audio');return p?Number(p.currentTime):-1})()");
+    // Ölçüm tıklamadan ~0,5 sn sonra: 3,8 sn'den başlayıp ilerlemiş olmalı.
+    check('bağlam 1,2 sn önce başlar', ctxStart >= 3.75 && ctxStart <= 4.7, `başladı ${ctxStart.toFixed(3)}`);
+    check(
+      'bağlam +1,2 sn’de tam durur',
+      Number.isFinite(gapEnd) && Math.abs(ctxEnd - (gapEnd + 1.2)) <= 0.06,
+      `durdu ${ctxEnd.toFixed(3)} (uç ${(gapEnd + 1.2).toFixed(3)})`
+    );
   } finally {
     cleanup();
   }
