@@ -2819,6 +2819,41 @@ console.log('\n== [41b] Gezinmede satır ORTALANIR (v2.927)');
   );
 }
 
+// --- 41c. v2.928 — Ölçüm fonksiyonlarında TANIMSIZ ctx olmaz -------------
+// KÖK NEDEN: ölçümler `decodeAnalysisBuffer`e taşındıktan sonra kalan
+// `await ctx.close()` satırları tanımsız değişken hatası veriyordu; gömme
+// (konuşmacı önerisi/benzerlik), tutarlılık, perde ve sessizlik ölçümü
+// "ctx is not defined" ile düşüyordu (kullanıcı: "ctx not found").
+console.log('\n[v2.928] Ölçüm fonksiyonları tanımsız ctx kullanmaz');
+{
+  const raw = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');
+  const src = raw.replace(/(^|\s)\/\/[^\n]*/g, '$1'); // yorumları at
+  // Modül düzeyi audio-graph `ctx`ini bilinçli kullanan fonksiyonlar.
+  const MODULE_CTX_FNS = new Set([
+    'applyListenFilters',
+    'applyChannelMode',
+    'runNoiseGate',
+    'resumeAudioGraph',
+    'closeAudioGraph'
+  ]);
+  const bad = [];
+  for (const m of src.matchAll(/^(?:async )?function ([A-Za-z0-9_]+)\(([^)]*)\)\s*\{([\s\S]*?)^\}/gm)) {
+    const [, name, args, body] = m;
+    if (!/\bctx\s*\./.test(body)) continue;
+    if (/\bctx\b/.test(args)) continue;
+    if (/(?:let|const|var)\s+ctx\b/.test(body)) continue;
+    if (MODULE_CTX_FNS.has(name)) continue;
+    bad.push(name);
+  }
+  eq('tanımsız ctx kullanan fonksiyon yok', bad.join(',') || 'yok', 'yok');
+  for (const name of ['embedSegmentIndexes', 'measureSpeakerEmbeddings', 'measureSpeakerConsistency', 'measureSpeakerPitch', 'measureSegmentSilence']) {
+    const i = src.indexOf(`function ${name}(`);
+    const j = i >= 0 ? src.indexOf('\n}', i) : -1;
+    eq(`${name} bulundu`, i >= 0 && j > i, true);
+    if (i >= 0 && j > i) eq(`${name} ctx kullanmaz`, /\bctx\s*\./.test(src.slice(i, j)), false);
+  }
+}
+
 // --- 42. "%100 olmuyor" — eksik bölümler görünür olmalı (v2.114) ----------
 // CANLI VERİ. Bilirkişi: "tüm onaylarımızı yaptıktan sonra yine de bazıları
 // %100 olmuyor. Acaba gözden kaçırdığımız bir şey mi var?"

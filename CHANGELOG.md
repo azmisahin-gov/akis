@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.927.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.928.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,37 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.928 — Konuşmacıyı tahmin et / benzerlik ölç: tanımsız ctx düzeltildi
+
+> **Kullanıcı geri bildirimi.** Bölüm düzenlemede “ses benzerliğini tahmin et”
+> düğmesine basınca **“ctx not found”** hatası alınıyordu; öneri hiç gelmiyordu.
+
+### KÖK NEDEN
+Ses ölçümleri `decodeAnalysisBuffer()` yardımcısına taşınmış, ama beş yerde
+`await ctx.close()` satırı kalmıştı. Bu fonksiyonlarda `ctx` **tanımlı değil**;
+satır çalışınca `ReferenceError: ctx is not defined` atılıyor ve akış
+`catch`e düşüp “Tahmin başarısız” diyordu. AudioContext zaten çözme
+yardımcısının içinde kapanıyor.
+
+### ETKİLENEN DÜĞMELER (hepsi düzeldi)
+- **≈?** bölümdeki “konuşmacıyı ses benzerliğiyle tahmin et”
+- **Benzerlik ölç** ve **Konuşmacı öner** (gömme ölçümü)
+- **Ses tutarlılığı** ölçümü
+- **Perde (F0) ölçümü**
+- **Bölüm sessizlik ölçümü**
+
+### KULLANICI NE GÖRECEK
+- Düğme modeli (WavLM-SV, ~101 MB, bir kez) indirir ve **öneri** verir:
+  “≈ S2 · 0.91 · Uygula”. Kimlik tespiti değildir; “Uygula” demeden atama
+  yapılmaz. Kayıt, metin ve rapor değişmez.
+
+### TEKNİK
+- 5 tanımsız `ctx.close()` kaldırıldı.
+- Gerçek Chromium’da gerçek model indirilerek doğrulandı: **≈ S2 · 0.91**.
+- Yeni birim testi: ölçüm fonksiyonlarında **tanımsız ctx yok** (modül düzeyi
+  audio-graph `ctx`ini kullanan 5 fonksiyon bilinçli istisna). Birim 5874.
+- Akış 555/555; UI denetimi 0 bulgu.
 
 ## v2.927 — Boşluk dinlemesi tam sınırda durur; Git düğmesi kalktı
 

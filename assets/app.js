@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.927';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.927';
-import { openInUdfEditor } from './udf-editor.js?v=2.927';
-import { HELP_HTML } from './help-content.js?v=2.927';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.927';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.927';
-import { createStorage } from './storage/index.js?v=2.927';
-import { createPlatform } from './platform/index.js?v=2.927';
-import { iconSvg } from './icons.js?v=2.927';
+} from './schema.js?v=2.928';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.928';
+import { openInUdfEditor } from './udf-editor.js?v=2.928';
+import { HELP_HTML } from './help-content.js?v=2.928';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.928';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.928';
+import { createStorage } from './storage/index.js?v=2.928';
+import { createPlatform } from './platform/index.js?v=2.928';
+import { iconSvg } from './icons.js?v=2.928';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.927';
+} from './local-assistant.js?v=2.928';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.927';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.927';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.927';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.927';
+} from './assistant-tasks.js?v=2.928';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.928';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.928';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.928';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.927';
+const APP_VERSION = '2.928';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -13678,7 +13678,9 @@ async function measureSpeakerConsistency(m) {
     // Oktav belirsiz ölçüm profile girmez; ama "ölçülemedi" de yazılmaz.
     points.push({ index: i, speakerId: sp.id, hz, ambiguous: vals.length > 0 && good.length === 0 });
   }
-  await ctx.close();
+  // v2.928 — tanımsız `ctx.close()` kaldırıldı: AudioContext'i
+  // `decodeAnalysisBuffer` kendi içinde kapatır. Eski satır tüm tutarlılık
+  // ölçümünü "ctx is not defined" ile düşürüyordu.
   const profiles = speakerVoiceProfiles(points);
   const outliers = voiceOutliers(points, profiles);
   const changes = voiceChangeSuspects(points);
@@ -13834,7 +13836,9 @@ async function measureSpeakerEmbeddings(m) {
       setProgress(`Ölçülüyor… ${points.length} bölüm`);
       await new Promise((r) => setTimeout(r, 0));
     }
-    await ctx.close();
+    // v2.928 — AudioContext `decodeAnalysisBuffer` içinde kapanır. Burada
+    // `ctx` YOK; eski `ctx.close()` tanımsız değişken hatası veriyor ve TÜM
+    // gömme ölçümü (benzerlik/öneri/toplu atama) düşüyordu.
     if (!points.length) {
       showToast(`Ölçülecek yeterli uzunlukta bölüm yok (en az ${VOICE_EMBED_MIN_SEC} sn).`);
       return;
@@ -13934,7 +13938,8 @@ async function embedSegmentIndexes(m, indexes, { onProgress } = {}) {
     if (typeof onProgress === 'function') onProgress(points.length);
     await new Promise((r) => setTimeout(r, 0));
   }
-  await ctx.close();
+  // v2.928 — `ctx.close()` burada da YOK: tanımsız değişken hatası
+  // "Konuşmacıyı tahmin et"/"Benzerlik ölç" akışını çökertiyordu.
   return { points, skipped };
 }
 
@@ -14203,7 +14208,8 @@ async function measureSpeakerPitch(m) {
     sp.pitchOctaveHz = r.octaveHz;
     sp.pitchAt = new Date().toISOString();
   }
-  await ctx.close();
+  // v2.928 — tanımsız `ctx.close()` kaldırıldı (bağlam decode yardımcısında
+  // kapanır); eski satır perde ölçümünü düşürüyordu.
   logEvent(m, 'Konuşmacı perde ölçümü', `${m.speakers.length} konuşmacı için perde tahmini hesaplandı`);
   persist();
   refreshMeasurementPanel(m);
@@ -14586,7 +14592,8 @@ async function measureSegmentSilence(m, index) {
   const st = secondsFromTimecode(s.start);
   const en = secondsFromTimecode(s.end);
   const stats = analyzeSilenceChannelAware(channels, sr, st, en);
-  await ctx.close();
+  // v2.928 — tanımsız `ctx.close()` kaldırıldı (bağlam decode yardımcısında
+  // kapanır); eski satır sessizlik ölçümünü düşürüyordu.
   if (!stats.ok) {
     showToast('Ölçüm için geçerli bir zaman aralığı gerekir.');
     return;
@@ -52390,6 +52397,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.928': {
+    title: 'Konuşmacıyı tahmin et / benzerlik ölç çalışıyor',
+    body:
+      'Bölüm düzenlemedeki “≈?” (konuşmacıyı ses benzerliğiyle tahmin et), “Benzerlik ölç”, “Konuşmacı öner”, ses tutarlılığı, perde ve bölüm sessizlik ölçümü düğmeleri “ctx is not defined” hatasıyla düşüyordu; nedeni, ses çözme yardımcısına taşındıktan sonra kalan tanımsız ctx.close() satırlarıydı. Kaldırıldı; AudioContext zaten çözme yardımcısında kapanıyor. Öneri yine yalnız ÖNERİdir: kimlik tespiti değildir, “Uygula” demeden atama yapılmaz.'
+  },
   '2.927': {
     title: 'Boşluk dinlemesi tam sınırda durur; Git düğmesi kalktı',
     body:

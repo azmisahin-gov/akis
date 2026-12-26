@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.927.**
+yazılır. **Güncel sürüm: v2.928.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.928 Konuşmacı önerisi düzeltildi** (2026-12-26):
+> Beş ölçüm fonksiyonunda kalan tanımsız `ctx.close()` (“ctx is not defined”) konuşmacı tahminini, benzerlik/tutarlılık/perde/sessizlik ölçümünü düşürüyordu; kaldırıldı. Gerçek Chromium’da gerçek WavLM-SV modeliyle öneri üretildi (≈ S2 · 0.91). Birim 5874 (+11), akış 555/555; UI 0.
 
 > **v2.927 Boşluk dinlemesi tam sınırda** (2026-12-26):
 > Dinle boşluğun tamamını çalar, tam sonunda durur (duvar saati değil ses konumu; ölçülen 75 ms kesinti giderildi, kısa boşlukta taşma yok). Bağlam 1,2 sn komşularla, +1,2 sn'de tam durur. Ayrı Git kaldırıldı: Dinle/Bağlam boşluğa gider ve komşuyu seçer; seçilen satır listede ortalanır; kapsam paneli %62 yüksekliğe kadar açılır (düğmeler katlanmaz). Akış 555/555, birim 5863; UI 0.
