@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.922.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.923.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,36 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.923 — İş yükü ekranı netliği: aralık, kalan iş, son 7 gün hızı
+
+> **Kullanıcı geri bildirimi.** Ekrandaki "Aralık 6 sa 37 dk – 52 sa 28 dk"
+> anlaşılmıyordu; "Kalan iş (kayıt) · 7 kayıt" bitmiş kayıtlar varken yanlış
+> okunuyordu; "Bugün dağıtımı" bugünkü fiili iş sanılıyordu. Sayılar doğruydu,
+> **etiketler** belirsizdi.
+
+### KULLANICI NE GÖRECEK
+- **"Olası süre aralığı"** satırı: "6 sa 37 dk – 52 sa 28 dk · en hızlı/en yavaş
+  gününüz". Altında tek cümle: kalan iş **en hızlı** gününüzle ne kadar, **en
+  yavaş** gününüzle ne kadar sürer; iki günün hızı (1 dk ses → X/Y dk) yazılır.
+  Ana tahmin ortalamayı kullanmaya devam eder.
+- **"Son 7 gün hızı"** bilgi satırı: yalnız **bitmiş** günlerden ölçülür (bugün
+  hariç); "1 dk ses → X dk · kalan iş ≈ Y" yazar. **Bitiş tarihini değiştirmez**;
+  "son günlerde daha hızlı mıyım?" sorusunu yanıtlar.
+- **"Kalan iş (kayıt)"** başlığı ayrımı yazar: "4 kayıtta kalan bölüm · 3 kayıtta
+  yalnız aralık/çözümleme". Bitmiş kayıt, arada dinlenecek sessizlik yüzünden
+  listede kalsa da "bitmemiş" gibi okunmaz.
+- **"Bugünkü hedefin kayıtlara bölünmesi (fiili iş değil)"**: 82+35+9+1 = 127
+  hedefin payıdır; bugün fiilen karara bağlanan sayı alt satırdadır (ör. 433).
+
+### TEKNİK
+- `completionEstimate` → `rangeRates` (günlerin en hızlı/en yavaş hızı).
+- Yeni saf `recentWorkPace(pace, remaining, factor, today)`: son 7 gün, bugün
+  hariç, en az 10 dk çalışma + 5 dk ses; bilgi tahmini üretir.
+- `remainingListHtml` başlığı bölüm kalan / yalnız aralık kalan kayıtları ayırır.
+- Veri, rapor ve üç çıktı değişmedi.
+- Test: birim **5837** (11 yeni/3 güncel), şema 648, sekme 41, bağlam 35,
+  gizlilik 42.
 
 ## v2.922 — Dosya kilidi: iş bitince salt okunur
 

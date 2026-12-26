@@ -146,7 +146,7 @@ const EXPOSE = [
   'privacyEntriesFor', 'privacyClipboardText', 'privacyPanelHtml', 'privacyCopyPref', 'setPrivacyCopyPref', 'privacyMaskEntries', 'maskShareText', 'privacyCopyPayload', 'shareCopyText', 'maskedShareText', 'initPrivacyCopy', 'shareTextForView', 'shareFieldLabel', 'shareFieldValue',
   'shouldAutoCurtain', 'privacyCurtainPref', 'setPrivacyCurtainPref', 'screenPrivacyPanelHtml', 'initPrivacyCurtain', 'showPrivacyCurtain', 'hidePrivacyCurtain', 'privacyCurtainVisible', 'maskedSharePrintHtml', 'printMaskedShare',
   'loopStopTarget', 'LOOP_KEYS',
-  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
+  'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'recentWorkPace', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'simultaneousSpeakerChoices', 'SIMULTANEOUS_EDGE_TOL', 'isCaseLocked', 'lockSignature', 'captureLockBaselines', 'captureCaseLockBaseline', 'revertLockedCases', 'lockBlockedSegKey', 'LOCK_TRANSIENT_KEYS', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'boundaryIssueNote', 'boundaryDismissedFor', 'saveBoundaryDismissed', 'hiddenBoundaryCount', 'textTagsHiddenFor', 'setTextTagsHidden', 'hiddenTextTagsCount', 'TEXT_TAGS_HIDDEN_KEY', 'BOUNDARY_DISMISS_KEY', 'BOUNDARY_DISMISS_MAX', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
@@ -14641,6 +14641,10 @@ console.log('\n[v2.857] İş yükü hızı ölçüm penceresiyle sınırlı; bo�
   eq('aralık alt sınırı 600 sn (300 × 1 + boşluk 300)', Math.round(e2.rangeSec && e2.rangeSec[0]), 600);
   eq('aralık üst sınırı 1200 sn (300 × 3 + boşluk 300)', Math.round(e2.rangeSec && e2.rangeSec[1]), 1200);
   eq('tek günde aralık üretilmez', T.completionEstimate(c).rangeSec, null);
+  // v2.923 — aralığın hangi gün hızlarından geldiği yazılabilir olmalı.
+  eq('aralık hızları iki gün', Array.isArray(e2.rangeRates) && e2.rangeRates.length, 2);
+  eq('aralık alt hız en hızlı gün (1 dk/dk)', Math.round(e2.rangeRates[0]), 1);
+  eq('aralık üst hız en yavaş gün (3 dk/dk)', Math.round(e2.rangeRates[1]), 3);
 
   // Panel: örneklem ve boşluk sesi görünür.
   const eHtml = T.workEstimateHtml(c);
@@ -14648,6 +14652,44 @@ console.log('\n[v2.857] İş yükü hızı ölçüm penceresiyle sınırlı; bo�
   eq('panel: bölümlenmemiş ses yazar', /Bölümlenmemiş 5 dk/.test(eHtml), true);
 }
 
+
+console.log('\n[v2.923] İş yükü netliği: son 7 gün hızı ve kalan iş ayrımı');
+{
+  const today = T.dateToday();
+  const d = (n) => T.addDaysToDate(today, n);
+  const day = (date, activeSec, audioSec) => ({ date, count: 10, activeSec, audioSec });
+  const remaining = { audioSec: 600, gapSec: 60 };
+  // Yalnız BİTMİŞ günler: bugün (kısmi) ve 6 günden eski gün sayılmaz.
+  const pace = {
+    days: [
+      day(d(-10), 9999, 10),
+      day(d(-1), 600, 300),
+      day(today, 9999, 10)
+    ]
+  };
+  const r = T.recentWorkPace(pace, remaining, 1.5, today);
+  eq('son 7 gün hızı hazır', r.ready, true);
+  eq('yalnız dün sayılır (2 dk/dk)', Math.round(r.rate), 2);
+  eq('kalan iş 1860 sn (600×2×1,5 + 60)', Math.round(r.estSec), 1860);
+  eq('ölçülen gün sayısı 1', r.days, 1);
+  const weak = T.recentWorkPace({ days: [day(d(-1), 300, 300)] }, remaining, 1, today);
+  eq('10 dk altı çalışma yetmez', weak.ready, false);
+  const noAudio = T.recentWorkPace({ days: [day(d(-1), 1200, 0)] }, remaining, 1, today);
+  eq('ses yoksa hız üretilmez', noAudio.ready, false);
+
+  // Kalan iş listesi: kalan bölümü olan kayıt ile yalnız aralığı kalan kayıt ayrılır.
+  const c = T.emptyCaseForTest({ id: 'clist' });
+  const m1 = T.emptyMaterialForTest({ id: 'm1', fileName: 'a.wav', durationSec: 100 });
+  m1.duration = 100;
+  m1.segments = [T.emptySegmentForTest({ id: 's1', start: '00:00:00.000', end: '00:00:10.000', text: 'x', review: 'pending' })];
+  const m2 = T.emptyMaterialForTest({ id: 'm2', fileName: 'b.wav', durationSec: 100 });
+  m2.duration = 100;
+  m2.segments = [T.emptySegmentForTest({ id: 's2', start: '00:00:00.000', end: '00:00:10.000', text: 'y', review: 'approved' })];
+  c.materials = [m1, m2];
+  const html = T.remainingListHtml(c, T.completionEstimate(c));
+  eq('kalan bölümlü kayıt sayısı yazılır', /1 kayıtta kalan bölüm/.test(html), true);
+  eq('yalnız aralığı kalan kayıt ayrılır', /1 kayıtta yalnız aralık\/çözümleme/.test(html), true);
+}
 
 console.log('\n[v2.858] İş yükü sayfası: tek karar, çubuklar, katlanır dayanak');
 {
@@ -14776,7 +14818,7 @@ console.log('\n[v2.859] Boşluk sesi dinleme süresi; bölümlenmemiş kayıt s�
   const list = T.remainingListHtml(c2, e2);
   eq('liste: süre dışı yazar', /süre dışı/.test(list), true);
   eq('liste: önce bölümleme der', /önce bölümleme gerekir/.test(list), true);
-  eq('liste: bölümlenmedi sayısı başlıkta', /1 kayıt bölümlenmedi/.test(list), true);
+  eq('liste: bölümlenmedi sayısı başlıkta', /1 kayıt hiç bölümlenmedi/.test(list), true);
 
   // Dayanak: boşluk dinleme olarak yazar.
   const facts = T.workEstimateHtml(c);
@@ -15035,7 +15077,7 @@ console.log('\n[v2.866] Kayıt satırı tıklanabilir; günlük hedef kayıtlara
   eq('büyük kalan daha çok alır', split[0].n >= split[1].n, true);
 
   const h = T.todayPlanHtml(c);
-  eq('bugün dağıtımı görünür', /Bugün dağıtımı/.test(h), true);
+  eq('bugün dağıtımı görünür', /Bugünkü hedefin kayıtlara bölünmesi/.test(h), true);
   eq('dağıtımın hedef olduğu yazar', /hedefin kayıtlara bölünmesi/.test(h) && /bugün fiilen yapılan değil/.test(h), true);
   eq('dağıtım çipi sayı taşır', /wl-split-chip/.test(h) && new RegExp(`<b>${split[0].n}</b>`).test(h), true);
 

@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.922';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.922';
-import { openInUdfEditor } from './udf-editor.js?v=2.922';
-import { HELP_HTML } from './help-content.js?v=2.922';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.922';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.922';
-import { createStorage } from './storage/index.js?v=2.922';
-import { createPlatform } from './platform/index.js?v=2.922';
-import { iconSvg } from './icons.js?v=2.922';
+} from './schema.js?v=2.923';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.923';
+import { openInUdfEditor } from './udf-editor.js?v=2.923';
+import { HELP_HTML } from './help-content.js?v=2.923';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.923';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.923';
+import { createStorage } from './storage/index.js?v=2.923';
+import { createPlatform } from './platform/index.js?v=2.923';
+import { iconSvg } from './icons.js?v=2.923';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.922';
+} from './local-assistant.js?v=2.923';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.922';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.922';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.922';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.922';
+} from './assistant-tasks.js?v=2.923';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.923';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.923';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.923';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.922';
+const APP_VERSION = '2.923';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -5271,10 +5271,20 @@ function remainingListHtml(c, e) {
   // v2.864 — ÖLÇÜM YOKSA SÜRE UYDURULMAZ: hız ölçülmeden "≈ 0 dk" yazmak
   // "iş bitti" gibi okunuyordu. Tahmin yoksa "—" ve nedeni yazılır.
   const hasEstimate = !!(e && e.ready && e.pace && e.pace.rtf);
+  // v2.923 — "7 kayıt" yanlış okunuyordu: bitmiş kayıt, kalan bölümü olmasa da
+  // bölüm arası dinlenecek aralık yüzünden listede kalır. Ayrım yazılır.
+  const segRecords = byMat.filter((x) => !x.unsegmented && x.segments > 0).length;
+  const gapOnlyRecords = byMat.length - segRecords;
+  const listHead = [
+    `${segRecords} kayıtta kalan bölüm`,
+    gapOnlyRecords ? `${gapOnlyRecords} kayıtta yalnız aralık/çözümleme` : '',
+    hasEstimate ? `tahmin ≈ ${workDurationText(totalEst)}` : 'süre tahmini için ölçüm gerekir',
+    unsegmentedCount ? `${unsegmentedCount} kayıt hiç bölümlenmedi` : ''
+  ]
+    .filter(Boolean)
+    .join(' · ');
   return (
-    `<div class="dash-section"><div class="dash-section-head"><h4>Kalan iş (kayıt)</h4><span>${byMat.length} kayıt · ${
-      hasEstimate ? `tahmin ≈ ${workDurationText(totalEst)}` : 'süre tahmini için ölçüm gerekir'
-    }${unsegmentedCount ? ` · ${unsegmentedCount} kayıt bölümlenmedi` : ''}</span></div><ul class="wl-rem">` +
+    `<div class="dash-section"><div class="dash-section-head"><h4>Kalan iş (kayıt)</h4><span>${listHead}</span></div><ul class="wl-rem">` +
     byMat
       .map((x) => {
         // v2.864 — ÇUBUK ARTIK İLERLEME: mavi = karara bağlanmış bölüm, gri =
@@ -5866,12 +5876,34 @@ function completionEstimate(c, opts = {}) {
     factor,
     remainingSec,
     rangeSec,
+    rangeRates: rangeSec ? [Math.min(...rates), Math.max(...rates)] : null,
     requiredDailySec,
     days,
     finishDate,
     daysLeft,
     onTime: daysLeft == null ? null : days <= daysLeft
   };
+}
+// SON 7 GÜN HIZI (v2.923). Yalnız BİTMİŞ günler (bugün hariç) kullanılır:
+// gün sürerken kısmi süre hızı yanlış (iyimser) gösterir. Bilgi satırıdır;
+// ana tahmin tüm örnek ortalamasını kullanır, bu satır "bugünkü ritim" der.
+function recentWorkPace(pace, remaining, factor, todayKey) {
+  const today = todayKey || dateToday();
+  const cut = addDaysToDate(today, -6);
+  const days = ((pace && pace.days) || []).filter((d) => d && d.date && d.date >= cut && d.date < today);
+  let activeSec = 0;
+  let audioSec = 0;
+  for (const d of days) {
+    activeSec += Math.max(0, Number(d.activeSec) || 0);
+    audioSec += Math.max(0, Number(d.audioSec) || 0);
+  }
+  const rate = audioSec > 0 ? activeSec / audioSec : null;
+  const ready =
+    !!rate && activeSec >= WORK_MIN_ACTIVE_SEC && audioSec >= 300 && !!remaining && Number(remaining.audioSec) > 0;
+  const estSec = ready
+    ? Number(remaining.audioSec) * rate * (Number(factor) || 1) + (Number(remaining.gapSec) || 0)
+    : null;
+  return { ready, rate, estSec, activeSec, audioSec, days: days.length };
 }
 function workDurationText(sec) {
   const s = Math.max(0, Math.round(Number(sec) || 0));
@@ -6067,7 +6099,7 @@ function todayPlanHtml(c) {
       // "Bugün dağıtımı" GÜNLÜK HEDEFİN kayıtlara bölünmesidir; bugün fiilen
       // yapılan iş değildir. Karıştırılmasın diye başlık ve ipucu bunu söyler.
       return (
-        `<div class="wl-today-split"><span class="wl-split-label" title="Günlük hedefin kayıtlara bölünmesi; bugün fiilen yapılan iş değil">Bugün dağıtımı · hedefin kayıtlara bölünmesi</span>` +
+        `<div class="wl-today-split"><span class="wl-split-label" title="Günlük hedefin kayıtlara bölünmesi; bugün fiilen yapılan iş değil">Bugünkü hedefin kayıtlara bölünmesi (fiili iş değil)</span>` +
         split
           .map(
             (x) =>
@@ -6131,8 +6163,20 @@ function workEstimateHtml(c) {
   const fact = (label, value) =>
     `<div class="wl-fact"><span>${esc(label)}</span><b>${esc(value)}</b></div>`;
   const rangeText = e.rangeSec
-    ? `${workDurationText(e.rangeSec[0])} – ${workDurationText(e.rangeSec[1])} (günler arası fark)`
+    ? `${workDurationText(e.rangeSec[0])} – ${workDurationText(e.rangeSec[1])} · en hızlı/en yavaş gününüz`
     : 'Tek ölçüm günü; aralık için bir gün daha gerekir';
+  const rateText = (r) => `${(Number(r) || 0).toFixed(1).replace('.', ',')} dk`;
+  const rangeNote =
+    e.rangeSec && e.rangeRates
+      ? `<p class="dash-note"><b>Olası süre aralığı:</b> kalan iş, <b>en hızlı</b> ölçülen gününüzle ${workDurationText(
+          e.rangeSec[0]
+        )}, <b>en yavaş</b> gününüzle ${workDurationText(e.rangeSec[1])} sürer (1 dk ses → ${rateText(
+          e.rangeRates[0]
+        )} / ${rateText(
+          e.rangeRates[1]
+        )}). Ana tahmin günlerin ortalamasını kullanır; günler arası fark büyükse bant genişler.</p>`
+      : '';
+  const recent = recentWorkPace(e.pace, e.remaining, e.factor);
   const gapNote =
     e.remaining.gapSec > 0
       ? `<p class="dash-note">Bölümlenmemiş ${formatWorkloadDuration(
@@ -6153,7 +6197,13 @@ function workEstimateHtml(c) {
     fact('Ölçülen hız', `1 dk ses → ${rtfText}`) +
     fact('Tahmini bitiş', `${niceDate(e.finishDate)} · ${e.days} gün`) +
     fact('Örneklem', `${e.pace.reviewedCount} bölüm · ${formatWorkloadDuration(e.pace.reviewedAudioSec)} ses · ${workDurationText(e.pace.activeSec)} çalışma`) +
-    fact('Aralık', rangeText) +
+    fact('Olası süre aralığı', rangeText) +
+    (recent.ready
+      ? fact(
+          'Son 7 gün hızı',
+          `1 dk ses → ${rateText(recent.rate)} · kalan iş ≈ ${workDurationText(recent.estSec)} (bilgi; ana tahmin ortalamayı kullanır)`
+        )
+      : '') +
     fact('Günlük kapasite', dailyText) +
     (e.pace.beforeCount
       ? fact(
@@ -6170,6 +6220,10 @@ function workEstimateHtml(c) {
       : '') +
     `</div>` +
     `<p class="wl-due">${due}</p>` +
+    rangeNote +
+    (recent.ready
+      ? `<p class="dash-note">Son 7 gün hızı yalnız <b>bitmiş günlerden</b> ölçülür (bugün hariç); bilgi satırıdır, bitiş tarihini değiştirmez.</p>`
+      : '') +
     `<p class="dash-note">Dayanak: ${esc(dailyText)}; zorluk oranı ${e.factor
       .toFixed(2)
       .replace('.', ',')} (kalan bölümlerin ses dakikasına düşen bölüm sayısı). <b>Tahmindir</b>; ölçülen hızınıza dayanır, garanti değildir. Rapora yazılmaz.</p>` +
@@ -52154,6 +52208,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.923': {
+    title: 'İş yükü ekranı netleşti: aralık, kalan iş, son 7 gün hızı',
+    body:
+      '“Aralık” artık “Olası süre aralığı” olarak yazılır: kalan iş, en hızlı ölçülen gününüzle ne kadar, en yavaş gününüzle ne kadar sürer; iki günün hızı da görünür. Yeni “Son 7 gün hızı” satırı yalnız bitmiş günlerden ölçülür ve bitiş tarihini değiştirmez; son günlerde daha hızlı olup olmadığınızı gösterir. “Kalan iş (kayıt)” başlığı, kalan bölümü olan kayıtları yalnız dinlenecek aralığı kalan kayıtlardan ayırır. “Bugünkü hedefin kayıtlara bölünmesi”nin fiili iş değil, hedefin payı olduğu yazılır.'
+  },
   '2.922': {
     title: 'Dosya kilidi: iş bitince salt okunur',
     body:

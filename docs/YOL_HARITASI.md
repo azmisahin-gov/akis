@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.922.**
+yazılır. **Güncel sürüm: v2.923.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.923 İş yükü netliği** (2026-12-26):
+> “Aralık” → “Olası süre aralığı (en hızlı/en yavaş gününüz)” + iki günün hızı; “Son 7 gün hızı” bilgi satırı (bitmiş günler, bitiş tarihini değiştirmez); “Kalan iş (kayıt)” bölüm kalan / yalnız aralık kalan ayrımı; “Bugünkü hedefin dağıtımı (fiili iş değil)”. Birim 5837.
 
 > **v2.922 Dosya kilidi (salt okunur)** (2026-12-26):
 > Dosya işlemleri → “Dosyayı kilitle”: metin/bölüm/konuşmacı/rapor ayarları kilitlenir; okuma, dinleme, rapor ve paket çalışır. Yazma girişimi kaydedilmez, dosya kilit anına döner; Ctrl+Z kilitli dosyayı değiştirmez. Kilit şifre değildir; kalıcı güvence paket + SHA-256. Birim 5826, şema 648, sekme 41, bağlam 35, gizlilik 42.
