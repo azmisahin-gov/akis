@@ -117,7 +117,7 @@ const EXPOSE = [
   'wavFormatFromHeader', 'pcmPeaksInto', 'computeWavPeaks', 'packSizeLimit',
   'asrProfile', 'asrProfileOptions', 'ASR_PROFILES',
   'sanitizeForStorage', 'showSaveFailureBanner', 'hideSaveFailureBanner',
-  'persistDelayFor', 'shouldMeasureBytes', 'saveHealthText', 'SAVE_SLOW_MS',
+  'persistDelayFor', 'shouldMeasureBytes', 'saveHealthText', 'SAVE_SLOW_MS', 'approvedSegmentCount',
   'LARGE_STATE_BYTES', 'PERSIST_DELAY_MS', 'PERSIST_DELAY_LARGE_MS', 'BYTES_MEASURE_MS',
   'SAVE_HEALTH_KEY', 'saveHealth',
   'textScanCacheSize', 'TEXT_SCAN_CACHE_LIMIT', 'looksLikeGarbageRaw', 'hasMeaningfulTranscriptRaw',
@@ -147,7 +147,7 @@ const EXPOSE = [
   'shouldAutoCurtain', 'privacyCurtainPref', 'setPrivacyCurtainPref', 'screenPrivacyPanelHtml', 'initPrivacyCurtain', 'showPrivacyCurtain', 'hidePrivacyCurtain', 'privacyCurtainVisible', 'maskedSharePrintHtml', 'printMaskedShare',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
-  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'boundaryIssueNote', 'boundaryDismissedFor', 'saveBoundaryDismissed', 'hiddenBoundaryCount', 'textTagsHiddenFor', 'setTextTagsHidden', 'hiddenTextTagsCount', 'TEXT_TAGS_HIDDEN_KEY', 'BOUNDARY_DISMISS_KEY', 'BOUNDARY_DISMISS_MAX', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
+  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'simultaneousSpeakerChoices', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'boundaryIssueNote', 'boundaryDismissedFor', 'saveBoundaryDismissed', 'hiddenBoundaryCount', 'textTagsHiddenFor', 'setTextTagsHidden', 'hiddenTextTagsCount', 'TEXT_TAGS_HIDDEN_KEY', 'BOUNDARY_DISMISS_KEY', 'BOUNDARY_DISMISS_MAX', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
@@ -262,6 +262,7 @@ globalThis.__t.resetDb = () => { storage._reset(); };
 globalThis.__t.getAppState = () => appState;
 globalThis.__t.setUsageInfo = (u) => { usageInfo = { ...usageInfo, ...u }; };
 globalThis.__t.setUndoStack = (arr) => { undoStack = arr; };
+globalThis.__t.setRedoStack = (arr) => { redoStack = arr; };
 globalThis.__t.storage = storage;
 `;
 
@@ -7635,7 +7636,7 @@ console.log('[108e] Ses profili ve spektral benzerlik (v2.787)');
   eq('ön-atama düğmesi var', /data-auto-speakers/.test(js), true);
   eq('yalnız boş bölüm hedeflenir', /if \(s\.speakerId \|\| String\(s\.speaker \|\| ''\)\.trim\(\)\) continue;/.test(js), true);
   eq('onay ister', /Konuşmacıları önceden belirle/.test(js), true);
-  eq('geri alma kaydı alınır', /snapshotForUndo\(\);\s*\n\s*ensureSpeakers\(m\);/.test(js), true);
+  eq('geri alma kaydı alınır', /snapshotForUndo\([^)]*\);\s*\n\s*ensureSpeakers\(m\);/.test(js), true);
   eq('delil günlüğüne yazılır', /Konuşmacılar ön-atandı/.test(js), true);
   eq('tek kapı setSegmentSpeakerByName', /setSegmentSpeakerByName\(m, sg, name\)/.test(js), true);
   eq('elle değişince otomatik işareti kalkar', /s\.speakerAuto = false;/.test(js), true);
@@ -11344,6 +11345,15 @@ console.log('\n[225] Kayıt kontrol rozeti (v2.526)');
   eq('panel açılır', panel.hidden, false);
   T.toggleUndoPanel(false);
   eq('panel kapanır', panel.hidden, true);
+  // v2.921 — yanlış geri alma tek tuşla döner.
+  T.setUndoStack([]);
+  T.setRedoStack([{ label: 'bölüm silindi', at: Date.now() }]);
+  T.renderUndoState();
+  eq('geri almayı geri al düğmesi çizilir', /id="redoLastBtn"/.test(panel.innerHTML), true);
+  eq('redo sayısı yazılır', /Geri almayı geri al \(1\)/.test(panel.innerHTML), true);
+  eq('geri al düğmesi yok', /id="undoLastBtn"/.test(panel.innerHTML), false);
+  eq('ipucu redo kısayolunu söyler', /Ctrl\+Shift\+Z/.test(btn.title), true);
+  T.setRedoStack([]);
   T.setUndoStack([]);
   T.renderUndoState();
 }
@@ -15740,6 +15750,69 @@ console.log('\n[v2.920] Kapsam beyanı mesajı');
   m.gapReview = null;
   const html2 = T.coveragePanelHtml(m);
   eq('beyan yokken yukarıdaki denir', /yukarıdaki toplu beyanı/.test(html2), true);
+}
+
+console.log('\n[v2.921] Üçüncü konuşmacı + geri alma güvenliği');
+{
+  const S1 = { id: 'x1', code: 'S1', name: 'S1', label: 'S1' };
+  const S2 = { id: 'x2', code: 'S2', name: 'S2', label: 'S2' };
+  const S3 = { id: 'x3', code: 'S3', name: 'S3', label: 'S3' };
+  const S4 = { id: 'x4', code: 'S4', name: 'S4', label: 'S4' };
+  const seg = (o) => T.emptySegmentForTest(o);
+  const parent = seg({
+    id: 'pp1',
+    start: '00:00:10.000',
+    end: '00:00:15.000',
+    speaker: 'S2',
+    speakerId: 'x2',
+    text: 'uzun cümle',
+    review: 'approved'
+  });
+  const m = T.emptyMaterialForTest({ id: 'mx', fileName: 'a.wav' });
+  m.duration = 20;
+  m.speakers = [S1, S2, S3, S4].map((x) => ({ ...x }));
+  m.segments = [parent];
+  m.activeSeg = 0;
+
+  // KULLANICI: iki kişi konuşurken üçüncü ses duyuldu; seçenek yoktu.
+  // Ana bölümün konuşmacısı seçeneklerde YOKTUR (aynı kişi olamaz).
+  const choices = T.simultaneousSpeakerChoices(m, 0, 12.5, 12.95);
+  eq('ana konuşmacı seçeneklerden çıkar', choices.map((x) => x.id).join(','), 'x1,x3,x4');
+  eq('üç seçenek sunulur', choices.length, 3);
+
+  // Seçim yapıldığında eşzamanlı bölüm gerçekten eklenir.
+  const r = T.insertSimultaneousSegment(m, 0, { range: { a: 12.5, b: 12.95 }, text: 'kelime', speaker: m.speakers[2] });
+  eq('üçüncü konuşmacı eklenir', r.ok, true);
+  eq('atanan konuşmacı S3', m.segments[1].speakerId, 'x3');
+  eq('ana bölüm değişmedi', [m.segments[0].text, m.segments[0].review], ['uzun cümle', 'approved']);
+  eq('rapor kilidi yok', T.timeConflictList({ materials: [m] }).length, 0);
+
+  // Aynı ana bölümde ikinci karşılık (S1 “evet”) eklenince üç kişi olur.
+  const r2 = T.insertSimultaneousSegment(m, 0, { range: { a: 13.6, b: 13.95 }, text: 'evet', speaker: m.speakers[0] });
+  eq('ikinci karşılık eklenir', r2.ok, true);
+  const nm = T.nestedSegMap(m.segments);
+  eq('iki karşılık da ana satıra bağlı', [nm.parent[1], nm.parent[2]], [0, 0]);
+  eq('üç kişi aynı aralıkta: kilit yok', T.timeConflictList({ materials: [m] }).length, 0);
+
+  // Adla yazılmış ana bölümde (kimlik boş) adla eşleşen de dışlanır.
+  const legacy = T.emptyMaterialForTest({ id: 'mleg', fileName: 'b.wav' });
+  legacy.speakers = [S1, S2, S3].map((x) => ({ ...x }));
+  legacy.segments = [seg({ id: 'lp', start: '00:00:01.000', end: '00:00:04.000', speaker: 'S1', speakerId: '', text: 'x' })];
+  const lc = T.simultaneousSpeakerChoices(legacy, 0, 1.5, 2.0);
+  eq('adla yazılmış ana konuşmacı dışlanır', lc.map((x) => x.name).join(','), 'S2,S3');
+
+  // Geri alma uyarısı: kaç onayın geri gideceği sayılır.
+  const c = T.emptyCaseForTest({ id: 'c921' });
+  const mc = T.emptyMaterialForTest({ id: 'm921', fileName: 'a.wav' });
+  mc.segments = [
+    seg({ review: 'approved' }),
+    seg({ review: 'inaudible' }),
+    seg({ review: 'pending' }),
+    seg({ review: 'machine' })
+  ];
+  c.materials = [mc];
+  eq('insan onayı sayılır (makine hariç)', T.approvedSegmentCount([c]), 1);
+  eq('boş dosyada sıfır', T.approvedSegmentCount([]), 0);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

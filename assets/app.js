@@ -248,15 +248,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.920';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.920';
-import { openInUdfEditor } from './udf-editor.js?v=2.920';
-import { HELP_HTML } from './help-content.js?v=2.920';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.920';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.920';
-import { createStorage } from './storage/index.js?v=2.920';
-import { createPlatform } from './platform/index.js?v=2.920';
-import { iconSvg } from './icons.js?v=2.920';
+} from './schema.js?v=2.921';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.921';
+import { openInUdfEditor } from './udf-editor.js?v=2.921';
+import { HELP_HTML } from './help-content.js?v=2.921';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.921';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.921';
+import { createStorage } from './storage/index.js?v=2.921';
+import { createPlatform } from './platform/index.js?v=2.921';
+import { iconSvg } from './icons.js?v=2.921';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +273,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.920';
+} from './local-assistant.js?v=2.921';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +295,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.920';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.920';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.920';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.920';
+} from './assistant-tasks.js?v=2.921';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.921';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.921';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.921';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.920';
+const APP_VERSION = '2.921';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -2107,6 +2107,8 @@ function hideTabLockBanner() {
 // geçmişini kirletmemesi için yalnız açıkça işaretlenen işlemler saklanır.
 const UNDO_LIMIT = 20;
 let undoStack = [];
+let redoStack = [];
+let redoPending = false;
 let undoTimer = null;
 function snapshotForUndo(label) {
   try {
@@ -2117,9 +2119,50 @@ function snapshotForUndo(label) {
       activeCaseId: appState.activeCaseId
     });
     if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+    // Yeni yıkıcı işlem, geri alınmış durumun üzerine yazar: redo geçersiz.
+    redoStack = [];
     renderUndoState();
   } catch (e) {
     console.warn('Geri alma kaydı alınamadı', e);
+  }
+}
+// ONAY SAYISI (v2.921). Geri alma tüm dosyayı anlık görüntüye döndürür; o
+// işlemden sonra verilen onaylar da geri gider. Kaç onayın gideceğini
+// söylemeden geri almak sessiz veri kaybıdır (kullanıcı bildirdi).
+function approvedSegmentCount(cases) {
+  let n = 0;
+  for (const c of Array.isArray(cases) ? cases : []) {
+    for (const m of (c && c.materials) || []) {
+      for (const s of (m && m.segments) || []) {
+        if (isHumanApprovedReview(segReview(s))) n += 1;
+      }
+    }
+  }
+  return n;
+}
+async function confirmUndoDrop(snap) {
+  const lost = approvedSegmentCount(appState.cases) - approvedSegmentCount(snap && snap.cases);
+  if (lost <= 0) return true;
+  const mins = Math.max(0, Math.round((Date.now() - Number((snap && snap.at) || Date.now())) / 60000));
+  return askConfirm(
+    'Geri alma onayı',
+    `Son işlem geri alınacak: “${(snap && snap.label) || 'işlem'}”${mins ? ` (${mins} dk önce)` : ''}. ` +
+      `Bu geri alma, o işlemden sonra verdiğiniz ${lost} bölüm onayını da geri götürür. ` +
+      'Devam edilsin mi? Yanlış olursa Ctrl+Shift+Z geri almayı geri alır.'
+  );
+}
+// Geri almadan ÖNCEKİ durum saklanır: yanlış Ctrl+Z tek tuşla döner.
+function pushRedoForUndo(label) {
+  try {
+    redoStack.push({
+      label: label || 'işlem',
+      at: Date.now(),
+      cases: JSON.parse(JSON.stringify(appState.cases || [])),
+      activeCaseId: appState.activeCaseId
+    });
+    if (redoStack.length > UNDO_LIMIT) redoStack.shift();
+  } catch (e) {
+    console.warn('Geri alma yığını yazılamadı', e);
   }
 }
 // v2.917 — GERİ ALMA GÖRÜNÜMÜ KORUR. Undo tüm ses listesini yeniden kuruyordu;
@@ -2188,8 +2231,11 @@ async function undoLast() {
     showToast('Geri alınacak işlem yok.');
     return;
   }
-  const snap = undoStack.pop();
+  const snap = undoStack[undoStack.length - 1];
+  if (!(await confirmUndoDrop(snap))) return;
+  undoStack.pop();
   const view = captureUndoView();
+  pushRedoForUndo(snap.label);
   appState.cases = snap.cases;
   appState.activeCaseId = snap.activeCaseId;
   for (const c of appState.cases) {
@@ -2219,7 +2265,30 @@ async function undoLast() {
   // "Teknik bölümleri eklere taşı" geri alınınca ekler görünür kalıyordu).
   // Yeni bir panel eklerken buraya tazelemesini de ekleyin (v2.356 dersi).
   if (currentCase()) renderReport();
-  showToast(`Geri alındı: ${snap.label}`);
+  showToast(
+    redoPending
+      ? `Geri alma geri alındı: ${snap.label}`
+      : `Geri alındı: ${snap.label} · Yanlışsa Ctrl+Shift+Z`
+  );
+}
+// GERİ ALMAYI GERİ AL (v2.921). Yanlış Ctrl+Z tüm dosyayı eski duruma çeker;
+// kullanıcı bunu ancak iş bittikten sonra fark ediyordu. Redo, undoLast'ın
+// aynı yolunu kullanır: hedef anlık görüntü geri alma yığınına konur ve
+// "geri al" çalıştırılır; böylece görünüm, kayıt ve rapor tazelemesi tek yerde
+// kalır (v2.356 dersi: yeni panel eklendiğinde iki yol ayrışmaz).
+async function redoLast() {
+  if (!redoStack.length) {
+    showToast('Geri almayı geri alacak işlem yok.');
+    return;
+  }
+  undoStack.push(redoStack.pop());
+  if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+  redoPending = true;
+  try {
+    await undoLast();
+  } finally {
+    redoPending = false;
+  }
 }
 function undoTimeText(at) {
   const d = new Date(Number(at) || 0);
@@ -2233,7 +2302,10 @@ function undoTimeText(at) {
 function renderUndoHistory() {
   const panel = $('#undoPanel');
   if (!panel) return;
-  if (!undoStack.length) {
+  const redoBtn = redoStack.length
+    ? `<button type="button" class="button button-light button-small" id="redoLastBtn" title="Son geri almayı geri alır (Ctrl+Shift+Z).">Geri almayı geri al (${redoStack.length})</button>`
+    : '';
+  if (!undoStack.length && !redoStack.length) {
     panel.innerHTML =
       '<div class="undo-empty">Geri alınacak işlem yok. Bölme, silme, birleştirme, yeniden çözümleme, paketten yükleme, arşivleme gibi yıkıcı işlemler burada listelenir.</div>';
     return;
@@ -2244,9 +2316,12 @@ function renderUndoHistory() {
     .map((x) => `<li><span>${esc(x.label)}</span><time>${esc(undoTimeText(x.at))}</time></li>`)
     .join('');
   panel.innerHTML =
-    `<div class="undo-head"><b>İşlem geçmişi</b><small>Son ${undoStack.length} yıkıcı işlem</small></div>` +
-    `<ol class="undo-list">${items}</ol>` +
-    '<button type="button" class="button button-primary button-small" id="undoLastBtn">Son işlemi geri al</button>';
+    `<div class="undo-head"><b>İşlem geçmişi</b><small>${undoStack.length ? `Son ${undoStack.length} yıkıcı işlem` : 'Geri alınacak işlem yok'}</small></div>` +
+    (items ? `<ol class="undo-list">${items}</ol>` : '') +
+    (undoStack.length
+      ? '<button type="button" class="button button-primary button-small" id="undoLastBtn">Son işlemi geri al</button>'
+      : '') +
+    redoBtn;
 }
 function toggleUndoPanel(force) {
   const panel = $('#undoPanel');
@@ -2271,8 +2346,8 @@ function renderUndoState() {
   el.classList.toggle('is-disabled', !n);
   el.setAttribute('aria-disabled', n ? 'false' : 'true');
   el.title = n
-    ? `İşlem geçmişi — geri alınabilir ${n} işlem (Ctrl+Z). Son: ${undoStack[n - 1].label}`
-    : 'İşlem geçmişi — geri alınacak işlem yok. Bölme, silme, birleştirme, yeniden çözümleme, paketten yükleme gibi yıkıcı işlemler burada listelenir.';
+    ? `İşlem geçmişi — geri alınabilir ${n} işlem (Ctrl+Z). Son: ${undoStack[n - 1].label}${redoStack.length ? ` · Geri almayı geri al: ${redoStack.length} (Ctrl+Shift+Z)` : ''}`
+    : redoStack.length ? `Geri alınacak işlem yok. Geri almayı geri al: ${redoStack.length} (Ctrl+Shift+Z)` : 'İşlem geçmişi — geri alınacak işlem yok. Bölme, silme, birleştirme, yeniden çözümleme, paketten yükleme gibi yıkıcı işlemler burada listelenir.';
   renderUndoHistory();
 }
 
@@ -13551,7 +13626,7 @@ async function autoAssignSpeakers(m, { auto = false } = {}) {
       return;
     }
     const plan = autoSpeakerPlan(res.points, { threshold: VOICE_EMBED_SAME, minSize: 1 });
-    snapshotForUndo();
+    snapshotForUndo('konuşmacı önerisi uygulandı');
     ensureSpeakers(m);
     const usedNames = new Set((m.speakers || []).map((x) => x.name));
     let nextN = (m.speakers || []).length + 1;
@@ -14322,6 +14397,14 @@ function speakersPanelHtml(m) {
       (code) =>
         `<option value="${esc(code)}" ${normalizeSpeakerRole(role) === code ? 'selected' : ''}>${esc(SPEAKER_ROLE_LABEL[code] || code)}</option>`
     ).join('');
+  // Rol etiketi (v2.921): sihirbazda vardı, kartta yoktu; kullanıcı "arka plan"
+  // seçeneğini bulamıyordu. Kimlik değildir; okuma görünümünde ve özet
+  // kaynağında görünür, rapor tablosunda ayrı sütun değildir.
+  const roleTagOptions = (tag) =>
+    SPEAKER_ROLE_TAG.map(
+      (code) =>
+        `<option value="${esc(code)}" ${normalizeSpeakerRoleTag(tag) === code ? 'selected' : ''}>${esc(SPEAKER_ROLE_TAG_LABEL[code] || code)}</option>`
+    ).join('');
   const genderOptions = (gender) =>
     SPEAKER_GENDER.map(
       (code) =>
@@ -14488,6 +14571,10 @@ function speakersPanelHtml(m) {
       <div class="seg-row2">
         <div class="seg-field"><label>Rol</label><select data-spk="${esc(s.id)}" data-spk-key="role"${dis}>${roleOptions(s.role)}</select></div>
         <div class="seg-field"><label>Cinsiyet (uzman beyanı)</label><select data-spk="${esc(s.id)}" data-spk-key="gender"${dis}>${genderOptions(s.gender)}</select></div>
+      </div>
+      <div class="seg-row2">
+        <div class="seg-field"><label>Rol etiketi (kimlik değil)</label><select data-spk="${esc(s.id)}" data-spk-key="roleTag" title="Çocuk sesi, telefon veya arka plan. Kimlik tespiti değildir; okuma görünümünde ve özet kaynağında görünür, rapor tablosunda ayrı sütun değildir."${dis}>${roleTagOptions(s.roleTag)}</select></div>
+        <div class="seg-field"><label>Açıklama</label><small>“Arka plan”, sesin kaydın arka planından geldiğini söyler; kişi olduğu iddiası taşımaz.</small></div>
       </div>
       <div class="seg-row2">
         <div class="seg-field"><label>Etiket dayanağı</label><select data-spk="${esc(s.id)}" data-spk-key="basis" title="Etiketin neye dayandığı. Rapor cümlesi buna göre kurulur: 'değerlendirilmektedir', 'duyulmuştur' veya 'ölçüm desteklemektedir'. Etiket tek başına kimlik tespiti değildir."${dis}>${basisOptions(s.basis)}</select></div>
@@ -20588,9 +20675,15 @@ function handleSegKey(e, card, m) {
   }
   // Ctrl+Z / Cmd+Z: geri al. Metin alanındaysa tarayıcının kendi geri alması
   // çalışsın (yazarken karakter geri alma); belge düzeyinde işlem geri alınır.
-  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z') && !typing) {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z') && !e.shiftKey && !typing) {
     e.preventDefault();
     undoLast();
+    return true;
+  }
+  // Ctrl+Shift+Z / Cmd+Shift+Z: geri almayı geri al (v2.921).
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'z' || e.key === 'Z') && e.shiftKey && !typing) {
+    e.preventDefault();
+    redoLast();
     return true;
   }
   // v2.702 — KLAVYE MODU KAPISI. "Serbest" hiçbir şeyi kısıtlamaz.
@@ -24203,10 +24296,44 @@ function insertSimultaneousSegment(m, index, opts = {}) {
     text
   };
 }
+// Eşzamanlı bölüme atanabilecek konuşmacılar: ana bölümün konuşmacısı hariç.
+// İkiden fazla konuşmacı varsa varsayılan atama YOKTUR (konuşmacı uydurulmaz);
+// kullanıcı seçer. Ana bölüm adla yazılmışsa (kimlik boş) adla eşleşen de
+// dışlanır.
+function simultaneousSpeakerChoices(m, index, a, b) {
+  const segs = (m && m.segments) || [];
+  const hit = Number.isFinite(a) && Number.isFinite(b) ? resolveSimultaneousParent(segs, index, a, b) : null;
+  const parent = hit ? segs[hit.i] : null;
+  const pid = String((parent && parent.speakerId) || '').trim();
+  const pname = String((parent && (parent.speaker || parent.speakerName)) || '').trim();
+  return speakerIndexList(m).filter(
+    (sp) => sp && sp.name && !((pid && sp.id === pid) || (pname && sp.name === pname))
+  );
+}
 // Arayüz sarmalı: sonucu kullanıcıya söyler; metin boşsa yazma alanına odaklanır.
-function addNestedSegment(m, index) {
+// İKİDEN FAZLA KONUŞMACI (v2.921): seçim penceresi açılır. Önceden işlem
+// "Konuşmacı uydurulmaz" diyerek duruyordu ve üçüncü konuşmacı hiç eklenemiyordu
+// (kullanıcı bildirdi: iki kişi konuşurken duyulan üçüncü ses).
+async function addNestedSegment(m, index) {
   if (!m) return false;
-  const res = insertSimultaneousSegment(m, index);
+  const range = loopRange(m);
+  let res = insertSimultaneousSegment(m, index, { range });
+  if (!res.ok && res.reason === 'noSpeaker') {
+    const choices = simultaneousSpeakerChoices(m, index, Number(range && range.a), Number(range && range.b));
+    const picked = choices.length
+      ? await askPick(
+          'Eşzamanlı bölümün konuşmacısı',
+          'Bu kayıtta ikiden fazla konuşmacı var; konuşmacı uydurulmaz. Araya giren sözün hangi konuşmacıya ait olduğunu seçin.',
+          choices.map((sp) => ({ value: sp.id, label: `${sp.code ? sp.code + ' · ' : ''}${sp.name}` }))
+        )
+      : null;
+    if (!picked) {
+      // Vazgeçmek hata değildir; yalnız seçenek yoksa nedeni söylenir.
+      if (!choices.length) showToast(res.text, true);
+      return false;
+    }
+    res = insertSimultaneousSegment(m, index, { range, speaker: (m.speakers || []).find((x) => x.id === picked) });
+  }
   if (!res.ok) {
     showToast(res.text, true);
     return false;
@@ -48056,7 +48183,7 @@ document.addEventListener('click', (e) => {
         return;
       }
     } else {
-      rec[key] = key === 'basis' ? normalizeSpeakerBasis(el.value) : el.value;
+      rec[key] = key === 'basis' ? normalizeSpeakerBasis(el.value) : key === 'roleTag' ? normalizeSpeakerRoleTag(el.value) : el.value;
     }
     if (key === 'basis') {
       const prev = el.closest('.seg-row2')?.querySelector('[data-basis-preview]');
@@ -48180,6 +48307,7 @@ document.addEventListener('click', (e) => {
             }
           } else if (key === 'role') rec.role = normalizeSpeakerRole(el.value);
           else if (key === 'gender') rec.gender = normalizeSpeakerGender(el.value);
+          else if (key === 'roleTag') rec.roleTag = normalizeSpeakerRoleTag(el.value);
           else rec[key] = el.value;
           persist();
           renderSpeakersPanel(m);
@@ -48524,6 +48652,7 @@ function letterExtraAnnexCount(c) {
   if (undoPanel) {
     undoPanel.addEventListener('click', (e) => {
       if (e.target.closest && e.target.closest('#undoLastBtn')) undoLast();
+      if (e.target.closest && e.target.closest('#redoLastBtn')) redoLast();
     });
   }
   document.addEventListener('click', (e) => {
@@ -50962,6 +51091,55 @@ function queueResultText(cancelled, done, failed) {
 // entry is attributed back to a model.
 // Promise wrapper around the existing confirm dialog so callers can await a
 // decision instead of juggling the dialog's own event handlers.
+// SEÇİM PENCERESİ (v2.921). askConfirm yalnız evet/hayır sorar; üçten fazla
+// konuşmacıda hangi kişinin seçildiği gerekiyordu. Düğmeler erişilebilir
+// (gerçek <button>), Esc ve × vazgeçer.
+function ensurePickDialog() {
+  let dlg = $('#pickDialog');
+  if (dlg) return dlg;
+  dlg = document.createElement('dialog');
+  dlg.id = 'pickDialog';
+  dlg.className = 'help-dialog';
+  dlg.innerHTML =
+    '<div class="dialog-head"><div><div class="eyebrow">SEÇİM</div><h2 id="pickTitle">Seçim</h2></div><button id="closePick" class="icon-button" aria-label="Kapat" type="button">×</button></div>' +
+    '<div class="dialog-body"><p id="pickText"></p><div id="pickChoices" class="pick-choices" role="group" aria-label="Seçenekler"></div><div class="dialog-actions"><button id="pickCancel" class="button button-light" type="button">Vazgeç</button></div></div>';
+  document.body.appendChild(dlg);
+  dlg.addEventListener('close', () => {
+    if (typeof dlg.__finish === 'function') dlg.__finish(null);
+  });
+  return dlg;
+}
+function askPick(title, text, options) {
+  return new Promise((resolve) => {
+    const dlg = ensurePickDialog();
+    $('#pickTitle').textContent = title;
+    $('#pickText').textContent = text || '';
+    const box = $('#pickChoices');
+    box.innerHTML = '';
+    let done = false;
+    const finish = (v) => {
+      if (done) return;
+      done = true;
+      dlg.__finish = null;
+      if (dlg.open) dlg.close();
+      resolve(v);
+    };
+    dlg.__finish = finish;
+    for (const opt of options || []) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'button button-light pick-choice';
+      b.textContent = opt.label;
+      b.addEventListener('click', () => finish(opt.value));
+      box.appendChild(b);
+    }
+    $('#pickCancel').onclick = () => finish(null);
+    $('#closePick').onclick = () => finish(null);
+    dlg.showModal();
+    const first = box.querySelector('button');
+    if (first && first.focus) first.focus();
+  });
+}
 function askConfirm(title, text) {
   return new Promise((resolve) => {
     const dlg = $('#confirmDialog');
@@ -51765,6 +51943,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.921': {
+    title: 'Üçüncü konuşmacı eklenebiliyor; yanlış Ctrl+Z uyarır ve döner',
+    body:
+      'İki kişi konuşurken duyulan üçüncü ses artık eşzamanlı bölüm olarak eklenebiliyor: dosyada ikiden fazla konuşmacı varsa “E” hangi konuşmacı olduğunu sorar (seçeneklerde ana bölümün konuşmacısı yoktur; konuşmacı uydurulmaz). Üç kişi aynı anda konuşsa da rapor kilitlenmez. Geri alma, o işlemden sonra verdiğiniz onayları da götürecekse kaç bölüm onayının gideceğini söyleyip onay ister; yanlış olursa Ctrl+Shift+Z (veya İşlem geçmişi → Geri almayı geri al) ile dönersiniz. Konuşmacı kartında “Rol etiketi” (yok / çocuk sesi / telefon / arka plan) seçilebilir; bu bir kimlik tespiti değildir.'
+  },
   '2.920': {
     title: 'Kapsam beyanı verildiyse mesaj net',
     body:

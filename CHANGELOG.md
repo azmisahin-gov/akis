@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.920.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.921.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,51 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.921 — Üçüncü konuşmacı eklenebiliyor; geri alma uyarır ve döner
+
+> **Kullanıcı bildirimi.** İki kişi konuşurken duyulan üçüncü ses
+> (S3) eşzamanlı bölüm olarak **eklenemiyordu**: dosyada ikiden fazla
+> konuşmacı varsa işlem “Konuşmacı uydurulmaz” diyerek duruyor ve seçim
+> penceresi yoktu. Ayrıca konuşmacı eklerken basılan **Ctrl+Z**, yalnız son
+> adımı değil dosyanın o anki anlık görüntüsünü geri yüklediği için o
+> işlemden sonra verilen **tüm onayları** götürdü ve geri dönüş yolu yoktu.
+> “Arka plan” rol etiketi de yalnız konuşmacı ekleme sihirbazında vardı;
+> sonradan düzenlenemiyordu.
+
+### KULLANICI NE GÖRECEK
+- **Üçüncü (ve sonraki) ses eklendi:** “Eşzamanlı bölüm” (E) artık dosyada
+  ikiden fazla konuşmacı varsa **kimin söylediğini sorar**. Seçeneklerde ana
+  bölümün konuşmacısı yoktur; konuşmacı uydurulmaz. Aynı ana cümle altında
+  iki karşılık (ör. S1 “evet” + S3 tek kelime) yan yana durabilir; üç kişi
+  aynı anda konuşsa da rapor **kilitlenmez** (farklı konuşmacı = bilinçli üst
+  üste).
+- **Yanlış Ctrl+Z artık uyarır:** geri alma, o işlemden sonra verdiğiniz
+  onayları da götürecekse **kaç bölüm onayının gideceği** yazılır ve onay
+  istenir. “Vazgeç” hiçbir şeyi değiştirmez.
+- **Geri almayı geri al:** Ctrl+Shift+Z veya İşlem geçmişi →
+  “Geri almayı geri al”. Geri almadan önceki durum saklanır; yanlış geri
+  alma tek adımda döner. (Sekme yenilenirse bu kopya kaybolur.)
+- **“Rol etiketi” konuşmacı kartında:** Yok / Çocuk sesi / Telefon /
+  **Arka plan**. Kimlik değildir; okuma görünümünde ve özet kaynağında
+  görünür. Rapor tablosunda ayrı sütun değildir; raporda görünmesini
+  istediğinizde konuşmacı **etiketini** yazın (ör. “Arka planda duyulan ses”).
+
+### TEKNİK
+- `addNestedSegment` artık `async`; `noSpeaker` nedeninde
+  `simultaneousSpeakerChoices` + yeni `askPick` seçim penceresi açılır ve
+  `insertSimultaneousSegment` seçilen konuşmacıyla yeniden çalışır. Aralık
+  (A–B) yeniden kullanılır; ilk deneme veri değiştirmez.
+- `undoStack` yanında `redoStack`: `snapshotForUndo` redo’yu geçersiz kılar;
+  `undoLast` öncesinde `confirmUndoDrop` (yalnız kaybolacak onay varsa) ve
+  `pushRedoForUndo`; `redoLast` aynı yolu kullanır (görünüm/kayıt/rapor
+  tazelemesi tek yerde kalır).
+- `approvedSegmentCount` yalnız insan onayını sayar (`isHumanApprovedReview`).
+- Konuşmacı kartına `roleTag` seçimi; iki yazma yolunda da
+  `normalizeSpeakerRoleTag`.
+- CSS: `.pick-choices` / `.pick-choice`.
+- Test: birim **5803** (16 yeni/2 güncel), şema 648, sekme 41, bağlam 35,
+  gizlilik 42; tasarım/duzen/sürüm yeşil.
 
 ## v2.920 — Kapsam beyanı verildiyse mesaj net
 
