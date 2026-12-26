@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.924.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.925.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.925 — Dalgada bant kimliği: konuşmacı rengi ve S1/S2
+
+> **Kullanıcı geri bildirimi.** Dalgadaki şeffaf şerit her bölümde aynı renkti;
+> "bu konuşma neredeydi, kim konuşuyordu?" sorusu dalgadan yanıtlanamıyordu ve
+> yanlış bandın sınırı çekilebiliyordu.
+
+### KULLANICI NE GÖRECEK
+- Dalgadaki her bölüm bandının **sol kenarı konuşmacı rengindedir**; renk,
+  alttaki konuşmacı şeridiyle aynı paletten gelir (S1 mavi, S2 yeşil…).
+- Geniş bantta küçük **S1/S2** kodu yazar; renk tek başına anlam taşımaz.
+- **Fareyle bandın üzerine gelince** zaman balonu “Bölüm 4 · S2 · 00:12.340”
+  biçiminde kimlik verir ve bandın çerçevesi çizilir.
+- **Konuşmacı atanmamış** bant nötr gridir; renk uydurulmaz. Bölüm görünümün
+  solunu kesiyorsa ekran kenarına sahte sınır/kapak çizilmez.
+- Kayıt, metin, zaman ve rapor **değişmez**; bu yalnız çizimdir.
+
+### TEKNİK
+- `waveBandSpeakerIndex()`, `speakerCodeOrRow()`, `segmentIndexForWavePick()`;
+  bant rengi `SPEAKER_UI_COLORS` (konuşmacı şeridiyle tek palet).
+- İç içe (eşzamanlı) bölümde seçim/hover **en kısa kapsayan** bölümdür.
+- Birim testleri 5854 (+11); UI denetimi 0 bulgu.
 
 ## v2.924 — Oynatıcı anlık konumu milisaniyeli
 

@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.924';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.924';
-import { openInUdfEditor } from './udf-editor.js?v=2.924';
-import { HELP_HTML } from './help-content.js?v=2.924';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.924';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.924';
-import { createStorage } from './storage/index.js?v=2.924';
-import { createPlatform } from './platform/index.js?v=2.924';
-import { iconSvg } from './icons.js?v=2.924';
+} from './schema.js?v=2.925';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.925';
+import { openInUdfEditor } from './udf-editor.js?v=2.925';
+import { HELP_HTML } from './help-content.js?v=2.925';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.925';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.925';
+import { createStorage } from './storage/index.js?v=2.925';
+import { createPlatform } from './platform/index.js?v=2.925';
+import { iconSvg } from './icons.js?v=2.925';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.924';
+} from './local-assistant.js?v=2.925';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.924';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.924';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.924';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.924';
+} from './assistant-tasks.js?v=2.925';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.925';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.925';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.925';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.924';
+const APP_VERSION = '2.925';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -10458,6 +10458,39 @@ const SPEAKER_TIMELINE_COLORS = ['#4d80b2', '#2f8e3f', '#af6e2c', '#8f6cc0', '#c
 // karşılar; en düşük oran 3.54:1. Rapor grafiği beyaz kâğıt için yukarıdaki
 // sabit paleti korur (çıktı değişmez).
 const SPEAKER_UI_COLORS = ['#4d80b2', '#2f8e3f', '#af6e2c', '#8f6cc0', '#c55c5c', '#ba5e8c', '#3e8888', '#818131', '#6577d2', '#a87048', '#3f84a6', '#6b7f95'];
+// v2.925 — DALGA BANDI KİMLİĞİ. Bölüm bandı dalgada hangi konuşmacının?
+// Renk, konuşmacı zaman çizelgesiyle AYNI paletten gelir; böylece üstteki
+// dalga ile alttaki şerit aynı kişiyi aynı renkte gösterir. Atanmamış bölüm
+// nötrdür (renk uydurulmaz).
+function waveBandSpeakerIndex(m, seg, list) {
+  const sp = speakerForSegment(m, seg);
+  if (!sp) return -1;
+  const arr = list || speakerIndexList(m);
+  return arr.findIndex((x) => x.id === sp.id || x.name === sp.name);
+}
+// Bandın kısa kodu (S1/S2…). Konuşmacı yoksa boş: etiket uydurulmaz.
+function speakerCodeOrRow(m, idx) {
+  const sp = idx >= 0 ? speakerIndexList(m)[idx] : null;
+  if (!sp) return '';
+  return sp.code || `S${idx + 1}`;
+}
+// Dalgada verilen anda hangi bölüm seçilir/hover'lanır? Kapsayan bölümlerden
+// EN KISA olanı (iç içe eşzamanlı bölümde içteki); boşlukta -1. Karar
+// zaman damgasına dayanır; metne/ada bakmaz.
+function segmentIndexForWavePick(segs, t) {
+  let best = -1;
+  let bestLen = Infinity;
+  for (let i = 0; i < (segs || []).length; i++) {
+    const a = secondsFromTimecode(segs[i] && segs[i].start);
+    const b = secondsFromTimecode(segs[i] && segs[i].end);
+    if (!(b > a) || !(t >= a && t < b)) continue;
+    if (b - a < bestLen) {
+      best = i;
+      bestLen = b - a;
+    }
+  }
+  return best;
+}
 // v2.711 — BÖLÜM SINIRI ŞERİDİ. Numaralı bloklar: hangi bölüm nerede
 // başlıyor/bitiyor üstte görünür. Tıklayınca bölüme ve başlangıcına gider.
 function drawSegStrip(canvas, m, view) {
@@ -10791,14 +10824,17 @@ function drawWave(canvas, peaks, m, view) {
   }
   const segs = m.segments || [];
   if (dur > 0) {
-    for (const sg of segs) {
+    const spkList = speakerIndexList(m);
+    for (let i = 0; i < segs.length; i++) {
+      const sg = segs[i];
       const st = secondsFromTimecode(sg.start);
       const en = secondsFromTimecode(sg.end);
       if (!(en > st) || en <= v.a || st >= v.b) continue;
       const x0 = Math.max(0, Math.round(((st - v.a) / span) * w));
       const x1 = Math.min(w, Math.round(((en - v.a) / span) * w));
+      const bw = Math.max(1, x1 - x0);
       ctx.fillStyle = specOn ? 'rgba(255,255,255,0.10)' : 'rgba(49,95,145,0.10)';
-      ctx.fillRect(x0, 0, Math.max(1, x1 - x0), h);
+      ctx.fillRect(x0, 0, bw, h);
       ctx.strokeStyle = specOn ? 'rgba(255,214,121,.95)' : '#315f91';
       ctx.beginPath();
       ctx.moveTo(x0, 0);
@@ -10806,6 +10842,45 @@ function drawWave(canvas, peaks, m, view) {
       ctx.moveTo(x1, 0);
       ctx.lineTo(x1, h);
       ctx.stroke();
+      // v2.925 — BANT KİMLİĞİ: sol kenar ve üst kenar konuşmacı rengindedir.
+      // Renk tek başına anlam taşımaz; S1/S2 etiketi (geniş bantta) ve alt
+      // şerit birlikte okunur. Bölüm görünümün solunu kesiyorsa kapak
+      // ÇİZİLMEZ (ekran kenarına sahte sınır koymak yanıltırdı); üst kenar
+      // kesintisiz devam eder.
+      {
+        const ri = waveBandSpeakerIndex(m, sg, spkList);
+        const color = ri >= 0 ? SPEAKER_UI_COLORS[ri % SPEAKER_UI_COLORS.length] : themeVar('--ink-3', '#6b7f95');
+        ctx.fillStyle = color;
+        // Üst kenar 4 px: dalga çubukları en fazla ~4 px'e kadar yükselir;
+        // renk şeridi hiçbir zaman dalganın altında kalmaz.
+        ctx.fillRect(x0, 0, bw, 4);
+        if (st >= v.a - 1e-6) ctx.fillRect(x0, 0, Math.min(bw, 3), h);
+        const label = bw >= 34 && st >= v.a - 1e-6 ? speakerCodeOrRow(m, ri) : '';
+        if (label) {
+          ctx.font = 'bold 9px Segoe UI';
+          const tw = ctx.measureText(label).width;
+          ctx.fillStyle = 'rgba(11,26,46,.78)';
+          ctx.fillRect(x0 + 4, 5, tw + 6, 12);
+          ctx.fillStyle = '#ffffff';
+          ctx.fillText(label, x0 + 7, 14);
+        }
+      }
+    }
+    // Fare bir bandın üzerindeyse o bandı çerçevele (kimlik sorusu tek bakışta).
+    const hi = Number.isInteger(m.__hoverSeg) ? m.__hoverSeg : -1;
+    const hs = hi >= 0 ? segs[hi] : null;
+    if (hs) {
+      const st = secondsFromTimecode(hs.start);
+      const en = secondsFromTimecode(hs.end);
+      if (en > st && en > v.a && st < v.b) {
+        const hx0 = Math.max(0, Math.round(((st - v.a) / span) * w));
+        const hx1 = Math.min(w, Math.round(((en - v.a) / span) * w));
+        const ri = waveBandSpeakerIndex(m, hs, spkList);
+        ctx.strokeStyle = ri >= 0 ? SPEAKER_UI_COLORS[ri % SPEAKER_UI_COLORS.length] : themeVar('--accent', '#315f91');
+        ctx.lineWidth = 2;
+        ctx.strokeRect(hx0 + 1, 1, Math.max(1, hx1 - hx0 - 2), h - 2);
+        ctx.lineWidth = 1;
+      }
     }
   }
   if (dur > 0) drawLoopBand(ctx, m, w, h, (t) => ((t - v.a) / span) * w);
@@ -12358,11 +12433,27 @@ function attachWave(card, m, url) {
     const t = Math.min(dur, Math.max(0, v.a + ratio * Math.max(0.001, v.b - v.a)));
     const x = Math.round(ratio * rect.width);
     const field = activeBoundaryAt(clientX);
+    // v2.925 — ÜZERİNDEKİ BANT: “bu konuşma neredeydi?” sorusu fareyle
+    // yanıtlanır. Bant değişince dalga bir kez yeniden çizilir (her pikselde
+    // değil); kimlik metni zaman balonunda görünür.
+    const idx = field ? -1 : segmentIndexForWavePick(m.segments || [], t);
+    if (m.__hoverSeg !== (idx >= 0 ? idx : null)) {
+      m.__hoverSeg = idx >= 0 ? idx : null;
+      paint();
+    }
     hoverEl.hidden = false;
     if (hoverLine) hoverLine.style.left = `${x}px`;
     if (hoverTime) {
-      hoverTime.style.left = `${x}px`;
-      hoverTime.textContent = `${field === 'start' ? 'Başlangıç ' : field === 'end' ? 'Bitiş ' : ''}${timecode(t)}`;
+      const s = idx >= 0 ? (m.segments || [])[idx] : null;
+      const code = s ? speakerCodeOrRow(m, waveBandSpeakerIndex(m, s)) : '';
+      hoverTime.textContent = field
+        ? `${field === 'start' ? 'Başlangıç ' : 'Bitiş '}${timecode(t)}`
+        : s
+          ? `Bölüm ${idx + 1}${code ? ' · ' + code : ''} · ${timecode(t)}`
+          : timecode(t);
+      // Balon ekran kenarından taşmasın: yarı genişliğe göre sıkıştırılır.
+      const half = Math.ceil(hoverTime.offsetWidth / 2);
+      hoverTime.style.left = `${Math.max(half + 2, Math.min(rect.width - half - 2, x))}px`;
     }
   };
   const hideHoverTime = () => {
@@ -12512,6 +12603,10 @@ function attachWave(card, m, url) {
       setBoundaryCursor(null);
       if (m.__hoverBoundary) {
         m.__hoverBoundary = null;
+        paint();
+      }
+      if (m.__hoverSeg != null) {
+        m.__hoverSeg = null;
         paint();
       }
     }
@@ -52219,6 +52314,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.925': {
+    title: 'Dalgada bant kimliği: konuşmacı rengi ve S1/S2',
+    body:
+      'Dalga üzerindeki bölüm bantlarının sol kenarı artık konuşmacının rengindedir; geniş bantta S1/S2 kodu yazar. Fareyle bandın üzerine gelince “Bölüm 4 · S2 · 00:12.340” biçiminde kimlik görünür ve bant çerçevelenir; böylece “bu konuşma neredeydi?” sorusu dalgadan yanıtlanır. Konuşmacı atanmamış bant nötr renktedir; renk uydurulmaz. Bu yalnız çizimdir: kayıt, metin, zaman ve rapor değişmez.'
+  },
   '2.924': {
     title: 'Oynatıcı anlık konumu milisaniyeli gösterir',
     body:

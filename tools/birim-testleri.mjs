@@ -204,7 +204,7 @@ const EXPOSE = [
   'reportCoverModel', 'coverOrderedParts', 'coverOrderedRows', 'coverOrderedExpert', 'reportSnapshot', 'identitySamePartyText', 'applyReportSnapshot', 'reportSnapshotDiff', 'setAllReportSections', 'reportSectionStatus', 'reportSectionStatusPanelHtml', 'letterExtraAnnexCount', 'reportIdentityRows', 'reportIdentityParts', 'orderReportParts', 'caseChronologyRows', 'reviewSummaryText', 'packagingRootRows', 'packagingItemRows', 'hasPackagingRecord', 'linkedRecordNames', 'flowSteps', 'processMapStages', 'renderProcess',
   'normalizeReportLayout', 'emptyReportLayout', 'REPORT_BODY_ORDER', 'REPORT_MAIN_KEYS',
   'REPORT_SECTION_DEFS', 'emptyReportSections', 'REPORT_PRESET_DEFS',
-  'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName', 'renameSpeakerRecord', 'ensureSpeakers', 'SPEAKER_UI_COLORS', 'SPEAKER_TIMELINE_COLORS', 'computeSpectrogramFromSamples', 'SPEC_QUALITY', 'SPEC_QUALITY_ORDER', 'averageSpectrumDb', 'voiceProfileFromSamples', 'spectralSimilarity',
+  'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName', 'renameSpeakerRecord', 'ensureSpeakers', 'waveBandSpeakerIndex', 'speakerCodeOrRow', 'segmentIndexForWavePick', 'SPEAKER_UI_COLORS', 'SPEAKER_TIMELINE_COLORS', 'computeSpectrogramFromSamples', 'SPEC_QUALITY', 'SPEC_QUALITY_ORDER', 'averageSpectrumDb', 'voiceProfileFromSamples', 'spectralSimilarity',
   'speakerGraphModel', 'speakerGraphHtml', 'speakerGraphDocx', 'SPEAKER_BAR_WIDTH',
   'reportGraphNoteOn', 'reportGraphLeadOn', 'reportGraphScopeOn', 'reportGraphLegendOn', 'reportTimelineNote',
   'speakerLegendItems', 'materialSpeakerLine', 'speakerDurationRows', 'speakerTimelineRows', 'speakerGroups', 'materialSpeakerRows',
@@ -3361,6 +3361,34 @@ console.log('\n== [55] Takip: çakışan aralıkta aktif bölüm korunur');
   }
 }
 
+
+console.log('\n== [55b] Dalga bandı: konuşmacı kimliği ve tıklama seçimi (v2.925)');
+{
+  // Bant rengi konuşmacı zaman çizelgesiyle AYNI paletten gelir; iç içe
+  // (eşzamanlı) bölümde fare hangi bandı seçer? En kısa kapsayan bölüm.
+  const m = {
+    speakers: [
+      { id: 'sp1', name: 'Konuşmacı 1', code: 'S1' },
+      { id: 'sp2', name: 'Konuşmacı 2', code: 'S2' },
+      { id: 'sp3', name: 'Konuşmacı 3', code: '' }
+    ]
+  };
+  const segs = [
+    { start: '00:00:00.000', end: '00:00:10.000', speakerId: 'sp1', speaker: 'Konuşmacı 1' },
+    { start: '00:00:03.000', end: '00:00:05.000', speakerId: 'sp2', speaker: 'Konuşmacı 2' }
+  ];
+  eq('bant S1 rengi', T.waveBandSpeakerIndex(m, segs[0]), 0);
+  eq('bant S2 rengi', T.waveBandSpeakerIndex(m, segs[1]), 1);
+  eq('atanmamış bant rengi yok', T.waveBandSpeakerIndex(m, { start: '00:00:00.000', end: '00:00:01.000' }), -1);
+  eq('iç içe aralıkta içteki bant', T.segmentIndexForWavePick(segs, 4), 1);
+  eq('iç bant bitince dış bant', T.segmentIndexForWavePick(segs, 5), 0);
+  eq('dış bant aralığında dış bant', T.segmentIndexForWavePick(segs, 8), 0);
+  eq('boşlukta seçim yok', T.segmentIndexForWavePick(segs, 12), -1);
+  eq('geçersiz aralık seçilmez', T.segmentIndexForWavePick([{ start: '00:00:05.000', end: '00:00:05.000' }], 5), -1);
+  eq('kod S1', T.speakerCodeOrRow(m, 0), 'S1');
+  eq('kodsuz konuşmacı satır numarası alır', T.speakerCodeOrRow(m, 2), 'S3');
+  eq('konuşmacısız kod boş', T.speakerCodeOrRow(m, -1), '');
+}
 
 console.log('\n== [56] Zaman sorunu: iki taraf da işaretlenir (v2.146)');
 {
