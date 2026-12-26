@@ -6,6 +6,7 @@ import {
   newId,
   normalizeCase,
   normalizeMaterial,
+  normalizeLockInfo,
   dateOnlyFromAny,
   emptyVisual,
   normalizeVisual,
@@ -248,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.921';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.921';
-import { openInUdfEditor } from './udf-editor.js?v=2.921';
-import { HELP_HTML } from './help-content.js?v=2.921';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.921';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.921';
-import { createStorage } from './storage/index.js?v=2.921';
-import { createPlatform } from './platform/index.js?v=2.921';
-import { iconSvg } from './icons.js?v=2.921';
+} from './schema.js?v=2.922';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.922';
+import { openInUdfEditor } from './udf-editor.js?v=2.922';
+import { HELP_HTML } from './help-content.js?v=2.922';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.922';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.922';
+import { createStorage } from './storage/index.js?v=2.922';
+import { createPlatform } from './platform/index.js?v=2.922';
+import { iconSvg } from './icons.js?v=2.922';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -273,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.921';
+} from './local-assistant.js?v=2.922';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -295,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.921';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.921';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.921';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.921';
+} from './assistant-tasks.js?v=2.922';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.922';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.922';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.922';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.921';
+const APP_VERSION = '2.922';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1906,6 +1907,10 @@ function touchCaseUpdated(c) {
 // KURAL: veriyi değiştiren her yol `persist()` ile yazar; `updatedAt` orada
 // tazelenir (v2.95). Doğrudan IndexedDB'ye yazmayın.
 async function persistNow() {
+  // KİLİTLİ DOSYA (v2.922): yazma girişimi geri alınır; hangi yoldan gelirse
+  // gelsin kilitli veri diske yazılmaz. Geri alma görünürdür (role=alert).
+  const lockReverted = revertLockedCases(appState);
+  if (lockReverted) showLockBlocked(true);
   for (const c of appState.cases || []) syncCaseMirrors(c);
   // ÇOKLU SEKME KORUMASI (v2.84): iki sekmede aynı veri açıksa son yazan
   // diğerinin tüm işini ezer (kanıtlandı). Kilitlemek bilirkişiyi engeller;
@@ -1966,6 +1971,16 @@ async function persistNow() {
       );
     }
     refreshUsage();
+    if (lockReverted) {
+      setTimeout(() => {
+        try {
+          renderCaseLockState();
+          renderOverview();
+          renderAudioList().catch(() => {});
+          if (currentCase()) renderReport();
+        } catch (e) {}
+      }, 0);
+    }
   } catch (e) {
     const full = e && (e.name === 'QuotaExceededError' || e.code === 22 || /quota/i.test(String(e.message || '')));
     saveHealth = {
@@ -2232,12 +2247,16 @@ async function undoLast() {
     return;
   }
   const snap = undoStack[undoStack.length - 1];
+  const locksNow = caseLocksNow();
   if (!(await confirmUndoDrop(snap))) return;
   undoStack.pop();
   const view = captureUndoView();
   pushRedoForUndo(snap.label);
   appState.cases = snap.cases;
   appState.activeCaseId = snap.activeCaseId;
+  keepCaseLocks(appState.cases, locksNow);
+  if (revertLockedCases(appState)) showLockBlocked(true);
+  captureLockBaselines(appState.cases);
   for (const c of appState.cases) {
     syncCaseMirrors(c);
     defineCaseMirrors(c);
@@ -2290,6 +2309,187 @@ async function redoLast() {
     redoPending = false;
   }
 }
+// ---- DOSYA KİLİDİ (v2.922) ----------------------------------------------
+// KULLANICI: "işi bitirip kapatalım; yanlışlıkla bozulmasın." Kilit bir
+// güvenlik sınırı DEĞİLDİR (şifre yoktur): uygulama içi yanlış düzenlemeyi
+// durdurur. Kalıcı güvence paket (.akis) + SHA-256'dır; kilit onu tamamlar.
+// Görünüm durumu (sekme, seçili bölüm, dinleme filtresi, hız) kilitli VERİ
+// sayılmaz; bunlar geri alma karşılaştırmasından çıkarılır.
+const LOCK_TRANSIENT_KEYS = new Set([
+  'uiTab',
+  'activeSeg',
+  'activeMaterialId',
+  'listenFilter',
+  'channelMode',
+  'playbackRate',
+  'updatedAt',
+  'progress',
+  'cancelRequested'
+]);
+function isCaseLocked(c) {
+  return !!(c && c.lock && (c.lock.at || c.lock.by));
+}
+function lockSignature(obj) {
+  return JSON.stringify(obj, (k, v) =>
+    k && (LOCK_TRANSIENT_KEYS.has(k) || String(k).slice(0, 2) === '__') ? undefined : v
+  );
+}
+let lockBaselines = new Map(); // caseId -> { sig, json }
+function captureCaseLockBaseline(c) {
+  if (!c || !c.id) return;
+  if (!isCaseLocked(c)) {
+    lockBaselines.delete(c.id);
+    return;
+  }
+  try {
+    // Düz alan ↔ iç içe alan eşlemesi kilitten ÖNCE tamamlanır; yoksa ilk
+    // kayıtta eşleme değişikliği "kilit ihlali" gibi görünürdü.
+    try { syncCaseMirrors(c); } catch (e) {}
+    lockBaselines.set(c.id, { sig: lockSignature(c), json: JSON.stringify(c) });
+  } catch (e) {
+    console.warn('Kilit tabanı yazılamadı', e);
+  }
+}
+function captureLockBaselines(cases) {
+  lockBaselines = new Map();
+  for (const c of cases || []) captureCaseLockBaseline(c);
+}
+// Kilitli dosyaya yazma girişimi: dosya kilit anındaki hâline döndürülür.
+// TEK KAPI: persistNow. Hangi yoldan gelirse gelsin (düğme, kısayol, toplu
+// işlem, otomatik ölçüm) veri DİSKE YAZILMAZ. Dönüş: geri alındıysa true.
+function revertLockedCases(state) {
+  let reverted = false;
+  const cases = (state && state.cases) || [];
+  for (let i = 0; i < cases.length; i += 1) {
+    const cur = cases[i];
+    if (!isCaseLocked(cur)) continue;
+    const base = lockBaselines.get(cur.id);
+    if (!base) {
+      captureCaseLockBaseline(cur);
+      continue;
+    }
+    if (lockSignature(cur) === base.sig) continue;
+    let fresh = null;
+    try {
+      fresh = JSON.parse(base.json);
+    } catch (e) {
+      continue;
+    }
+    // Görünüm durumu kullanıcıyı aynı yerde bırakır.
+    fresh.activeMaterialId = cur.activeMaterialId;
+    const byId = new Map(((cur.materials || [])).map((m) => [m.id, m]));
+    for (const m of fresh.materials || []) {
+      const cm = byId.get(m.id);
+      if (!cm) continue;
+      m.uiTab = cm.uiTab;
+      m.activeSeg = cm.activeSeg;
+      m.listenFilter = cm.listenFilter;
+      m.channelMode = cm.channelMode;
+      m.playbackRate = cm.playbackRate;
+    }
+    cases[i] = fresh;
+    reverted = true;
+  }
+  return reverted;
+}
+function caseLocksNow() {
+  return new Map((appState.cases || []).filter(isCaseLocked).map((c) => [c.id, c.lock]));
+}
+function keepCaseLocks(cases, locks) {
+  for (const c of cases || []) if (locks.has(c.id)) c.lock = locks.get(c.id);
+}
+function lockBlockedText() {
+  return 'Dosya kilitli: değişiklik KAYDEDİLMEDİ. Düzenlemek için Dosya işlemleri → Kilidi aç.';
+}
+let lockToastAt = 0;
+function showLockBlocked(force) {
+  const now = Date.now();
+  if (!force && now - lockToastAt < 1500) return;
+  lockToastAt = now;
+  showToast(lockBlockedText(), true);
+}
+// Kilitli bölümde metin/kısayol düzenlemesini baştan durdurur (yanlışlıkla
+// yazıp sonra geri alınmasını beklemezsiniz).
+function lockBlockedSegKey(e) {
+  const k = String((e && e.key) || '');
+  if (e && e.altKey) return /^[1-9]$/.test(k); // Alt+1…9 konuşmacı atar
+  if (e && (e.ctrlKey || e.metaKey)) return k === 'Enter' || k === 'z' || k === 'Z';
+  if (/^[1-5]$/.test(k)) return true; // karar tuşları
+  if (k === 'Delete' || k === 'Backspace') return true;
+  return ['s', 'S', 'e', 'E', 'm', 'M', 'o', 'O'].includes(k);
+}
+function lockTargetEls() {
+  const out = [];
+  for (const sel of ['#caseForm', '#segmentPanelBody']) {
+    const el = $(sel);
+    if (el) out.push(el);
+  }
+  const insp = document.querySelector('#audioDetail .audio-inspector');
+  if (insp) out.push(insp);
+  return out;
+}
+// Kilit durumunu ekrana yazar: üst çubuk düğmesi, uyarı şeridi ve düzenleme
+// yüzeylerinin `inert` hâli. Veri değiştirmez.
+function renderCaseLockState() {
+  const c = currentCase();
+  const locked = isCaseLocked(c);
+  const btn = $('#caseLockMenuItem');
+  if (btn) {
+    btn.hidden = !c;
+    btn.textContent = locked ? '🔓 Kilidi aç' : '🔒 Dosyayı kilitle';
+    btn.title = locked
+      ? `Dosya kilitli${c && c.lock && c.lock.at ? ' · ' + new Date(c.lock.at).toLocaleString('tr-TR') : ''} — tıkla: kilidi aç`
+      : 'Dosyayı kilitle: yanlışlıkla düzenlemeyi engeller. Okuma, dinleme, rapor ve paket çalışmaya devam eder.';
+  }
+  const banner = $('#caseLockBanner');
+  if (banner) {
+    banner.hidden = !locked;
+    banner.innerHTML = locked
+      ? `<b>Dosya kilitli — salt okunur.</b> Metin, bölüm, konuşmacı ve rapor ayarları değiştirilmez; yanlışlıkla yazma kaydedilmez. Okuma, dinleme, rapor önizleme ve paket oluşturma çalışır. <button type="button" id="caseLockOpenBtn" class="mini-button">Kilidi aç</button>`
+      : '';
+    const open = $('#caseLockOpenBtn');
+    if (open) open.onclick = () => toggleCaseLock();
+  }
+  for (const el of lockTargetEls()) el.inert = locked;
+  for (const b of $$('#audioDetail [data-transcribe], #audioDetail [data-manual], #audioDetail [data-remove-audio]')) {
+    b.disabled = locked;
+  }
+  if (document.body && document.body.classList) document.body.classList.toggle('case-locked', locked);
+}
+async function toggleCaseLock() {
+  const c = currentCase();
+  if (!c) return;
+  if (isCaseLocked(c)) {
+    const when = c.lock && c.lock.at ? new Date(c.lock.at).toLocaleString('tr-TR') : 'bilinmeyen zaman';
+    const ok = await askConfirm(
+      'Kilidi aç',
+      `Bu dosya ${when} tarihinde kilitlendi${c.lock && c.lock.by ? ` (${c.lock.by})` : ''}. ` +
+        'Kilidi açınca düzenlemeler yeniden kaydedilir. Devam edilsin mi?'
+    );
+    if (!ok) return;
+    c.lock = null;
+    lockBaselines.delete(c.id);
+    persist();
+    renderCaseLockState();
+    renderOverview();
+    showToast('Kilit açıldı; dosya yeniden düzenlenebilir.');
+    return;
+  }
+  const ok = await askConfirm(
+    'Dosyayı kilitle',
+    'Kilitliyken metin, bölüm, konuşmacı ve rapor ayarları değiştirilemez; yanlışlıkla yazma engellenir. ' +
+      'Okuma, dinleme, rapor önizleme, yazdırma ve paket oluşturma çalışmaya devam eder. ' +
+      'Kilit şifre değildir; kalıcı güvence için ayrıca paket oluşturun. Devam edilsin mi?'
+  );
+  if (!ok) return;
+  c.lock = { at: new Date().toISOString(), by: editorName() || '', note: '' };
+  captureCaseLockBaseline(c);
+  persist();
+  renderCaseLockState();
+  renderOverview();
+  showToast('Dosya kilitlendi. Düzenleme girişimleri kaydedilmez; kilidi üst çubuktan açabilirsiniz.');
+}
+
 function undoTimeText(at) {
   const d = new Date(Number(at) || 0);
   if (Number.isNaN(d.getTime())) return '';
@@ -3050,6 +3250,7 @@ async function loadState() {
         if (failed.length) reportLoadFailures(failed, { cases: rescue.cases });
         if (cases.length) {
           appState = { cases, activeCaseId: cases[0].id };
+          captureLockBaselines(cases);
           persist();
           showToast(`${cases.length} dosya kurtarma kopyasından geri yüklendi.`);
           return;
@@ -3125,6 +3326,7 @@ async function loadState() {
   const prevActive = appState.activeCaseId;
   syncActiveCase();
   if (appState.activeCaseId !== prevActive) dirty = true;
+  captureLockBaselines(appState.cases);
   clearLastSnapshot();
   // Dosya AÇMAK düzenleme değildir; `updatedAt` tazelenmez (v2.95).
   if (dirty) persist({ touch: false });
@@ -3739,6 +3941,7 @@ function syncReportDateToday(c) {
   if (c.report && c.report.dateManual === true) return false;
   if (c.uyapReceipt && String(c.uyapReceipt.at || '').trim()) return false;
   if (isArchivedCase(c)) return false;
+  if (isCaseLocked(c)) return false;
   const today = dateToday();
   c.report = c.report || {};
   const cur = String(c.report.date || c.reportDate || '').trim();
@@ -4085,6 +4288,7 @@ function updateDueDateHint(c) {
 function populateCaseForm() {
   const c = currentCase();
   if (!c) return;
+  renderCaseLockState();
   for (const k of CASE_FIELDS) {
     const el = $(`#${k}`);
     if (el) el.value = c[k] ?? '';
@@ -7850,6 +8054,7 @@ function selectCaseById(id) {
 function renderOverview() {
   refreshSampleAction();
   const c = syncActiveCase();
+  renderCaseLockState();
   renderStatusBar();
   refreshNotebookBadge();
   renderShellGates(c);
@@ -9807,6 +10012,7 @@ async function renderAudioList() {
   renderMaterialList();
   await renderMaterialDetail();
   await renderVisualManager();
+  renderCaseLockState();
 }
 // ===== DELİL ENVANTERİ (v2.216) =========================================
 // Paket içindeki TÜM dosyalar (ses + ses dışı) disk yapısıyla gösterilir.
@@ -20975,6 +21181,10 @@ function onGlobalSegKey(e) {
     card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card') || null;
   }
   if (!m || !card) return;
+  if (isCaseLocked(currentCase()) && lockBlockedSegKey(e)) {
+    showLockBlocked();
+    return;
+  }
   handleSegKey(e, card, m);
 }
 // Bir bölümün zaman aralığını çalar ve bitişte durur. Oynatma hızı uygulanır.
@@ -48640,6 +48850,7 @@ function letterExtraAnnexCount(c) {
     }
     onGlobalSegKey(e);
   });
+  $('#caseLockMenuItem')?.addEventListener('click', () => toggleCaseLock());
   const undoBtn = $('#undoBtn');
   if (undoBtn) {
     undoBtn.setAttribute('aria-expanded', 'false');
@@ -51943,6 +52154,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.922': {
+    title: 'Dosya kilidi: iş bitince salt okunur',
+    body:
+      'Dosya işlemleri → “🔒 Dosyayı kilitle” dosyayı salt okunur yapar: metin, bölüm, konuşmacı ve rapor ayarları değişmez; yanlışlıkla yazma kaydedilmez ve dosya kilit anındaki hâline döner. Okuma, dinleme, rapor önizleme, yazdırma ve paket oluşturma çalışmaya devam eder. Ctrl+Z de kilitli dosyayı değiştirmez. “Kilidi aç” onay ister; kilit bilgisi (zaman, kim) dosyayla saklanır. Kilit şifre değildir; kalıcı güvence için ayrıca paket oluşturun.'
+  },
   '2.921': {
     title: 'Üçüncü konuşmacı eklenebiliyor; yanlış Ctrl+Z uyarır ve döner',
     body:

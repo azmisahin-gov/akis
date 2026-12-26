@@ -4188,6 +4188,17 @@ export function assignAliasSeq(materials) {
   return list;
 }
 
+// DOSYA/KAYIT KİLİDİ (v2.922). Kilit bir GÖZLEM kaydıdır: ne zaman, kim
+// kilitledi. Şifre değildir; yanlışlıkla düzenlemeyi durdurur. Boş kilit = açık.
+export function normalizeLockInfo(src) {
+  if (!isObj(src)) return null;
+  const at = str(src.at);
+  const by = str(src.by);
+  const note = str(src.note);
+  if (!at && !by && !note) return null;
+  return { at, by, note };
+}
+
 export function normalizeMaterial(src = {}) {
   const m = isObj(src) ? src : {};
   const tech = isObj(m.tech) ? m.tech : {};
@@ -4216,6 +4227,7 @@ export function normalizeMaterial(src = {}) {
     // kalan kayıtların takma adı kaymaz. Değer yoksa normalize sırasında atanır.
     aliasSeq: num(m.aliasSeq),
     synthetic: !!m.synthetic,
+    lock: normalizeLockInfo(m.lock),
     // Geçici durumlar kayda/dışa aktarıma GİRMEZ. 'transcribing' bir işlem
     // durumudur; dosyaya yazılırsa başka bilgisayarda açılınca sonsuza kadar
     // "çözümleme sürüyor %70" görünür ve iptal edilemez (dinleyen döngü yok).
@@ -4579,6 +4591,7 @@ export function normalizeCase(src = {}) {
     createdAt: str(c.createdAt),
     updatedAt: str(c.updatedAt),
     status: pick(c.status, CASE_STATUS, 'draft'),
+    lock: normalizeLockInfo(c.lock),
     reportType: pick(c.reportType, REPORT_TYPE, 'hukuk'),
     court: str(c.court),
     fileNo: str(c.fileNo),

@@ -147,7 +147,7 @@ const EXPOSE = [
   'shouldAutoCurtain', 'privacyCurtainPref', 'setPrivacyCurtainPref', 'screenPrivacyPanelHtml', 'initPrivacyCurtain', 'showPrivacyCurtain', 'hidePrivacyCurtain', 'privacyCurtainVisible', 'maskedSharePrintHtml', 'printMaskedShare',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
-  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'simultaneousSpeakerChoices', 'SIMULTANEOUS_EDGE_TOL', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'boundaryIssueNote', 'boundaryDismissedFor', 'saveBoundaryDismissed', 'hiddenBoundaryCount', 'textTagsHiddenFor', 'setTextTagsHidden', 'hiddenTextTagsCount', 'TEXT_TAGS_HIDDEN_KEY', 'BOUNDARY_DISMISS_KEY', 'BOUNDARY_DISMISS_MAX', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
+  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'simultaneousSpeakerChoices', 'SIMULTANEOUS_EDGE_TOL', 'isCaseLocked', 'lockSignature', 'captureLockBaselines', 'captureCaseLockBaseline', 'revertLockedCases', 'lockBlockedSegKey', 'LOCK_TRANSIENT_KEYS', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'boundaryIssueNote', 'boundaryDismissedFor', 'saveBoundaryDismissed', 'hiddenBoundaryCount', 'textTagsHiddenFor', 'setTextTagsHidden', 'hiddenTextTagsCount', 'TEXT_TAGS_HIDDEN_KEY', 'BOUNDARY_DISMISS_KEY', 'BOUNDARY_DISMISS_MAX', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
@@ -15813,6 +15813,70 @@ console.log('\n[v2.921] Üçüncü konuşmacı + geri alma güvenliği');
   c.materials = [mc];
   eq('insan onayı sayılır (makine hariç)', T.approvedSegmentCount([c]), 1);
   eq('boş dosyada sıfır', T.approvedSegmentCount([]), 0);
+}
+
+console.log('\n[v2.922] Dosya kilidi (salt okunur)');
+{
+  const S = __schemaMod;
+  const seg = (o) => T.emptySegmentForTest(o);
+  const c = T.emptyCaseForTest({ id: 'clock' });
+  const m = T.emptyMaterialForTest({ id: 'mlock', fileName: 'a.wav' });
+  m.segments = [seg({ id: 's1', text: 'kilitli metin', review: 'approved' })];
+  m.activeSeg = 0;
+  c.materials = [m];
+  c.lock = { at: '2026-12-26T00:00:00.000Z', by: 'uzman', note: '' };
+  eq('kilit tanınır', T.isCaseLocked(c), true);
+  eq('kilitsiz dosya açık', T.isCaseLocked({ id: 'x' }), false);
+
+  // Şema: kilit bilgisi korunur; boş kilit null olur.
+  eq('şema: kilit boşsa null', S.normalizeLockInfo({}), null);
+  eq('şema: kilit at korunur', S.normalizeLockInfo({ at: 'a' }).at, 'a');
+  eq('şema: dosya kilidi normalize korunur', S.normalizeCase({ lock: { at: 'x', by: 'y' } }).lock.by, 'y');
+  eq('şema: kayıt kilidi normalize korunur', S.normalizeMaterial({ lock: { at: 'z' } }).lock.at, 'z');
+
+  // İmza: görünüm durumu ve otomatik damga SAYILMAZ; metin SAYILIR.
+  const a = T.lockSignature(c);
+  c.updatedAt = '2026-12-26T01:00:00.000Z';
+  m.uiTab = 'visual';
+  m.activeSeg = 2;
+  m.listenFilter = 'high';
+  m.channelMode = 'right';
+  m.playbackRate = 1.5;
+  m.__loop = { a: 1, b: 2 };
+  eq('görünüm durumu imzayı değiştirmez', T.lockSignature(c), a);
+
+  // Kilit tabanı alınır; metin değişince dosya kilit anına DÖNER.
+  T.captureLockBaselines([c]);
+  m.segments[0].text = 'yanlışlıkla bozuldu';
+  m.segments[0].review = 'pending';
+  const state = { cases: [c], activeCaseId: 'clock' };
+  eq('yazma girişimi yakalanır', T.revertLockedCases(state), true);
+  eq('metin kilit anına döndü', state.cases[0].materials[0].segments[0].text, 'kilitli metin');
+  eq('onay kilit anına döndü', state.cases[0].materials[0].segments[0].review, 'approved');
+  eq('görünüm durumu korunur', state.cases[0].materials[0].activeSeg, 2);
+  eq('ikinci kontrol temiz', T.revertLockedCases(state), false);
+
+  // Kilitli değilse yazma serbesttir.
+  const free = T.emptyCaseForTest({ id: 'cfree' });
+  const fm = T.emptyMaterialForTest({ id: 'mfree', fileName: 'b.wav' });
+  fm.segments = [seg({ text: 'açık' })];
+  free.materials = [fm];
+  T.captureLockBaselines([free]);
+  fm.segments[0].text = 'serbest düzenleme';
+  eq('kilitsiz dosya geri alınmaz', T.revertLockedCases({ cases: [free] }), false);
+  eq('kilitsiz metin korunur', fm.segments[0].text, 'serbest düzenleme');
+
+  // Kısayol kapısı: yazma tuşları kilitli, gezinme/dinleme serbest.
+  const key = (o) => ({ key: o.key || '', altKey: !!o.altKey, ctrlKey: !!o.ctrlKey, metaKey: !!o.metaKey, shiftKey: !!o.shiftKey });
+  eq('S bölme kilitli', T.lockBlockedSegKey(key({ key: 's' })), true);
+  eq('E eşzamanlı kilitli', T.lockBlockedSegKey(key({ key: 'e' })), true);
+  eq('M birleştirme kilitli', T.lockBlockedSegKey(key({ key: 'm' })), true);
+  eq('1 karar kilitli', T.lockBlockedSegKey(key({ key: '1' })), true);
+  eq('Alt+1 atama kilitli', T.lockBlockedSegKey(key({ key: '1', altKey: true })), true);
+  eq('Ctrl+Enter onay kilitli', T.lockBlockedSegKey(key({ key: 'Enter', ctrlKey: true })), true);
+  eq('Boşluk oynatma serbest', T.lockBlockedSegKey(key({ key: ' ' })), false);
+  eq('ok gezinme serbest', T.lockBlockedSegKey(key({ key: 'ArrowDown' })), false);
+  eq('L dinleme serbest', T.lockBlockedSegKey(key({ key: 'l' })), false);
 }
 
 console.log(`\n== Sonuç: ${passed} geçti, ${failures} kaldı ==`);

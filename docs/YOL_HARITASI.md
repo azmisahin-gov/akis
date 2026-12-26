@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.921.**
+yazılır. **Güncel sürüm: v2.922.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.922 Dosya kilidi (salt okunur)** (2026-12-26):
+> Dosya işlemleri → “Dosyayı kilitle”: metin/bölüm/konuşmacı/rapor ayarları kilitlenir; okuma, dinleme, rapor ve paket çalışır. Yazma girişimi kaydedilmez, dosya kilit anına döner; Ctrl+Z kilitli dosyayı değiştirmez. Kilit şifre değildir; kalıcı güvence paket + SHA-256. Birim 5826, şema 648, sekme 41, bağlam 35, gizlilik 42.
 
 > **v2.921 Üçüncü konuşmacı + geri alma güvenliği** (2026-12-25):
 > Eşzamanlı bölümde ikiden fazla konuşmacı varsa seçim penceresi açılır (üçüncü ses eklenebilir; rapor kilitlenmez). Geri alma onayları götürecekse kaç onayın gideceğini söyler; Ctrl+Shift+Z geri almayı geri alır. “Rol etiketi” (arka plan/çocuk/telefon) konuşmacı kartında. Birim 5803, şema 648, sekme 41, bağlam 35, gizlilik 42; tasarım/duzen/sürüm yeşil.

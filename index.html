@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.921'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.922'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.921">
-  <link rel="stylesheet" href="assets/app.css?v=2.921">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.922">
+  <link rel="stylesheet" href="assets/app.css?v=2.922">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.921">
+  <link rel="stylesheet" href="assets/shell.css?v=2.922">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.921">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.921">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.922">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.922">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.921"></script>
+  <script type="module" src="assets/app.js?v=2.922"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -208,6 +208,7 @@
                 <button id="importProjectBtn" class="file-menu-item" type="button" role="menuitem" title="Paketi (.akis) bu bilgisayara EKLE — yeni kopya açar, mevcut dosyalarla birleştirmez">Paketten yükle</button>
                 <button id="exportProjectBtn" class="file-menu-item" type="button" role="menuitem" title="Paket (.akis) oluştur — yalnız bu dosya veya tüm dosyalar; ses kayıtları dâhil">Paket oluştur</button>
                 <button id="mergeProjectBtn" class="file-menu-item" type="button" role="menuitem" title="Başka bir bilirkişinin gönderdiği .akis paketini BU dosyayla BİRLEŞTİR — kopya açmaz, çakışmaları gösterir">⇄ Birleştir</button>
+                <button id="caseLockMenuItem" class="file-menu-item" type="button" role="menuitem" hidden title="Dosyayı kilitle: yanlışlıkla düzenlemeyi engeller; okuma, dinleme, rapor ve paket çalışır">🔒 Dosyayı kilitle</button>
                 <div class="file-menu-sep" id="fileMenuSep" role="separator" aria-hidden="true"></div>
                 <button id="archiveBtn" class="file-menu-item" type="button" role="menuitem" title="Arşivdeki dosyalar" aria-label="Arşiv">Arşiv (0)</button>
               </div>
@@ -220,6 +221,7 @@
         </div>
         <div class="top-actions"><button class="button button-light button-small" id="reloadVersionBtn" title="Sayfayı önbelleği kırarak yenile — yeni sürümü al" type="button">⟳ <span id="topVersion">v—</span></button><span class="save-state" id="saveState">● Yerel kayıt açık</span><span class="backup-state none" id="backupState" title="Veri yalnız bu tarayıcıda; paket oluşturun">Hiç paket oluşturulmadı</span><span class="usage-state" id="usageState" title="Depolama kullanımı"></span><button class="button button-light" id="focusExitBtn" hidden type="button">⤢ Odak modundan çık</button><input type="file" id="mergeProjectInput" accept=".akis,.mihenk,.zip" hidden><input type="file" id="importProjectInput" accept=".akis,.mihenk,.zip" hidden></div>
       </header>
+      <div id="caseLockBanner" class="lock-banner" role="alert" hidden></div>
 
       <section class="view active" id="view-overview">
         <div id="landingPanel" class="landing-panel" hidden></div>

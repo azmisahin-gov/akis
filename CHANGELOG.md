@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.921.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.922.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,46 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.922 — Dosya kilidi: iş bitince salt okunur
+
+> **Kullanıcı isteği.** "Yaptıklarımızı güvene alalım; işi bitirip kapatalım."
+> Konuşmacı kartındaki "Doğrulandı (kilitle)" gibi bir kilit istendi. Basit bir
+> onay kutusu yerine **dosya düzeyinde kilit** yapıldı: kilit yanlışlıkla
+> düzenlemeyi durdurur, ama okumayı/dinlemeyi/raporu engellemez.
+
+### KULLANICI NE GÖRECEK
+- **Dosya işlemleri → 🔒 Dosyayı kilitle**. Basınca onay ister ve dosya
+  **kilitli** olur: menü öğesi **🔓 Kilidi aç** olur, üstte sarı bir şerit çıkar.
+- Kilitliyken **metin, bölüm, konuşmacı, zaman ve rapor ayarları değişmez**;
+  bölüm paneli, dosya formu ve konuşmacı paneli salt okunur olur. Yazma
+  tuşları (S böl, E eşzamanlı, M birleştir, 1–5 karar, Alt+1…9 atama,
+  Ctrl+Enter onay, Ctrl+Z) çalışmaz; "Dosya kilitli" uyarısı çıkar.
+- Kilitliyken **okuma, dinleme, filtre, rapor önizleme, yazdırma/PDF, paket
+  oluşturma** çalışmaya devam eder.
+- Yine de bir düğmeden yazma denenirse **hiçbir şey kaydedilmez**: dosya kilit
+  anındaki hâline döner ve görünür uyarı çıkar. **Ctrl+Z de kilitli dosyayı
+  değiştirmez.**
+- **Kilidi aç** (Dosya işlemleri veya şerit) onay ister; onaylayınca düzenleme
+  yeniden açılır. Kilit bilgisi (zaman, kim) dosyada saklanır; paketten açılan
+  dosya kilitli gelir.
+- **Sınır:** kilit şifre değildir; uygulama içi yanlışlığı durdurur. Kalıcı
+  güvence **Paket oluştur** (.akis + SHA-256) ve düzenli yedektir.
+
+### TEKNİK
+- Şema: `normalizeLockInfo`; `case.lock` ve `material.lock` = `{at, by, note}`.
+- `lockSignature` yalnız veriyi karşılaştırır; görünüm alanları (`uiTab`,
+  `activeSeg`, `activeMaterialId`, `listenFilter`, `channelMode`,
+  `playbackRate`, `updatedAt`, `progress`, `cancelRequested`, `__*`) dışlanır.
+- **Tek kapı:** `persistNow` → `revertLockedCases`; kilitli dosya kilit anındaki
+  JSON'a döndürülür ve `role=alert` uyarı verilir. Kilit tabanı yükleme,
+  kilitleme ve geri almadan sonra tazelenir; görünüm alanları korunur.
+- `renderCaseLockState`: üst çubuk düğmesi + şerit + `#caseForm`,
+  `#segmentPanelBody`, `.audio-inspector` için `inert`; kayıt kartındaki
+  çözümle/bölüm ekle/kaldır düğmeleri pasif.
+- Klavye kapısı: `lockBlockedSegKey` (`onGlobalSegKey` içinde).
+- Rapor tarihi otomatik tazelemesi kilitli dosyada çalışmaz.
+- Test: birim **5826** (20 yeni), şema 648, sekme 41, bağlam 35, gizlilik 42.
 
 ## v2.921 — Üçüncü konuşmacı eklenebiliyor; geri alma uyarır ve döner
 
