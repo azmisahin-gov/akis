@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.928';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.928';
-import { openInUdfEditor } from './udf-editor.js?v=2.928';
-import { HELP_HTML } from './help-content.js?v=2.928';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.928';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.928';
-import { createStorage } from './storage/index.js?v=2.928';
-import { createPlatform } from './platform/index.js?v=2.928';
-import { iconSvg } from './icons.js?v=2.928';
+} from './schema.js?v=2.929';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.929';
+import { openInUdfEditor } from './udf-editor.js?v=2.929';
+import { HELP_HTML } from './help-content.js?v=2.929';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.929';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.929';
+import { createStorage } from './storage/index.js?v=2.929';
+import { createPlatform } from './platform/index.js?v=2.929';
+import { iconSvg } from './icons.js?v=2.929';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.928';
+} from './local-assistant.js?v=2.929';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.928';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.928';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.928';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.928';
+} from './assistant-tasks.js?v=2.929';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.929';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.929';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.929';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.928';
+const APP_VERSION = '2.929';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -9434,7 +9434,7 @@ function materialCardHtml(m) {
               <button type="button" class="mini-button" data-other-speaker="prev" aria-keyshortcuts="Shift+ArrowUp" title="Önceki konuşmacının son sözüne dön ve dinle (Shift+↑). İki konuşmacı arasında gidip gelmek için." aria-label="Önceki konuşmacıya dön">⇄↑</button>
               <button type="button" class="mini-button" data-other-speaker="next" aria-keyshortcuts="Shift+ArrowDown" title="Sonraki konuşmacının sözüne geç ve dinle (Shift+↓)." aria-label="Sonraki konuşmacıya geç">⇄↓</button>
             </span>
-            <label class="listen-filter-label" title="Dinleme yardımcısı yalnızca dinlemeyi kolaylaştırır; kaydı değiştirmez. Kaynak ayrıştırma (yalnız konuşmayı müzikten ayırma) yapılmaz."><select data-listen-filter="${esc(m.id)}" aria-label="Dinleme yardımcısı">${LISTEN_FILTERS.map(([k, lbl]) => `<option value="${k}" ${listenFilter(m) === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select></label>${m.tech?.channels === 2 ? `<div class="chan-select" role="group" aria-label="Kanal seçimi"><span class="lbl">Kanal:</span><span class="chan-buttons">${CHANNEL_MODES.map(([k, lbl]) => `<button class="seg-tool ${channelMode(m) === k ? 'on' : ''}" data-chan="${esc(m.id)}|${k}" title="${esc(lbl)}">${esc(CHANNEL_SHORT[k] || k)}</button>`).join('')}</span><select class="chan-compact" data-chan-select="${esc(m.id)}" aria-label="Kanal seçimi" title="Dar ekranda kanal seçimi">${CHANNEL_MODES.map(([k, lbl]) => `<option value="${k}"${channelMode(m) === k ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</select></div>` : ''}<span class="listen-kbd" title="Kısayollar: Alt+1…9 konuşmacı atar; O üst üste konuşmayı işaretler.">Alt+1…9 konuşmacı · O üst üste</span></div>
+            <label class="listen-filter-label" title="Dinleme yardımcısı: Kapalı (özgün) = işlemsiz ses · Konuşma odağı = 300 Hz–3,4 kHz · Uğultu kes = 80 Hz üstü · Odağa + kapı = konuşma odağı + gürültü kapısı. Yalnız dinlemeyi kolaylaştırır; kaydı DEĞİŞTİRMEZ; kaynak ayrıştırma (konuşmayı müzikten ayırma) yapılmaz.">${selectViewHtml(`<select data-listen-filter="${esc(m.id)}" aria-label="Dinleme yardımcısı">${LISTEN_FILTERS.map(([k, lbl]) => `<option value="${k}" ${listenFilter(m) === k ? 'selected' : ''}>${esc(lbl)}</option>`).join('')}</select>`, listenFilterLabel(m))}</label>${m.tech?.channels === 2 ? `<div class="chan-select" role="group" aria-label="Kanal seçimi"><span class="lbl">Kanal:</span><span class="chan-buttons">${CHANNEL_MODES.map(([k, lbl]) => `<button class="seg-tool ${channelMode(m) === k ? 'on' : ''}" data-chan="${esc(m.id)}|${k}" title="${esc(lbl)}">${esc(CHANNEL_SHORT[k] || k)}</button>`).join('')}</span><select class="chan-compact" data-chan-select="${esc(m.id)}" aria-label="Kanal seçimi" title="Dar ekranda kanal seçimi">${CHANNEL_MODES.map(([k, lbl]) => `<option value="${k}"${channelMode(m) === k ? ' selected' : ''}>${esc(lbl)}</option>`).join('')}</select></div>` : ''}<span class="listen-kbd" title="Kısayollar: Alt+1…9 konuşmacı atar; O üst üste konuşmayı işaretler.">Alt+1…9 konuşmacı · O üst üste</span></div>
           <div class="time-layers" data-time-layers="${esc(m.id)}" role="group" aria-label="Zaman ekseni katmanları">
             <span class="tl-title">Katman</span>
             <button type="button" class="mini-button tl-btn on" data-time-layer="wave" aria-pressed="true" title="Ses dalgası — tıklayarak konuma gidin">Dalga</button>
@@ -12893,11 +12893,20 @@ const CHANNEL_SHORT = { both: 'Stereo', left: 'Sol', right: 'Sağ', mid: 'Orta',
 //  - "Gürültü kapısı": sessiz aralıklarda kazancı düşürür.
 // Bu filtreler yalnızca DİNLEMEYİ kolaylaştırır ve kaydı değiştirmez. Oturum
 // ayarıdır: rapora yazılmaz, çünkü ölçülen bir bulgu değildir.
+// v2.929 — KISA ETİKET: oynatıcı satırındaki seçim kutusu 120 px'e kadar
+// daralabiliyor; uzun etiketler ("Konuşma odağı (300 Hz – 3,4 kHz)") kutuda
+// kırpılıyordu. Tam açıklama seçimin title'ında ve dinleme yardımcısı
+// ipucunda durur; işlev değişmez.
+function listenFilterLabel(m) {
+  const code = listenFilter(m);
+  const f = LISTEN_FILTERS.find(([k]) => k === code);
+  return f ? f[1] : LISTEN_FILTERS[0][1];
+}
 const LISTEN_FILTERS = [
-  ['off', 'Kapalı (özgün ses)'],
-  ['voice', 'Konuşma odağı (300 Hz – 3,4 kHz)'],
-  ['rumble', 'Uğultu kes (80 Hz üstü)'],
-  ['voice_gate', 'Konuşma odağı + gürültü kapısı']
+  ['off', 'Kapalı'],
+  ['voice', 'Konuşma odağı'],
+  ['rumble', 'Uğultu kes'],
+  ['voice_gate', 'Odağa + kapı']
 ];
 function listenFilter(m) {
   return m.listenFilter || 'off';
@@ -17868,6 +17877,35 @@ function spkSelectOptions(m, current) {
   const legacy = cur && !known ? opt(cur, `${cur} (kayıtlı değil)`, true) : '';
   return head + body + legacy;
 }
+// v2.929 — SEÇİM KUTUSU TAM ETİKETİ GÖSTERİR. Tarayıcı <select> metni
+// kutuya sığmazsa SESSİZCE keser (Windows yazı tipinde genişlik farklıdır;
+// "S1 · Konuşmacı 1" gibi etiketler %85 görünüyordu). Görünür yüzey `.sel-view`
+// sarar; asıl <select> şeffaf ve üstte kalır — tıklama/klavye aynı denetimi
+// kullanır, ekran okuyucu <select>i okur. Renk/çerçeve <select>te değil,
+// görünür yüzeydedir; böylece etiket hiçbir genişlikte kırpılmaz.
+function selectViewHtml(selectHtml, text) {
+  const t = String(text == null ? '' : text);
+  return `<span class="sel-view-wrap" title="${esc(t)}"><span class="sel-view" aria-hidden="true">${esc(t)}</span>${selectHtml}</span>`;
+}
+function speakerSelectViewText(m, s) {
+  const name = String((s && s.speaker) || '').trim();
+  if (!name) return '— Konuşmacı seçilmedi —';
+  const sp = speakerForSegment(m, s);
+  return `${sp && sp.code ? sp.code + ' · ' : ''}${name}`;
+}
+function syncSelectView(sel) {
+  const wrap = sel && sel.closest ? sel.closest('.sel-view-wrap') : null;
+  const view = wrap && wrap.querySelector('.sel-view');
+  if (!view) return;
+  const opt = sel.options ? sel.options[sel.selectedIndex] : null;
+  const t = opt ? String(opt.textContent || '').trim() : '';
+  if (view.textContent !== t) view.textContent = t;
+  wrap.title = t;
+}
+function syncAllSelectViews(root) {
+  if (!root || !root.querySelectorAll) return;
+  root.querySelectorAll('.sel-view-wrap > select').forEach(syncSelectView);
+}
 // OTOMATİK ÇÖZÜMLEME ÇIKTISI ile bilirkişinin metnini karşılaştırır (v2.83).
 // Adli incelemede "model ne dedi" ile "bilirkişi neyi onayladı" ayrı
 // belgelerdir; bu blok ikisini yan yana gösterir. Metin değişmediyse blok
@@ -18185,8 +18223,8 @@ function segDetailHtml(m) {
     </span>
       <!-- KONTROL, DİNLE'NİN YANINDA (v2.196): kullanıcı dinledikten sonra
            fareyle sağ uca gitmiyor. Sıra: dinle → karar → sonraki. -->
-      <label class="sd-field sd-field-review" title="Bölüm kararı — 1 Onay, 2 Anlaşılmadı, 3 Yeniden, 4 Belirsiz"><span>Bölüm kararı</span><select data-seg="${i}" data-key="review" data-state="${rev}" aria-label="Bölüm kararı" title="Bölüm kararı: 1 Onay · 2 Anlaşılmadı · 3 Yeniden dinle · 4 Belirsiz">${opts}</select></label>
-      <label class="sd-field" title="Konuşmacı — bölümdeki konuşmacıyı listeden seçin (standart kod: S1, S2…)"><span>Konuşmacı</span><span class="sd-spk-pick"><select data-seg="${i}" data-key="speaker" aria-label="Konuşmacı" title="Konuşmacı seçimi standarttır: S1, S2… Bölümdeki konuşmacıyı listeden seçin.">${spkSelectOptions(m, s.speaker)}</select>${speakerIndexList(m).length ? `<span class="sd-spk-quick" role="group" aria-label="Hızlı konuşmacı atama">${speakerIndexList(m).map((sp, si) => `<button type="button" class="seg-tool" data-assign-spk="${si}" data-assign-seg="${i}" title="Alt+${si + 1} — bu bölümü ${esc(sp.code || 'S' + (si + 1))} ${esc(sp.name)} yap">${esc(sp.code || 'S' + (si + 1))}</button>`).join('')}</span>` : ''}<button class="seg-tool" data-add-spk="${esc(m.id)}" title="Yeni konuşmacı ekle (sıradaki standart kod verilir)">＋</button>${s.speakerAuto ? '<span class="sd-auto" title="Konuşmacı otomatik ön-atandı (anonim ses benzerliği). Dinleyip kontrol edin; yanlışsa değiştirin veya yeni konuşmacı ekleyin.">≈ otomatik</span>' : ''}<button class="seg-tool" data-suggest-speaker="${i}" title="Bu bölümün konuşmacısını ses benzerliğiyle tahmin et (öneri; atama yapmaz). Model gerekirse indirilir.">≈?</button>${m.__spkSuggest && m.__spkSuggest.idx === i ? `<span class="sd-suggest${m.__spkSuggest.match === 'uncertain' ? ' is-uncertain' : ''}" title="Ses benzerliği önerisi; kimlik tespiti değil. 'Uygula' ile atanır.">≈ ${esc(m.__spkSuggest.code || '—')} · ${Number(m.__spkSuggest.sim || 0).toFixed(2)}${m.__spkSuggest.match === 'uncertain' ? ' (belirsiz)' : ''} <button type="button" class="mini-button" data-apply-suggest="${i}">Uygula</button></span>` : ''}</span></label>
+      <label class="sd-field sd-field-review" title="Bölüm kararı — 1 Onay, 2 Anlaşılmadı, 3 Yeniden, 4 Belirsiz"><span>Bölüm kararı</span>${selectViewHtml(`<select data-seg="${i}" data-key="review" data-state="${rev}" aria-label="Bölüm kararı" title="Bölüm kararı: 1 Onay · 2 Anlaşılmadı · 3 Yeniden dinle · 4 Belirsiz">${opts}</select>`, reviewLabel(s))}</label>
+      <label class="sd-field" title="Konuşmacı — bölümdeki konuşmacıyı listeden seçin (standart kod: S1, S2…)"><span>Konuşmacı</span><span class="sd-spk-pick">${selectViewHtml(`<select data-seg="${i}" data-key="speaker" aria-label="Konuşmacı" title="Konuşmacı seçimi standarttır: S1, S2… Bölümdeki konuşmacıyı listeden seçin.">${spkSelectOptions(m, s.speaker)}</select>`, speakerSelectViewText(m, s))}${speakerIndexList(m).length ? `<span class="sd-spk-quick" role="group" aria-label="Hızlı konuşmacı atama">${speakerIndexList(m).map((sp, si) => `<button type="button" class="seg-tool" data-assign-spk="${si}" data-assign-seg="${i}" title="Alt+${si + 1} — bu bölümü ${esc(sp.code || 'S' + (si + 1))} ${esc(sp.name)} yap">${esc(sp.code || 'S' + (si + 1))}</button>`).join('')}</span>` : ''}<button class="seg-tool" data-add-spk="${esc(m.id)}" title="Yeni konuşmacı ekle (sıradaki standart kod verilir)">＋</button>${s.speakerAuto ? '<span class="sd-auto" title="Konuşmacı otomatik ön-atandı (anonim ses benzerliği). Dinleyip kontrol edin; yanlışsa değiştirin veya yeni konuşmacı ekleyin.">≈ otomatik</span>' : ''}<button class="seg-tool" data-suggest-speaker="${i}" title="Bu bölümün konuşmacısını ses benzerliğiyle tahmin et (öneri; atama yapmaz). Model gerekirse indirilir.">≈?</button>${m.__spkSuggest && m.__spkSuggest.idx === i ? `<span class="sd-suggest${m.__spkSuggest.match === 'uncertain' ? ' is-uncertain' : ''}" title="Ses benzerliği önerisi; kimlik tespiti değil. 'Uygula' ile atanır.">≈ ${esc(m.__spkSuggest.code || '—')} · ${Number(m.__spkSuggest.sim || 0).toFixed(2)}${m.__spkSuggest.match === 'uncertain' ? ' (belirsiz)' : ''} <button type="button" class="mini-button" data-apply-suggest="${i}">Uygula</button></span>` : ''}</span></label>
   </div>
 
   <!-- DÜZENLEME BİLGİSİ (v2.180): konuşmacı ve kontrol ANALİZ DEĞİLDİR; her
@@ -23306,6 +23344,8 @@ function syncSegDetailInPlace(m, idx) {
   setVal('.sd-text textarea', s.text || '');
   syncTextEditor(q('.sd-text textarea'));
   clearHighlightLayer(q('.sd-ta-wrap'));
+  // v2.929 — sarılan seçim kutularının görünür yüzeyi <select> ile eşitlenir.
+  syncAllSelectViews(detail);
   // DURUM SATIRI ve MODEL ÇIKTISI DÜĞMESİ bölüme bağlıdır (v2.188): takip
   // sırasında panel yeniden çizilmediği için bu iki bölge de YERİNDE
   // tazelenmezse önceki bölümün çipleri/düğmesi kalır (yanlış bilgi).
@@ -48372,6 +48412,15 @@ document.addEventListener('click', (e) => {
   // Zaman alanı doğrulaması (v2.97). Geçerliyse kanonik biçim yazılır;
   // geçersizse kayda DOKUNULMAZ, alan eski değerine döner ve neden
   // reddedildiği söylenir. Sessiz sıfırlama yok.
+  // v2.929 — Sarılan seçim kutusu: görünür yüzey (<select> değişince) eşitlenir.
+  document.addEventListener(
+    'change',
+    (e) => {
+      const t = e.target;
+      if (t && t.matches && t.matches('.sel-view-wrap > select')) syncSelectView(t);
+    },
+    true
+  );
   $('#view-audio').addEventListener('change', (e) => {
     const el = e.target;
     if (!el.dataset || !el.dataset.amb) return;
@@ -52397,6 +52446,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.929': {
+    title: 'Seçim kutuları tam etiketi gösterir (kırpma yok)',
+    body:
+      'Bölüm düzenlemedeki “Bölüm kararı” ve “Konuşmacı” seçimlerinde uzun etiketler kutunun sağında kesiliyordu (“%85 görünüyor”); Windows yazı tipinde ve uzun konuşmacı adlarında daha belirgindi. Artık seçili etiket kutunun içinde SARAR; tıklama, klavye ve ekran okuyucu aynı seçimi kullanmaya devam eder. Oynatıcıdaki “Dinleme yardımcısı” seçimi de kırpılmaz; tam açıklama ipucundadır. Kayıt, metin ve rapor değişmez.'
+  },
   '2.928': {
     title: 'Konuşmacıyı tahmin et / benzerlik ölç çalışıyor',
     body:

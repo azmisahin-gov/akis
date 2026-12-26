@@ -2353,6 +2353,35 @@ async function run() {
       Number.isFinite(gapEnd) && Math.abs(ctxEnd - (gapEnd + 1.2)) <= 0.06,
       `durdu ${ctxEnd.toFixed(3)} (uç ${(gapEnd + 1.2).toFixed(3)})`
     );
+
+    // ---- v2.929 — Seçim kutusu TAM etiketi gösterir (kırpma yok) ----------
+    // Atanmamış bölümün yer tutucusu uzundur ("— Konuşmacı seçilmedi —").
+    // Panel daraltılınca <select> metni kırpardı; görünür yüzey artık SARAR.
+    await ev(`(()=>{const p=document.querySelector('#segmentPanelBody');const s=[...p.querySelectorAll('select[data-key="speaker"]')].find(x=>x.getBoundingClientRect().height>0);if(!s)return false;s.value='';s.dispatchEvent(new Event('change',{bubbles:true}));return true})()`);
+    await sleep(350);
+    await ev("document.querySelector('#view-audio').style.setProperty('--rv-right','180px')");
+    await sleep(350);
+    const selView = await ev(`(() => {
+      const p = document.querySelector('#segmentPanelBody');
+      const s = [...p.querySelectorAll('select[data-key="speaker"]')].find((x) => x.getBoundingClientRect().height > 0);
+      const w = s && s.closest('.sel-view-wrap');
+      const v = w && w.querySelector('.sel-view');
+      if (!s || !v) return null;
+      const r = s.getBoundingClientRect();
+      const opt = s.options[s.selectedIndex];
+      return {
+        view: v.textContent,
+        opt: opt ? opt.textContent : '',
+        viewH: Math.round(v.getBoundingClientRect().height),
+        clipped: v.scrollHeight > v.clientHeight + 1,
+        top: document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.tagName || ''
+      };
+    })()`);
+    await shot('93-secim-kutusu');
+    await ev("document.querySelector('#view-audio').style.removeProperty('--rv-right')");
+    check('seçim kutusu seçili etiketi gösterir', !!selView && selView.view === selView.opt && selView.view.includes('Konuşmacı seçilmedi'), selView ? selView.view : 'yok');
+    check('dar panelde metin kırpılmaz (sarar)', !!selView && selView.viewH > 32 && !selView.clipped, selView ? `h=${selView.viewH} kırpıldı=${selView.clipped}` : '');
+    check('asıl select tıklama hedefi kalır', !!selView && selView.top === 'SELECT', selView ? selView.top : '');
   } finally {
     cleanup();
   }

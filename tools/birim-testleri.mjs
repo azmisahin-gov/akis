@@ -208,7 +208,7 @@ const EXPOSE = [
   'speakerGraphModel', 'speakerGraphHtml', 'speakerGraphDocx', 'SPEAKER_BAR_WIDTH',
   'reportGraphNoteOn', 'reportGraphLeadOn', 'reportGraphScopeOn', 'reportGraphLegendOn', 'reportTimelineNote',
   'speakerLegendItems', 'materialSpeakerLine', 'speakerDurationRows', 'speakerTimelineRows', 'speakerGroups', 'materialSpeakerRows',
-  'addManualSegment', 'addSpeakerAndAssign',
+  'addManualSegment', 'addSpeakerAndAssign', 'selectViewHtml', 'speakerSelectViewText', 'listenFilterLabel', 'LISTEN_FILTERS',
   'speakerEmbeddingProfiles',
   'embeddingOutliers', 'embeddingChangeSuspects', 'embeddingSuggestions',
   'VOICE_EMBED_SCHEMA', 'VOICE_EMBED_MODEL', 'VOICE_EMBED_BYTES', 'VOICE_EMBED_DIM',
@@ -2824,6 +2824,20 @@ console.log('\n== [41b] Gezinmede satır ORTALANIR (v2.927)');
 // `await ctx.close()` satırları tanımsız değişken hatası veriyordu; gömme
 // (konuşmacı önerisi/benzerlik), tutarlılık, perde ve sessizlik ölçümü
 // "ctx is not defined" ile düşüyordu (kullanıcı: "ctx not found").
+console.log('\n[v2.929] Seçim kutusu tam etiketi gösterir (kırpma yok)');
+{
+  const h = T.selectViewHtml('<select data-key="speaker"></select>', 'S1 · Konuşmacı 1');
+  eq('görünür yüzey sarmalayıcıda', /class="sel-view-wrap"/.test(h) && /class="sel-view" aria-hidden="true"/.test(h), true);
+  eq('asıl select korunur', /<select data-key="speaker"><\/select>/.test(h), true);
+  eq('etiket kaçırılır', T.selectViewHtml('<select></select>', 'A < B & C').includes('A &lt; B &amp; C'), true);
+  const m = { speakers: [{ id: 'sp1', code: 'S1', name: 'Konuşmacı 1' }] };
+  eq('atanmamışta yer tutucu', T.speakerSelectViewText(m, { speaker: '' }), '— Konuşmacı seçilmedi —');
+  eq('kodla birlikte ad', T.speakerSelectViewText(m, { speaker: 'Konuşmacı 1', speakerId: 'sp1' }), 'S1 · Konuşmacı 1');
+  eq('kayıtlı olmayan ad korunur', T.speakerSelectViewText(m, { speaker: 'Dış ses' }), 'Dış ses');
+  eq('dinleme yardımcısı varsayılanı', T.listenFilterLabel({}), 'Kapalı');
+  eq('dinleme yardımcısı kodu', T.listenFilterLabel({ listenFilter: 'voice' }), 'Konuşma odağı');
+}
+
 console.log('\n[v2.928] Ölçüm fonksiyonları tanımsız ctx kullanmaz');
 {
   const raw = fs.readFileSync(path.join(ROOT, 'assets/app.js'), 'utf8');

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.928.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.929.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.929 — Seçim kutuları tam etiketi gösterir (kırpma yok)
+
+> **Kullanıcı geri bildirimi.** Bölüm düzenlemedeki “Bölüm kararı” ve
+> “Konuşmacı” seçimlerinde seçili yazının yaklaşık %85'i görünüyordu.
+
+### KÖK NEDEN
+Tarayıcı `<select>` metni kutuya sığmazsa **sessizce keser** (elips bile
+koymaz). Sağ panel 270 px'e kadar daralabildiği, Windows yazı tipi Linux'tan
+geniş olduğu ve konuşmacı etiketleri kullanıcı tarafından yazıldığı için
+"tam sığar" varsayımı güvenilir değildi.
+
+### KULLANICI NE GÖRECEK
+- “Bölüm kararı” ve “Konuşmacı” seçimlerinde **seçili etiket sarar**; hiçbir
+  genişlikte kesilmez. Uzun ad (“S1 · Konuşmacı 1 — …”) iki satıra iner.
+- Kutu görünüşü ve davranışı aynı: tıklayınca liste açılır, klavye çalışır,
+  ekran okuyucu aynı `<select>`i okur. Tam etiket ayrıca ipucunda (title).
+- Oynatıcıdaki **Dinleme yardımcısı** seçimi de kırpılmaz; etiketleri
+  kısaltıldı (“Kapalı”, “Konuşma odağı”, “Uğultu kes”, “Odağa + kapı”),
+  tam açıklama (300 Hz–3,4 kHz vb.) ipucunda durur.
+- Kayıt, metin, zaman ve rapor **değişmez**.
+
+### TEKNİK
+- `selectViewHtml()`: görünür yüzey `.sel-view` + şeffaf, üstte kalan
+  `<select>` (tek denetim). `syncSelectView()` değişiklikte yüzeyi eşitler.
+- Kırpma yasak kuralı: metin sarar; `text-transform: none` (etiket stilini
+  miras almaz).
+- Birim 5882 (+8); akış 558/558 (dar panelde sarma + tıklama hedefi gerçek
+  Chromium'da ölçüldü); UI denetimi 0 bulgu.
 
 ## v2.928 — Konuşmacıyı tahmin et / benzerlik ölç: tanımsız ctx düzeltildi
 

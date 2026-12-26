@@ -680,7 +680,7 @@ input::placeholder, textarea::placeholder {
 /* Yalnız ETİKET span'ı biçimlenir. v2.81'de `> span` seçicisi .sd-spk-pick
    sarmalayıcısını da yakalıyordu: seçim kutusu ve ＋ düğmesi 11px, soluk,
    kalın "etiket" stiline düşüyordu (görsel bozulma). :not() ile daraltıldı. */
-#view-audio .sd-field > span:not(.sd-spk-pick) {
+#view-audio .sd-field > span:not(.sd-spk-pick):not(.sel-view-wrap) {
   font-size: var(--fs-2xs); color: var(--ink-3); font-weight: 600;
 }
 #view-audio .sd-field input, #view-audio .sd-field select { width: 100%; min-width: 0; }
@@ -2763,7 +2763,7 @@ body.curtain-open { overflow: hidden; }
 /* v2.184 — Başlıkta etiketler KIRPILMAZ: "Konuşmacı"/"Kontrol" tek satır,
    seçim kutusu kendi genişliğini korur. Etiket sıkışıp kırpılırsa kullanıcı
    ne olduğunu okuyamaz (kullanıcı kuralı: ne işe yaradığı ekranda yazsın). */
-#view-audio .sd-head .sd-field > span:not(.sd-spk-pick) {
+#view-audio .sd-head .sd-field > span:not(.sd-spk-pick):not(.sel-view-wrap) {
   flex: 0 0 auto;
   white-space: nowrap;
   font-size: var(--fs-2xs);

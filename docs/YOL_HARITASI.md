@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.928.**
+yazılır. **Güncel sürüm: v2.929.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.929 Seçim kutuları kırpmaz** (2026-12-26):
+> Bölüm düzenlemedeki “Bölüm kararı”/“Konuşmacı” seçimlerinde uzun etiket kesiliyordu; görünür yüzey artık SARAR, şeffaf `<select>` tıklama/klavye/ekran okuyucuyu korur. Dinleme yardımcısı etiketleri kısaltıldı ve kırpılmaz. Birim 5882, akış 558/558; UI 0.
 
 > **v2.928 Konuşmacı önerisi düzeltildi** (2026-12-26):
 > Beş ölçüm fonksiyonunda kalan tanımsız `ctx.close()` (“ctx is not defined”) konuşmacı tahminini, benzerlik/tutarlılık/perde/sessizlik ölçümünü düşürüyordu; kaldırıldı. Gerçek Chromium’da gerçek WavLM-SV modeliyle öneri üretildi (≈ S2 · 0.91). Birim 5874 (+11), akış 555/555; UI 0.

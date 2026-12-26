@@ -838,6 +838,73 @@ body.listen-mode #view-audio > .panel.segment-panel { display: none !important; 
   font-size: var(--fs-xs);
 }
 #view-audio .sd-field-review { margin-left: auto; }
+/* v2.929 — SEÇİM KUTUSU TAM ETİKETİ GÖSTERİR (kırpma yok). Tarayıcı <select>
+   metni kutuya sığmazsa SESSİZCE keser (Windows yazı tipinde genişlik farklı;
+   "S1 · Konuşmacı 1" gibi etiketler %85 görünüyordu). Görünür yüzey `.sel-view`
+   metni SARAR; asıl <select> şeffaf ve üstte kalır — tıklama, klavye ve ekran
+   okuyucu aynı denetimi kullanır. Renk/çerçeve görünür yüzeydedir. */
+#view-audio .sel-view-wrap { position: relative; display: block; width: 100%; min-width: 0; }
+#view-audio .sd-spk-pick .sel-view-wrap { flex: 1 1 auto; min-width: 0; }
+#view-audio .sd-head .sd-field .sel-view-wrap { flex: 1 1 auto; width: auto; min-width: 0; }
+#view-audio .sel-view {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 28px 6px 10px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-sm);
+  background: var(--select-bg);
+  color: var(--ink);
+  font-family: var(--font-ui);
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  letter-spacing: normal;
+  text-transform: none;
+  line-height: 1.35;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#view-audio .sel-view-wrap::after {
+  content: '▾';
+  position: absolute;
+  right: 9px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+  line-height: 1;
+}
+#view-audio .sel-view-wrap > select {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  appearance: none;
+  cursor: pointer;
+}
+#view-audio .sd-head .sd-field .sel-view-wrap > select,
+#view-audio .sd-head .sd-spk-pick .sel-view-wrap > select {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+}
+/* Oynatıcıdaki dinleme yardımcısı: kalan genişliğe sığar, metin SARAR;
+   tam açıklama (300 Hz–3,4 kHz vb.) ipucundadır. */
+#view-audio .listen-filter-label .sel-view {
+  min-height: 32px;
+  padding: 4px 24px 4px 8px;
+  font-size: var(--fs-2xs);
+}
+#view-audio .listen-filter-label .sel-view-wrap::after { right: 7px; }
+#view-audio .sel-view-wrap:focus-within .sel-view {
+  border-color: var(--accent);
+  box-shadow: var(--focus-ring);
+}
 #view-audio .sd-times-compact .sd-time-dur { gap: 6px; }
 #view-audio .sd-spk-quick { display: inline-flex; gap: 2px; }
 #view-audio .sd-spk-quick .seg-tool { min-width: 30px; padding: 0 6px; }
@@ -1375,12 +1442,14 @@ body.listen-mode #view-audio > .panel.segment-panel { display: none !important; 
   width: 100% !important;
   min-width: 0;
   max-width: none !important;
-  height: 32px !important;
-  min-height: 32px !important;
+  /* v2.929 — yükseklik görünür yüzeyde (.sel-view); şeffaf select yüzeyi
+     kaplar. Sabit 32px, sarılan etiketin alt satırını tıklanamaz bırakıyordu. */
+  height: 100%;
+  min-height: 0;
   flex: 0 0 auto !important;
 }
 #segmentPanelBody .sd-head .sd-spk-pick { width: 100%; }
-#segmentPanelBody .sd-head .sd-spk-pick select { width: 100% !important; max-width: none !important; height: 32px !important; flex: 0 0 auto !important; }
+#segmentPanelBody .sd-head .sd-spk-pick select { width: 100% !important; max-width: none !important; height: 100%; flex: 0 0 auto !important; }
 
 /* Detay odağında sağ bölüm paneli KAPANMAZ; üstüne binmez, YANINDA durur.
    v2.819 — Önce `position:fixed` ile listenin sağını örtüyordu. Artık grid
