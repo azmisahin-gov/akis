@@ -80,7 +80,7 @@ if (/^\s*import\s/m.test(code)) {
 const EXPOSE = [
   'editDistance',
   'fftMagnitude', 'detectPitchHz', 'specColor', 'SPEC_DYNAMIC_RANGE_DB', 'specFloorDb',
-  'timecode', 'secondsFromTimecode',
+  'timecode', 'secondsFromTimecode', 'playTimeText',
   'isHallucination', 'hasMeaningfulTranscript', 'compactHistory', 'segReview', 'isReviewed',
   'reportTypeSpec', 'questionsFallbackText', 'evaluationFallbackText',
   'paragraphGroups', 'splitSegmentAt', 'quickApproveTargets', 'trLowerCase',
@@ -445,6 +445,14 @@ near('0,1 sn gidiş-dönüş', T.secondsFromTimecode(T.timecode(5.1)), 5.1, 1e-9
   near('5 x +0,1 sn birikimi', cur, 5.5, 1e-9);
 }
 eq('tam saniye de ms gösterir', T.timecode(5), '00:00:05.000');
+// Oynatıcı göstergesi: konum milisaniyeli, toplam sade. Sınır düzeltmesi
+// 0,01 sn adımla yapıldığı için saniye altı konum görünmek zorunda.
+eq('oynatıcı biçimi', T.timecode(236.66, 'player'), '03:56');
+eq('oynatıcı biçimi saatli', T.timecode(3836.66, 'player'), '1:03:56');
+eq('oynatıcı biçimi geçersiz', T.timecode(null, 'player'), '00:00');
+eq('oynatıcı metni', T.playTimeText(236.66, 3661), '03:56.660 / 1:01:01');
+eq('oynatıcı metni saatli', T.playTimeText(3836.66, 3836.66), '1:03:56.660 / 1:03:56');
+eq('oynatıcı metni geçersiz', T.playTimeText(null, NaN), '00:00.000 / 00:00');
 
 // --- 7. Dolgu tespiti -----------------------------------------------------
 console.log('\n[7] Dolgu/halüsinasyon tespiti');

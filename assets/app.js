@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.923';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.923';
-import { openInUdfEditor } from './udf-editor.js?v=2.923';
-import { HELP_HTML } from './help-content.js?v=2.923';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.923';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.923';
-import { createStorage } from './storage/index.js?v=2.923';
-import { createPlatform } from './platform/index.js?v=2.923';
-import { iconSvg } from './icons.js?v=2.923';
+} from './schema.js?v=2.924';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.924';
+import { openInUdfEditor } from './udf-editor.js?v=2.924';
+import { HELP_HTML } from './help-content.js?v=2.924';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.924';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.924';
+import { createStorage } from './storage/index.js?v=2.924';
+import { createPlatform } from './platform/index.js?v=2.924';
+import { iconSvg } from './icons.js?v=2.924';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.923';
+} from './local-assistant.js?v=2.924';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.923';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.923';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.923';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.923';
+} from './assistant-tasks.js?v=2.924';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.924';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.924';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.924';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.923';
+const APP_VERSION = '2.924';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1467,6 +1467,15 @@ function fmtShort(s) {
   if (!Number.isFinite(s)) return '—';
   const n = Math.max(0, Math.floor(s));
   return `${String(Math.floor(n / 60)).padStart(2, '0')}:${String(n % 60).padStart(2, '0')}`;
+}
+// Oynatıcı zaman göstergesi. KONUM milisaniyelidir: bölüm sınırı 0,01 sn
+// adımla düzeltildiği için saniye altı konum görünmezse uzman nerede
+// durduğunu bilemiyordu. Toplam süre sade kalır (ms bilgisi gereksiz).
+// Biçim tek kaynaktan gelir: `timecode()`.
+function playTimeText(t, dur) {
+  const now = Number.isFinite(t) ? Math.max(0, t) : 0;
+  const total = Number.isFinite(dur) ? Math.max(0, dur) : 0;
+  return `${timecode(now, 'short')} / ${timecode(total, 'player')}`;
 }
 function fmtSize(n) {
   if (!Number.isFinite(n)) return '—';
@@ -9414,7 +9423,7 @@ function materialCardHtml(m) {
         <div class="listen-strip">
           <div class="listen-row">
             <button class="main-play icon-only" data-main-play="${esc(m.id)}" aria-keyshortcuts="Space F8" aria-label="Tüm kaydı çal / duraklat" title="Kaydın tamamını çal / duraklat (Boşluk; metin alanında F8)">${iconSvg('play')}</button>
-            <span class="play-time" id="ptime-${esc(m.id)}">0:00 / 0:00</span>
+            <span class="play-time" id="ptime-${esc(m.id)}" title="Oynatma konumu (kayıt başlangıcına göre, milisaniyeli) / kayıt süresi">00:00.000 / 00:00</span>
             <button class="mini-button follow-btn icon-only" data-follow-mode="autoAdvance" aria-keyshortcuts="F" aria-label="Otomatik bölüm geçişi" title="Çalarken sol listede BİR SONRAKİ bölüme otomatik geç (F). Varsayılan: kapalı.">${iconSvg('arrowDown')}</button>
             <button class="mini-button follow-btn icon-only" data-follow-mode="liveHighlight" aria-keyshortcuts="G" aria-label="Canlı metin vurgusu" title="Çalınan satırdaki kelimeyi canlı vurgula (G). Varsayılan: açık.">${iconSvg('review')}</button>
             <button class="mini-button follow-btn icon-only" data-follow-mode="playhead" aria-keyshortcuts="H" aria-label="Oynatma imleci takibi" title="Çalarken zaman ekseni oynatma imlecini izler (H). Varsayılan: açık.">${iconSvg('clock')}</button>
@@ -9494,7 +9503,7 @@ function materialCardHtml(m) {
             </div>` : ''}
           </div>
           <div class="live-strip" id="live-${esc(m.id)}">
-            <span class="live-time" id="livetime-${esc(m.id)}" aria-hidden="true">0:00</span>
+            <span class="live-time" id="livetime-${esc(m.id)}" aria-hidden="true">00:00.000</span>
             <span class="live-body" id="livebody-${esc(m.id)}" role="status" aria-live="polite" aria-atomic="true">Oynatınca konuşmacılar burada görünür</span>
           </div>
           <audio class="audio-player" controls preload="none" id="player-${esc(m.id)}" aria-hidden="true"></audio>
@@ -12568,7 +12577,7 @@ function attachWave(card, m, url) {
     // Süre göstergesi: yerleşik <audio> denetimi gizli olduğu için zaman
     // bilgisi burada yazılır.
     const pt = card.querySelector(`#ptime-${CSS.escape(m.id)}`);
-    if (pt) pt.textContent = `${fmtShort(player.currentTime)} / ${fmtShort(dur)}`;
+    if (pt) pt.textContent = playTimeText(player.currentTime, dur);
     updateNarrowPlayback(m, player.currentTime);
     if (!(dur > 0)) return;
     m.__playheadSec = player.currentTime;
@@ -22638,7 +22647,7 @@ function refreshLiveStrip(m, t) {
   if (!card) return;
   const body = card.querySelector(`#livebody-${CSS.escape(m.id)}`);
   const timeEl = card.querySelector(`#livetime-${CSS.escape(m.id)}`);
-  if (timeEl) timeEl.textContent = fmtShort(Number.isFinite(t) ? t : 0);
+  if (timeEl) timeEl.textContent = timecode(Number.isFinite(t) ? t : 0, 'short');
   if (!body) return;
   const st = liveSpeakerState(m, t);
   const key = `${st.indexes.join(',')}|${st.speakers.map((x) => x.code || x.name).join('|')}`;
@@ -23034,7 +23043,7 @@ function syncPlaybackPosition(m, t) {
   scheduleSpectrogramOverlay(m);
   const pt = document.querySelector(`#ptime-${CSS.escape(m.id)}`);
   const dur = Number(m.duration) || 0;
-  if (pt && dur > 0) pt.textContent = `${fmtShort(t)} / ${fmtShort(dur)}`;
+  if (pt && dur > 0) pt.textContent = playTimeText(t, dur);
   updateNarrowPlayback(m, t);
 }
 function followTick() {
@@ -28097,7 +28106,8 @@ function timecode(seconds, format = 'full') {
   // Zaman kodu HER ZAMAN milisaniye içerir: "00:00:06.880".
   // Tutarlılık kritik: bir bölüm "00:00:00" diğeri "00:00:06.880" yazarsa
   // uzman sütunu okuyamaz. Eski "HH:MM:SS" biçimi hâlâ okunur.
-  if (seconds == null || !Number.isFinite(seconds)) return format === 'short' ? '00:00.000' : '00:00:00.000';
+  if (seconds == null || !Number.isFinite(seconds))
+    return format === 'short' ? '00:00.000' : format === 'player' ? '00:00' : '00:00:00.000';
   const total = Math.max(0, seconds);
   let whole = Math.floor(total);
   let ms = Math.round((total - whole) * 1000);
@@ -28110,6 +28120,7 @@ function timecode(seconds, format = 'full') {
   const m = Math.floor((whole % 3600) / 60);
   const s = whole % 60;
   if (format === 'short') return h > 0 ? `${h}:${pad(m)}:${pad(s)}.${pad(ms, 3)}` : `${pad(m)}:${pad(s)}.${pad(ms, 3)}`;
+  if (format === 'player') return h > 0 ? `${h}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
   return `${pad(h)}:${pad(m)}:${pad(s)}.${pad(ms, 3)}`;
 }
 function reportTimeFormat() {
@@ -52208,6 +52219,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.924': {
+    title: 'Oynatıcı anlık konumu milisaniyeli gösterir',
+    body:
+      'Oynatıcının yanındaki süre artık anlık konumu milisaniyeyle yazar (ör. 00:12.340 / 03:20); canlı şeritteki konum da milisaniyelidir. Bölüm sınırı 0,01 sn adımla düzeltildiği için nerede durduğunuzu ekrandan görürsünüz. Toplam süre sade kalır. Bu yalnız göstergedir: kayıt, metin, zaman kodu verisi ve rapor değişmez.'
+  },
   '2.923': {
     title: 'İş yükü ekranı netleşti: aralık, kalan iş, son 7 gün hızı',
     body:

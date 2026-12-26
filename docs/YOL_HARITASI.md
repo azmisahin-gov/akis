@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.923.**
+yazılır. **Güncel sürüm: v2.924.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.924 Oynatıcı anlık konumu (milisaniye)** (2026-12-26):
+> Oynatıcının yanındaki süre anlık konumu milisaniyeyle yazar (`00:12.340 / 03:20`); canlı şerit de milisaniyeli. Sınır 0,01 sn adımla düzeltilirken nerede durulduğu görünür. Toplam süre sade; kayıt/metin/rapor değişmez. Birim 5843; UI denetimi 0.
 
 > **v2.923 İş yükü netliği** (2026-12-26):
 > “Aralık” → “Olası süre aralığı (en hızlı/en yavaş gününüz)” + iki günün hızı; “Son 7 gün hızı” bilgi satırı (bitmiş günler, bitiş tarihini değiştirmez); “Kalan iş (kayıt)” bölüm kalan / yalnız aralık kalan ayrımı; “Bugünkü hedefin dağıtımı (fiili iş değil)”. Birim 5837.

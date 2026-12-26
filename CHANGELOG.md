@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.923.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.924.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.924 — Oynatıcı anlık konumu milisaniyeli
+
+> **Kullanıcı geri bildirimi.** Bölüm sınırı 0,01 sn adımla düzeltiliyor, ama
+> oynatıcı yalnız saniyeyi gösteriyordu; "şu an hangi andayım?" sorusu ekrandan
+> yanıtlanamıyordu. Sınır düzeltmesi (Bitiş +) çalışıyordu; eksik olan konumun
+> görünmesiydi.
+
+### KULLANICI NE GÖRECEK
+- Oynatıcının yanındaki süre **anlık konumu milisaniyeyle** yazar:
+  `00:12.340 / 03:20`. Toplam süre sade kalır; saatli kayıtta
+  `1:03:56.660 / 1:03:56` biçimindedir.
+- Canlı şeritteki konum da milisaniyelidir; dinlerken nerede olduğunuz görünür.
+- Durdurup `Bitiş +` / `Başlangıç +` ile sınırı kaydırırken konum aynı ekranda
+  okunur; `Sınır ±1 sn` ile kesilen kuyruğu doğrularsınız.
+- **Kayıt, metin, zaman kodu verisi ve rapor değişmez.** Bu yalnız ekran
+  göstergesidir; üç çıktı (HTML/DOCX/UDF) aynı metni üretmeye devam eder.
+
+### TEKNİK
+- `playTimeText()` ve `timecode(…, 'player')`: biçim tek kaynaktan gelir.
+- Birim testleri 5843 (6 yeni: oynatıcı biçimi, saatli biçim, geçersiz değer).
+- UI denetimi 6 genişlikte 0 bulgu (yatay taşma/kırpma yok).
 
 ## v2.923 — İş yükü ekranı netliği: aralık, kalan iş, son 7 gün hızı
 
