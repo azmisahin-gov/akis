@@ -2283,6 +2283,28 @@ async function run() {
     check('çevrimdışı: uygulama açılır', await ev("!!document.querySelector('#railNav .nav-item')"));
     check('çevrimdışı: rota korunur', (await ev('location.hash')).startsWith('#/inceleme'), await ev('location.hash'));
     await send('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+
+    // ---- v2.926 — Dalgada TEK TIK bölümü seçer ---------------------------
+    // Kullanıcı: "dalga üzerinde iken seçemiyorum, yanlış yere alıyorum."
+    // Tıklama yalnız konuma gidiyordu. Artık tıklanan andaki bölüm seçilir;
+    // sınıra 14 px yakınken davranış değişmez (sınır sürüklenir).
+    await waitFor("!!document.querySelector('#audioDetail [data-manual]')", 15000, 'inceleme ekranı');
+    await click('#audioDetail [data-manual]');
+    const waveSegCount = await ev("document.querySelectorAll('#audioDetail .seg-item').length");
+    const activeBeforeClick = await ev("document.querySelector('#audioDetail .seg-item.is-active')?.dataset.segItem");
+    const waveRect = await ev("(()=>{const c=document.querySelector('#audioDetail canvas.wave-canvas');if(!c)return null;const b=c.getBoundingClientRect();return {x:b.x,y:b.y,w:b.width,h:b.height};})()");
+    if (!waveRect) throw new Error('dalga tuvali yok');
+    const wx = Math.round(waveRect.x + waveRect.w * 0.04);
+    const wy = Math.round(waveRect.y + waveRect.h / 2);
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: wx, y: wy, button: 'left', clickCount: 1 });
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: wx, y: wy, button: 'left', clickCount: 1 });
+    await sleep(400);
+    const activeAfterClick = await ev("document.querySelector('#audioDetail .seg-item.is-active')?.dataset.segItem");
+    check(
+      'dalga tek tık bölümü seçer',
+      waveSegCount >= 2 && activeBeforeClick === String(waveSegCount - 1) && activeAfterClick === '0',
+      `${waveSegCount} bölüm · önce ${activeBeforeClick} → sonra ${activeAfterClick}`
+    );
   } finally {
     cleanup();
   }

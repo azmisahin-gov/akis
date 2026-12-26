@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.925.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.926.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.926 — Dalgada tek tık bölümü seçer
+
+> **Kullanıcı geri bildirimi.** "Dalga üzerinde iken seçemiyorum, yanlış yere
+> alıyorum." Tıklama yalnız konuma gidiyordu; bölüm seçilmediği için yanlış
+> bandın sınırı sürüklenebiliyordu.
+
+### KULLANICI NE GÖRECEK
+- Dalgada bir banda **tek tık**: konum oraya gider **ve o bölüm seçilir**;
+  sağdaki düzenleme paneli, sınır tutamaçları ve satır vurgusu o bölüme geçer.
+- Sınıra **14 px'den yakın** tıklama eskisi gibi **sınırı sürükler**.
+- **Boşlukta** tıklama seçimi değiştirmez (yanlış seçim yapılmaz).
+- **Sınır paneli açıkken** düzenlenen bölüm **sabit** kalır; tıklama seçimi
+  değiştirmez (v2.874 kuralı korunur).
+- Kayıt, metin, zaman ve rapor **değişmez**.
+
+### TEKNİK
+- `endWaveDrag` → `segmentIndexForWavePick()` (kapsayan en kısa bölüm).
+- Akış testine gerçek fare tıklaması eklendi (551/551); sınır modu istisnası
+  ayrıca sınanıyor. Birim 5854; UI denetimi 0 bulgu.
 
 ## v2.925 — Dalgada bant kimliği: konuşmacı rengi ve S1/S2
 

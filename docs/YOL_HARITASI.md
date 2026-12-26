@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.925.**
+yazılır. **Güncel sürüm: v2.926.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.926 Dalgada tek tık seçer** (2026-12-26):
+> Dalgada banda tek tık konuma gider ve o bölümü seçer; sınıra 14 px yakın tıklama sınırı sürükler, boşlukta seçim değişmez, sınır paneli açıkken bölüm sabittir. Akış 551/551 (gerçek fare tıklaması), birim 5854; UI denetimi 0.
 
 > **v2.925 Dalgada bant kimliği** (2026-12-26):
 > Dalga bantlarının sol kenarı konuşmacı renginde; geniş bantta S1/S2; fareyle üzerine gelince “Bölüm N · S2 · zaman” ve bant çerçevesi. Atanmamış bant nötr; renk uydurulmaz. İç içe bölümde en kısa bant. Birim 5854; UI denetimi 0.

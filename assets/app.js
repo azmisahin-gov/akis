@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.925';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.925';
-import { openInUdfEditor } from './udf-editor.js?v=2.925';
-import { HELP_HTML } from './help-content.js?v=2.925';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.925';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.925';
-import { createStorage } from './storage/index.js?v=2.925';
-import { createPlatform } from './platform/index.js?v=2.925';
-import { iconSvg } from './icons.js?v=2.925';
+} from './schema.js?v=2.926';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.926';
+import { openInUdfEditor } from './udf-editor.js?v=2.926';
+import { HELP_HTML } from './help-content.js?v=2.926';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.926';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.926';
+import { createStorage } from './storage/index.js?v=2.926';
+import { createPlatform } from './platform/index.js?v=2.926';
+import { iconSvg } from './icons.js?v=2.926';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.925';
+} from './local-assistant.js?v=2.926';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.925';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.925';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.925';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.925';
+} from './assistant-tasks.js?v=2.926';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.926';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.926';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.926';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.925';
+const APP_VERSION = '2.926';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -9485,7 +9485,7 @@ function materialCardHtml(m) {
               <div class="wave-ruler" id="ruler-${esc(m.id)}" aria-hidden="true"></div>
               <div class="wave-layers">
                 <canvas class="strip-spec-canvas" id="stripspec-${esc(m.id)}" width="1200" height="96" role="img" aria-label="Spektrogram — yatay zaman, dikey frekans 20 Hz–4 kHz; parlak renk o frekansta ses olduğunu gösterir" hidden></canvas>
-                <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayınca konuma gider, oynatmaz" title="Tıklayın: konuma gidin (oynatmaz). Aktif bölümün başlangıç/bitiş çizgisine yakın sürükleyin: sınırı değiştirir. Boş alanda sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Boşluk: oynat/durdur."></canvas>
+                <canvas class="wave-canvas" id="wave-${esc(m.id)}" width="1200" height="96" aria-label="Ses dalga formu — tıklayınca konuma gider ve o bölümü seçer, oynatmaz" title="Tıklayın: konuma gidin ve o bölümü seçin (oynatmaz). Aktif bölümün başlangıç/bitiş çizgisine yakın sürükleyin: sınırı değiştirir. Boş alanda sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır. Boşluk: oynat/durdur."></canvas>
                 <span class="wave-hover" hidden aria-hidden="true"><i class="wave-hover-line"></i><b class="wave-hover-time">0:00.000</b></span>
               </div>
               <canvas class="seg-strip" id="segstrip-${esc(m.id)}" width="1200" height="20" aria-label="Bölüm sınırları — numaralı bloklar; tıklayınca bölüme ve başlangıcına gider" title="Bölüm sınırları. Tıkla: bölüme ve başlangıcına git. Kırmızı çerçeve: üst üste konuşma işaretli (O ile işaretleyin)."></canvas>
@@ -12467,7 +12467,7 @@ function attachWave(card, m, url) {
       ? field === 'start'
         ? 'Başlangıç sınırı — sürükleyerek değiştirin'
         : 'Bitiş sınırı — sürükleyerek değiştirin'
-      : 'Tıklayın: konuma gidin (oynatmaz). Aktif bölümün başlangıç/bitiş çizgisine yakın sürükleyin: sınırı değiştirir. Boş alanda sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır.';
+      : 'Tıklayın: konuma gidin ve o bölümü seçin (oynatmaz). Aktif bölümün başlangıç/bitiş çizgisine yakın sürükleyin: sınırı değiştirir. Boş alanda sürükleyin: konumu tarayın. Shift+sürükle: ekseni kaydır.';
   };
   // v2.717/v2.723 — Aktif bölümün başlangıç/bitiş çizgisine 14 px yakınsa
   // sürükleme moduna geçilir; uzakta tıklama eskisi gibi yalnız konuma gider.
@@ -12638,7 +12638,18 @@ function attachWave(card, m, url) {
       if (!wMoved) seekWave(e.clientX);
       if (m.__stripSpecOn) toggleSpectrogram(m, true, card).catch(() => {});
     }
-    // Tıklama OYNATMAZ; yalnız konuma gider. Oynat/durdur: ▶ düğmesi veya Boşluk.
+    // v2.926 — TEK TIK: konuma gider ve O BÖLÜMÜ SEÇER. v2.925 ve öncesinde
+    // tıklama yalnız konuma gidiyordu; uzman dalgada gördüğü bandı seçemediği
+    // için yanlış bölümün sınırını sürükleyebiliyordu. Sınıra 14 px yakınken
+    // davranış değişmez (sınır sürüklenir); boşlukta seçim değişmez.
+    // SINIR MODU İSTİSNASI (v2.874 kuralı): panel açıkken düzenlenen bölüm
+    // SABİTTİR; tıklama seçimi değiştirmez, yalnız konuma gider.
+    if (!wMoved && boundaryModeIndex(m) < 0) {
+      const t = Number(player.currentTime) || 0;
+      const idx = segmentIndexForWavePick(m.segments || [], t);
+      if (idx >= 0 && idx !== m.activeSeg) setActiveSegment(m, idx, { scroll: true });
+    }
+    // Tıklama OYNATMAZ; yalnız konuma gider/seçer. Oynat/durdur: ▶ veya Boşluk.
     if (wWasPlaying) player.play().catch(() => {});
   };
   hit.addEventListener('pointerup', endWaveDrag);
@@ -52314,6 +52325,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.926': {
+    title: 'Dalgada tek tık bölümü seçer',
+    body:
+      'Dalga üzerinde bir banda tıklayınca artık yalnız konuma gidilmiyor; o andaki bölüm seçiliyor ve sağdaki bölüm düzenleme paneli o bölüme geçiyor. Böylece yanlış bandın sınırını sürükleme riski azalır. Sınıra çok yakın tıklama eskisi gibi sınırı sürükler; boşlukta seçim değişmez. Sınır paneli açıkken düzenlenen bölüm sabit kalır (tıklama seçimi değiştirmez). Kayıt, metin, zaman ve rapor değişmez.'
+  },
   '2.925': {
     title: 'Dalgada bant kimliği: konuşmacı rengi ve S1/S2',
     body:
