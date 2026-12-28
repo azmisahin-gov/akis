@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.935.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.936.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.936 — Tanımsız etiket “git” gerçek bölümü gösterir
+
+### KULLANICI NE GÖRECEK
+- **“Tanımsız gösterim işareti” satırındaki “git” artık çalışır.** İlk tanımsız
+  etiketin bulunduğu **kaydı** açar, o kaydı **“Tanımsız etiket”** süzgecine alır
+  ve **bölümü seçer**. Hangi etiketin hangi kayıtta olduğu bildirimde yazar.
+- **Süzgeç şeridine “Tanımsız etiket” çipi eklendi** (yalnız tanımsız etiket
+  varsa görünür). Böylece “2 tanımsız işaret” nerede, tek bakışta bulunur.
+- Eski hata: “git” etiket metnini (`[foo]`) süzgeç anahtarı sanıp **tüm
+  kayıtlara** yazıyordu; liste her kayıtta boş kalıyordu. Artık geçerli süzgeç
+  anahtarı kullanılır ve yalnız hedef kayda dokunulur.
+- Aynı düzeltme **Rapor → Kontrol** satırında da geçerlidir.
+- Metin, kayıt, onay ve rapor çıktıları değişmez.
+
+### TEKNİK
+- `reportReadiness` `unknownTags` filtresi `first.tag` yerine `'unknownTag'`.
+- Yeni koşullu süzgeç `unknownTag`; `segCounts`/`segMatchesFilter` aynı kaynak.
+- `goUnknownTagTarget()`: hedef kayıt + bölüm + süzgeç; `openReportReadinessGate`
+  ve `applyReadinessRoute` bu yolu kullanır.
+- Kullanılmayan `applyReadinessFilter` (tüm kayıtlara yazan) kaldırıldı.
+- Akış testi: tanımsız etiket kapıda görünür, “git” bölümü gösterir (578/578).
 
 ## v2.935 — Boş süzgeç takılı kalmaz; dosya kapısı eksiksiz listelenir
 

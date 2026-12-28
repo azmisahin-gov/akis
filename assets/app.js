@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.935';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.935';
-import { openInUdfEditor } from './udf-editor.js?v=2.935';
-import { HELP_HTML } from './help-content.js?v=2.935';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.935';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.935';
-import { createStorage } from './storage/index.js?v=2.935';
-import { createPlatform } from './platform/index.js?v=2.935';
-import { iconSvg } from './icons.js?v=2.935';
+} from './schema.js?v=2.936';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.936';
+import { openInUdfEditor } from './udf-editor.js?v=2.936';
+import { HELP_HTML } from './help-content.js?v=2.936';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.936';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.936';
+import { createStorage } from './storage/index.js?v=2.936';
+import { createPlatform } from './platform/index.js?v=2.936';
+import { iconSvg } from './icons.js?v=2.936';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.935';
+} from './local-assistant.js?v=2.936';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.935';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.935';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.935';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.935';
+} from './assistant-tasks.js?v=2.936';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.936';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.936';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.936';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.935';
+const APP_VERSION = '2.936';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -15326,6 +15326,7 @@ const SEG_FILTERS = [
   ['approved', REVIEW_LABEL.approved],
   ['inaudible', 'Anlaşılmadı (durum)', 'Kontrol durumu “Anlaşılmadı” olan bölümler. Metinde [anlaşılmıyor] etiketi olanlar ayrı süzgeçtedir.'],
   ['inaudibleText', 'Anlaşılmıyor (metin)', 'Metinde [anlaşılmıyor] veya [kısmen anlaşılmıyor] etiketi var. Kontrol durumu “Anlaşılmadı”dan AYRIDIR.'],
+  ['unknownTag', 'Tanımsız etiket', 'Metinde sözlükte olmayan [etiket] var; rapor çıktısını kilitler. Tanımlı etiketlerden seçin veya metinden çıkarın.'],
   ['relisten', REVIEW_LABEL.relisten],
   ['quick', 'Hızlı onaya uygun', 'Gözlemlenebilir işaretlere göre hızlı onaya uygun; onay yine dinlemeyle verilir.'],
   // v2.674 — Hazırlık satırları bu filtreleri kullanır: satır sayısı ile
@@ -15360,6 +15361,7 @@ const CONDITIONAL_FILTERS = new Set([
   'long',
   'overlap',
   'inaudibleText',
+  'unknownTag',
   'inaudibleObs',
   'notAudible',
   'distance',
@@ -16395,6 +16397,7 @@ function segMatchesFilter(s, filter, prev, idx, issueSet, mergeSet, boundarySet)
   if (filter === 'boundary') return !!(boundarySet && boundarySet.has(idx));
   if (filter === 'long') return segmentIsLong(s);
   if (filter === 'overlap') return segmentHasObs(s, 'overlap');
+  if (filter === 'unknownTag') return unknownBracketTags(s && s.text).length > 0;
   if (filter === 'inaudibleText') return segmentHasInaudibleText(s);
   if (filter === 'inaudibleObs') return segmentHasObs(s, 'inaudible');
   if (filter === 'notAudible') return segmentHasObs(s, 'notAudible');
@@ -16413,6 +16416,7 @@ function segCounts(m) {
     approved: 0,
     inaudible: 0,
     inaudibleText: 0,
+    unknownTag: 0,
     relisten: 0,
     ambiguous: 0,
     machine: 0,
@@ -16443,6 +16447,7 @@ function segCounts(m) {
     if (segBlankApproved(s)) c.blank++;
     if (segmentHasObs(s, 'overlap')) c.overlap++;
     if (segmentHasInaudibleText(s)) c.inaudibleText++;
+    if (unknownBracketTags(s && s.text).length) c.unknownTag++;
     if (segmentHasObs(s, 'inaudible')) c.inaudibleObs++;
     if (segmentHasObs(s, 'notAudible')) c.notAudible++;
     if (segmentHasObs(s, 'distance')) c.distance++;
@@ -20086,6 +20091,7 @@ const SEG_FILTER_ICONS = {
   long: 'scissors',
   overlap: 'evidence',
   inaudibleText: 'earOff',
+  unknownTag: 'alert',
   inaudibleObs: 'earOff',
   notAudible: 'volumeOff',
   distance: 'signal',
@@ -20111,6 +20117,7 @@ const SEG_FILTER_SHORT = {
   long: 'Uzun',
   overlap: 'Üst üste',
   inaudibleText: 'Metin',
+  unknownTag: 'Tanımsız',
   inaudibleObs: 'Anlaşılmayan',
   notAudible: 'Duyulmuyor',
   distance: 'Uzaktan',
@@ -30068,18 +30075,6 @@ function materialZeroBytes(m) {
   if (!has(m.size) && !has(m.sizeBytes)) return false;
   return matSize(m) === 0;
 }
-// v2.674 — Hazırlık satırındaki sayı DOSYA genelindedir; bu yüzden filtre tüm
-// kayıtlara yazılır. Mükerrer kayıt inceleme dışıdır; ona yazılmaz.
-function applyReadinessFilter(c, filter) {
-  if (!c || !filter) return 0;
-  let n = 0;
-  for (const m of c.materials || []) {
-    if (!m || m.duplicateOf) continue;
-    m.uiFilter = filter;
-    n++;
-  }
-  return n;
-}
 function firstMaterialMissingLevels(c) {
   return ((c && c.materials) || []).find((m) => m && !m.duplicateOf && materialLevelsMissing(m)) || null;
 }
@@ -30874,7 +30869,7 @@ function reportReadiness(c) {
       unknownTags.length,
       'audio',
       `Örnek: ${first.tag} · ${where}. Metni düzeltin veya bilinen etiketlerden seçin.`,
-      first.tag,
+      'unknownTag',
       'unknownTags'
     );
   }
@@ -31190,12 +31185,20 @@ function readinessRoute(target, action) {
 }
 function applyReadinessRoute(route, filter) {
   if (!route) return;
+  if (filter === 'unknownTag') {
+    goUnknownTagTarget();
+    return;
+  }
   // v2.631 — Mükerrer kayıt açıksa inceleme BİRİNCİL kayda geçer.
   const cur = activeMaterial();
   const primary = primaryMaterialFor(currentCase(), cur && cur.id);
   if (primary && (!cur || primary.id !== cur.id)) setActiveMaterial(primary.id);
   if (filter) {
-    if (applyReadinessFilter(currentCase(), filter)) persist();
+    const curM = activeMaterial();
+    if (curM) {
+      curM.uiFilter = filter;
+      persist();
+    }
   }
   if (route.materialPick) {
     const c = currentCase();
@@ -31831,6 +31834,35 @@ function setReportMode(mode) {
   renderReport();
 }
 
+// v2.936 — TANIMSIZ ETİKET HEDEFİ. Dosya geneli bir maddeyi tek tıkla
+// gösterir: ilk tanımsız etiketin bulunduğu KAYDI açar, o kaydı “Tanımsız
+// etiket” süzgecine alır ve bölümü seçer. Önceki kod geçersiz bir süzgeç
+// anahtarını tüm kayıtlara yazıyordu; liste her yerde boş kalıyordu.
+function goUnknownTagTarget() {
+  const c = currentCase();
+  const first = c ? caseUnknownBracketTags(c)[0] : null;
+  if (!first || !first.material) {
+    showToast('Tanımsız gösterim işareti bulunamadı; metinler düzeltilmiş olabilir.', true);
+    return false;
+  }
+  const m = first.material;
+  const idx = (m.segments || []).findIndex(
+    (x) => x === first.segment || (x && first.segment && x.id === first.segment.id)
+  );
+  setActiveMaterial(m.id);
+  switchView('audio');
+  m.uiFilter = 'unknownTag';
+  if (idx >= 0) m.activeSeg = idx;
+  persist();
+  const reveal = () => {
+    const card = $(`#segments-${CSS.escape(m.id)}`)?.closest('.audio-card');
+    if (card) renderSegments(m, card);
+    if (idx >= 0) setActiveSegment(m, idx);
+    showToast(`Tanımsız etiket: ${first.tag} · ${uiRecordName(m)} · bölüm ${idx + 1}.`);
+  };
+  renderAudioList().then(reveal).catch(reveal);
+  return true;
+}
 // v2.932 — "Sıradaki iş"ten rapor kapısına: kayıt bazlı listede görünmeyen
 // dosya düzeyi engelleri Kontrol panelinde açar. Anahtar verilirse ilgili
 // satırın kendi "git" yolunu kullanır (tek davranış kaynağı).
@@ -31838,6 +31870,10 @@ function openReportReadinessGate(key = '') {
   const c = currentCase();
   if (!c) {
     showToast('Önce bir dosya oluşturun veya paketten yükleyin.');
+    return;
+  }
+  if (key === 'unknownTags') {
+    goUnknownTagTarget();
     return;
   }
   switchView('report');
@@ -52748,6 +52784,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.936': {
+    title: 'Tanımsız etiket “git” artık gerçek bölümü gösterir',
+    body:
+      '“Tanımsız gösterim işareti” satırındaki “git” geçersiz bir süzgeç yazdığı için liste boş kalıyordu; üstelik bu geçersiz süzgeç bütün kayıtlara yazılıyordu. Artık “git” ilk tanımsız etiketin bulunduğu KAYDI açar, yalnız o kaydı “Tanımsız etiket” süzgecine alır ve bölümü seçer. Süzgeç şeridine “Tanımsız etiket” çipi eklendi; hangi etiketin nerede olduğunu görürsünüz. Metin, kayıt ve rapor çıktıları değişmez.'
+  },
   '2.935': {
     title: 'Boş süzgeç takılı kalmaz; dosya kapısı eksiksiz listelenir',
     body:

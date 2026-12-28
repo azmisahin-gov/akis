@@ -111,7 +111,7 @@ const EXPOSE = [
   'REPLAY_LAST_SEC', 'SEEK_STEP_SEC', 'SEEK_FINE_STEP_SEC',
   'segStopTargetReached', 'armSegStop', 'syncSegStopTarget',
   'segQuickCheck', 'segCounts', 'segMatchesFilter', 'tcRange',
-  'segSpeakerMissing', 'segBlankApproved', 'firstMaterialMissingLevels', 'firstEmptyFileMaterial', 'applyReadinessFilter',
+  'segSpeakerMissing', 'segBlankApproved', 'firstMaterialMissingLevels', 'firstEmptyFileMaterial',
   'udfImageBlock', 'udfVisualTargetWidth', 'docImageScale',
   'fmtBytesShort', 'ministryChecklistHtml',
   'wavFormatFromHeader', 'pcmPeaksInto', 'computeWavPeaks', 'packSizeLimit',
@@ -3677,7 +3677,7 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
     const uItem = unknownTag.items.find((x) => x.key === 'unknownTags');
     eq('tanımsız etiket yakalanır', !!uItem, true);
     eq('tanımsız etiket engelleyici', uItem.severity, 'blocking');
-    eq('tanımsız etiket filtresi', uItem.filter, '[foo]');
+    eq('tanımsız etiket filtresi', uItem.filter, 'unknownTag');
     const knownTag = T.reportReadiness(base({ materials: [mat({ segments: [seg({ text: 'merhaba [anlaşılmıyor]' })] })] }));
     eq('tanımlı etiket yakalanmaz', keys(knownTag).includes('unknownTags'), false);
     const quoteTag = T.reportReadiness(base({ materials: [mat({ segments: [seg({ text: 'merhaba [bkz. 3] [...]' })] })] }));
@@ -4318,7 +4318,8 @@ console.log('\n== [70] Birleştirme adayı: deterministik ölçüt (v2.198)');
     'noSpeaker',
     'notAudible',
     'overlap',
-    'time'
+    'time',
+    'unknownTag'
   ]);
   // Süzgeç şeridi: hangi süzgecin açık olduğunu tek cümlede söyler.
   eq('süzgeç etiketi yok (all)', T.segFilterLabel({}), '');
@@ -12859,12 +12860,16 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   const unknownSize = base({ materials: [mat({ id: 'u', size: undefined, sizeBytes: undefined })] });
   eq('boyut bilinmiyorsa 0 bayt denmez', !!item(T.reportReadiness(unknownSize), 'emptyFiles'), false);
 
-  // Filtre TÜM kayıtlara uygulanır; mükerrer kayıt inceleme dışıdır.
-  const multi = base({ materials: [mat({ id: 'a' }), mat({ id: 'b' }), mat({ id: 'd', duplicateOf: 'a' })] });
-  eq('filtre iki kayda uygulanır', T.applyReadinessFilter(multi, 'blank'), 2);
-  eq('filtre birinci kayıtta', multi.materials[0].uiFilter, 'blank');
-  eq('filtre ikinci kayıtta', multi.materials[1].uiFilter, 'blank');
-  eq('mükerrer kayda filtre yazılmaz', multi.materials[2].uiFilter, undefined);
+  // v2.936 — Tanımsız etiket DOSYA geneli maddedir; süzgeç anahtarı geçerli
+  // olmalı ve ilk etiketli bölümü göstermeli. Eski kod etiket metnini süzgeç
+  // anahtarı sanıp tüm kayıtları boş listeye düşürüyordu.
+  const unk = base({ materials: [mat({ segments: [seg({ text: 'bir [bilinmeyen] söz' }), seg({ id: 's2', text: 'temiz' })] })] });
+  const unkItem = item(T.reportReadiness(unk), 'unknownTags');
+  eq('tanımsız etiket satırı geçerli süzgeç taşır', unkItem && unkItem.filter, 'unknownTag');
+  eq('tanımsız etiket satırı git eylemi taşır', unkItem && unkItem.action, 'unknownTags');
+  eq('tanımsız etiket süzgeci bölümü seçer', T.segMatchesFilter(unk.materials[0].segments[0], 'unknownTag'), true);
+  eq('tanımlı etiket süzgece girmez', T.segMatchesFilter(unk.materials[0].segments[1], 'unknownTag'), false);
+  eq('tanımsız etiket sayacı', T.segCounts(unk.materials[0]).unknownTag, 1);
 
   eq('yeni filtreler koşullu', T.CONDITIONAL_FILTERS.has('noSpeaker') && T.CONDITIONAL_FILTERS.has('blank'), true);
   eq('konuşmacısız filtre etiketi', (T.SEG_FILTERS.find(([k]) => k === 'noSpeaker') || [])[1], 'Konuşmacı atanmamış');

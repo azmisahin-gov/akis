@@ -2585,6 +2585,35 @@ async function run() {
     await sleep(700);
     const carried = await ev("document.querySelector('#audioDetail .seg-filter-banner')?.hidden !== false");
     check('süzgeç kayıt değişince taşınmaz', carried === true);
+
+    // ---- v2.936 — Tanımsız etiket “git” gerçek bölümü gösterir -------------
+    await ev("document.querySelectorAll('#audioList .material-chip')[0]?.click()");
+    await sleep(700);
+    await ev("document.querySelector('#audioDetail .seg-item')?.click()");
+    await sleep(300);
+    await fill('#segmentPanelBody textarea[data-key="text"]', 'bir [bilinmeyen] söz');
+    await sleep(500);
+    await ev("document.querySelector('#sbNextWork')?.click()");
+    await waitFor("!!document.querySelector('#nextWorkDialog[open]')", 6000, 'sıradaki iş diyalogu (tanımsız)');
+    const hasUnknownRow = await ev("!!document.querySelector('#nextWorkDialog [data-nw-ready=\"unknownTags\"]')");
+    check('tanımsız etiket dosya kapısında görünür', hasUnknownRow);
+    await ev("document.querySelector('#nextWorkDialog [data-nw-ready=\"unknownTags\"]')?.click()");
+    await waitFor(
+      "document.body.dataset.view==='review' && !!document.querySelector('#audioDetail .seg-filter-banner') && !document.querySelector('#audioDetail .seg-filter-banner').hidden",
+      8000,
+      'tanımsız etiket süzgeci'
+    );
+    const unknownView = await ev(`(() => ({
+      rows: document.querySelectorAll('#audioDetail .seg-item').length,
+      chipOn: !!document.querySelector('#audioDetail [data-seg-filter="unknownTag"].on'),
+      banner: document.querySelector('#audioDetail .seg-filter-banner')?.innerText.replace(/\s+/g, ' ').trim() || '',
+      toast: document.querySelector('#toast')?.textContent || ''
+    }))()`);
+    check(
+      'tanımsız etiket git bölümü gösterir',
+      unknownView.rows >= 1 && unknownView.chipOn,
+      JSON.stringify(unknownView)
+    );
   } finally {
     cleanup();
   }
