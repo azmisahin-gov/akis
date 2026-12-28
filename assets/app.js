@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.930';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.930';
-import { openInUdfEditor } from './udf-editor.js?v=2.930';
-import { HELP_HTML } from './help-content.js?v=2.930';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.930';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.930';
-import { createStorage } from './storage/index.js?v=2.930';
-import { createPlatform } from './platform/index.js?v=2.930';
-import { iconSvg } from './icons.js?v=2.930';
+} from './schema.js?v=2.931';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.931';
+import { openInUdfEditor } from './udf-editor.js?v=2.931';
+import { HELP_HTML } from './help-content.js?v=2.931';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.931';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.931';
+import { createStorage } from './storage/index.js?v=2.931';
+import { createPlatform } from './platform/index.js?v=2.931';
+import { iconSvg } from './icons.js?v=2.931';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.930';
+} from './local-assistant.js?v=2.931';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.930';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.930';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.930';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.930';
+} from './assistant-tasks.js?v=2.931';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.931';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.931';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.931';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.930';
+const APP_VERSION = '2.931';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -852,6 +852,7 @@ const QUICK_TAG_DEFS = [
   { text: '[gülme]', group: 'speech', hint: 'Konuşma dışı gülme sesi.', reportHint: 'Konuşma dışı gülme sesi; sözün kendisi gülerek söylenmişse [gülerek] kullanılır.' },
   { text: '[gülerek]', group: 'speech', hint: 'Gülerek söylenen söz.', reportHint: 'Söz gülerek söylenmiştir; gülme sesi konuşma dışındaysa [gülme] kullanılır.' },
   { text: '[öksürme]', group: 'speech', hint: 'Öksürme sesi.', reportHint: 'Öksürme sesi.' },
+  { text: '[dil şaklatması]', group: 'speech', hint: 'Dil şaklatma sesi; konuşma dışı ağız sesi. Yorum değildir.', reportHint: 'Konuşma dışı dil şaklatma sesi; niyet veya duygu yorumu yapılmaz.' },
   { text: '[ağlama]', group: 'speech', hint: 'Konuşma dışı ağlama sesi.', reportHint: 'Konuşma dışı ağlama sesi; söz ağlayarak söylenmişse [ağlayarak] kullanılır.' },
   { text: '[ağlayarak]', group: 'speech', hint: 'Ağlayarak söylenen söz.', reportHint: 'Söz ağlayarak söylenmiştir; ağlama sesi konuşma dışındaysa [ağlama] kullanılır.' },
   { text: '[alkış]', group: 'speech', hint: 'Alkış.' },
@@ -52597,6 +52598,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.931': {
+    title: '“Dil şaklatması” etiketi geri geldi',
+    body:
+      'Dil şaklatması, konuşma dışı bir ağız sesidir; öksürme, gülme ve alkış gibi duyulan ses olarak yazılır. v2.767’de sözlük sadeleştirilirken etiket listeden çıkmıştı; metinde kalan [dil şaklatması] işareti “tanımsız etiket” sayılıp rapor çıktısını kilitleyebiliyordu. Etiket Konuşma biçimi grubuna geri eklendi; rapor anahtarında (EK-5) açıklamasıyla görünür. Kayıt, metin ve rapor değişmez; yeni bir gözlem işareti eklenmedi.'
+  },
   '2.930': {
     title: 'Deşifrede “Kare al” doğru andan kare alır',
     body:

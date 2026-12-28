@@ -2907,11 +2907,12 @@ console.log('\n[2cu] Hızlı etiket sözlüğü (v2.316)');
   const appJs = read('assets/app.js');
   const layer = read('assets/reading-layer.css');
   const std = read('docs/STANDARTLAR.md');
-  // Sözlük: 31 metin etiketi; gözlem işaretleri AYRI menüde.
+  // Sözlük: 32 metin etiketi; gözlem işaretleri AYRI menüde.
   const tagCount = (appJs.match(/\{ text: '\[/g) || []).length;
   check('en az 30 hızlı etiket', tagCount >= 30, String(tagCount));
   check('label = text (tek biçim)', /label: t\.text/.test(appJs));
   check('anlaşılmıyor/kısmen anlaşılmıyor/kesik var', /\{ text: '\[anlaşılmıyor\]'/.test(appJs) && /\{ text: '\[kısmen anlaşılmıyor\]'/.test(appJs) && /\{ text: '\[kesik\]'/.test(appJs));
+  check('dil şaklatması etiketi var', /\{ text: '\[dil şaklatması\]'/.test(appJs));
   check('fısıltı/yüksek sesle var', /\{ text: '\[fısıltı\]'/.test(appJs) && /\{ text: '\[yüksek sesle\]'/.test(appJs));
   check('[belirsiz] etiketi YOK (durumdur)', !/\{ text: '\[belirsiz\]'/.test(appJs));
   const qdefs = (appJs.match(/\{ text: '\[[^\]]+\]'/g) || []).join(' ');

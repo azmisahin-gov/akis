@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.930.**
+yazılır. **Güncel sürüm: v2.931.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.931 “Dil şaklatması” etiketi geri geldi** (2026-12-28):
+> Konuşma dışı ağız sesi `[dil şaklatması]` Konuşma biçimi grubuna eklendi; v2.767’de sözlükten çıktığı için eski dosyalarda “tanımsız etiket” kilidi üretebiliyordu. EK-5 açıklamasıyla listeler; gözlem listesi 15’te kalır. Menü 32 metin etiketi.
 
 > **v2.930 Deşifrede “Kare al” doğru andan** (2026-12-28):
 > Deşifre alanındaki video monitöründe “Kare al” Inspector oynatıcısının 0. saniyesinden (siyah) kare alıyordu; artık ses oynatıcısında görünen andan alır, `seeked` beklenir ve zaman gerçek kareyle yazılır. Monitöre “Büyüt”/çift tık, “Taşı”, köşeden veya Ctrl+tekerlekle boyutlandırma eklendi; pencere küçülünce ekran dışında kalmaz. Akış 564/564.

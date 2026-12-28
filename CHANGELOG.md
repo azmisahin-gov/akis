@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.930.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.931.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,25 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.931 — “Dil şaklatması” metin etiketi geri geldi
+
+### KULLANICI NE GÖRECEK
+- “Etiket ekle” menüsünde **Konuşma biçimi** grubuna **`[dil şaklatması]`**
+  geri geldi. Dil şaklatması konuşma dışı ağız sesidir; öksürme, gülme ve
+  alkış gibi duyulan ses olarak yazılır, yorum katılmaz.
+- Eski dosyalarda metinde kalan `[dil şaklatması]` artık **tanımsız etiket
+  değildir**; “bilinmeyen etiket” kilidi ve rapor anahtarı uyarısı üretmez.
+- Rapor anahtarı (EK-5) etiketi açıklamasıyla listeler; yeni bir **gözlem
+  işareti eklenmedi** (gözlem listesi 15’te kalır).
+- Menü sayısı 31 → **32 metin etiketi**; kayıt, metin, onay ve çıktılar değişmez.
+
+### TEKNİK
+- `QUICK_TAG_DEFS` → `speech` grubuna `[dil şaklatması]`; `reportHint` “niyet
+  veya duygu yorumu yapılmaz” sınırını yazar.
+- EK-5 tablosu `QUICK_TAG_DEFS`ten üretildiği için ek kayıt gerekmedi.
+- Sayı güncellemeleri: yardım, `docs/OZELLIKLER.md`, `docs/STANDARTLAR.md`;
+  tasarım testine etiketin varlığı kapısı eklendi.
 
 ## v2.930 — Deşifre alanındaki “Kare al” doğru andan kare alır
 

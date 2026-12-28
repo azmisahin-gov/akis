@@ -118,7 +118,7 @@ alfabe kullanılmaz. TDK yazımı, söylenen sözcüğün **yerleşik yazılı b
 için geçerlidir (ör. `selamünaleyküm` tek kelime); söylenişi değiştirmek için
 değil. Duyulan biçim TDK biçiminden farklıysa **duyulan biçim** yazılır.
 
-**Rapor anahtarı (EK-5):** “Metin işaretleri” tablosu menüdeki **31 etiketten**
+**Rapor anahtarı (EK-5):** “Metin işaretleri” tablosu menüdeki **32 etiketten**
 (`QUICK_TAG_DEFS`), “Gözlem işaretleri” tablosu **15 bayraktan** (`OBS_DEFS`)
 üretilir; anahtar ile menü ayrışmaz.
 

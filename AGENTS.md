@@ -9,11 +9,11 @@ Amaç: her konuşmaya taşınan bağlamı küçük tutmak.
 
 | | |
 |---|---|
-| Sürüm | **v2.930** (`assets/app.js` → `APP_VERSION`); canlıda |
+| Sürüm | **v2.931** (`assets/app.js` → `APP_VERSION`); canlıda |
 | Testler | `bash tools/test.sh` → **5882 birim + 648 şema + 41 sekme + 35 bağlam + 42 gizlilik** + rapor/sürüm/duzen/tasarım yeşil; akış testi `node tools/akis-akis-testi.mjs` **558/558**; `ui-denetim --kati` ölçüm hücreleri 0; CSS ölü 0 |
 | Git | `main` = `origin/main`; güvenli kopyalar `v2/2.715` … `v2/2.772`; `v2/2.808` … `v2/2.929`; **v2/2.930** = `c6adc77`; **v2/2.929** = `1d4ed44`; **v2/2.928** = `e1f8209`; **v2/2.927** = `f357530`; **v2/2.926** = `06e77a7`; **v2/2.925** = `e55b01e`; **v2/2.924** = `15a309a`; **v2/2.923** = `88bf0cf`; **v2/2.922** = `631d741`; **v2/2.921** = `0dd1d72`; **v2/2.920** = `a6dc9a8`; **v2/2.919** = `5a9fd71`; **v2/2.900** = `c89e907` |
 | Canlı | <https://azmisahin-gov.github.io/akis/> → `version.json` = **2.930**; canlı `APP_VERSION` = 2.930, SW `VERSION` = 2.930, `index.html` `?v=2.930`; deşifrede “Kare al” görünen andan alır (2026-12-28) |
-| Açık konu | **Kare al / monitör (v2.930, tamam):** deşifre monitöründe “Kare al” görünen andan alır (Inspector oynatıcısının 0. saniyesi değil), `seeked` bekler, zaman gerçek kareyle yazılır; “Büyüt”/çift tık, “Taşı”, köşe veya Ctrl+tekerlek ile boyutlandırma; pencere küçülünce ekran dışında kalmaz. Akış 564/564. **Seçim kutuları kırpmaz (v2.929)**; **konuşmacı önerisi (v2.928)**; **boşluk dinlemesi tam sınırda (v2.927)**; **dalgada tek tık (v2.926)**. Kalan ayrı konular: (1) düzenlenebilir yüzeylerde ekran maskeleme; (2) Large model canlı doğrulaması; (3) bellek tepe noktası; (4) ASR boşaltma; (5) dengesiz tırnak; (6) özet atölyesi terfi kararı. |
+| Açık konu | **Dil şaklatması (v2.931, tamam):** `[dil şaklatması]` Konuşma biçimi grubuna geri eklendi; v2.767’de sözlükten çıkınca eski metinlerde “tanımsız etiket” kilidi üretebiliyordu. Metin etiketi 32, gözlem 15. **Kare al / monitör (v2.930, tamam):** deşifre monitöründe “Kare al” görünen andan alır (Inspector oynatıcısının 0. saniyesi değil), `seeked` bekler, zaman gerçek kareyle yazılır; “Büyüt”/çift tık, “Taşı”, köşe veya Ctrl+tekerlek ile boyutlandırma; pencere küçülünce ekran dışında kalmaz. Akış 564/564. **Seçim kutuları kırpmaz (v2.929)**; **konuşmacı önerisi (v2.928)**; **boşluk dinlemesi tam sınırda (v2.927)**; **dalgada tek tık (v2.926)**. Kalan ayrı konular: (1) düzenlenebilir yüzeylerde ekran maskeleme; (2) Large model canlı doğrulaması; (3) bellek tepe noktası; (4) ASR boşaltma; (5) dengesiz tırnak; (6) özet atölyesi terfi kararı. |
 
 ## Hızlı doğrulama (her oturum başı)
 
@@ -105,7 +105,7 @@ v3 veri şeması `assets/schema.js` içindedir; tarayıcıya bağımlı değildi
 
 ## Sürüm şeması
 
-Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.930.**
+Biçim `MAJOR.MINOR`. **Güncel sürüm: v2.931.**
 
 Tek kaynak `assets/app.js` → `APP_VERSION`. Arayüz etiketi oradan yazılır.
 Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.Y`,
