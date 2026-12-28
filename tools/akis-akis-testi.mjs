@@ -2494,6 +2494,53 @@ async function run() {
     check('Ctrl+tekerlek monitörü küçültür', afterWheel < beforeWheel && afterWheel >= 240, `${beforeWheel} → ${afterWheel}`);
     await ev(`${bigBtn}.click()`);
     await sleep(200);
+
+    // ---- v2.932 — Sıradaki iş ↔ rapor kapısı + kontrol paneli yerleşimi ---
+    // Kullanıcı: rapor ekranındaki hata/kontrol grubu iş akışında da görünmeli.
+    await ev("document.querySelector('#sbNextWork')?.click()");
+    await waitFor("!!document.querySelector('#nextWorkDialog[open]')", 6000, 'sıradaki iş diyaloğu');
+    const nwGate = await ev(`(() => {
+      const d = document.querySelector('#nextWorkDialog');
+      const file = d.querySelector('.nw-file');
+      return {
+        file: !!file,
+        rows: file ? file.querySelectorAll('[data-nw-ready]').length : 0,
+        reportBtn: !!d.querySelector('[data-nw-report]'),
+        text: file ? file.innerText.replace(/\s+/g, ' ').trim().slice(0, 160) : ''
+      };
+    })()`);
+    check('sıradaki iş dosya geneli rapor kapısını gösterir', nwGate.file && nwGate.rows >= 1 && nwGate.reportBtn, JSON.stringify(nwGate));
+    await ev("document.querySelector('#nextWorkDialog [data-nw-report]').click()");
+    await waitFor("document.body.dataset.view==='report' && document.querySelector('#reportSide')?.classList.contains('open')", 8000, 'rapor kontrol paneli');
+    const reportLayout = async () =>
+      ev(`(() => {
+        const body = document.querySelector('#reportSide .drawer-body');
+        const warn = document.querySelector('#reportWarning');
+        const list = warn ? warn.querySelector('.rw-list') : null;
+        const side = document.querySelector('#reportSide');
+        return {
+          bodyOverflow: body ? body.scrollWidth - body.clientWidth : -1,
+          warnOverflow: warn ? warn.scrollWidth - warn.clientWidth : -1,
+          warningItems: list ? list.children.length : 0,
+          sideW: side ? Math.round(side.getBoundingClientRect().width) : 0,
+          pageOverflow: document.documentElement.scrollWidth - innerWidth
+        };
+      })()`);
+    const layout1440 = await reportLayout();
+    check('rapor öncesi kontrol madde listesi', layout1440.warningItems >= 1, JSON.stringify(layout1440));
+    check('kontrol paneli 1440 px yatay taşmaz', layout1440.bodyOverflow <= 1 && layout1440.warnOverflow <= 1 && layout1440.pageOverflow <= 0, JSON.stringify(layout1440));
+    await send('Emulation.setDeviceMetricsOverride', { width: 1024, height: 768, deviceScaleFactor: 1, mobile: false });
+    await sleep(500);
+    const layout1024 = await reportLayout();
+    check('kontrol paneli 1024 px yatay taşmaz', layout1024.bodyOverflow <= 1 && layout1024.warnOverflow <= 1 && layout1024.pageOverflow <= 0, JSON.stringify(layout1024));
+    await shot('95-rapor-kontrol-1024');
+    await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+    await sleep(500);
+    const layout390 = await reportLayout();
+    check('kontrol paneli 390 px yatay taşmaz', layout390.bodyOverflow <= 1 && layout390.warnOverflow <= 1 && layout390.pageOverflow <= 0, JSON.stringify(layout390));
+    await shot('96-rapor-kontrol-390');
+    await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+    await sleep(300);
   } finally {
     cleanup();
   }

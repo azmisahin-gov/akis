@@ -271,6 +271,32 @@ input::placeholder, textarea::placeholder {
   background: var(--gold-soft);
   color: var(--gold);
 }
+
+/* v2.932 — Rapor öncesi kontrol: tek uzun paragraf yerine madde listesi.
+   Kırpma yok; liste sarar, panel kendi içinde kayar. */
+.report-warning .rw-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.report-warning .rw-head b { font-weight: 700; }
+.report-warning .rw-count {
+  padding: 1px 7px;
+  border-radius: var(--r-pill);
+  border: 1px solid currentColor;
+  font: 700 var(--fs-2xs) var(--font-mono);
+  opacity: .85;
+}
+.report-warning .rw-list {
+  margin: 0 0 6px 16px;
+  padding: 0;
+  display: grid;
+  gap: 3px;
+}
+.report-warning .rw-list li { margin: 0; overflow-wrap: anywhere; }
 .warn-box.verify-ok { border-color: var(--green); background: var(--green-soft); color: var(--green); }
 .sn { font-size: var(--fs-2xs); border-radius: var(--r-pill); }
 .sn.bad { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }

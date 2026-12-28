@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.931.**
+yazılır. **Güncel sürüm: v2.932.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.932 Rapor kapısı iş akışında** (2026-12-28):
+> Dosya geneli rapor engelleri “Sıradaki iş” penceresinde ve durum çubuğunda (“Rapor engeli: N”) görünür; satır Rapor → Kontrol’de ilgili maddeyi açar. “Rapor öncesi kontrol” tek paragraf yerine madde listesidir. Kontrol paneli 1440/1024/390 px yatay taşmaz. Akış 569/569.
 
 > **v2.931 “Dil şaklatması” etiketi geri geldi** (2026-12-28):
 > Konuşma dışı ağız sesi `[dil şaklatması]` Konuşma biçimi grubuna eklendi; v2.767’de sözlükten çıktığı için eski dosyalarda “tanımsız etiket” kilidi üretebiliyordu. EK-5 açıklamasıyla listeler; gözlem listesi 15’te kalır. Menü 32 metin etiketi.

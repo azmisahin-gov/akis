@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.931';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.931';
-import { openInUdfEditor } from './udf-editor.js?v=2.931';
-import { HELP_HTML } from './help-content.js?v=2.931';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.931';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.931';
-import { createStorage } from './storage/index.js?v=2.931';
-import { createPlatform } from './platform/index.js?v=2.931';
-import { iconSvg } from './icons.js?v=2.931';
+} from './schema.js?v=2.932';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.932';
+import { openInUdfEditor } from './udf-editor.js?v=2.932';
+import { HELP_HTML } from './help-content.js?v=2.932';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.932';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.932';
+import { createStorage } from './storage/index.js?v=2.932';
+import { createPlatform } from './platform/index.js?v=2.932';
+import { iconSvg } from './icons.js?v=2.932';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.931';
+} from './local-assistant.js?v=2.932';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.931';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.931';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.931';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.931';
+} from './assistant-tasks.js?v=2.932';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.932';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.932';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.932';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.931';
+const APP_VERSION = '2.932';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -8245,12 +8245,21 @@ function renderStatusBar() {
       null;
     const sum = active ? nextWorkSummary(active) : null;
     const top = sum && sum.top;
-    nwWrap.hidden = !top;
+    const gate = nextWorkSummary(active) ? readinessGateBrief(currentCase()) : null;
+    const gateN = gate ? gate.summary.blocking + gate.summary.expert : 0;
+    nwWrap.hidden = !top && !gateN;
     nw.innerHTML = top
-      ? `<span class="nw-long">Sıradaki iş: ${esc(top.label)} · ${top.count}</span><span class="nw-short">⚠ ${top.count}</span>`
-      : '';
-    nw.title = top ? `${top.label} — ${top.detail} Tıkla: tam liste.` : '';
+      ? `<span class="nw-long">Sıradaki iş: ${esc(top.label)} · ${top.count}${gateN ? ` · rapor engeli ${gateN}` : ''}</span><span class="nw-short">⚠ ${top.count}</span>`
+      : gateN
+        ? `<span class="nw-long">Rapor engeli: ${gateN}</span><span class="nw-short">⚠ ${gateN}</span>`
+        : '';
+    nw.title = top
+      ? `${top.label} — ${top.detail} Tıkla: tam liste.${gateN ? ` Dosya geneli rapor kapısı: ${gateN} madde.` : ''}`
+      : gateN
+        ? `Dosya geneli rapor kapısı: ${gateN} madde. Tıkla: Rapor → Kontrol.`
+        : '';
     nw.dataset.materialId = active ? active.id : '';
+    nw.dataset.gate = top ? '' : gateN ? '1' : '';
   }
 }
 function clipText(text, n = 80) {
@@ -16821,12 +16830,57 @@ function nextWorkSummary(m) {
     total: items.reduce((n, x) => n + x.count, 0)
   };
 }
+// v2.932 — DOSYA GENELİ RAPOR KAPISI. Kayıt bazlı "Sıradaki iş" listesinin
+// üstünde dosya düzeyindeki engeller görünür; böylece rapor ekranına gelmeden
+// "bu dosya neden çıkmıyor?" sorusu yanıtlanır. Tek kaynak `reportReadiness`.
+function readinessGateBrief(c) {
+  const r = reportReadiness(c);
+  const items = ((r && r.items) || []).slice();
+  const rank = { blocking: 0, expert: 1, advisory: 2 };
+  items.sort((a, b) => (rank[readinessSeverity(a.key)] ?? 3) - (rank[readinessSeverity(b.key)] ?? 3));
+  const gate = items.filter((it) => readinessSeverity(it.key) !== 'advisory');
+  return { summary: readinessSummary(r), gate };
+}
+function nextWorkReadinessHtml(c) {
+  if (!c) return '';
+  const { summary, gate } = readinessGateBrief(c);
+  if (!gate.length) {
+    return (
+      `<div class="nw-file is-clear"><div class="nw-file-head"><b>Dosya geneli · rapor kapısı</b>` +
+      `<span class="nw-count">temiz</span></div>` +
+      `<p class="nw-note">Engelleyen veya uzman kararı bekleyen dosya düzeyi madde yok.` +
+      `${summary.advisory ? ` ${summary.advisory} iyileştirme önerisi var.` : ''}</p></div>`
+    );
+  }
+  const rows = gate
+    .slice(0, 5)
+    .map(
+      (it) =>
+        `<button type="button" class="nw-file-row tone-${readinessSeverity(it.key) === 'blocking' ? 'bad' : 'warn'}" data-nw-ready="${esc(it.key)}" title="${esc(it.detail || '')}">` +
+        `<span class="nw-file-n">${it.count}</span>` +
+        `<span class="nw-file-l">${esc(it.label)}</span>` +
+        `<span class="nw-file-go">git ›</span></button>`
+    )
+    .join('');
+  const more = gate.length > 5 ? `<p class="nw-note">+${gate.length - 5} dosya düzeyi madde daha. Rapor → Kontrol’de tamamı görünür.</p>` : '';
+  return (
+    `<div class="nw-file"><div class="nw-file-head"><b>Dosya geneli · rapor kapısı</b>` +
+    `<span class="nw-count">${gate.length}</span></div>` +
+    `<p class="nw-note">Bu maddeler tek bir kayda ait değildir; rapor çıktısını etkiler.` +
+    `${summary.blocking ? ` Engelleyen: ${summary.blocking}.` : ''}</p>` +
+    `<div class="nw-file-list">${rows}</div>${more}` +
+    `<button type="button" class="mini-button" data-nw-report="1" title="Rapor ekranını ve Kontrol panelini açar">Rapor → Kontrol</button>` +
+    `</div>`
+  );
+}
 // Diyalog gövdesi: iş listesi. Kırpma yok; açıklama sarar, düğmeler alt satıra geçer.
 function nextWorkListHtml(m) {
   const { items, top } = nextWorkSummary(m);
+  const gateHtml = nextWorkReadinessHtml(currentCase());
   if (!top) {
     const hidden = hiddenBoundaryCount(m);
     return (
+      gateHtml +
       `<p class="nw-clear" role="status"><b>✓ Sırada bekleyen iş yok.</b> Tüm bölümler dinlendi ve işaretlendi.</p>` +
       (hidden
         ? `<p class="nw-note">Gizlenen sınır önerisi: ${hidden}. <button type="button" class="mini-button" data-nw-restore="1" title="Gizlenen sınır önerilerini yeniden göster">Geri göster</button></p>`
@@ -16853,6 +16907,7 @@ function nextWorkListHtml(m) {
     )
     .join('');
   return (
+    gateHtml +
     `<p class="nw-lead"><span class="nw-kicker">Sıradaki iş · ${esc(uiRecordName(m))}</span> <b>${esc(top.label)}</b> ` +
     `<span class="nw-count">${top.count}</span> <span class="nw-more">${
       items.length > 1 ? `+${items.length - 1} iş` : 'tek iş'
@@ -31156,7 +31211,7 @@ function applyReadinessRoute(route, filter) {
   }
 }
 function readinessRowHtml(it) {
-  return `<button class="ready-row" data-ready-goto="${esc(it.target)}"${it.filter ? ` data-ready-filter="${esc(it.filter)}"` : ''}${it.action ? ` data-ready-action="${esc(it.action)}"` : ''} title="${esc(it.detail || '')}"><span class="ready-n">${it.count}</span><span class="ready-l">${esc(it.label)}</span><span class="ready-go">git ›</span></button>`;
+  return `<button class="ready-row" data-ready-key="${esc(it.key)}" data-ready-goto="${esc(it.target)}"${it.filter ? ` data-ready-filter="${esc(it.filter)}"` : ''}${it.action ? ` data-ready-action="${esc(it.action)}"` : ''} title="${esc(it.detail || '')}"><span class="ready-n">${it.count}</span><span class="ready-l">${esc(it.label)}</span><span class="ready-go">git ›</span></button>`;
 }
 // v2.228 — Kontrol maddeleri ÖNEM SIRASINA göre gruplanır. Böylece "zorunlu
 // alan boş" ile "597 konuşmacı atanmamış" aynı ağırlıkta görünmez.
@@ -31735,6 +31790,34 @@ function setReportMode(mode) {
   }
   applyReportMode();
   renderReport();
+}
+
+// v2.932 — "Sıradaki iş"ten rapor kapısına: kayıt bazlı listede görünmeyen
+// dosya düzeyi engelleri Kontrol panelinde açar. Anahtar verilirse ilgili
+// satırın kendi "git" yolunu kullanır (tek davranış kaynağı).
+function openReportReadinessGate(key = '') {
+  const c = currentCase();
+  if (!c) {
+    showToast('Önce bir dosya oluşturun veya paketten yükleyin.');
+    return;
+  }
+  switchView('report');
+  setReportMode('check');
+  const ready = $('#reportReadiness');
+  const body = $('#reportSide .drawer-body');
+  if (!key) {
+    if (body) body.scrollTop = 0;
+    return;
+  }
+  ready?.querySelectorAll('details').forEach((d) => {
+    d.open = true;
+  });
+  const btn = ready?.querySelector(`[data-ready-key="${CSS.escape(key)}"]`);
+  if (btn) {
+    btn.click();
+    return;
+  }
+  showToast('Kontrol maddesi bulunamadı; Rapor → Kontrol listesine bakın.');
 }
 
 // ---- Kâğıt taban genişliği (v2.232/v2.626) -------------------------------
@@ -38307,10 +38390,11 @@ function renderReport() {
   if (warnings.length) {
     warning.classList.add('show');
     warning.innerHTML =
-      `<b>${esc(REPORT_TEXT.warnPreReport)}</b> ` +
-      warnings.map(esc).join(' ') +
+      `<div class="rw-head"><b>${esc(REPORT_TEXT.warnPreReport)}</b>` +
+      `<span class="rw-count">${warnings.length} uyarı</span></div>` +
+      `<ul class="rw-list">${warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` +
       (unreviewed
-        ? ` <button type="button" class="button button-primary button-small" data-jump-unreviewed="${esc(unreviewed.materialId)}|${unreviewed.index}">İnceleme bölümüne git ›</button>`
+        ? `<button type="button" class="button button-primary button-small" data-jump-unreviewed="${esc(unreviewed.materialId)}|${unreviewed.index}">İnceleme bölümüne git ›</button>`
         : '');
   } else {
     warning.classList.remove('show');
@@ -51548,6 +51632,16 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
     if (!b) return;
     const c = currentCase();
     const dlg = $('#nextWorkDialog');
+    if (b.dataset.nwReport !== undefined) {
+      if (dlg) dlg.close();
+      openReportReadinessGate();
+      return;
+    }
+    if (b.dataset.nwReady !== undefined) {
+      if (dlg) dlg.close();
+      openReportReadinessGate(b.dataset.nwReady);
+      return;
+    }
     const id = dlg && dlg.dataset.materialId;
     const m = c && id ? (c.materials || []).find((x) => x.id === id) : null;
     if (!m) return;
@@ -51600,6 +51694,10 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
   });
   $('#sbNextWork')?.addEventListener('click', () => {
     const btn = $('#sbNextWork');
+    if (btn && btn.dataset.gate === '1') {
+      openReportReadinessGate();
+      return;
+    }
     const id = btn && btn.dataset.materialId;
     const c = currentCase();
     const m = id && c ? (c.materials || []).find((x) => x.id === id) : null;
@@ -52598,6 +52696,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.932': {
+    title: 'Rapor kapısı “Sıradaki iş”te; kontrol uyarıları madde listesi',
+    body:
+      'Rapor ekranındaki dosya geneli engeller artık “Sıradaki iş” penceresinde ve durum çubuğunda da görünür: kayıt bazlı iş kalmadıysa çubuk “Rapor engeli: N” yazar, pencere engelleyen/uzman maddelerini sayı ve “git” ile listeler. “Rapor öncesi kontrol” tek uzun paragraf değil, madde listesidir; her uyarı ayrı okunur. Kontrol paneli 1440, 1024 ve 390 px genişlikte yatay taşmadan sığar. Kayıt, metin, onay ve rapor çıktıları değişmez.'
+  },
   '2.931': {
     title: '“Dil şaklatması” etiketi geri geldi',
     body:

@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.931.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.932.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.932 — Rapor kapısı “Sıradaki iş”te; kontrol uyarıları madde listesi
+
+### KULLANICI NE GÖRECEK
+- **Dosya geneli rapor engelleri artık iş akışında görünür.** “Sıradaki iş”
+  penceresinin başında **“Dosya geneli · rapor kapısı”** bölümü vardır: engelleyen
+  ve uzman kararı bekleyen maddeler sayılarıyla listelenir; satıra tıklamak
+  Rapor → Kontrol’de o maddeyi açar, “Rapor → Kontrol” düğmesi paneli açar.
+- **Durum çubuğu** kayıt bazlı iş kalmadıysa **“Rapor engeli: N”** yazar; tıklama
+  doğrudan Kontrol panelini açar. Böylece “bölümler bitti ama rapor çıkmıyor”
+  durumu sessiz kalmaz.
+- **“Rapor öncesi kontrol” madde listesidir.** Uyarılar tek uzun paragraf yerine
+  tek tek okunur; sayı rozeti kaç uyarı olduğunu söyler. “İnceleme bölümüne git”
+  düğmesi korunur.
+- Kontrol paneli **1440, 1024 ve 390 px** genişliklerde yatay taşmaz; uzun uyarı
+  satırları sarar. Kayıt, metin, onay ve üç çıktı değişmez.
+
+### TEKNİK
+- `readinessGateBrief` + `nextWorkReadinessHtml`: `reportReadiness` tek kaynak;
+  dosya düzeyi maddeler kayıt listesinin üstünde, en çok 5 satır + tam liste yolu.
+- `openReportReadinessGate(key)`: rapor görünümü + Kontrol kipi; anahtar verilirse
+  `data-ready-key` satırının kendi “git” davranışını çalıştırır.
+- `readinessRowHtml` satırlarına `data-ready-key` eklendi.
+- `#reportWarning` içeriği `rw-head` + `rw-list` olarak yapılandırıldı.
+- Akış testi: Sıradaki iş kapısı, uyarı listesi ve 1440/1024/390 yatay taşma
+  ölçümü (569/569).
 
 ## v2.931 — “Dil şaklatması” metin etiketi geri geldi
 
