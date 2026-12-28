@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.932';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.932';
-import { openInUdfEditor } from './udf-editor.js?v=2.932';
-import { HELP_HTML } from './help-content.js?v=2.932';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.932';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.932';
-import { createStorage } from './storage/index.js?v=2.932';
-import { createPlatform } from './platform/index.js?v=2.932';
-import { iconSvg } from './icons.js?v=2.932';
+} from './schema.js?v=2.933';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.933';
+import { openInUdfEditor } from './udf-editor.js?v=2.933';
+import { HELP_HTML } from './help-content.js?v=2.933';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.933';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.933';
+import { createStorage } from './storage/index.js?v=2.933';
+import { createPlatform } from './platform/index.js?v=2.933';
+import { iconSvg } from './icons.js?v=2.933';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.932';
+} from './local-assistant.js?v=2.933';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.932';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.932';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.932';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.932';
+} from './assistant-tasks.js?v=2.933';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.933';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.933';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.933';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.932';
+const APP_VERSION = '2.933';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -31545,8 +31545,15 @@ const DRAWER_CLOSERS = {
 function drawerFocusables(d) {
   if (!d) return [];
   return [...d.querySelectorAll(
-    'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-  )].filter((el) => !el.hidden && (el.offsetWidth > 0 || el.offsetHeight > 0));
+    'a[href], button:not([disabled]), summary, input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
+  )].filter((el) => {
+    if (el.hidden) return false;
+    // Kapalı <details> içindeki alanlar sıralamada yer almaz; yoksa Tab
+    // görünmeyen kutuya atlar ve odak çekmeceden kaçar (v2.933).
+    const closed = el.closest('details:not([open])');
+    if (closed && el.tagName !== 'SUMMARY') return false;
+    return el.offsetWidth > 0 || el.offsetHeight > 0;
+  });
 }
 function unlockLayerBody() {
   document.body.classList.remove('layer-open');
@@ -36522,15 +36529,18 @@ function ministryChecklistState(c) {
 function ministryChecklistHtml(c) {
   const state = ministryChecklistState(c);
   const done = MINISTRY_CHECK_ITEMS.filter(([key]) => state[key]).length;
+  // v2.933 — Liste uzun ve kişiseldir; panelde varsayılan KAPALI gelir.
+  // Sayı ve tamamlanma özeti başlıkta görünür; açmak tek tıktır. Rapora girmez.
   return (
-    `<div class="mc-head"><b>Bakanlık usul kontrolü</b><span class="subtle-pill">${done}/${MINISTRY_CHECK_ITEMS.length}</span></div>` +
+    `<details class="mc-box">` +
+    `<summary class="mc-head"><b>Bakanlık usul kontrolü</b><span class="subtle-pill">${done}/${MINISTRY_CHECK_ITEMS.length}</span></summary>` +
     `<p class="mc-note">Bu liste bilirkişinin <b>kişisel usul kontrolüdür</b>; rapora girmez, dosya/paketle taşınır. Uygulama bu adımları yapmaz; yalnız hatırlatır.</p>` +
     `<div class="mc-list">` +
     MINISTRY_CHECK_ITEMS.map(
       ([key, label, topic]) =>
         `<label class="mc-item"><input type="checkbox" data-ministry-check="${key}"${state[key] ? ' checked' : ''}> <span><b>İlke ${topic}</b> ${esc(label)}</span></label>`
     ).join('') +
-    `</div>`
+    `</div></details>`
   );
 }
 function renderMinistryChecklist(c) {
@@ -52696,6 +52706,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.933': {
+    title: 'Bakanlık usul kontrolü katlanır',
+    body:
+      'Rapor → Kontrol panelindeki yedi maddelik “Bakanlık usul kontrolü” listesi artık varsayılan olarak kapalıdır; başlıkta 0/7 gibi tamamlanma sayısı görünür. Liste tek tıkla açılır ve işaretler korunur. Böylece kişisel usul listesi, rapor engellerini ve doğrulama özetini panelin altına itmez. Liste rapora girmez; dosya/paketle taşınır. Veri, metin ve rapor çıktıları değişmez.'
+  },
   '2.932': {
     title: 'Rapor kapısı “Sıradaki iş”te; kontrol uyarıları madde listesi',
     body:

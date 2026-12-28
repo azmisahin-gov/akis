@@ -6745,6 +6745,21 @@ input[type="radio"] {
   gap: 8px;
 }
 .mc-head b { font-size: var(--fs-sm); color: var(--ink); }
+/* v2.933 — Katlanır usul kontrolü: başlık her zaman görünür, liste tek tıkla. */
+.mc-box { margin: 0; }
+.mc-box > summary {
+  cursor: pointer;
+  list-style: none;
+  min-height: 28px;
+}
+.mc-box > summary::-webkit-details-marker { display: none; }
+.mc-box > summary::after {
+  content: '▾';
+  color: var(--ink-3);
+  font-size: var(--fs-2xs);
+}
+.mc-box[open] > summary::after { content: '▴'; }
+.mc-box .mc-note, .mc-box .mc-list { margin-top: 6px; }
 .mc-note {
   margin: 4px 0 8px;
   font-size: var(--fs-2xs);

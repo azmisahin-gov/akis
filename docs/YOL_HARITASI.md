@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.932.**
+yazılır. **Güncel sürüm: v2.933.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.933 Bakanlık usul kontrolü katlanır** (2026-12-28):
+> Yedi maddelik kişisel usul listesi varsayılan kapalı; başlıkta 0/7 sayısı, tek tıkla açılır. Kontrol panelinde rapor engelleri ve doğrulama özeti öne çıkar. Liste rapora girmez. Akış 571/571.
 
 > **v2.932 Rapor kapısı iş akışında** (2026-12-28):
 > Dosya geneli rapor engelleri “Sıradaki iş” penceresinde ve durum çubuğunda (“Rapor engeli: N”) görünür; satır Rapor → Kontrol’de ilgili maddeyi açar. “Rapor öncesi kontrol” tek paragraf yerine madde listesidir. Kontrol paneli 1440/1024/390 px yatay taşmaz. Akış 569/569.

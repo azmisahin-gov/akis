@@ -1475,6 +1475,10 @@ async function run() {
     await ev("document.querySelector('#ministryChecklist [data-ministry-check]')?.click()");
     await sleep(350);
     check('Bakanlık kontrolü işaretlenir', await ev("document.querySelector('#ministryChecklist [data-ministry-check]')?.checked === true"));
+    check('Bakanlık listesi varsayılan kapalı', await ev("!!document.querySelector('#ministryChecklist details.mc-box') && !document.querySelector('#ministryChecklist details.mc-box').open"));
+    await ev("document.querySelector('#ministryChecklist details.mc-box > summary').click()");
+    await sleep(150);
+    check('Bakanlık listesi başlıktan açılır', await ev("document.querySelector('#ministryChecklist details.mc-box').open === true"));
 
     // ---- v2.542 — Oynatma durumu tek kaynak ------------------------------
     await click('[data-view="review"]');

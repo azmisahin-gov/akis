@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.932.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.933.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,24 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.933 — Bakanlık usul kontrolü katlanır
+
+### KULLANICI NE GÖRECEK
+- Rapor → Kontrol panelindeki **yedi maddelik “Bakanlık usul kontrolü”** listesi
+  artık **varsayılan kapalıdır**. Başlıkta **0/7** gibi tamamlanma sayısı görünür;
+  liste tek tıkla açılır, işaretler korunur.
+- Böylece kişisel usul listesi, **rapor engellerini ve doğrulama özetini** panelin
+  altına itmez; kontrol paneli kısalır, rapor kâğıdına erişim kolaylaşır.
+- Liste **rapora girmez**; dosya/paketle taşınır. Veri, metin ve çıktılar değişmez.
+
+### TEKNİK
+- `ministryChecklistHtml` → `<details class="mc-box">` + `<summary class="mc-head">`;
+  sayı rozeti korunur. `data-ministry-check` kutuları DOM’da kalır.
+- `.mc-box` katlanma stili; başlık 28 px dokunma yüksekliği.
+- `drawerFocusables` kapalı `<details>` içindeki alanları atlar; Tab tuzağı
+  görünmeyen kutuya atlamaz (UI denetimi: 0 bulgu).
+- Akış testi: liste kapalı gelir, başlıktan açılır (571/571).
 
 ## v2.932 — Rapor kapısı “Sıradaki iş”te; kontrol uyarıları madde listesi
 
