@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.929.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.930.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,36 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.930 — Deşifre alanındaki “Kare al” doğru andan kare alır
+
+### KULLANICI NE GÖRECEK
+- **Deşifre alanındaki video monitöründe “Kare al” artık gerçekten görünen
+  andan kare alır.** Önce Inspector’daki görsel bağlam oynatıcısı seçildiği
+  için kare çoğu kez 0. saniyeden (siyah/boş) alınıyordu; alınan karenin
+  zamanı da yanlış yazılıyordu.
+- Kare alındıktan sonra **“Kare alındı: 00:00:02.499”** bildirimi ve monitörde
+  kısa bir çerçeve görünür; görsel bağlam kaydındaki zaman, karenin gerçek
+  anıdır.
+- **Monitör büyütme:** “Büyüt” düğmesi veya monitöre **çift tık**
+  monitörü ekranın ortasında geniş gösterir; ikinci tıklama satırına döndürür.
+- **Boyutlandırma:** “Taşı” ile serbest bırakılan monitör köşeden veya
+  **Ctrl+tekerlek** ile oranı korunarak büyütülüp küçültülür; konum/boyut bu
+  tarayıcıda hatırlanır. Pencere küçülünce monitör ekran dışında kalmaz.
+- Kayıt, metin, onay ve üç çıktı değişmez; yalnız ekran ve kare alma davranışı.
+
+### TEKNİK
+- `captureVideoFrame`: deşifre monitörü (`#review-video-*`) öncelikli;
+  kayıt anı ses oynatıcısından (`#player-*`) okunur. Kare almadan önce
+  `seeked` beklenir; `video.videoWidth`/`readyState` hazır değilse sessiz
+  kare yerine açık uyarı verir.
+- Görsel bağlam yöntemi “Deşifre oynatıcısında görünen andan kare alma”,
+  Inspector yolu “Video oynatıcıda zaman koduna gidilerek kare alma” yazar.
+- `videoFrameCaptureTarget`, `seekVideoFrame`, `waitVideoEvent` eklendi.
+- Monitör: `Büyüt`/`Normal` (`data-video-large`), çift tık, Ctrl+tekerlek,
+  pencere boyutu değişince yeniden sınırlama; `videoMonitorPref.large`.
+- Akış testi: 4 sn’lik renkli WebM üretilir; 2,5. saniyede alınan karenin
+  **mavi** ve zaman etiketinin 2,4–2,5 olduğu doğrulanır. Akış **564/564**.
 
 ## v2.929 — Seçim kutuları tam etiketi gösterir (kırpma yok)
 

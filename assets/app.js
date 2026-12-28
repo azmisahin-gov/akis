@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.929';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.929';
-import { openInUdfEditor } from './udf-editor.js?v=2.929';
-import { HELP_HTML } from './help-content.js?v=2.929';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.929';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.929';
-import { createStorage } from './storage/index.js?v=2.929';
-import { createPlatform } from './platform/index.js?v=2.929';
-import { iconSvg } from './icons.js?v=2.929';
+} from './schema.js?v=2.930';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.930';
+import { openInUdfEditor } from './udf-editor.js?v=2.930';
+import { HELP_HTML } from './help-content.js?v=2.930';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.930';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.930';
+import { createStorage } from './storage/index.js?v=2.930';
+import { createPlatform } from './platform/index.js?v=2.930';
+import { iconSvg } from './icons.js?v=2.930';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.929';
+} from './local-assistant.js?v=2.930';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.929';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.929';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.929';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.929';
+} from './assistant-tasks.js?v=2.930';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.930';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.930';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.930';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.929';
+const APP_VERSION = '2.930';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -9007,19 +9007,75 @@ async function addVisualFromBlob(c, m, blob, meta = {}) {
   if ($('#view-report')?.classList.contains('active')) renderReport();
   showToast('Görsel bağlam eklendi. Rapora girmesi için “Rapora ekle”yi açın.');
 }
+// v2.930 — KARE ALMA KAYNAĞI. Aynı kayıtta iki <video> vardır: Inspector'daki
+// görsel bağlam oynatıcısı ve deşifre alanındaki monitör. Önce "visual-video"
+// seçilince kare, deşifrede görünen andan değil o oynatıcının 0. saniyesinden
+// (çoğu kez siyah kare) alınıyordu. Artık görünür deşifre monitörü önceliklidir;
+// kayıt anı SES oynatıcısından okunur, çünkü tek transport odur.
+function videoFrameCaptureTarget(m) {
+  const review = document.querySelector(`#review-video-${CSS.escape(m.id)}`);
+  const visual = document.querySelector(`#visual-video-${CSS.escape(m.id)}`);
+  const usable = (v) => !!(v && v.videoWidth > 0);
+  if (usable(review)) return { video: review, fromReview: true };
+  if (usable(visual)) return { video: visual, fromReview: false };
+  return null;
+}
+function waitVideoEvent(video, name, timeout = 4000) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      video.removeEventListener(name, finish);
+      clearTimeout(timer);
+      resolve();
+    };
+    video.addEventListener(name, finish);
+    const timer = setTimeout(finish, timeout);
+  });
+}
+async function seekVideoFrame(video, at) {
+  if (video.readyState < 1) {
+    await waitVideoEvent(video, 'loadedmetadata');
+    if (video.readyState < 1) return null;
+  }
+  const dur = Number(video.duration);
+  const max = Number.isFinite(dur) && dur > 0 ? Math.max(0, dur - 0.05) : Number.MAX_SAFE_INTEGER;
+  let t = Math.min(Math.max(0, Number(at) || 0), max);
+  // Aynı ana ayarlamak seeked olayı üretmez; kare tazelenmez.
+  if (Math.abs((Number(video.currentTime) || 0) - t) < 0.001 && t > 0.05) t = Math.max(0, t - 0.001);
+  const seeked = waitVideoEvent(video, 'seeked');
+  try {
+    video.currentTime = t;
+  } catch (e) {
+    return null;
+  }
+  await seeked;
+  return Number(video.currentTime) || t;
+}
 async function captureVideoFrame(c, m) {
-  const video =
-    document.querySelector(`#visual-video-${CSS.escape(m.id)}`) ||
-    document.querySelector(`#review-video-${CSS.escape(m.id)}`);
-  if (!isVideoMaterial(m) || !video || !video.videoWidth) {
-    showToast('Bu kayıt video değil veya video hazır değil; önce videoyu oynatın.');
+  if (!isVideoMaterial(m)) {
+    showToast('Bu kayıt video değil; kare alınamaz.');
     return;
   }
-  const at = Number(video.currentTime) || 0;
+  const target = videoFrameCaptureTarget(m);
+  if (!target) {
+    showToast('Video hazır değil; videoyu kısa bir an oynatıp tekrar deneyin.');
+    return;
+  }
+  const { video, fromReview } = target;
+  const player = document.querySelector(`#player-${CSS.escape(m.id)}`);
+  const wanted =
+    fromReview && player && Number.isFinite(player.currentTime) ? player.currentTime : video.currentTime;
+  const at = await seekVideoFrame(video, wanted);
+  if (at == null || !video.videoWidth || video.readyState < 2) {
+    showToast('Kare alınamadı: video karesi hazır değil. Videoyu oynatıp tekrar deneyin.');
+    return;
+  }
   const canvas = document.createElement('canvas');
   canvas.width = video.videoWidth;
   canvas.height = video.videoHeight;
-  canvas.getContext('2d').drawImage(video, 0, 0);
+  canvas.getContext('2d').drawImage(video, 0, 0, canvas.width, canvas.height);
   const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
   if (!blob) {
     showToast('Kare alınamadı.');
@@ -9028,12 +9084,21 @@ async function captureVideoFrame(c, m) {
   await addVisualFromBlob(c, m, blob, {
     kind: 'video-frame',
     atSec: at,
-    method: 'Video oynatıcıda zaman koduna gidilerek kare alma',
+    method: fromReview
+      ? 'Deşifre oynatıcısında görünen andan kare alma'
+      : 'Video oynatıcıda zaman koduna gidilerek kare alma',
     sourceMaterialId: m.id,
     sourceFileName: m.name || m.fileName || '',
     sourceSha256: m.sha256 || '',
     caption: `Kare ${timecode(at, reportTimeFormat())}`
   });
+  // Kısa geri bildirim: kare gerçekten alındı mı, hangi andan?
+  const wrap = video.closest('[data-review-video]');
+  if (wrap) {
+    wrap.classList.add('is-captured');
+    setTimeout(() => wrap.classList.remove('is-captured'), 650);
+  }
+  showToast(`Kare alındı: ${timecode(at, reportTimeFormat())}`);
 }
 
 
@@ -9064,10 +9129,28 @@ function clampVideoRect(r) {
   const y = Math.min(Math.max(0, r.y), Math.max(0, window.innerHeight - h));
   return { x, y, w, h };
 }
+function videoLargeRect() {
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  let w = Math.min(760, Math.max(320, Math.round(vw * 0.52)));
+  let h = Math.round((w * 9) / 16);
+  if (h > vh - 140) {
+    h = Math.max(180, vh - 140);
+    w = Math.round((h * 16) / 9);
+  }
+  return clampVideoRect({ x: Math.round((vw - w) / 2), y: Math.round((vh - h) / 2 - 24), w, h });
+}
 function applyVideoMonitorState(wrap) {
   if (!wrap) return;
   const p = videoMonitorPref();
   const btn = wrap.querySelector('[data-video-float]');
+  const big = wrap.querySelector('[data-video-large]');
+  wrap.classList.toggle('is-large', !!p.large);
+  if (big) {
+    big.textContent = p.large ? 'Normal' : 'Büyüt';
+    big.setAttribute('aria-pressed', p.large ? 'true' : 'false');
+    big.title = p.large ? 'Monitörü eski boyutuna döndür' : 'Monitörü büyüt ve ekranın ortasına al';
+  }
   if (!p.floating) {
     wrap.classList.remove('is-floating');
     wrap.style.left = '';
@@ -9096,9 +9179,21 @@ function setVideoMonitorFloating(wrap, on) {
   if (on) {
     const r = wrap.getBoundingClientRect();
     const next = clampVideoRect({ x: r.left, y: r.top, w: Math.max(240, r.width), h: Math.max(135, r.height) });
-    saveVideoMonitorPref({ floating: true, ...next });
+    saveVideoMonitorPref({ floating: true, large: false, ...next });
   } else {
-    saveVideoMonitorPref({ floating: false });
+    saveVideoMonitorPref({ floating: false, large: false });
+  }
+  applyVideoMonitorState(wrap);
+}
+// "Büyüt": monitörü ekranın ortasına, okunur boyuta alır. İkinci tıklama
+// yerine (satırdaki hâline) döndürür; küçültme değil, aç/kapa.
+function toggleVideoMonitorLarge(wrap) {
+  if (!wrap) return;
+  const p = videoMonitorPref();
+  if (p.large) {
+    saveVideoMonitorPref({ floating: false, large: false });
+  } else {
+    saveVideoMonitorPref({ floating: true, large: true, ...videoLargeRect() });
   }
   applyVideoMonitorState(wrap);
 }
@@ -9125,7 +9220,7 @@ function bindVideoMonitor(wrap) {
         started = true;
         if (!wrap.classList.contains('is-floating')) {
           const next = clampVideoRect({ x: startRect.left, y: startRect.top, w: startRect.width, h: startRect.height });
-          saveVideoMonitorPref({ floating: true, ...next });
+          saveVideoMonitorPref({ floating: true, large: false, ...next });
           applyVideoMonitorState(wrap);
         }
         base = wrap.getBoundingClientRect();
@@ -9145,15 +9240,65 @@ function bindVideoMonitor(wrap) {
       document.removeEventListener('pointerup', end);
       if (!started) return;
       const r = wrap.getBoundingClientRect();
-      saveVideoMonitorPref({ floating: true, x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height) });
+      saveVideoMonitorPref({
+        floating: true,
+        large: false,
+        x: Math.round(r.left),
+        y: Math.round(r.top),
+        w: Math.round(r.width),
+        h: Math.round(r.height)
+      });
+      applyVideoMonitorState(wrap);
     };
     document.addEventListener('pointermove', move);
     document.addEventListener('pointerup', end, { once: true });
   };
   if (grip) grip.addEventListener('pointerdown', (e) => drag(e, 'move'));
   if (handle) handle.addEventListener('pointerdown', (e) => drag(e, 'resize'));
+  // Çift tık: büyüt / normal. Araç düğmelerinde çalışmaz (yanlış tıklama korunur).
+  wrap.addEventListener('dblclick', (e) => {
+    if (e.target.closest && e.target.closest('.review-video-tools')) return;
+    e.preventDefault();
+    toggleVideoMonitorLarge(wrap);
+  });
+  // Yüzen monitörde Ctrl+tekerlek: oranı koruyarak boyutlandır.
+  wrap.addEventListener(
+    'wheel',
+    (e) => {
+      if (!e.ctrlKey || !wrap.classList.contains('is-floating')) return;
+      e.preventDefault();
+      const r = wrap.getBoundingClientRect();
+      const step = e.deltaY < 0 ? 48 : -48;
+      const w = Math.min(Math.max(240, r.width + step), window.innerWidth - 16);
+      const h = Math.round((w * 9) / 16);
+      const next = clampVideoRect({ x: r.left, y: r.top, w, h });
+      saveVideoMonitorPref({ floating: true, large: false, ...next });
+      applyVideoMonitorState(wrap);
+    },
+    { passive: false }
+  );
+}
+let videoResizeBound = false;
+// Pencere küçülünce yüzen monitör ekran dışında kalmasın; dinleyici bir kez
+// bağlanır (modül yüklenirken DOM/window varsayılmaz — metin envanteri aracı
+// app.js'i DOM'suz çalıştırır).
+function bindVideoMonitorResize() {
+  if (videoResizeBound || typeof window === 'undefined') return;
+  videoResizeBound = true;
+  window.addEventListener('resize', () => {
+    document.querySelectorAll('[data-review-video].is-floating').forEach((wrap) => {
+      const r = wrap.getBoundingClientRect();
+      const next = clampVideoRect({ x: r.left, y: r.top, w: r.width, h: r.height });
+      wrap.style.left = `${next.x}px`;
+      wrap.style.top = `${next.y}px`;
+      wrap.style.width = `${next.w}px`;
+      wrap.style.height = `${next.h}px`;
+      saveVideoMonitorPref({ floating: true, ...next });
+    });
+  });
 }
 function bindVideoMonitors(root = document) {
+  bindVideoMonitorResize();
   root.querySelectorAll('[data-review-video]').forEach(bindVideoMonitor);
 }
 
@@ -9189,6 +9334,11 @@ function bindVisualContextEvents() {
     if (vf) {
       const wrap = vf.closest('[data-review-video]');
       setVideoMonitorFloating(wrap, !wrap.classList.contains('is-floating'));
+      return;
+    }
+    const vb = e.target.closest && e.target.closest('[data-video-large]');
+    if (vb) {
+      toggleVideoMonitorLarge(vb.closest('[data-review-video]'));
       return;
     }
     const cap = e.target.closest && e.target.closest('[data-capture-frame]');
@@ -9494,9 +9644,10 @@ function materialCardHtml(m) {
             </div>
             ${isVideoMaterial(m) ? `<div class="review-video-monitor-wrap" data-review-video="${esc(m.id)}">
               <video class="review-video-monitor" id="review-video-${esc(m.id)}" muted playsinline preload="metadata" aria-label="Video karesi — ses zamanıyla senkron; ayrı oynatıcı değildir"></video>
-              <div class="review-video-grip" data-video-grip="${esc(m.id)}" title="Taşımak için sürükleyin" aria-hidden="true"></div>
+              <div class="review-video-grip" data-video-grip="${esc(m.id)}" title="Taşımak için sürükleyin · Çift tık: büyüt/normal" aria-hidden="true"></div>
               <div class="review-video-tools">
-                <button type="button" class="mini-button" data-capture-frame="${esc(m.id)}" title="Geçerli video karesini al">Kare al</button>
+                <button type="button" class="mini-button" data-capture-frame="${esc(m.id)}" title="Ses oynatıcısında görünen andan kare alır; görsel bağlam kaydına ekler">Kare al</button>
+                <button type="button" class="mini-button" data-video-large="${esc(m.id)}" aria-pressed="false" title="Monitörü büyüt ve ekranın ortasına al">Büyüt</button>
                 <button type="button" class="mini-button" data-video-float="${esc(m.id)}" aria-pressed="false" title="Monitörü serbest bırak; sayfada taşıyıp boyutlandırın">Taşı</button>
               </div>
               <div class="review-video-resize" data-video-resize="${esc(m.id)}" aria-hidden="true" title="Yeniden boyutlandır"></div>
@@ -52446,6 +52597,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.930': {
+    title: 'Deşifrede “Kare al” doğru andan kare alır',
+    body:
+      'Deşifre alanındaki video monitöründe “Kare al” kareyi Inspector’daki oynatıcının 0. saniyesinden (çoğu kez siyah) alıyordu; zaman etiketi de yanlış yazılıyordu. Artık ses oynatıcısında görünen andan alır, kare hazır olana kadar bekler ve zamanı gerçek kareyle yazar. Monitörü “Büyüt” veya çift tıkla büyütebilir, “Taşı” ile serbest bırakıp köşeden ya da Ctrl+tekerlekle boyutlandırabilirsiniz; pencere küçülünce monitör ekran dışında kalmaz. Kayıt, metin, onay ve rapor çıktıları değişmez.'
+  },
   '2.929': {
     title: 'Seçim kutuları tam etiketi gösterir (kırpma yok)',
     body:

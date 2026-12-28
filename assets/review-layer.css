@@ -1733,11 +1733,15 @@ body.detail-focus #view-audio > .panel.segment-panel {
   position: absolute;
   right: 0;
   bottom: 0;
-  width: 18px;
-  height: 18px;
+  width: 22px;
+  height: 22px;
   cursor: nwse-resize;
   touch-action: none;
   background: linear-gradient(135deg, transparent 46%, rgba(255, 255, 255, .85) 48%, rgba(255, 255, 255, .85) 56%, transparent 58%);
+}
+#view-audio .review-video-tools .mini-button { white-space: nowrap; }
+#view-audio .review-video-monitor-wrap.is-captured {
+  box-shadow: 0 0 0 3px var(--accent), var(--shadow-md);
 }
 /* Yüzen kip: kullanıcı taşıdığında. */
 #view-audio .review-video-monitor-wrap.is-floating {

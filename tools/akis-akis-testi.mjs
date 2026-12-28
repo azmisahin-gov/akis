@@ -2382,6 +2382,118 @@ async function run() {
     check('seçim kutusu seçili etiketi gösterir', !!selView && selView.view === selView.opt && selView.view.includes('Konuşmacı seçilmedi'), selView ? selView.view : 'yok');
     check('dar panelde metin kırpılmaz (sarar)', !!selView && selView.viewH > 32 && !selView.clipped, selView ? `h=${selView.viewH} kırpıldı=${selView.clipped}` : '');
     check('asıl select tıklama hedefi kalır', !!selView && selView.top === 'SELECT', selView ? selView.top : '');
+
+    // ---- v2.930 — Deşifre alanındaki "Kare al" DOĞRU andan kare alır -------
+    // İki <video> vardır (Inspector görsel bağlam + deşifre monitörü). Eski kod
+    // Inspector videosunu önce seçtiği için kare 0. saniyeden/siyah alınıyordu.
+    // Burada 4 sn'lik renkli bir WebM üretilir: 0–1 kırmızı, 1–2 yeşil,
+    // 2–3 mavi, 3–4 sarı. Ses oynatıcısı 2,5. saniyeye alınır; alınan karenin
+    // MAVİ ve zaman etiketinin 00:00:02.5 olduğu doğrulanır.
+    const videoB64 = await ev(`(async () => {
+      const c = document.createElement('canvas'); c.width = 320; c.height = 180;
+      const ctx = c.getContext('2d');
+      const stream = c.captureStream(30);
+      const rec = new MediaRecorder(stream, { mimeType: 'video/webm;codecs=vp8' });
+      const chunks = [];
+      rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      const stopped = new Promise((r) => { rec.onstop = r; });
+      rec.start(200);
+      const t0 = performance.now();
+      const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00'];
+      await new Promise((resolve) => {
+        const tick = () => {
+          const t = (performance.now() - t0) / 1000;
+          if (t >= 4) { resolve(); return; }
+          ctx.fillStyle = colors[Math.min(3, Math.floor(t))];
+          ctx.fillRect(0, 0, c.width, c.height);
+          requestAnimationFrame(tick);
+        };
+        tick();
+      });
+      rec.stop();
+      await stopped;
+      const blob = new Blob(chunks, { type: 'video/webm' });
+      const buf = await blob.arrayBuffer();
+      let s = '';
+      const bytes = new Uint8Array(buf);
+      for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000));
+      return btoa(s);
+    })()`);
+    await ev(`(() => {
+      const bin = atob(${JSON.stringify(videoB64)});
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      const file = new File([bytes], 'kare_test.webm', { type: 'video/webm' });
+      const dt = new DataTransfer();
+      dt.items.add(file);
+      const input = document.querySelector('#audioInput');
+      input.files = dt.files;
+      input.dispatchEvent(new Event('change', { bubbles: true }));
+      return true;
+    })()`);
+    await waitFor("!!document.querySelector('#intakeDialog[open]')", 10000, 'video teslim bilgisi');
+    await click('#intakeSkip');
+    await waitFor("document.querySelectorAll('#audioList .material-chip').length >= 2", 15000, 'video kaydı listeye girdi');
+    await ev("document.querySelectorAll('#audioList .material-chip')[1].click()");
+    await waitFor("!!document.querySelector('#audioDetail video.review-video-monitor')", 15000, 'video monitörü');
+    await waitFor("document.querySelector('#audioDetail video.review-video-monitor')?.readyState >= 1", 15000, 'video metadata');
+    await ev(`(async () => {
+      const p = document.querySelector('#audioDetail audio');
+      p.currentTime = 2.5;
+      await new Promise((r) => { p.addEventListener('seeked', r, { once: true }); setTimeout(r, 800); });
+      return true;
+    })()`);
+    await sleep(600);
+    const videoReady = await ev(`(() => {
+      const rv = document.querySelector('#audioDetail video.review-video-monitor');
+      const p = document.querySelector('#audioDetail audio');
+      return { rv: rv ? { w: rv.videoWidth, t: rv.currentTime, rs: rv.readyState } : null, p: p ? p.currentTime : -1 };
+    })()`);
+    check('deşifre video monitörü hazır', !!videoReady.rv && videoReady.rv.w > 0, JSON.stringify(videoReady));
+    await ev("document.querySelector('#audioDetail .review-video-monitor-wrap [data-capture-frame]').click()");
+    await waitFor("/Kare alındı/.test(document.querySelector('#toast')?.textContent||'')", 8000, 'kare alma bildirimi');
+    await waitFor("!!document.querySelector('#audioDetail .visual-current img.visual-thumb')", 8000, 'görsel bağlam küçük resmi');
+    const frame = await ev(`(async () => {
+      const img = document.querySelector('#audioDetail .visual-current img.visual-thumb');
+      const meta = img && img.closest('.visual-item')?.querySelector('.visual-meta')?.textContent || '';
+      if (!img) return null;
+      const im = new Image();
+      im.src = img.src;
+      await im.decode();
+      const c = document.createElement('canvas');
+      c.width = im.naturalWidth; c.height = im.naturalHeight;
+      c.getContext('2d').drawImage(im, 0, 0);
+      const d = c.getContext('2d').getImageData(Math.floor(c.width / 2), Math.floor(c.height / 2), 1, 1).data;
+      return { r: d[0], g: d[1], b: d[2], w: c.width, h: c.height, meta: meta.replace(/\\s+/g, ' ').trim() };
+    })()`);
+    check(
+      'kare al deşifredeki andan alınır (mavi kare, 2,5. saniye)',
+      !!frame && frame.b > 150 && frame.r < 110 && frame.g < 110 && /00:00:02\.[45]/.test(frame.meta),
+      frame ? `RGB ${frame.r},${frame.g},${frame.b} · ${frame.meta}` : 'kare yok'
+    );
+    await shot('94-kare-al');
+
+    // ---- v2.930 — Monitör: Büyüt / çift tık / Ctrl+tekerlek ----------------
+    const bigBtn = "document.querySelector('#audioDetail [data-video-large]')";
+    await ev(`${bigBtn}.click()`);
+    await sleep(300);
+    const largeState = await ev(`(() => { const w = document.querySelector('#audioDetail .review-video-monitor-wrap'); const b = ${bigBtn}; const r = w.getBoundingClientRect(); return { floating: w.classList.contains('is-floating'), large: w.classList.contains('is-large'), w: Math.round(r.width), label: b.textContent }; })()`);
+    check('Büyüt monitörü serbest ve geniş yapar', largeState.floating && largeState.large && largeState.w > 400 && largeState.label === 'Normal', JSON.stringify(largeState));
+    await ev(`${bigBtn}.click()`);
+    await sleep(250);
+    const normalState = await ev(`(() => { const w = document.querySelector('#audioDetail .review-video-monitor-wrap'); return { floating: w.classList.contains('is-floating'), label: ${bigBtn}.textContent }; })()`);
+    check('Normal monitörü satırına döndürür', !normalState.floating && normalState.label === 'Büyüt', JSON.stringify(normalState));
+    await ev("(() => { const w = document.querySelector('#audioDetail .review-video-monitor-wrap'); w.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })); return true; })()");
+    await sleep(300);
+    const dblState = await ev("(() => { const w = document.querySelector('#audioDetail .review-video-monitor-wrap'); return { floating: w.classList.contains('is-floating'), large: w.classList.contains('is-large') }; })()");
+    check('monitöre çift tık büyütür', dblState.floating && dblState.large, JSON.stringify(dblState));
+    const beforeWheel = await ev("Math.round(document.querySelector('#audioDetail .review-video-monitor-wrap').getBoundingClientRect().width)");
+    await ev("(() => { const w = document.querySelector('#audioDetail .review-video-monitor-wrap'); w.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, ctrlKey: true, deltaY: 120 })); return true; })()");
+    await sleep(250);
+    const afterWheel = await ev("Math.round(document.querySelector('#audioDetail .review-video-monitor-wrap').getBoundingClientRect().width)");
+    check('Ctrl+tekerlek monitörü küçültür', afterWheel < beforeWheel && afterWheel >= 240, `${beforeWheel} → ${afterWheel}`);
+    await ev(`${bigBtn}.click()`);
+    await sleep(200);
   } finally {
     cleanup();
   }

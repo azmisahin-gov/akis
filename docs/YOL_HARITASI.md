@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.929.**
+yazılır. **Güncel sürüm: v2.930.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.930 Deşifrede “Kare al” doğru andan** (2026-12-28):
+> Deşifre alanındaki video monitöründe “Kare al” Inspector oynatıcısının 0. saniyesinden (siyah) kare alıyordu; artık ses oynatıcısında görünen andan alır, `seeked` beklenir ve zaman gerçek kareyle yazılır. Monitöre “Büyüt”/çift tık, “Taşı”, köşeden veya Ctrl+tekerlekle boyutlandırma eklendi; pencere küçülünce ekran dışında kalmaz. Akış 564/564.
 
 > **v2.929 Seçim kutuları kırpmaz** (2026-12-26):
 > Bölüm düzenlemedeki “Bölüm kararı”/“Konuşmacı” seçimlerinde uzun etiket kesiliyordu; görünür yüzey artık SARAR, şeffaf `<select>` tıklama/klavye/ekran okuyucuyu korur. Dinleme yardımcısı etiketleri kısaltıldı ve kırpılmaz. Birim 5882, akış 558/558; UI 0.
