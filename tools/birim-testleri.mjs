@@ -4311,6 +4311,7 @@ console.log('\n== [70] Birleştirme adayı: deterministik ölçüt (v2.198)');
     'env',
     'foreignLanguage',
     'inaudibleObs',
+    'inaudibleText',
     'long',
     'machine',
     'merge',
@@ -5710,6 +5711,12 @@ eq('varsayılan sıra KÜNYE dördüncü', T.reportBodyOrder(c)[3], 'identity');
     const n = segs.filter((s, i) => T.segMatchesFilter(s, key, segs[i - 1], i, issueSet, mergeSet, boundarySet)).length;
     eq(`sayaç = filtre · ${key}`, c[key], n);
   }
+  // v2.934 — “Anlaşılmadı” (kontrol durumu) ile “[anlaşılmıyor]” (metin etiketi)
+  // ayrı süzgeçlerdir; metin etiketi durum süzgecine girmez.
+  const tagOnly = { id: 'sT', start: '00:00:00.000', end: '00:00:02.000', review: 'approved', text: 'bir [anlaşılmıyor] söz' };
+  eq('metin etiketi süzgeci yakalar', T.segMatchesFilter(tagOnly, 'inaudibleText'), true);
+  eq('durum süzgeci metin etiketini saymaz', T.segMatchesFilter(tagOnly, 'inaudible'), false);
+  eq('metin etiketi sayacı', T.segCounts({ id: 'mT', segments: [tagOnly] }).inaudibleText, 1);
 }
 
 // [96] v2.241 — Bölüm iş durumu: "bu bölüm ne istiyor?" tek satır.
@@ -13512,6 +13519,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('sıradaki işte tırnak uyarısı', T.nextWorkItems(qMat).some((x) => x.key === 'quote'), true);
   eq('bilinmeyen etiket', T.unknownBracketTags('[bilinmeyen] [anlaşılmıyor] [bkz. 3] [...]'), ['[bilinmeyen]']);
   eq('dil şaklatması tanımlı etiket', T.unknownBracketTags('[dil şaklatması]'), []);
+  eq('eski dil şaklatma yazımı tanımlı', T.unknownBracketTags('[dil şaklatma]'), []);
   const warnMenu = T.quickMenuHtml(0, 'metin [bilinmeyen]');
   eq('menü tanımsız işareti uyarır', /Tanımsız işaret/.test(warnMenu) && /\[bilinmeyen\]/.test(warnMenu), true);
   const c2 = T.emptyCaseForTest({ id: 'cNot' });

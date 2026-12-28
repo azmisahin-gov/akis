@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.933.**
+yazılır. **Güncel sürüm: v2.934.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.934 Anlaşılmadı (durum) ≠ Anlaşılmıyor (metin)** (2026-12-28):
+> Süzgeçte “Anlaşılmadı (durum)” yalnız kontrol durumunu, “Anlaşılmıyor (metin)” metin etiketini gösterir; boş süzgeç nedeni ve geçiş düğmesi yazar. Eski [dil şaklatma] yazımı tanınır; menüde [dil şaklatması]. “Sıradaki iş”te dosya kapısı “tüm kayıtlar”, kayıt işleri “yalnız bu kayıt” olarak işaretlendi. Akış 574/574.
 
 > **v2.933 Bakanlık usul kontrolü katlanır** (2026-12-28):
 > Yedi maddelik kişisel usul listesi varsayılan kapalı; başlıkta 0/7 sayısı, tek tıkla açılır. Kontrol panelinde rapor engelleri ve doğrulama özeti öne çıkar. Liste rapora girmez. Akış 571/571.

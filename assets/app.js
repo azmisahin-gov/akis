@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.933';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.933';
-import { openInUdfEditor } from './udf-editor.js?v=2.933';
-import { HELP_HTML } from './help-content.js?v=2.933';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.933';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.933';
-import { createStorage } from './storage/index.js?v=2.933';
-import { createPlatform } from './platform/index.js?v=2.933';
-import { iconSvg } from './icons.js?v=2.933';
+} from './schema.js?v=2.934';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.934';
+import { openInUdfEditor } from './udf-editor.js?v=2.934';
+import { HELP_HTML } from './help-content.js?v=2.934';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.934';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.934';
+import { createStorage } from './storage/index.js?v=2.934';
+import { createPlatform } from './platform/index.js?v=2.934';
+import { iconSvg } from './icons.js?v=2.934';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.933';
+} from './local-assistant.js?v=2.934';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.933';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.933';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.933';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.933';
+} from './assistant-tasks.js?v=2.934';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.934';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.934';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.934';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.933';
+const APP_VERSION = '2.934';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -991,8 +991,14 @@ function quoteBalance(segs) {
 }
 // Metinde tanımsız `[etiket]` var mı? Yalnız küçük harfli sözcük etiketleri
 // denetlenir; `[bkz. 3]`, `[...]` gibi alıntı/eksiltme işaretleri DOKUNULMAZ.
+// Eski yazım: [dil şaklatma] v2.767'den önce kullanıldı; tanımsız sayılıp raporu
+// kilitlemesin. Menüde yalnız kanonik biçim görünür.
+const QUICK_TAG_ALIASES = { '[dil şaklatma]': '[dil şaklatması]' };
+function knownQuickTagSet() {
+  return new Set([...QUICK_TAGS.map((t) => t.text), ...Object.keys(QUICK_TAG_ALIASES)]);
+}
 function unknownBracketTags(text) {
-  const known = new Set(QUICK_TAGS.map((t) => t.text));
+  const known = knownQuickTagSet();
   const out = [];
   const re = /\[([^\]]{1,40})\]/g;
   let m;
@@ -15318,7 +15324,8 @@ const SEG_FILTERS = [
     'Onaylanmamış TÜM bölümler. Makine "Çözümlendi" ve "Belirsiz" de onay gerektirdiği için buradadır; "Çözümlendi"/"Belirsiz" çiplerinden tek tek bulunur.'
   ],
   ['approved', REVIEW_LABEL.approved],
-  ['inaudible', REVIEW_LABEL.inaudible],
+  ['inaudible', 'Anlaşılmadı (durum)', 'Kontrol durumu “Anlaşılmadı” olan bölümler. Metinde [anlaşılmıyor] etiketi olanlar ayrı süzgeçtedir.'],
+  ['inaudibleText', 'Anlaşılmıyor (metin)', 'Metinde [anlaşılmıyor] veya [kısmen anlaşılmıyor] etiketi var. Kontrol durumu “Anlaşılmadı”dan AYRIDIR.'],
   ['relisten', REVIEW_LABEL.relisten],
   ['quick', 'Hızlı onaya uygun', 'Gözlemlenebilir işaretlere göre hızlı onaya uygun; onay yine dinlemeyle verilir.'],
   // v2.674 — Hazırlık satırları bu filtreleri kullanır: satır sayısı ile
@@ -15352,6 +15359,7 @@ const CONDITIONAL_FILTERS = new Set([
   'boundary',
   'long',
   'overlap',
+  'inaudibleText',
   'inaudibleObs',
   'notAudible',
   'distance',
@@ -16339,6 +16347,12 @@ function unreviewedWarningText(allSegs, target, opts = {}) {
 function segmentHasObs(s, key) {
   return !!(s && s.obs && s.obs[key]);
 }
+const INAUDIBLE_TEXT_TAGS = ['[anlaşılmıyor]', '[kısmen anlaşılmıyor]'];
+// Metin etiketi “anlaşılmıyor” ile KONTROL DURUMU “Anlaşılmadı” ayrıdır.
+function segmentHasInaudibleText(s) {
+  const t = trLowerCase((s && s.text) || '');
+  return !!t && INAUDIBLE_TEXT_TAGS.some((tag) => t.includes(tag));
+}
 // v2.596 — ORTAM SESİ ETİKETLERİ. Metne yazılan gözlem etiketleridir; ses
 // analizi değildir. Tek çip bu bölümleri bulur (kaynak ayrıştırma yapılmaz).
 const ENV_SOUND_TAGS = ['[müzik/ses]', '[telefon zili]', '[gürültü]', '[yankı]', '[sessizlik]', '[rüzgar]', '[trafik/araç]', '[mikrofon teması]'];
@@ -16381,6 +16395,7 @@ function segMatchesFilter(s, filter, prev, idx, issueSet, mergeSet, boundarySet)
   if (filter === 'boundary') return !!(boundarySet && boundarySet.has(idx));
   if (filter === 'long') return segmentIsLong(s);
   if (filter === 'overlap') return segmentHasObs(s, 'overlap');
+  if (filter === 'inaudibleText') return segmentHasInaudibleText(s);
   if (filter === 'inaudibleObs') return segmentHasObs(s, 'inaudible');
   if (filter === 'notAudible') return segmentHasObs(s, 'notAudible');
   if (filter === 'distance') return segmentHasObs(s, 'distance');
@@ -16397,6 +16412,7 @@ function segCounts(m) {
     quick: 0,
     approved: 0,
     inaudible: 0,
+    inaudibleText: 0,
     relisten: 0,
     ambiguous: 0,
     machine: 0,
@@ -16426,6 +16442,7 @@ function segCounts(m) {
     if (segSpeakerMissing(s)) c.noSpeaker++;
     if (segBlankApproved(s)) c.blank++;
     if (segmentHasObs(s, 'overlap')) c.overlap++;
+    if (segmentHasInaudibleText(s)) c.inaudibleText++;
     if (segmentHasObs(s, 'inaudible')) c.inaudibleObs++;
     if (segmentHasObs(s, 'notAudible')) c.notAudible++;
     if (segmentHasObs(s, 'distance')) c.distance++;
@@ -16866,7 +16883,7 @@ function nextWorkReadinessHtml(c) {
   return (
     `<div class="nw-file"><div class="nw-file-head"><b>Dosya geneli · rapor kapısı</b>` +
     `<span class="nw-count">${gate.length}</span></div>` +
-    `<p class="nw-note">Bu maddeler tek bir kayda ait değildir; rapor çıktısını etkiler.` +
+    `<p class="nw-note">Bu sayı her kaydın penceresinde aynıdır; tek bir kayda ait değildir, rapor çıktısını etkiler.` +
     `${summary.blocking ? ` Engelleyen: ${summary.blocking}.` : ''}</p>` +
     `<div class="nw-file-list">${rows}</div>${more}` +
     `<button type="button" class="mini-button" data-nw-report="1" title="Rapor ekranını ve Kontrol panelini açar">Rapor → Kontrol</button>` +
@@ -16908,7 +16925,7 @@ function nextWorkListHtml(m) {
     .join('');
   return (
     gateHtml +
-    `<p class="nw-lead"><span class="nw-kicker">Sıradaki iş · ${esc(uiRecordName(m))}</span> <b>${esc(top.label)}</b> ` +
+    `<p class="nw-lead"><span class="nw-kicker">Sıradaki iş · ${esc(uiRecordName(m))} · yalnız bu kayıt</span> <b>${esc(top.label)}</b> ` +
     `<span class="nw-count">${top.count}</span> <span class="nw-more">${
       items.length > 1 ? `+${items.length - 1} iş` : 'tek iş'
     }</span></p>` +
@@ -16917,7 +16934,7 @@ function nextWorkListHtml(m) {
       ? `<p class="nw-note">Gizlenen sınır önerisi: ${hiddenBoundaryCount(m)}. <button type="button" class="mini-button" data-nw-restore="1" title="Gizlenen sınır önerilerini yeniden göster">Geri göster</button></p>`
       : '') +
     textTagsHiddenNote(m) +
-    `<p class="nw-note">Bu liste yalnız bu kaydı kapsar. Dosyanın tamamı ve rapor engelleri için Rapor → Kontrol.</p>`
+    `<p class="nw-note">Kayıt işleri yalnız bu kaydı kapsar; üstteki dosya kapısı tüm kayıtlar için ortaktır.</p>`
   );
 }
 // Diyalog hangi kayda ait? Açık kayıt; yoksa bölümü olan ilk kayıt.
@@ -17996,7 +18013,21 @@ function segListHtml(m) {
     .map((s, i) => ({ s, i }))
     .filter((x) => segMatchesFilter(x.s, filter, segs[x.i - 1], x.i, issueSet, mergeSet, boundarySet))
     .filter((x) => !segSpkFilter(m) || (x.s.speaker || '') === segSpkFilter(m));
-  if (!rows.length) return '<div class="seg-empty-note">Bu filtreye uyan bölüm yok.</div>';
+  if (!rows.length) {
+    const FILTER_EMPTY_NOTES = {
+      inaudible:
+        'Bu süzgeç yalnız kontrol durumu “Anlaşılmadı” olan bölümleri gösterir. Metinde [anlaşılmıyor] etiketi olan bölümler “Anlaşılmıyor (metin)” süzgecindedir.',
+      inaudibleText:
+        'Metinde [anlaşılmıyor] veya [kısmen anlaşılmıyor] etiketi olan bölüm yok. Kontrol durumu “Anlaşılmadı” ise “Anlaşılmadı (durum)” süzgecini kullanın.'
+    };
+    const alt =
+      filter === 'inaudible'
+        ? ' <button type="button" class="mini-button" data-seg-filter="inaudibleText">Anlaşılmıyor (metin) süzgecine geç</button>'
+        : filter === 'inaudibleText'
+          ? ' <button type="button" class="mini-button" data-seg-filter="inaudible">Anlaşılmadı (durum) süzgecine geç</button>'
+          : '';
+    return `<div class="seg-empty-note">${esc(FILTER_EMPTY_NOTES[filter] || 'Bu filtreye uyan bölüm yok.')}${alt}</div>`;
+  }
   // İç içe (eşzamanlı) satır haritası BİR KEZ hesaplanır; her satırda yeniden
   // hesaplanmaz (liste uzun olabilir).
   const nest = nestedSegMap(segs);
@@ -20055,6 +20086,7 @@ const SEG_FILTER_ICONS = {
   boundary: 'merge',
   long: 'scissors',
   overlap: 'evidence',
+  inaudibleText: 'earOff',
   inaudibleObs: 'earOff',
   notAudible: 'volumeOff',
   distance: 'signal',
@@ -20079,6 +20111,7 @@ const SEG_FILTER_SHORT = {
   boundary: 'Sınır',
   long: 'Uzun',
   overlap: 'Üst üste',
+  inaudibleText: 'Metin',
   inaudibleObs: 'Anlaşılmayan',
   notAudible: 'Duyulmuyor',
   distance: 'Uzaktan',
@@ -52706,6 +52739,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.934': {
+    title: '“Anlaşılmadı” ile “anlaşılmıyor” ayrıldı; eski dil şaklatma yazımı tanındı',
+    body:
+      'Süzgeç şeridinde “Anlaşılmadı (durum)” yalnız kontrol durumu Anlaşılmadı olan bölümleri gösterir; metinde [anlaşılmıyor] etiketi olanlar için ayrı “Anlaşılmıyor (metin)” süzgeci vardır. Durum süzgeci boşsa nedeni ve diğer süzgece geçiş düğmesi yazar. Eski [dil şaklatma] yazımı da tanınır; tanımsız etiket kilidi üretmez, menüde kanonik [dil şaklatması] görünür. “Sıradaki iş” penceresinde üstteki dosya kapısı “tüm kayıtlar” olarak işaretlendi; aynı sayı her kayıtta görünür, kayıt işleri ise yalnız o kaydı kapsar. Veri, metin ve rapor çıktıları değişmez.'
+  },
   '2.933': {
     title: 'Bakanlık usul kontrolü katlanır',
     body:

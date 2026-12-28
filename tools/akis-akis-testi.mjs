@@ -2545,6 +2545,28 @@ async function run() {
     await shot('96-rapor-kontrol-390');
     await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
     await sleep(300);
+
+    // ---- v2.934 — “Anlaşılmadı (durum)” ≠ “Anlaşılmıyor (metin)” -----------
+    await click('[data-view="review"]');
+    await sleep(700);
+    await ev("document.querySelectorAll('#audioList .material-chip')[0]?.click()");
+    await waitFor("!!document.querySelector('#segmentPanelBody textarea[data-key=\"text\"]')", 10000, 'bölüm metni');
+    await ev("document.querySelector('#audioDetail .seg-item')?.click()");
+    await sleep(300);
+    await fill('#segmentPanelBody textarea[data-key="text"]', 'bir [anlaşılmıyor] söz');
+    await sleep(500);
+    const filterLabels = await ev(`(() => {
+      const d = document.querySelector('#audioDetail');
+      const t = d.querySelector('[data-seg-filter="inaudibleText"]');
+      const s = d.querySelector('[data-seg-filter="inaudible"]');
+      return { textChip: !!t, textLabel: t ? t.innerText.replace(/\s+/g, ' ').trim() : '', statusLabel: s ? s.innerText.replace(/\s+/g, ' ').trim() : '' };
+    })()`);
+    check('“Anlaşılmıyor (metin)” süzgeci görünür', filterLabels.textChip && /Metin/.test(filterLabels.textLabel), JSON.stringify(filterLabels));
+    check('“Anlaşılmadı (durum)” süzgeci ayrı', /Anlaşılmadı/.test(filterLabels.statusLabel) && !/Metin/.test(filterLabels.statusLabel), filterLabels.statusLabel);
+    await ev("document.querySelector('#audioDetail [data-seg-filter=\"inaudibleText\"]').click()");
+    await sleep(500);
+    const textFiltered = await ev("document.querySelectorAll('#audioDetail .seg-item').length");
+    check('metin etiketi süzgeci bölümü gösterir', textFiltered >= 1, String(textFiltered));
   } finally {
     cleanup();
   }
