@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.934.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.935.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.935 — Boş süzgeç takılı kalmaz; dosya kapısı eksiksiz listelenir
+
+### KULLANICI NE GÖRECEK
+- **Sayısı sıfır olan süzgeç “Tümü”ye döner.** “Anlaşılmadı (durum)” gibi bir
+  süzgeç boşken kayıt değiştirince listede takılı kalmaz; her kayıt kendi
+  bölümleriyle açılır.
+- Boş süzgece basılırsa liste boşalmaz: **neden boş olduğu** ve
+  **“Anlaşılmıyor (metin)” süzgeci** söylenir.
+- **“Dosya geneli · tüm kayıtlar” kapısı maddelerin tamamını gösterir.**
+  “+1 dosya düzeyi madde daha” satırı kalktı; her satır Rapor → Kontrol’de
+  ilgili maddeyi açar. Aynı sayının her kayıtta görünmesi normaldir: bu kapı
+  dosya genelidir, kayda özel değildir.
+- Kayıt işleri başlığı **“yalnız bu kayıt”** olarak kalır; alt not kapsamı yazar.
+- Veri, metin, onay ve rapor çıktıları değişmez.
+
+### TEKNİK
+- `renderSegments`: koşullu olmayan süzgeçler de sayısı 0 ise `uiFilter='all'`.
+- Süzgeç tıklamasında `segCounts` kontrolü; 0 ise uygulanmaz, açıklama gösterilir.
+- `nextWorkReadinessHtml`: 5 satır sınırı ve “+N” notu kaldırıldı; tüm kapı
+  satırları çizilir.
+- Akış testi: kapı satır sayısı = başlıktaki sayı; boş süzgeç uygulanmaz;
+  kayıt değişince süzgeç taşınmaz (576/576).
 
 ## v2.934 — “Anlaşılmadı” (durum) ile “Anlaşılmıyor” (metin) ayrıldı
 

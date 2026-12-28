@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.934';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.934';
-import { openInUdfEditor } from './udf-editor.js?v=2.934';
-import { HELP_HTML } from './help-content.js?v=2.934';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.934';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.934';
-import { createStorage } from './storage/index.js?v=2.934';
-import { createPlatform } from './platform/index.js?v=2.934';
-import { iconSvg } from './icons.js?v=2.934';
+} from './schema.js?v=2.935';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.935';
+import { openInUdfEditor } from './udf-editor.js?v=2.935';
+import { HELP_HTML } from './help-content.js?v=2.935';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.935';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.935';
+import { createStorage } from './storage/index.js?v=2.935';
+import { createPlatform } from './platform/index.js?v=2.935';
+import { iconSvg } from './icons.js?v=2.935';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.934';
+} from './local-assistant.js?v=2.935';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.934';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.934';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.934';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.934';
+} from './assistant-tasks.js?v=2.935';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.935';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.935';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.935';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.934';
+const APP_VERSION = '2.935';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -16870,7 +16870,6 @@ function nextWorkReadinessHtml(c) {
     );
   }
   const rows = gate
-    .slice(0, 5)
     .map(
       (it) =>
         `<button type="button" class="nw-file-row tone-${readinessSeverity(it.key) === 'blocking' ? 'bad' : 'warn'}" data-nw-ready="${esc(it.key)}" title="${esc(it.detail || '')}">` +
@@ -16879,13 +16878,12 @@ function nextWorkReadinessHtml(c) {
         `<span class="nw-file-go">git ›</span></button>`
     )
     .join('');
-  const more = gate.length > 5 ? `<p class="nw-note">+${gate.length - 5} dosya düzeyi madde daha. Rapor → Kontrol’de tamamı görünür.</p>` : '';
   return (
-    `<div class="nw-file"><div class="nw-file-head"><b>Dosya geneli · rapor kapısı</b>` +
+    `<div class="nw-file"><div class="nw-file-head"><b>Dosya geneli · tüm kayıtlar</b>` +
     `<span class="nw-count">${gate.length}</span></div>` +
     `<p class="nw-note">Bu sayı her kaydın penceresinde aynıdır; tek bir kayda ait değildir, rapor çıktısını etkiler.` +
     `${summary.blocking ? ` Engelleyen: ${summary.blocking}.` : ''}</p>` +
-    `<div class="nw-file-list">${rows}</div>${more}` +
+    `<div class="nw-file-list">${rows}</div>` +
     `<button type="button" class="mini-button" data-nw-report="1" title="Rapor ekranını ve Kontrol panelini açar">Rapor → Kontrol</button>` +
     `</div>`
   );
@@ -19543,9 +19541,10 @@ function renderSegments(m, card) {
   const counts = segCounts(m);
   const reviewed = counts.approved + counts.inaudible;
   const pct = segs.length ? Math.round((reviewed / segs.length) * 100) : 0;
-  // Koşullu filtre boşaldıysa "Tümü"ye dön (v2.198): çipi çizilmeyen bir
-  // filtrede kalmak listeyi boş gösterir.
-  if (CONDITIONAL_FILTERS.has(segFilter(m)) && !counts[segFilter(m)]) m.uiFilter = 'all';
+  // Boş kalan süzgeçte kalmak listeyi boş gösterir (v2.198/v2.935): koşullu
+  // olsun olmasın, sayısı 0 olan süzgeç "Tümü"ye döner. Böylece kayıt
+  // değiştirince önceki kaydın boş süzgeci taşınmaz.
+  if (segFilter(m) !== 'all' && !counts[segFilter(m)]) m.uiFilter = 'all';
   // Konuşmacı süzgeci silinen/yeniden adlandırılan kişide boş liste bırakmasın.
   if (m.uiSpkFilter && !segs.some((s) => (s.speaker || '') === m.uiSpkFilter)) m.uiSpkFilter = '';
   const filter = segFilter(m);
@@ -47530,7 +47529,17 @@ document.addEventListener('click', (e) => {
       const id = materialIdFromEl(b);
       const m = c.materials.find((x) => x.id === id);
       if (m) {
-        m.uiFilter = b.dataset.segFilter;
+        const key = b.dataset.segFilter;
+        const counts = segCounts(m);
+        if (key !== 'all' && !counts[key]) {
+          showToast(
+            key === 'inaudible'
+              ? 'Bu kayıtta kontrol durumu “Anlaşılmadı” olan bölüm yok. Metinde [anlaşılmıyor] etiketi olanlar “Anlaşılmıyor (metin)” süzgecindedir.'
+              : 'Bu süzgece uyan bölüm yok.'
+          );
+          return;
+        }
+        m.uiFilter = key;
         renderSegments(m, card);
       }
     } else if (b.dataset.segClearFilters !== undefined) {
@@ -52739,6 +52748,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.935': {
+    title: 'Boş süzgeç takılı kalmaz; dosya kapısı eksiksiz listelenir',
+    body:
+      'Sayısı sıfır olan bir süzgeç artık “Tümü”ye döner ve kayıt değiştirince önceki kaydın boş süzgeci taşınmaz. “Anlaşılmadı (durum)” süzgecine boşken basılırsa liste boşalmaz; neden boş olduğu ve “Anlaşılmıyor (metin)” süzgeci söylenir. “Sıradaki iş” penceresindeki “Dosya geneli · tüm kayıtlar” kapısı artık maddelerin TAMAMINI gösterir; “+1 madde daha” satırı kalktı, her satır Rapor → Kontrol’de ilgili maddeyi açar. Veri, metin ve rapor çıktıları değişmez.'
+  },
   '2.934': {
     title: '“Anlaşılmadı” ile “anlaşılmıyor” ayrıldı; eski dil şaklatma yazımı tanındı',
     body:

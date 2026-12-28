@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.934.**
+yazılır. **Güncel sürüm: v2.935.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.935 Boş süzgeç takılı kalmaz** (2026-12-28):
+> Sayısı 0 olan süzgeç “Tümü”ye döner; kayıt değişince taşınmaz. Boş süzgece basınca neden ve “Anlaşılmıyor (metin)” süzgeci söylenir. Dosya kapısı maddelerin tamamını gösterir; “+1 madde daha” kalktı. Akış 576/576.
 
 > **v2.934 Anlaşılmadı (durum) ≠ Anlaşılmıyor (metin)** (2026-12-28):
 > Süzgeçte “Anlaşılmadı (durum)” yalnız kontrol durumunu, “Anlaşılmıyor (metin)” metin etiketini gösterir; boş süzgeç nedeni ve geçiş düğmesi yazar. Eski [dil şaklatma] yazımı tanınır; menüde [dil şaklatması]. “Sıradaki iş”te dosya kapısı “tüm kayıtlar”, kayıt işleri “yalnız bu kayıt” olarak işaretlendi. Akış 574/574.

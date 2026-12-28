@@ -2509,11 +2509,16 @@ async function run() {
       return {
         file: !!file,
         rows: file ? file.querySelectorAll('[data-nw-ready]').length : 0,
+        count: file ? Number(file.querySelector('.nw-count')?.textContent || 0) : 0,
         reportBtn: !!d.querySelector('[data-nw-report]'),
         text: file ? file.innerText.replace(/\s+/g, ' ').trim().slice(0, 160) : ''
       };
     })()`);
-    check('sıradaki iş dosya geneli rapor kapısını gösterir', nwGate.file && nwGate.rows >= 1 && nwGate.reportBtn, JSON.stringify(nwGate));
+    check(
+      'sıradaki iş dosya geneli rapor kapısını eksiksiz gösterir',
+      nwGate.file && nwGate.rows >= 1 && nwGate.rows === nwGate.count && nwGate.reportBtn,
+      JSON.stringify(nwGate)
+    );
     await ev("document.querySelector('#nextWorkDialog [data-nw-report]').click()");
     await waitFor("document.body.dataset.view==='report' && document.querySelector('#reportSide')?.classList.contains('open')", 8000, 'rapor kontrol paneli');
     const reportLayout = async () =>
@@ -2567,6 +2572,19 @@ async function run() {
     await sleep(500);
     const textFiltered = await ev("document.querySelectorAll('#audioDetail .seg-item').length");
     check('metin etiketi süzgeci bölümü gösterir', textFiltered >= 1, String(textFiltered));
+    // Boş süzgeç uygulanmaz; neden söylenir.
+    await ev("document.querySelector('#audioDetail [data-seg-filter=\"inaudible\"]').click()");
+    await sleep(400);
+    const zeroFilter = await ev(`(() => ({
+      on: !!document.querySelector('#audioDetail [data-seg-filter="inaudible"].on'),
+      toast: document.querySelector('#toast')?.textContent || ''
+    }))()`);
+    check('boş durum süzgeci uygulanmaz', !zeroFilter.on && /Anlaşılmadı/.test(zeroFilter.toast), JSON.stringify(zeroFilter));
+    // Süzgeç kayıt değişince taşınmaz.
+    await ev("document.querySelectorAll('#audioList .material-chip')[1]?.click()");
+    await sleep(700);
+    const carried = await ev("document.querySelector('#audioDetail .seg-filter-banner')?.hidden !== false");
+    check('süzgeç kayıt değişince taşınmaz', carried === true);
   } finally {
     cleanup();
   }
