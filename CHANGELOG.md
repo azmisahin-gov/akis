@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.939.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.940.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.940 — Beyanlı sessiz kayıt teslimde “eksik” sayılmaz
+
+### KULLANICI NE GÖRECEK
+- Hiç bölümü olmayan bir kayıt (tamamen sessiz veya yalnız gürültü) için
+  kapsam panelinde **“Boşlukları dinledim — konuşma yok”** beyanı verildiyse,
+  **Belgeler ve Teslim → “Bölümlenmemiş kayıt”** satırı artık **“Eksik”**
+  olmaz: **“Tamam”** olur ve “N kayıt dinlendi — konuşma yok beyanı” yazar.
+- **Rapor → Kontrol** hazırlığında da bu kayıt için “Bölümlenmemiş kayıt”
+  uyarısı çıkmaz. Beyan verilmemişse satır **“Eksik”** kalır; beyan otomatik
+  üretilmez.
+- “Bölümlenmemiş ses aralığı” satırıyla çelişki kalkar: aynı kayıt için iki
+  satır da “Tamam” der. Veri, metin, onay ve rapor çıktıları değişmez.
+
+### TEKNİK
+- `materialUnsegmentedOpen`: bölümü olmayan kayıt, geçerli boşluk beyanı
+  (`gapReviewState`) varsa açık sayılmaz.
+- `deliveryChecklistRows`: “Bölümlenmemiş kayıt” satırı beyanlı kaydı “Tamam”
+  gösterir; beyansız kayıt “Eksik” kalır. Kapsam satırı `matDurationSec` kullanır.
+- `reportReadiness`: `noSegments` maddesi yalnız beyansız, bölümü olmayan
+  kayıtları sayar.
+- Birim testleri: beyanlı 0 bölümlü kayıt teslimde ve hazırlıkta tamam;
+  beyansız kayıt eksik.
 
 ## v2.939 — Dinlenmiş boşluklar “eksik” sayılmaz
 

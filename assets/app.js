@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.939';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.939';
-import { openInUdfEditor } from './udf-editor.js?v=2.939';
-import { HELP_HTML } from './help-content.js?v=2.939';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.939';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.939';
-import { createStorage } from './storage/index.js?v=2.939';
-import { createPlatform } from './platform/index.js?v=2.939';
-import { iconSvg } from './icons.js?v=2.939';
+} from './schema.js?v=2.940';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.940';
+import { openInUdfEditor } from './udf-editor.js?v=2.940';
+import { HELP_HTML } from './help-content.js?v=2.940';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.940';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.940';
+import { createStorage } from './storage/index.js?v=2.940';
+import { createPlatform } from './platform/index.js?v=2.940';
+import { iconSvg } from './icons.js?v=2.940';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.939';
+} from './local-assistant.js?v=2.940';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.939';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.939';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.939';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.939';
+} from './assistant-tasks.js?v=2.940';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.940';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.940';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.940';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.939';
+const APP_VERSION = '2.940';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -5772,6 +5772,14 @@ function workPace(c) {
     undated: !dated,
     ready
   };
+}
+// v2.940 — Hiç bölümü olmayan kayıt, geçerli “Boşlukları dinledim — konuşma yok”
+// beyanı varsa bölümlenmemiş sayılmaz: beyan kaydın tüm süresini kapsar.
+function materialUnsegmentedOpen(m) {
+  const segs = (m && m.segments) || [];
+  if (segs.length) return false;
+  const cov = segmentCoverage(segs, matDurationSec(m));
+  return !(cov && cov.ok && gapReviewState(m, cov).reviewed);
 }
 // Kayıt bazında kalan iş: bölüm sesi + bölümlenmemiş (boşluk) ses.
 function materialRemaining(m) {
@@ -30778,12 +30786,18 @@ function reportReadiness(c) {
     'expertField'
   );
   add('materials', 'Ses kaydı yok', materials.length ? 0 : 1, 'evidence', 'Envanter ve deşifre bölümleri boş görünür.');
+  // v2.940 — Geçerli “boşlukları dinledim — konuşma yok” beyanı olan,
+  // tamamen bölümlenmemiş kayıt hazırlıkta eksik sayılmaz.
+  const noSegOpen = materials.filter(materialUnsegmentedOpen).length;
+  const noSegDeclared = materials.filter((m) => !((m && m.segments) || []).length).length - noSegOpen;
   add(
     'noSegments',
     'Bölümlenmemiş kayıt',
-    materials.filter((m) => !(m && m.duplicateOf) && !((m && m.segments) || []).length).length,
+    noSegOpen,
     'audio',
-    'Bu kayıtların deşifre tablosu boş görünür.'
+    noSegDeclared
+      ? `${noSegOpen ? `${noSegOpen} kayıt bölümlenmedi; ` : ''}${noSegDeclared} kayıt dinlendi — konuşma yok beyanı.`
+      : 'Bu kayıtların deşifre tablosu boş görünür.'
   );
   const b = pendingBreakdown(segs);
   // v2.805 — SEÇİMSİZ BELİRSİZ OKUMA ENGELLEMEZ: uzman iki okumayı da yazmıştır;
@@ -34353,8 +34367,19 @@ function deliveryChecklistRows(c) {
   add('Bilirkişi adı', yesNo(box.expertName), txt(box.expertName) || 'Künyede ad alanı boş kalır.');
   add('Konu (künye)', yesNo(box.subject), txt(box.subject) || 'Künyede konu alanı boş kalır.');
   add('Ses/video kaydı', materials.length ? okS : badS, materials.length ? `${materials.length} kayıt` : 'Kayıt yok.');
-  const noSeg = materials.filter((m) => !((m && m.segments) || []).length).length;
-  add('Bölümlenmemiş kayıt', noSeg ? badS : okS, noSeg ? `${noSeg} kayıt` : 'Her kayıtta en az bir bölüm var.');
+  // v2.940 — Beyanlı, tamamen bölümlenmemiş kayıt “Eksik” sayılmaz; beyan
+  // kaydın tüm süresini kapsar. Beyan yoksa satır Eksik kalır.
+  const noSegOpen = materials.filter(materialUnsegmentedOpen).length;
+  const noSegDeclared = materials.filter((m) => !((m && m.segments) || []).length).length - noSegOpen;
+  add(
+    'Bölümlenmemiş kayıt',
+    noSegOpen ? badS : okS,
+    noSegOpen
+      ? `${noSegOpen} kayıt` + (noSegDeclared ? ` · ${noSegDeclared} kayıt dinlendi — konuşma yok beyanı` : '')
+      : noSegDeclared
+        ? `${noSegDeclared} kayıt dinlendi — konuşma yok beyanı; bölüm gerekmiyor.`
+        : 'Her kayıtta en az bir bölüm var.'
+  );
   const b = pendingBreakdown(segs);
   add('Kontrol edilmemiş bölüm', b.total ? badS : okS, b.total ? pendingSummaryText(segs) : 'Tüm bölümler kontrol edildi.');
   const ambAll = segs.filter((s) => segReview(s) === 'ambiguous').length;
@@ -34373,7 +34398,7 @@ function deliveryChecklistRows(c) {
   // v2.939 — “Boşlukları dinledim — konuşma yok” beyanı verilen aralıklar EKSİK
   // değildir; kalan boşluk yoksa satır “Tamam” olur ve beyan yazılır.
   const covItems = materials
-    .map((m) => ({ m, cov: segmentCoverage((m && m.segments) || [], Number(m && m.duration) || 0) }))
+    .map((m) => ({ m, cov: segmentCoverage((m && m.segments) || [], matDurationSec(m)) }))
     .filter((x) => x.cov && x.cov.ok);
   if (!covItems.length) add('Bölümlenmemiş ses aralığı', infoS, 'Kayıt süresi bilinmiyor; kapsama hesaplanamadı.');
   else {
@@ -52894,6 +52919,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.940': {
+    title: 'Beyanlı sessiz kayıt teslimde “eksik” sayılmaz',
+    body:
+      'Hiç bölümü olmayan bir kayıt (tamamen sessiz veya yalnız gürültü) için kapsam panelinde “Boşlukları dinledim — konuşma yok” beyanı verildiğinde, teslim kontrolündeki “Bölümlenmemiş kayıt” satırı artık “Eksik” olmaz; “Tamam” olur ve beyan yazılır. Rapor → Kontrol hazırlığında da bu kayıt için “Bölümlenmemiş kayıt” uyarısı çıkmaz. Beyan verilmemişse satır “Eksik” kalır; beyan otomatik üretilmez. Veri, metin ve rapor çıktıları değişmez.'
+  },
   '2.939': {
     title: 'Dinlenmiş boşluklar artık “eksik” sayılmaz',
     body:

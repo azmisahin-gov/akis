@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.939.**
+yazılır. **Güncel sürüm: v2.940.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.940 Beyanlı sessiz kayıt “eksik” değil** (2026-12-29):
+> Hiç bölümü olmayan kayıt için “Boşlukları dinledim — konuşma yok” beyanı verildiyse teslim kontrolündeki “Bölümlenmemiş kayıt” satırı “Tamam” olur; Rapor → Kontrol hazırlığında da uyarı çıkmaz. Beyansız kayıt “Eksik” kalır. Kapsam satırıyla çelişki kalkar. Akış 581/581.
 
 > **v2.939 Dinlenmiş boşluk “eksik” değil** (2026-12-28):
 > “Boşlukları dinledim — konuşma yok” beyanı verilen aralıklar teslim kontrolünde “Tamam”, iş yükünde kalan iş değil; “dinlenmiş aralık” bilgi satırı. “N bölüm Anlaşılmadı” notu uyarı değil, bilgi. Kapsam %91 gerçeği korunur.

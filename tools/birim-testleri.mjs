@@ -9113,6 +9113,32 @@ console.log('[165] Teslim kontrol listesi (v2.339)');
   eq('beyanlı boşluk teslimde tamam', gapRow[1], 'Tamam');
   eq('beyanlı boşluk açıklaması', /dinlendi/.test(gapRow[2]), true);
 
+  // v2.940 — Hiç bölümü olmayan kayıt + geçerli beyan: "Bölümlenmemiş kayıt"
+  // satırı da Eksik olmaz. Beyan yoksa Eksik kalır (beyan otomatik sayılmaz).
+  const zeroCase = mkCase();
+  zeroCase.materials[0].segments = [];
+  zeroCase.materials[0].duration = 120;
+  const zeroCov = T.segmentCoverage([], 120);
+  zeroCase.materials[0].gapReview = { sig: T.coverageGapSignature(zeroCov), at: '2026-12-29T10:00:00.000Z' };
+  const zeroRows = T.deliveryChecklistRows(zeroCase);
+  eq('0 bölümlü beyanlı kayıt teslimde tamam', find(zeroRows, 'Bölümlenmemiş kayıt')[1], 'Tamam');
+  eq('0 bölümlü beyanlı kayıt açıklaması', /dinlendi/.test(find(zeroRows, 'Bölümlenmemiş kayıt')[2]), true);
+  eq('0 bölümlü beyanlı kayıt kapsamda tamam', find(zeroRows, 'Bölümlenmemiş ses aralığı')[1], 'Tamam');
+  eq(
+    '0 bölümlü beyanlı kayıt hazırlıkta yok',
+    T.reportReadiness(zeroCase).items.some((i) => i.key === 'noSegments'),
+    false
+  );
+  const zeroOpen = mkCase();
+  zeroOpen.materials[0].segments = [];
+  zeroOpen.materials[0].duration = 120;
+  eq('0 bölümlü beyansız kayıt teslimde eksik', find(T.deliveryChecklistRows(zeroOpen), 'Bölümlenmemiş kayıt')[1], 'Eksik');
+  eq(
+    '0 bölümlü beyansız kayıt hazırlıkta var',
+    T.reportReadiness(zeroOpen).items.some((i) => i.key === 'noSegments'),
+    true
+  );
+
   // 10) Kapsama süresi bilinmiyorsa uydurma yüzde YOK.
   const noDur = mkCase();
   delete noDur.materials[0].duration;
