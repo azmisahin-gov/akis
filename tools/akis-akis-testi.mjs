@@ -2639,6 +2639,47 @@ async function run() {
       unknownView.rows >= 1 && unknownView.chipOn,
       JSON.stringify(unknownView)
     );
+
+    // ---- v2.941 — Dosya sayfasındaki şablon düğmeleri ----------------------
+    // Form #caseFormTemplate'ten SONRADAN klonlanır; doğrudan dinleyici ölü
+    // kalıyordu. Ekip, süre hesabı ve arşiv delegasyonla çalışmalı.
+    await click('[data-view="case"]');
+    await waitFor("document.body.dataset.view==='case'", 6000, 'Dosya görünümü');
+    await ev("document.querySelector('.case-section-btn[data-case-section=\"case-sec-5\"]')?.click()");
+    await sleep(200);
+    const teamBefore = await ev("document.querySelectorAll('#teamList .team-card').length");
+    await click('#addTeamBtn');
+    await sleep(300);
+    const teamAfter = await ev("document.querySelectorAll('#teamList .team-card').length");
+    check('şablon düğmesi: ekip üyesi eklenir', teamAfter === teamBefore + 1, `önce=${teamBefore} sonra=${teamAfter}`);
+
+    await ev("document.querySelector('.case-section-btn[data-case-section=\"case-sec-2\"]')?.click()");
+    await sleep(200);
+    // Değerler DOĞRUDAN yazılır (input olayı yok): böylece son teslim yalnız
+    // “Süreye göre hesapla” düğmesiyle hesaplanır; alan girişi testi kirletmez.
+    await ev(
+      "(()=>{const d=document.querySelector('#assignmentDate');if(d)d.value='2026-12-01';const n=document.querySelector('#assignmentDurationDays');if(n)n.value='30';return true})()"
+    );
+    await click('#dueDateAutoBtn');
+    await sleep(300);
+    const dueValue = await ev("document.querySelector('#dueDate')?.value || ''");
+    check('şablon düğmesi: süreden son teslim hesaplanır', dueValue === '2026-12-31', `due=${dueValue}`);
+
+    await ev("document.querySelector('.case-section-btn[data-case-section=\"case-sec-9\"]')?.click()");
+    await sleep(200);
+    const beforeArchive = await ev("document.querySelector('#archiveBtn')?.textContent || ''");
+    await click('#archiveCaseBtn');
+    if (await ev("!!document.querySelector('#confirmDialog')?.open")) {
+      await ev("document.querySelector('#confirmOk')?.click()");
+    }
+    await sleep(900);
+    const archiveToast = await ev("document.querySelector('#toast')?.textContent || ''");
+    const afterArchive = await ev("document.querySelector('#archiveBtn')?.textContent || ''");
+    check(
+      'şablon düğmesi: dosya arşivlenir',
+      /arşivlendi/.test(archiveToast) && /Arşiv \(1\)/.test(afterArchive),
+      `önce=${beforeArchive} sonra=${afterArchive} toast=${archiveToast}`
+    );
   } finally {
     cleanup();
   }

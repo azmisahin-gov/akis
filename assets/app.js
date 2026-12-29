@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.940';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.940';
-import { openInUdfEditor } from './udf-editor.js?v=2.940';
-import { HELP_HTML } from './help-content.js?v=2.940';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.940';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.940';
-import { createStorage } from './storage/index.js?v=2.940';
-import { createPlatform } from './platform/index.js?v=2.940';
-import { iconSvg } from './icons.js?v=2.940';
+} from './schema.js?v=2.941';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.941';
+import { openInUdfEditor } from './udf-editor.js?v=2.941';
+import { HELP_HTML } from './help-content.js?v=2.941';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.941';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.941';
+import { createStorage } from './storage/index.js?v=2.941';
+import { createPlatform } from './platform/index.js?v=2.941';
+import { iconSvg } from './icons.js?v=2.941';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.940';
+} from './local-assistant.js?v=2.941';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.940';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.940';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.940';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.940';
+} from './assistant-tasks.js?v=2.941';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.941';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.941';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.941';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.940';
+const APP_VERSION = '2.941';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4293,6 +4293,22 @@ function applyAutoDueDate(c, opts = {}) {
   const dueEl = $('#dueDate');
   if (dueEl) dueEl.value = next;
   return next;
+}
+// v2.941 — “Süreye göre hesapla” düğmesi şablondan klonlanan formda; doğrudan
+// dinleyici klonlamadan önce bağlanınca ölü kalıyordu. Ortak işlev: hem
+// delegasyon hem yedek doğrudan bağlama aynı yolu kullanır.
+function autoDueDateFromDuration() {
+  const c = currentCase();
+  if (!c) return;
+  const next = applyAutoDueDate(c, { force: true });
+  if (!next) {
+    showToast('Hesaplamak için görevlendirme tarihi ve verilen süre (gün) girilmelidir.', true);
+    return;
+  }
+  persist();
+  populateCaseForm();
+  renderOverview();
+  showToast(`Son teslim tarihi ${niceDate(next)} olarak hesaplandı.`);
 }
 function updateDueDateHint(c) {
   const el = $('#dueDateHint');
@@ -46959,19 +46975,9 @@ function setupEvents() {
     focusCaseField(first === 'expert' ? '#expertName' : first ? `#${first}` : '#court');
   });
   // SON TESLİM (v2.312): süreye göre hesapla — elle yazılmış işareti kaldırır.
-  $('#dueDateAutoBtn')?.addEventListener('click', () => {
-    const c = currentCase();
-    if (!c) return;
-    const next = applyAutoDueDate(c, { force: true });
-    if (!next) {
-      showToast('Hesaplamak için görevlendirme tarihi ve verilen süre (gün) girilmelidir.', true);
-      return;
-    }
-    persist();
-    populateCaseForm();
-    renderOverview();
-    showToast(`Son teslim tarihi ${niceDate(next)} olarak hesaplandı.`);
-  });
+  // v2.941 — Dinleyici artık #casePageBody delegasyonunda; bu satır yalnız
+  // form statikken çalışan yedektir.
+  $('#dueDateAutoBtn')?.addEventListener('click', autoDueDateFromDuration);
   // Dashboard teslim paneli: raporu Kontrol modunda açar.
   $('#deliveryPanel')?.addEventListener('click', (e) => {
     const b = e.target && e.target.closest ? e.target.closest('[data-delivery-check]') : null;
@@ -47132,6 +47138,20 @@ function setupEvents() {
     }
   });
   $('#casePageBody').addEventListener('click', (e) => {
+    // v2.941 — Şablondan klonlanan form düğmeleri: doğrudan dinleyici klonlama
+    // öncesinde bağlandığı için ölü kalıyordu; tek yol delegasyon.
+    if (e.target.closest('#addTeamBtn')) {
+      addTeamMember();
+      return;
+    }
+    if (e.target.closest('#archiveCaseBtn')) {
+      archiveCurrentCase().catch((err) => showToast(err.message));
+      return;
+    }
+    if (e.target.closest('#dueDateAutoBtn')) {
+      autoDueDateFromDuration();
+      return;
+    }
     // FİZİKÎ DOSYA (v2.330): materyal ekle/kaldır, belge aç/kaldır, tutanak.
     if (e.target.closest('[data-pf-item-add]')) {
       addPhysicalItem();
@@ -47177,8 +47197,8 @@ function setupEvents() {
     const b = e.target.closest('[data-team-remove]');
     if (b) removeTeamMember(b.dataset.teamRemove);
   });
-  const addTeamBtn = $('#addTeamBtn');
-  if (addTeamBtn) addTeamBtn.addEventListener('click', addTeamMember);
+  // v2.941 — #addTeamBtn doğrudan bağlanmaz: form şablonu sonradan klonlanır;
+  // tıklama #casePageBody delegasyonunda yakalanır.
   // Görünüm seçenekleri: panel her yeniden çizildiğinde düğümler tazelenir,
   // bu yüzden dinleyici kapsayıcıya (delegasyon) bağlanır.
   const appearanceHost = $('#appearanceHost');
@@ -51932,7 +51952,8 @@ $('#focusModeBtn').addEventListener('click', () => setFocusMode(!document.body.c
     if (d && !d.open) d.showModal();
   });
   $('#closeArchive')?.addEventListener('click', () => $('#archiveDialog')?.close());
-  $('#archiveCaseBtn')?.addEventListener('click', () => archiveCurrentCase().catch((e) => showToast(e.message)));
+  // v2.941 — #archiveCaseBtn doğrudan bağlanmaz: form şablonu sonradan
+  // klonlanır; tıklama #casePageBody delegasyonunda yakalanır.
   $('#archiveList')?.addEventListener('click', async (e) => {
     const b = e.target.closest('button');
     if (!b) return;
@@ -52919,6 +52940,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.941': {
+    title: 'Dosya sayfasındaki düğmeler yeniden çalışıyor',
+    body:
+      'Dosya formu şablondan sonradan oluşturulduğu için “Bu dosyayı arşivle”, “Ekip üyesi ekle” ve “Süreye göre hesapla” düğmeleri tıklanınca hiçbir şey yapmıyordu. Artık üçü de çalışır: arşivleme dosyayı silmeden arşive alır ve bildirim gösterir; ekip üyesi eklenir; verilen süreye göre son teslim tarihi hesaplanır. Veri, metin ve rapor çıktıları değişmez.'
+  },
   '2.940': {
     title: 'Beyanlı sessiz kayıt teslimde “eksik” sayılmaz',
     body:

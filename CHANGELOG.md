@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.940.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.941.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.941 — Dosya sayfasındaki şablon düğmeleri çalışır
+
+### KULLANICI NE GÖRECEK
+- **Dosya → “Bu dosyayı arşivle”** düğmesi yeniden çalışıyor: dosyayı arşive
+  alır ve bildirim gösterir. Dosya ve ses kayıtları **silinmez**; Arşiv’den geri
+  alınabilir.
+- **Dosya → Ekip → “Ekip üyesi ekle”** düğmesi yeniden çalışıyor.
+- **Dosya → Görev → “Süreye göre hesapla”** düğmesi son teslim tarihini yeniden
+  hesaplıyor.
+- Bu düğmeler form şablonundan **sonradan klonlandığı** için doğrudan dinleyici
+  klonlamadan önce bağlanıyor ve ölü kalıyordu; artık tek delegasyonla çalışır.
+  Veri, metin ve rapor çıktıları değişmez.
+
+### TEKNİK
+- `#casePageBody` tıklama delegasyonuna `#archiveCaseBtn`, `#addTeamBtn`,
+  `#dueDateAutoBtn` eklendi; ölü doğrudan dinleyiciler kaldırıldı.
+- `autoDueDateFromDuration()`: düğme işi tek işleve alındı (delegasyon + yedek).
+- Akış testi: gerçek Chromium’da ekip ekleme, süreden son teslim ve arşivleme
+  (584/584). Düzeltme geri alınınca üç kontrol de KALIYOR (kanıtlandı).
 
 ## v2.940 — Beyanlı sessiz kayıt teslimde “eksik” sayılmaz
 
