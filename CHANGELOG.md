@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.959.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.960.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.960 — Kayıt konuşmacı tablosuna ROL · DAYANAK · NOT
+
+### KULLANICI NE GÖRECEK
+- **“Konuşmacılar (bu kayıt)”** tablosunda yeni sütunlar:
+  **ROL · DAYANAK · NOT**.
+  - **ROL**: dosya türüne göre yazılır (Tanık, Davacı/Davalı, Şüpheli…).
+  - **DAYANAK**: etiketin neye dayandığı (uzman değerlendirmesi, konuşmada
+    beyan, üçüncü kişinin hitabı, ses benzerliği ölçümü, dosya bilgisi).
+  - **NOT**: konuşmacı kartındaki serbest not.
+- Boş alan **“—”** olur; uydurma yok. Sütunlar **Rapor alanları**ndan kapatılır;
+  not sütunu uzun geliyorsa kapatabilirsiniz.
+- Üç çıktı (HTML/PDF, DOCX, UDF) aynı tabloyu üretir.
+
+### TEKNİK
+- `materialSpeakers` sütun kümesi: `role`, `basis`, `notes` eklendi
+  (code,label,personCode,personLabel,role,basis,chapters,duration,span,notes).
+- `materialSpeakerRows`: rol `speakerRoleText` (unspecified → “—”),
+  dayanak `SPEAKER_BASIS_LABEL` (none → “—”), not `sp.notes`.
+- Span sütunu ağırlığı 26’ya çıkarıldı (yeni sütunlarla daralmasın).
+- Test: başlık/anahtar listesi, hücre değerleri, üç çıktıda ROL/DAYANAK/NOT.
 
 ## v2.959 — Süre hücresi ve çizelge açıklaması
 

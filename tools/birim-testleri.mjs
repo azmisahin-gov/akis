@@ -6777,21 +6777,28 @@ console.log('[108e] Ses profili ve spektral benzerlik (v2.787)');
   };
   const c = { id: 'c1', materials: [m], speakers: [] };
   const t = T.materialSpeakerRows(c, m);
-  eq('beş sütun (kişi bağı yok)', t.headers.join('|'), 'KOD|ETİKET|BÖLÜM|SÜRE (dk:sn)|İLK DUYULMA – SON DUYULMA');
+  eq(
+    'sekiz sütun (kişi bağı yok)',
+    t.headers.join('|'),
+    'KOD|ETİKET|ROL|DAYANAK|BÖLÜM|SÜRE (dk:sn)|İLK DUYULMA – SON DUYULMA|NOT'
+  );
   eq('kişi bayrağı yok', t.hasPerson, false);
   eq('iki satır', t.rows.length, 2);
   eq('koda göre sıralı', t.rows.map((r) => r[0]).join(','), 'S1,S2');
-  eq('S1 bölüm sayısı', t.rows[0][2], '2 bölüm');
-  eq('S1 toplam süre', t.rows[0][3], '00:09');
-  eq('S1 ilk–son', t.rows[0][4], '00:00:00.000 – 00:00:24.000');
-  eq('S2 süre', t.rows[1][3], '00:03');
+  eq('S1 rol belirtilmedi tire', t.rows[0][2], '—');
+  eq('S1 dayanak yok tire', t.rows[0][3], '—');
+  eq('S1 bölüm sayısı', t.rows[0][4], '2 bölüm');
+  eq('S1 toplam süre', t.rows[0][5], '00:09');
+  eq('S1 ilk–son', t.rows[0][6], '00:00:00.000 – 00:00:24.000');
+  eq('S1 not yok tire', t.rows[0][7], '—');
+  eq('S2 süre', t.rows[1][5], '00:03');
 
   // Kişi bağı varsa ALTINCI sütun eklenir ve kişi kodu yazılır.
   const m2 = JSON.parse(JSON.stringify(m));
   m2.speakers[0].personId = 'p1';
   const c2 = { id: 'c2', materials: [m2], speakers: [{ id: 'p1', code: 'K1', label: 'Kiracı' }] };
   const t2 = T.materialSpeakerRows(c2, m2);
-  eq('yedi sütun (bağ var)', t2.headers.length, 7);
+  eq('on sütun (bağ var)', t2.headers.length, 10);
   eq('kişi kodu sütunu adı', t2.headers[2], 'KİŞİ KODU');
   eq('kişi etiketi sütunu adı', t2.headers[3], 'KİŞİ ETİKETİ');
   eq('kişi kodu hücresi', t2.rows.find((r) => r[0] === 'S2')[2], 'K1');
@@ -7066,7 +7073,11 @@ console.log('[108e] Ses profili ve spektral benzerlik (v2.787)');
   eq('eski birleşik sütun etiketi yok', 'speaker' in S.REPORT_COLUMN_LABELS.segments, false);
   eq('konuşmacı tablosu sütunları', S.REPORT_COLUMN_TABLES.speakers.join(','), 'code,label,material,role,basis,gender,age,pitch,parts');
   eq('süre tablosu sütunları', S.REPORT_COLUMN_TABLES.speakerDurations.join(','), 'code,label,material,chapters,duration,span');
-  eq('kayıt tablosu sütunları', S.REPORT_COLUMN_TABLES.materialSpeakers.join(','), 'code,label,personCode,personLabel,chapters,duration,span');
+  eq(
+    'kayıt tablosu sütunları',
+    S.REPORT_COLUMN_TABLES.materialSpeakers.join(','),
+    'code,label,personCode,personLabel,role,basis,chapters,duration,span,notes'
+  );
   eq('her tablonun görünen adı var', Object.keys(S.REPORT_COLUMN_TABLE_LABELS).length, Object.keys(S.REPORT_COLUMN_TABLES).length);
 
   // GÖÇ: eski "speaker" tercihi iki yeni sütuna taşınır (kapalı kalır).
@@ -7097,7 +7108,7 @@ console.log('[108e] Ses profili ve spektral benzerlik (v2.787)');
   eq('süre satırı kod+etiket', T.speakerDurationRows(c)[0].slice(0, 2).join('|'), 'S1|Kiracı');
   const mt = T.materialSpeakerRows(c, m);
   eq('kayıt tablosu başlıkları', mt.headers.slice(0, 2).join('|'), 'KOD|ETİKET');
-  eq('kayıt tablosu anahtarları', mt.keys.join(','), 'code,label,chapters,duration,span');
+  eq('kayıt tablosu anahtarları', mt.keys.join(','), 'code,label,role,basis,chapters,duration,span,notes');
 
   // Kişi bağı olmayan kayıtta "DOSYALAR ARASI KİŞİ" sütunu istenmez.
   eq('kişi sütunu anahtarı koşullu', mt.keys.includes('personCode') || mt.keys.includes('personLabel'), false);
@@ -7126,7 +7137,7 @@ console.log('[108e] Ses profili ve spektral benzerlik (v2.787)');
   const c = { id: 'c', materials: [m], speakers: [] };
   const t = T.materialSpeakerRows(c, m);
   eq('atanmamış satırı var', t.rows.some((r) => r[1] === 'Konuşmacı belirtilmedi'), true);
-  eq('atanmamış bölüm sayısı', t.rows.find((r) => r[1] === 'Konuşmacı belirtilmedi')[2], '1 bölüm');
+  eq('atanmamış bölüm sayısı', t.rows.find((r) => r[1] === 'Konuşmacı belirtilmedi')[4], '1 bölüm');
   eq('konuşmacı satırı KAYIT taşır', T.speakerRows(c)[0][2], 'a.wav');
   eq('süre satırı KAYIT taşır', T.speakerDurationRows(c)[0][2], 'a.wav');
 

@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.959';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.959';
-import { openInUdfEditor } from './udf-editor.js?v=2.959';
-import { HELP_HTML } from './help-content.js?v=2.959';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.959';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.959';
-import { createStorage } from './storage/index.js?v=2.959';
-import { createPlatform } from './platform/index.js?v=2.959';
-import { iconSvg } from './icons.js?v=2.959';
+} from './schema.js?v=2.960';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.960';
+import { openInUdfEditor } from './udf-editor.js?v=2.960';
+import { HELP_HTML } from './help-content.js?v=2.960';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.960';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.960';
+import { createStorage } from './storage/index.js?v=2.960';
+import { createPlatform } from './platform/index.js?v=2.960';
+import { iconSvg } from './icons.js?v=2.960';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.959';
+} from './local-assistant.js?v=2.960';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.959';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.959';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.959';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.959';
+} from './assistant-tasks.js?v=2.960';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.960';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.960';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.960';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.959';
+const APP_VERSION = '2.960';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -13741,6 +13741,7 @@ function materialSpeakerRows(c, m) {
     const st = speakerStats(m, sp);
     const person = sp && sp.personId ? persons.get(sp.personId) : null;
     if (person) hasPerson = true;
+    const basisKey = sp ? normalizeSpeakerBasis(sp.basis) : 'none';
     return {
       code: it.code || '—',
       name: it.name || '—',
@@ -13748,19 +13749,23 @@ function materialSpeakerRows(c, m) {
       total: fmtDurationCell(st.totalSec),
       span: st.first && st.last ? tcRange(st.first, st.last) : '—',
       personCode: person ? casePersonCourtCode(person) : '—',
-      personLabel: person ? (person.label || person.name || '—') : '—'
+      personLabel: person ? (person.label || person.name || '—') : '—',
+      // v2.960 — ROL / DAYANAK / NOT: konuşmacı kartındaki bilgiler.
+      role: sp && normalizeSpeakerRole(sp.role) !== 'unspecified' ? speakerRoleText(c, sp.role) : '—',
+      basis: basisKey === 'none' ? '—' : SPEAKER_BASIS_LABEL[basisKey] || '—',
+      notes: sp && String(sp.notes || '').trim() ? String(sp.notes).trim() : '—'
     };
   });
-  const headers = ['KOD', 'ETİKET', 'BÖLÜM', 'SÜRE (dk:sn)', 'İLK DUYULMA – SON DUYULMA'];
-  const keys = ['code', 'label', 'chapters', 'duration', 'span'];
+  const headers = ['KOD', 'ETİKET', 'ROL', 'DAYANAK', 'BÖLÜM', 'SÜRE (dk:sn)', 'İLK DUYULMA – SON DUYULMA', 'NOT'];
+  const keys = ['code', 'label', 'role', 'basis', 'chapters', 'duration', 'span', 'notes'];
   if (hasPerson) {
     headers.splice(2, 0, 'KİŞİ KODU', 'KİŞİ ETİKETİ');
     keys.splice(2, 0, 'personCode', 'personLabel');
   }
   const cells = rows.map((r) =>
-    [r.code, r.name, r.count, r.total, r.span].slice(0, 2)
+    [r.code, r.name]
       .concat(hasPerson ? [r.personCode, r.personLabel] : [])
-      .concat([r.count, r.total, r.span])
+      .concat([r.role, r.basis, r.count, r.total, r.span, r.notes])
   );
   // ATANMAMIŞ BÖLÜMLER (v2.283): tablo yalnız ATANMIŞ konuşmacıları listeliyordu;
   // 68 bölümlük kayıtta 13 bölüm görünüyor, kalan 55 bölüm "yok" sanılıyordu.
@@ -13779,15 +13784,18 @@ function materialSpeakerRows(c, m) {
       code: '—',
       name: g.label || REPORT_TEXT.unassignedSpeaker,
       count: `${g.list.length} bölüm`,
-      total: total ? fmtShort(total) : '—',
+      total: fmtDurationCell(total),
       span: first && last ? tcRange(first, last) : '—',
       personCode: '—',
-      personLabel: '—'
+      personLabel: '—',
+      role: '—',
+      basis: '—',
+      notes: '—'
     };
     cells.push(
       [row.code, row.name]
         .concat(hasPerson ? [row.personCode, row.personLabel] : [])
-        .concat([row.count, row.total, row.span])
+        .concat([row.role, row.basis, row.count, row.total, row.span, row.notes])
     );
   }
   return { headers, keys, rows: cells, hasPerson };
@@ -53370,6 +53378,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.960': {
+    title: 'Kayıt konuşmacı tablosuna ROL · DAYANAK · NOT',
+    body:
+      '“Konuşmacılar (bu kayıt)” tablosunda artık ROL, DAYANAK ve NOT sütunları var. Rol dosya türüne göre yazılır (Tanık, Davacı, Şüpheli…); dayanak etiketin neye dayandığını söyler (uzman değerlendirmesi, konuşmada beyan, ses benzerliği ölçümü…); not konuşmacı kartındaki serbest nottur. Boş alan “—” olur. Sütunlar Rapor alanlarından kapatılabilir; not sütununu istemezseniz kapatın. Üç çıktı aynı tabloyu üretir.'
+  },
   '2.959': {
     title: 'Süre hücresi ve çizelge açıklaması düzeldi',
     body:

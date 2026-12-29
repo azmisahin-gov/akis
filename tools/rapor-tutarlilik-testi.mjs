@@ -4853,5 +4853,27 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('teknik dayanak açık kalır', HO.includes('Teknik dayanak'), '');
 }
 
+// Senaryo 132 (v2.960): kayıt konuşmacı tablosunda ROL · DAYANAK · NOT.
+{
+  console.log('\n[Senaryo 132] kayıt konuşmacı tablosu rol/dayanak/not (v2.960)');
+  const c = baseCase({
+    materials: [
+      {
+        id: 'm1', name: 'a.wav', type: 'audio/wav', size: 1000, duration: 10,
+        speakers: [{ id: 'sp1', code: 'S1', label: 'Ali', role: 'witness', basis: 'expert', notes: 'Telefonla bağlanıyor.' }],
+        segments: [{ id: 's1', start: '00:00:00', end: '00:00:05', text: 'Merhaba', speakerId: 'sp1', speaker: 'Ali', review: 'approved' }],
+        log: []
+      }
+    ]
+  });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('kayıt konuşmacı rol sütunu', 'ROL', H, U, D);
+  checkShared('kayıt konuşmacı dayanak sütunu', 'DAYANAK', H, U, D);
+  checkShared('kayıt konuşmacı not sütunu', 'NOT', H, U, D);
+  checkShared('rol değeri', 'Tanık', H, U, D);
+  checkShared('dayanak değeri', 'Uzman değerlendirmesi', H, U, D);
+  checkShared('not değeri', 'Telefonla bağlanıyor.', H, U, D);
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

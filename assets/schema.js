@@ -1151,7 +1151,7 @@ export const REPORT_COLUMN_TABLES = {
   // v2.793 — KAYIT KONUŞMACILARI (S1/S2): her kayıtta yeniden başlar; kişi bağı sütunu.
   recordSpeakers: ['code', 'label', 'material', 'personCode', 'role', 'basis', 'chapters'],
   speakerDurations: ['code', 'label', 'material', 'chapters', 'duration', 'span'],
-  materialSpeakers: ['code', 'label', 'personCode', 'personLabel', 'chapters', 'duration', 'span'],
+  materialSpeakers: ['code', 'label', 'personCode', 'personLabel', 'role', 'basis', 'chapters', 'duration', 'span', 'notes'],
   // v2.392 — Eksik kalan yedi tablo. Bunlar "Rapor alanları" panelinde
   // sütunlarıyla görünür; kapatılan sütun üç çıktıda da basılmaz.
   physicalItems: ['index', 'type', 'label', 'code', 'serial', 'capacity', 'seal', 'condition', 'related', 'returned'],
@@ -1285,9 +1285,13 @@ export const REPORT_COLUMN_LABELS = {
     label: 'ETİKET',
     personCode: 'KİŞİ KODU',
     personLabel: 'KİŞİ ETİKETİ',
+    // v2.960 — KAYIT KONUŞMACISI TABLOSU: rol, dayanak ve not sütunları.
+    role: 'ROL',
+    basis: 'DAYANAK',
     chapters: 'BÖLÜM',
     duration: 'SÜRE (dk:sn)',
-    span: 'İLK DUYULMA – SON DUYULMA'
+    span: 'İLK DUYULMA – SON DUYULMA',
+    notes: 'NOT'
   },
   physicalItems: {
     index: 'SIRA',
@@ -1368,7 +1372,7 @@ export const REPORT_COLUMN_WEIGHTS = {
   speakers: { code: 7, label: 12, material: 11, role: 9, basis: 12, gender: 8, age: 8, pitch: 10, parts: 16 },
   recordSpeakers: { code: 8, label: 16, material: 13, personCode: 8, role: 12, basis: 14, chapters: 8 },
   speakerDurations: { code: 7, label: 13, material: 11, chapters: 9, duration: 14, span: 20 },
-  materialSpeakers: { code: 8, label: 12, personCode: 7, personLabel: 12, chapters: 9, duration: 12, span: 18 },
+  materialSpeakers: { code: 8, label: 12, personCode: 7, personLabel: 12, role: 10, basis: 12, chapters: 9, duration: 12, span: 26, notes: 16 },
   physicalItems: { index: 6, type: 8, label: 12, code: 8, serial: 9, capacity: 8, seal: 9, condition: 10, related: 9, returned: 9 },
   packagingItems: { index: 6, type: 8, label: 12, seal: 10, opened: 8, closedAt: 12, closedBy: 10, newSeal: 10, note: 16 },
   custodyLog: { material: 12, time: 12, event: 16, detail: 30 },
