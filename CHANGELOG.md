@@ -43,7 +43,7 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 - `renderLetter`: tarih boşsa bir kez yazma yerine rapor tarihine eşitler.
 - `#ministryChecklist` change: tam yeniden çizim yerine yalnız sayaç güncellenir
   (`<details>` açık kalır).
-- Birim: 6 yeni tarih testi; akış: liste açık kalma + sayaç (586/586).
+- Birim: 6 yeni tarih testi; akış: liste açık kalma + sayaç (587/587).
 
 ## v2.941 — Dosya sayfasındaki şablon düğmeleri çalışır
 

@@ -1258,6 +1258,14 @@ async function run() {
     // v2.625 — Üst yazı AYNI zoom'u paylaşır; çubuk ETKİN belgeye bağlıdır.
     await click('#reportDocs [data-report-doc="letter"]');
     await sleep(700);
+    // v2.942 — Üst yazı tarihi rapor tarihini izler (paket ertesi gün açılsa da).
+    const letterDateVal = await ev("document.querySelector('#letterFields input[data-letter-field=\"date\"]')?.value || ''");
+    const reportDateVal = await ev("document.querySelector('#reportDate')?.value || ''");
+    check(
+      'üst yazı tarihi rapor tarihini izler',
+      !!reportDateVal && letterDateVal === reportDateVal,
+      `rapor=${reportDateVal} üst=${letterDateVal}`
+    );
     check('üst yazı: önizleme çubuğu görünür', await ev("(() => { const b=document.querySelector('.report-preview-bar'); return !!b && b.getBoundingClientRect().height>0; })()"));
     check('üst yazı: rapor görünüm anahtarı gizli', await ev("document.querySelector('.report-view-toggle')?.hidden === true"));
     check('üst yazı: sayfa sayısı üst yazıya ait', /≈\d+ sayfa/.test(await txt('#reportPageCount2')), await txt('#reportPageCount2'));
