@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.954';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.954';
-import { openInUdfEditor } from './udf-editor.js?v=2.954';
-import { HELP_HTML } from './help-content.js?v=2.954';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.954';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.954';
-import { createStorage } from './storage/index.js?v=2.954';
-import { createPlatform } from './platform/index.js?v=2.954';
-import { iconSvg } from './icons.js?v=2.954';
+} from './schema.js?v=2.955';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.955';
+import { openInUdfEditor } from './udf-editor.js?v=2.955';
+import { HELP_HTML } from './help-content.js?v=2.955';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.955';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.955';
+import { createStorage } from './storage/index.js?v=2.955';
+import { createPlatform } from './platform/index.js?v=2.955';
+import { iconSvg } from './icons.js?v=2.955';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.954';
+} from './local-assistant.js?v=2.955';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.954';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.954';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.954';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.954';
+} from './assistant-tasks.js?v=2.955';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.955';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.955';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.955';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.954';
+const APP_VERSION = '2.955';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -6606,7 +6606,8 @@ function renderPhysicalForm() {
             `<button type="button" class="mini-button tiny danger" data-pf-item-remove="${esc(it.id)}" title="Materyali listeden çıkar">×</button></div>` +
             `<div class="seg-row2">` +
             `<label class="seg-field"><span>Tür</span><select data-pf-item="${esc(it.id)}" data-pf-item-key="type">${pfOpts(PHYSICAL_ITEM_TYPE, PHYSICAL_ITEM_LABEL, it.type)}</select></label>` +
-            `<label class="seg-field"><span>Marka / model / etiket</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="label" value="${esc(it.label)}" placeholder="Örn. Kingston DataTraveler"></label>` +
+            `<label class="seg-field"><span>Marka / model</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="label" value="${esc(it.label)}" placeholder="Örn. Kingston DataTraveler"></label>` +
+            `<label class="seg-field"><span>Etiket / kod</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="code" value="${esc(it.code || '')}" placeholder="Örn. USB-01"></label>` +
             `</div><div class="seg-row2">` +
             `<label class="seg-field"><span>Seri numarası</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="serial" value="${esc(it.serial)}" placeholder="Varsa"></label>` +
             `<label class="seg-field"><span>Mühür / ambalaj no</span><input data-pf-item="${esc(it.id)}" data-pf-item-key="seal" value="${esc(it.seal)}" placeholder="Varsa"></label>` +
@@ -29925,6 +29926,7 @@ function originLabelOptions() {
   const c = currentCase();
   const pf = normalizePhysicalFile(c && c.physicalFile);
   const labels = [
+    ...(pf.items || []).map((it) => (it && it.code ? String(it.code).trim() : '')),
     ...(pf.items || []).map((it) => (it && it.label ? String(it.label).trim() : '')),
     ...((c && Array.isArray(c.disks) ? c.disks : []).map((d) => (d && d.device && (d.device.label || d.device.model)) || ''))
   ]
@@ -30932,7 +30934,7 @@ function reportReadiness(c) {
     const pfLabel = normalizePhysicalFile(c && c.physicalFile);
     const disksLabel = Array.isArray(c && c.disks) ? c.disks : [];
     const itemText = (pfLabel.items || [])
-      .map((it) => [it && it.label, it && it.serial].filter(Boolean).join(' '))
+      .map((it) => [it && it.code, it && it.label, it && it.serial].filter(Boolean).join(' '))
       .filter(Boolean);
     const deviceText = disksLabel
       .map((d) => [d && d.device && (d.device.label || d.device.model), d && d.device && d.device.serial].filter(Boolean).join(' '))
@@ -34912,6 +34914,7 @@ function materialSummaryLines(c) {
       const bits = [];
       if (show('type')) bits.push(PHYSICAL_ITEM_LABEL[it.type] || it.type);
       if (show('label') && it.label) bits.push(it.label);
+      if (it.code) bits.push(`etiket ${it.code}`);
       if (show('serial') && it.serial) bits.push(`seri no ${it.serial}`);
       if (it.capacity) bits.push(`kapasite ${capacityText(it.capacity)}`);
       if (show('seal') && it.seal) bits.push(`mühür ${it.seal}`);
@@ -35212,7 +35215,8 @@ function physicalItemRows(c) {
     return [
       String(i + 1),
       PHYSICAL_ITEM_LABEL[it.type] || it.type,
-      pfText(it.label),
+      // v2.955 — kısa etiket/kod marka-model ile aynı hücrede, sonda yazar.
+      [pfText(it.label), it.code ? `etiket ${it.code}` : ''].filter(Boolean).join(' · ') || '—',
       pfText(it.serial),
       pfText(it.seal),
       pfText(it.condition),
@@ -53230,6 +53234,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.955': {
+    title: 'Cihaz etiketi artık ayrı ve tek: “Etiket / kod”',
+    body:
+      'Maddi unsurlarda “Marka / model” alanından ayrı bir “Etiket / kod” alanı var (ör. USB-01). Bu kod raporda kalemin yanında yazar ve “Kayıt kökeni”ndeki ortam etiketiyle aynı olmalıdır; köken alanı bu kodları öneri olarak listeler. Aynı marka iki USB’yi ayırt etmek için marka yerine sıra kodu kullanın: USB-01, USB-02. Mevcut dosyalarınız bozulmaz; kod boşsa rapor eskisi gibi yazılır.'
+  },
   '2.954': {
     title: 'Etiket eşleşmesi: uyarı artık gerçekten yakalıyor',
     body:

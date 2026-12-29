@@ -3681,6 +3681,21 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
       })
     );
     eq('kalem etiketi kökeni içeriyorsa uyarı yok', keys(contains).includes('originLabel'), false);
+    // v2.955 — KISA ETİKET/KOD ayrı alan: köken etiketi kodla eşleşirse uyarı yok.
+    const codeOk = T.reportReadiness(
+      base({
+        physicalFile: { items: [{ id: 'pf1', type: 'usb', label: 'SanDisk Cruzer', code: 'USB-02' }] },
+        materials: [mat({ origin: { mediumType: 'usb', mediumLabel: 'USB-02', deliveredBy: 'X', deliveredAt: '2026-01-01' } })]
+      })
+    );
+    eq('kod ile eşleşince uyarı yok', keys(codeOk).includes('originLabel'), false);
+    const codeBad = T.reportReadiness(
+      base({
+        physicalFile: { items: [{ id: 'pf1', type: 'usb', label: 'SanDisk Cruzer', code: 'USB-02' }] },
+        materials: [mat({ origin: { mediumType: 'usb', mediumLabel: 'FLASH-02', deliveredBy: 'X', deliveredAt: '2026-01-01' } })]
+      })
+    );
+    eq('kodla eşleşmeyen etiket uyarır', keys(codeBad).includes('originLabel'), true);
     // v2.953 — KÖKEN GİRİŞİ bilirkişi beyanına ATFEDİLMEZ.
     eq('köken girişi bilirkişi beyanı demez', /tarafımca yapılan beyana/i.test(T.REPORT_TEXT.originIntro), false);
     eq('köken girişi dosya kaynağını söyler', /dosyadaki teslim tutanağına/i.test(T.REPORT_TEXT.originIntro), true);
@@ -8739,6 +8754,8 @@ console.log('[108e] Ses profili ve spektral benzerlik (v2.787)');
   eq('kayıt veri taşır', S.physicalFileActive(pf), true);
 
   // --- normalize: bilinmeyen alan korunur, bilinmeyen tür 'other'
+  const codePf = S.normalizePhysicalFile({ items: [{ type: 'usb', label: 'SanDisk Cruzer', code: 'USB-01' }] });
+  eq('kalem kodu korunur', codePf.items[0].code, 'USB-01');
   const norm = S.normalizePhysicalFile({ handover: { delivered: true, gelecek: 'x' }, items: [{ type: 'bilinmeyen' }] });
   eq('bilinmeyen alan korunur', norm.handover.gelecek, 'x');
   eq('bilinmeyen tür other', norm.items[0].type, 'other');

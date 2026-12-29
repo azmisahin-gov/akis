@@ -3298,6 +3298,9 @@ export function normalizePhysicalItem(src = {}) {
     ...s,
     id: str(s.id) || newId('pf'),
     type: pick(s.type, PHYSICAL_ITEM_TYPE, 'other'),
+    // v2.955 — KISA ETİKET/KOD: "USB-01" gibi. Marka/model alanından AYRIDIR;
+    // raporun her yerinde (maddi unsurlar + kayıt kökeni) aynı kod kullanılır.
+    code: str(s.code),
     label: str(s.label),
     serial: str(s.serial),
     capacity: str(s.capacity),

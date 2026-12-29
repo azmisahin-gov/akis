@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.954.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.955.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.955 — Cihaz etiketi ayrı ve tek: “Etiket / kod”
+
+### KULLANICI NE GÖRECEK
+- Maddi unsurlarda **“Marka / model”** ile **“Etiket / kod”** artık **ayrı
+  alanlar**. Kod kısa olur: **USB-01**, **USB-02**. Aynı marka iki cihazı marka
+  yazarak ayırt etmek zorunda kalmazsınız.
+- Bu kod raporda kalemin yanında yazar (“SanDisk Cruzer · **etiket USB-01**”).
+- **Kayıt kökeni → Ortam etiketi** aynı kodu kullanmalıdır; alan, dosyadaki
+  kodları **öneri** olarak listeler.
+- Kod boş bırakılırsa rapor eskisi gibi yazılır; mevcut dosyalar bozulmaz.
+- Etiket eşleşmezse Rapor → Kontrol “Ortam etiketi eşleşmiyor” der (engellemez).
+
+### TEKNİK
+- Şema: `normalizePhysicalItem` → `code` alanı (kısa etiket/kod).
+- Fizikî kalem formu: “Marka / model” + “Etiket / kod” (ayrı).
+- Rapor: maddi unsurlar satırına `etiket <kod>`; fizikî kalem tablosunda
+  “MARKA / ETİKET” hücresi `marka · etiket KOD`.
+- `originLabelOptions()` kodları önce önerir; `originLabel` denetimi kodu da
+  eşleşme havuzuna katar.
 
 ## v2.954 — Etiket eşleşmesi uyarısı gerçekten yakalıyor
 
