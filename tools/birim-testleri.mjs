@@ -9155,6 +9155,24 @@ console.log('[165] Teslim kontrol listesi (v2.339)');
     true
   );
 
+  // v2.943 — Materyaller iade edildi ama “Fizikî dosya iade edildi mi?”
+  // işaretlenmediyse satır Eksik kalır; nedeni ve yapılacak iş yazılır.
+  const pfCase = mkCase();
+  pfCase.physicalFile = {
+    handover: { delivered: true, at: '2026-11-20T10:30' },
+    items: [
+      { id: 'u1', type: 'usb', label: 'USB-1', returned: true },
+      { id: 'u2', type: 'usb', label: 'USB-2', returned: true }
+    ],
+    returned: false
+  };
+  const pfOpen = find(T.deliveryChecklistRows(pfCase), 'Fizikî materyal iadesi');
+  eq('materyaller iade ama dosya iadesi yok → Eksik', pfOpen[1], 'Eksik');
+  eq('iade kaydı nedeni yazılır', /Fizikî dosya iade edildi mi/.test(pfOpen[2]), true);
+  pfCase.physicalFile.returned = true;
+  pfCase.physicalFile.return = { at: '2026-12-29T10:00:00+03:00' };
+  eq('iade kaydı tamamlanınca Tamam', find(T.deliveryChecklistRows(pfCase), 'Fizikî materyal iadesi')[1], 'Tamam');
+
   // 10) Kapsama süresi bilinmiyorsa uydurma yüzde YOK.
   const noDur = mkCase();
   delete noDur.materials[0].duration;

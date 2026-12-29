@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.942';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.942';
-import { openInUdfEditor } from './udf-editor.js?v=2.942';
-import { HELP_HTML } from './help-content.js?v=2.942';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.942';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.942';
-import { createStorage } from './storage/index.js?v=2.942';
-import { createPlatform } from './platform/index.js?v=2.942';
-import { iconSvg } from './icons.js?v=2.942';
+} from './schema.js?v=2.943';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.943';
+import { openInUdfEditor } from './udf-editor.js?v=2.943';
+import { HELP_HTML } from './help-content.js?v=2.943';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.943';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.943';
+import { createStorage } from './storage/index.js?v=2.943';
+import { createPlatform } from './platform/index.js?v=2.943';
+import { iconSvg } from './icons.js?v=2.943';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.942';
+} from './local-assistant.js?v=2.943';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.942';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.942';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.942';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.942';
+} from './assistant-tasks.js?v=2.943';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.943';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.943';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.943';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.942';
+const APP_VERSION = '2.943';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -34474,7 +34474,15 @@ function deliveryChecklistRows(c) {
   else if (physicalReturnComplete(pf)) add('Fizikî materyal iadesi', okS, 'Tüm materyaller iade edildi.');
   else {
     const counts = physicalCounts(pf);
-    add('Fizikî materyal iadesi', badS, `${counts.missing} materyal iade edilmedi.`);
+    // v2.943 — Materyaller iade edilmiş ama dosya iadesi (Evet + tarih)
+    // işaretlenmemişse “0 materyal iade edilmedi” yanıltıcıydı; ne yapılacağını yaz.
+    add(
+      'Fizikî materyal iadesi',
+      badS,
+      counts.missing
+        ? `${counts.missing} materyal iade edilmedi.`
+        : 'Materyaller iade edildi; “Fizikî dosya iade edildi mi?” alanını “Evet, iade edildi” yapın ve iade tarihini girin.'
+    );
   }
   // UYAP ALINDISI (v2.405): kullanıcı beyanı; uygulama portala göndermez.
   const ur = normalizeUyapReceipt(box.uyapReceipt);
@@ -52956,6 +52964,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.943': {
+    title: 'Fizikî iade satırı ne yapılacağını söyler',
+    body:
+      'İki USB’yi “İade edildi” işaretlediyseniz ama “Fizikî dosya iade edildi mi?” alanı “Hayır” kaldıysa teslim satırı artık “0 materyal iade edilmedi” gibi yanıltıcı yazmaz. “Materyaller iade edildi; ‘Fizikî dosya iade edildi mi?’ alanını ‘Evet, iade edildi’ yapın ve iade tarihini girin.” yazar. O alan ve tarih girilince satır “Tamam” olur; teslim listesindeki “1 eksik” kalkar.'
+  },
   '2.942': {
     title: 'Üst yazı tarihi ve Bakanlık listesi düzeldi',
     body:
