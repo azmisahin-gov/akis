@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.953.**
+yazılır. **Güncel sürüm: v2.954.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.954 Etiket eşleşmesi uyarısı** (2026-12-29):
+> Köken etiketi hiçbir kalem/cihaz etiketiyle eşleşmiyorsa Rapor → Kontrol uyarır (bağ olmasa da); köken paneli mevcut etiketleri önerir. Veri değişmez.
 
 > **v2.953 Köken bilgisi kime ait** (2026-12-29):
 > Köken girişi bilgilerin dosya tutanağına/edinim kaydına dayandığını söyler; “(beyan)” bilirkişi beyanı değildir. Köken etiketi ile fizikî kalem etiketi farklıysa Rapor → Kontrol uyarır (veri değişmez).

@@ -1,4 +1,4 @@
-# Özellikler (v2.953 — mevcut durum)
+# Özellikler (v2.954 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -913,6 +913,13 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
+
+## Etiket eşleşmesi uyarısı (v2.954)
+
+- Köken etiketi, tüm fizikî kalem ve cihaz etiketleri havuzunda aranır; yoksa
+  Rapor → Kontrol “Ortam etiketi eşleşmiyor” der (bağ kurulmasa da).
+- Köken paneli mevcut etiketleri `datalist` ile önerir.
+- Uyarı engellemez, veri değişmez.
 
 ## Köken bilgisinin kaynağı ve etiket uyarısı (v2.953)
 

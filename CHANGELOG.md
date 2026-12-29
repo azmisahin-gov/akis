@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.953.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.954.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.954 — Etiket eşleşmesi uyarısı gerçekten yakalıyor
+
+### KULLANICI NE GÖRECEK
+- Kökende yazılan ortam etiketi (ör. **FLASH-02**) maddi unsurlardaki kalem/cihaz
+  etiketleriyle (ör. **USB-02**) eşleşmiyorsa **Rapor → Kontrol** artık
+  **“Ortam etiketi eşleşmiyor”** uyarısı verir. Kalemle kayıt arasında bağ
+  kurulmamış olsa da çalışır (v2.953’teki dar denetim bunu kaçırıyordu).
+- “Ortam etiketi / seri no” alanı, dosyadaki **kalem ve cihaz etiketlerini
+  öneri olarak listeler**; aynı etiketi seçmek için yeniden yazmanız gerekmez.
+- Uyarı **engellemez**, **veriyi değiştirmez**; etiketi siz tek yaparsınız.
+
+### TEKNİK
+- `reportReadiness` → `originLabel`: köken `mediumLabel`, **tüm** fizikî kalem
+  etiketleri + cihaz etiket/model/seri havuzunda aranır (Türkçe küçük/büyük harf
+  duyarsız, alt dize eşleşmesi). Havuzda yoksa uyarı; bağlı kalem varsa ayrıca
+  gösterilir.
+- `originLabelOptions()`: köken panelinde `datalist` önerisi (kalem etiketleri +
+  cihaz etiket/model).
+- Test: birim (bağlı, bağsız, alt dize eşleşmesi).
 
 ## v2.953 — Köken bilgisi kime ait + etiket tutarsızlığı uyarısı
 

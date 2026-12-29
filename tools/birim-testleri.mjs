@@ -3664,6 +3664,23 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
       })
     );
     eq('aynı etikette uyarı yok', keys(same).includes('originLabel'), false);
+    // v2.954 — BAĞ YOKSA DA UYARIR: kalem "USB-02", köken "FLASH-02" ise
+    // (materialId boş olsa bile) etiket hiçbir kalem/cihazla eşleşmiyor demektir.
+    const unlinked = T.reportReadiness(
+      base({
+        physicalFile: { items: [{ id: 'pf1', type: 'usb', label: 'SanDisk / USB-02' }] },
+        materials: [mat({ origin: { mediumType: 'usb', mediumLabel: 'FLASH-02', deliveredBy: 'X', deliveredAt: '2026-01-01' } })]
+      })
+    );
+    eq('bağsız kalemde etiket uyuşmazlığı', keys(unlinked).includes('originLabel'), true);
+    // Kalem etiketi köken etiketini İÇERİYORSA uyarı yok (ör. "SanDisk / USB-02").
+    const contains = T.reportReadiness(
+      base({
+        physicalFile: { items: [{ id: 'pf1', type: 'usb', label: 'SanDisk / USB-02' }] },
+        materials: [mat({ origin: { mediumType: 'usb', mediumLabel: 'USB-02', deliveredBy: 'X', deliveredAt: '2026-01-01' } })]
+      })
+    );
+    eq('kalem etiketi kökeni içeriyorsa uyarı yok', keys(contains).includes('originLabel'), false);
     // v2.953 — KÖKEN GİRİŞİ bilirkişi beyanına ATFEDİLMEZ.
     eq('köken girişi bilirkişi beyanı demez', /tarafımca yapılan beyana/i.test(T.REPORT_TEXT.originIntro), false);
     eq('köken girişi dosya kaynağını söyler', /dosyadaki teslim tutanağına/i.test(T.REPORT_TEXT.originIntro), true);

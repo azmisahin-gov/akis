@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.953';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.953';
-import { openInUdfEditor } from './udf-editor.js?v=2.953';
-import { HELP_HTML } from './help-content.js?v=2.953';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.953';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.953';
-import { createStorage } from './storage/index.js?v=2.953';
-import { createPlatform } from './platform/index.js?v=2.953';
-import { iconSvg } from './icons.js?v=2.953';
+} from './schema.js?v=2.954';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.954';
+import { openInUdfEditor } from './udf-editor.js?v=2.954';
+import { HELP_HTML } from './help-content.js?v=2.954';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.954';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.954';
+import { createStorage } from './storage/index.js?v=2.954';
+import { createPlatform } from './platform/index.js?v=2.954';
+import { iconSvg } from './icons.js?v=2.954';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.953';
+} from './local-assistant.js?v=2.954';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.953';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.953';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.953';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.953';
+} from './assistant-tasks.js?v=2.954';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.954';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.954';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.954';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.953';
+const APP_VERSION = '2.954';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -29918,6 +29918,20 @@ const REPORT_TYPES = {
 // Kayıt kökeni (chain of custody) paneli. Her kayıt için ortam türü, ortam
 // etiketi, teslim eden kişi, teslim tarihi ve kayıt cihazı bilgisi girilir.
 // Bu, kaydın nereden geldiğini ve nasıl teslim edildiğini belgeler.
+// v2.954 — ETİKET ÖNERİSİ: kökende yazılan etiket, maddi unsurlardaki kalem ve
+// cihaz etiketleriyle aynı olmalı. Serbest yazım yerine var olanları öneririz;
+// zorlamayız (dosyada olmayan etiket de yazılabilir).
+function originLabelOptions() {
+  const c = currentCase();
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  const labels = [
+    ...(pf.items || []).map((it) => (it && it.label ? String(it.label).trim() : '')),
+    ...((c && Array.isArray(c.disks) ? c.disks : []).map((d) => (d && d.device && (d.device.label || d.device.model)) || ''))
+  ]
+    .filter(Boolean)
+    .filter((v, i, a) => a.indexOf(v) === i);
+  return labels.map((v) => `<option value="${esc(v)}"></option>`).join('');
+}
 function originPanelHtml(m) {
   const o = m.origin || {};
   const emb = o.embedded || {};
@@ -29935,7 +29949,7 @@ function originPanelHtml(m) {
   ).join('');
   return `<div class="seg-row2">
     <div class="seg-field"><label>Ortam türü</label><select data-origin="${esc(m.id)}" data-origin-key="mediumType">${typeOpts}</select></div>
-    <div class="seg-field"><label>Ortam etiketi / seri no</label><input data-origin="${esc(m.id)}" data-origin-key="mediumLabel" value="${esc(o.mediumLabel || '')}" placeholder="Örn. CD-1, FLASH-2, SN:..."></div>
+    <div class="seg-field"><label>Ortam etiketi / seri no</label><input list="originLabelList-${esc(m.id)}" data-origin="${esc(m.id)}" data-origin-key="mediumLabel" value="${esc(o.mediumLabel || '')}" placeholder="Maddi unsurlardaki etiketle aynı yazın (ör. USB-01)"><datalist id="originLabelList-${esc(m.id)}">${originLabelOptions()}</datalist></div>
   </div>
   <div class="seg-row2">
     <div class="seg-field"><label>Teslim eden</label><input data-origin="${esc(m.id)}" data-origin-key="deliveredBy" value="${esc(o.deliveredBy || '')}" placeholder="Ad soyad / birim"></div>
@@ -30912,22 +30926,40 @@ function reportReadiness(c) {
   // gibi iki farklı etiket yazılmışsa merci hangi cihaz olduğunu bilemez.
   // Otomatik DÜZELTME yok (veri değişmez); yalnız uyarı ve tek tıkla bölüme git.
   {
+    // v2.954 — ETİKET EŞLEŞMESİ: kökende yazılan ortam etiketi hiçbir fizikî
+    // kalem/cihaz etiketiyle eşleşmiyorsa merci cihazı bulamaz. Alanlar ayrı
+    // olduğu için otomatik eşitleme YOK; yalnız uyarı verilir.
     const pfLabel = normalizePhysicalFile(c && c.physicalFile);
+    const disksLabel = Array.isArray(c && c.disks) ? c.disks : [];
+    const itemText = (pfLabel.items || [])
+      .map((it) => [it && it.label, it && it.serial].filter(Boolean).join(' '))
+      .filter(Boolean);
+    const deviceText = disksLabel
+      .map((d) => [d && d.device && (d.device.label || d.device.model), d && d.device && d.device.serial].filter(Boolean).join(' '))
+      .filter(Boolean);
+    const pool = [...itemText, ...deviceText];
+    const norm = (v) => String(v || '').toLocaleLowerCase('tr-TR').replace(/\s+/g, ' ').trim();
+    const hitsIn = (needle, hay) => {
+      const n = norm(needle);
+      if (!n) return true;
+      return hay.some((h) => norm(h).includes(n));
+    };
     const mism = [];
     for (const m of materials) {
-      const item = (pfLabel.items || []).find((it) => it && it.materialId === m.id && String(it.label || '').trim());
-      if (!item) continue;
       const a = String((m.origin && m.origin.mediumLabel) || '').trim();
-      const b2 = String(item.label || '').trim();
-      if (a && b2 && a.toLocaleLowerCase('tr-TR') !== b2.toLocaleLowerCase('tr-TR'))
-        mism.push(`${reportRecordName(c, m)}: kökende “${a}”, maddi unsurlarda “${b2}”`);
+      if (!a || !pool.length) continue;
+      if (hitsIn(a, pool)) continue;
+      const linked = (pfLabel.items || []).find((it) => it && it.materialId === m.id && String(it.label || '').trim());
+      mism.push(
+        `${reportRecordName(c, m)}: “${a}”${linked ? ` (bağlı kalem: “${linked.label}”)` : ''}`
+      );
     }
     add(
       'originLabel',
-      'Ortam etiketi iki yerde farklı',
+      'Ortam etiketi eşleşmiyor',
       mism.length,
       'evidence',
-      `${mism.slice(0, 3).join(' · ')}${mism.length > 3 ? ` · +${mism.length - 3}` : ''}. Tek etiket kullanın; iki bölüm aynı cihazı anlatmalı.`,
+      `${mism.slice(0, 3).join(' · ')}${mism.length > 3 ? ` · +${mism.length - 3}` : ''}. Kökende yazılan etiket, maddi unsurlardaki kalem/cihaz etiketiyle aynı olmalı; tek etiket kullanın.`,
       '',
       'origin'
     );
@@ -53198,6 +53230,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.954': {
+    title: 'Etiket eşleşmesi: uyarı artık gerçekten yakalıyor',
+    body:
+      'Kökende yazılan ortam etiketi (ör. FLASH-02) maddi unsurlardaki kalem/cihaz etiketleriyle (ör. USB-02) eşleşmiyorsa Rapor → Kontrol artık “Ortam etiketi eşleşmiyor” uyarısı veriyor; bağ kurulmamış olsa da çalışır. Ayrıca “Ortam etiketi / seri no” alanı, dosyadaki kalem ve cihaz etiketlerini öneri olarak listeler; aynı etiketi seçmek için yazmaya gerek kalmaz. Otomatik düzeltme yok; veri değişmez.'
+  },
   '2.953': {
     title: 'Köken bilgisi kime ait, etiket tutarsızlığı uyarısı',
     body:
