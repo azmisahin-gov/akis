@@ -186,7 +186,7 @@ const EXPOSE = [
   'DELIL_SCHEMA', 'DELIL_COPY_TYPES', 'delilCopyTypeLabel', 'findDelilManifestPath', 'validateDelilPack',
   'delilFileState', 'delilOriginFromPack', 'delilPackKey', 'diskPackKey', 'delilSummary', 'delilStateLabel', 'acquisitionRows',
   'isAudioFileName', 'delilDuplicateOf', 'isVideoFileName', 'isMediaFileName', 'isMediaFileObject', 'isVideoMaterial', 'reportVideoNote', 'videoNoteSuffix', 'zwspWrapLongHex',
-  'delilToolText', 'originRows', 'originFileTimeRows', 'inventoryRows', 'audioFormatLabel', 'REPORT_TEXT', 'delilProgressSet', 'delilProgressPct',
+  'delilToolText', 'originRows', 'originTableCondensed', 'originFileTimeRows', 'inventoryRows', 'audioFormatLabel', 'REPORT_TEXT', 'delilProgressSet', 'delilProgressPct',
   'isImageFileName', 'scopeCounts', 'unexaminedRows', 'scopeWarningHits', 'legalEvaluationHits', 'scopeParagraphs', 'unexaminedTableModel',
   'scopeLetterModel', 'scopeLetterCase', 'scopeLetterFileName', 'letterModel', 'letterPaperHtml', 'docxLetterXml',
   'assignmentSectionParts', 'scopePanelHtml', 'addScopeLetterRecord', 'scopeLetterRecordText',
@@ -10084,6 +10084,42 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const rowsUnlinked = T.digitalMediumRows(c);
   eq('ilişkisiz ortam belirtilmedi', rowsUnlinked[0][6], 'belirtilmedi');
   eq('ilişkisiz ortam kayıt adı uydurmaz', /KAYIT-02/.test(rowsUnlinked[0][6]), false);
+}
+
+// [196b2] v2.952 — KÖKEN TABLOSU: aynı bilgi 7 kez yazılmaz.
+{
+  console.log('\n[196b2] Köken tablosu tekrarı kaldırır (v2.952)');
+  const t = {
+    headers: ['KAYIT', 'ORTAM ETİKETİ', 'TESLİM EDEN', 'TESLİM TARİHİ'],
+    rows: [
+      ['KAYIT-01', 'FLASH-01', 'K2', '04.05.2026'],
+      ['KAYIT-02', 'FLASH-01', 'K2', '04.05.2026'],
+      ['KAYIT-03', 'FLASH-02', 'K2', '04.05.2026']
+    ],
+    widths: [10, 20, 20, 20],
+    empty: false
+  };
+  const cd = T.originTableCondensed(t);
+  eq('ortak bilgi teslim eden', /TESLİM EDEN: K2/.test(cd.common), true);
+  eq('ortak bilgi teslim tarihi', /TESLİM TARİHİ: 04\.05\.2026/.test(cd.common), true);
+  eq('değişen sütun tabloda kalır', cd.table.headers.includes('ORTAM ETİKETİ'), true);
+  eq('ortak sütun tablodan çıkar', cd.table.headers.includes('TESLİM EDEN'), false);
+  eq('kayıt sütunu her zaman kalır', cd.table.headers[0], 'KAYIT');
+  eq('satır sayısı korunur', cd.table.rows.length, 3);
+  eq('genişlikler sütunla birlikte süzülür', cd.table.widths.length, 2);
+  // Tek kayıt varsa sadeleştirme YOK (gereksiz başlık basılmaz).
+  const one = T.originTableCondensed({ ...t, rows: [t.rows[0]] });
+  eq('tek kayıtta ortak satır yok', one.common, '');
+  // Her satır farklıysa tablo aynen kalır.
+  const diff = T.originTableCondensed({
+    ...t,
+    rows: [
+      ['KAYIT-01', 'FLASH-01', 'K2', '04.05.2026'],
+      ['KAYIT-02', 'FLASH-02', 'K3', '14.05.2026']
+    ]
+  });
+  eq('farklı satırlarda sadeleştirme yok', diff.common, '');
+  eq('farklı satırlarda tüm sütunlar kalır', diff.table.headers.length, 4);
 }
 
 // [196c] v2.466 — Aynı cihaz: fizikî kalem + edinim TEK kayıt olarak görünür.

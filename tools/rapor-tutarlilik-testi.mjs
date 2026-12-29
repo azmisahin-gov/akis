@@ -4793,5 +4793,35 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('anahtar kapalı: satır bazlı şerit korunur', !/background:transparent/.test(htmlRaw(off)));
 }
 
+// Senaryo 130 (v2.952): köken tablosu aynı bilgiyi 7 kez yazmaz.
+{
+  console.log('\n[Senaryo 130] köken tablosu tekrarı kaldırır (v2.952)');
+  const mats = ['a.wav', 'b.wav', 'c.wav'].map((n, i) => ({
+    id: 'm' + i,
+    name: n,
+    type: 'audio/wav',
+    size: 1000,
+    duration: 10,
+    origin: {
+      mediumType: 'usb',
+      mediumLabel: i === 2 ? 'FLASH-02' : 'FLASH-01',
+      deliveredBy: 'K2',
+      deliveredAt: '2026-05-04',
+      deliveryPlace: 'ANTALYA HUKUK MAHKEMELERİ ÖN BÜROSU',
+      recordingDevice: '',
+      recordingAt: ''
+    },
+    segments: [],
+    log: []
+  }));
+  const c = baseCase({ materials: mats, report: { parts: {} } });
+  const H = htmlText(c), U = await udfText(c), D = await docxText(c);
+  checkShared('köken ortak bilgi satırı', REPORT_TEXT.originCommonPrefix, H, U, D);
+  checkShared('köken ortak teslim eden', 'TESLİM EDEN: K2', H, U, D);
+  check('köken ortak sütun tabloda YOK (H)', !/TESLİM EDEN[\s\S]{0,80}K2[\s\S]{0,80}K2/.test(H), '');
+  check('köken değişen sütun tabloda (H)', /ORTAM ETİKETİ/.test(H), '');
+  check('köken ortak değer TEK kez (H)', (H.match(/K2/g) || []).length <= 2, String((H.match(/K2/g) || []).length));
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

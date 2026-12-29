@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.951.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.952.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.952 — Köken tablosu aynı bilgiyi tekrarlamaz
+
+### KULLANICI NE GÖRECEK
+- “Kayıt kökeni ve teslim bilgileri” tablosunda **bütün kayıtlarda aynı olan
+  sütunlar her satırda yinelenmez**. Ortak bilgi (teslim eden, teslim yeri,
+  teslim tarihi, cihaz…) tablonun üstünde **tek satırda** yazar:
+  “Bütün kayıtlarda ortak bilgi: TESLİM EDEN: K2 · TESLİM YERİ: …”.
+- Tabloda **yalnız kayıttan kayda değişen sütunlar** ve her zaman **KAYIT**
+  sütunu kalır. 7 kayıt aynı yerden geldiyse tablo 7 kez aynı satırı basmaz.
+- Hangi kaydın hangi ortamdan/tarihten geldiği korunur; **veri değişmez**.
+- Tek kayıt varsa sadeleştirme yapılmaz; tablo aynen kalır.
+- HTML/PDF, DOCX ve UDF aynı satırı ve aynı tabloyu üretir.
+
+### TEKNİK
+- `originTableCondensed(t)`: sütun sütun “bütün satırlarda aynı mı?” ölçer;
+  sabit sütunları `originCommonPrefix` satırına taşır, değişkenleri tabloda
+  bırakır. Genişlikler sütunlarla birlikte süzülür; sütun sırası/görünürlüğü
+  (`reportTableColumns`) önce uygulanır.
+- Üç çıktıda aynı model kullanılır (HTML/DOCX/UDF).
+- Test: birim (ortak sütun, değişen sütun, tek kayıt, tümü farklı) + rapor
+  tutarlılık (üç çıktıda aynı ortak satır, değer tekrarı yok).
 
 ## v2.951 — Tek terim: “eşzamanlı konuşma”
 

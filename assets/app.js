@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.951';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.951';
-import { openInUdfEditor } from './udf-editor.js?v=2.951';
-import { HELP_HTML } from './help-content.js?v=2.951';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.951';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.951';
-import { createStorage } from './storage/index.js?v=2.951';
-import { createPlatform } from './platform/index.js?v=2.951';
-import { iconSvg } from './icons.js?v=2.951';
+} from './schema.js?v=2.952';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.952';
+import { openInUdfEditor } from './udf-editor.js?v=2.952';
+import { HELP_HTML } from './help-content.js?v=2.952';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.952';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.952';
+import { createStorage } from './storage/index.js?v=2.952';
+import { createPlatform } from './platform/index.js?v=2.952';
+import { iconSvg } from './icons.js?v=2.952';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.951';
+} from './local-assistant.js?v=2.952';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.951';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.951';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.951';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.951';
+} from './assistant-tasks.js?v=2.952';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.952';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.952';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.952';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.951';
+const APP_VERSION = '2.952';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -616,6 +616,8 @@ const REPORT_TEXT = {
     'Kayıtların hangi ortamdan geldiği, kim tarafından ve ne zaman teslim edildiği aşağıda gösterilmiştir. Bu bilgiler tarafımca yapılan beyana ve teslim tutanağına dayanır; ortam türü kendiliğinden tespit edilmemiştir.',
   originHeaders: ['KAYIT', 'ORTAM TÜRÜ', 'ORTAM ETİKETİ', 'TESLİM EDEN', 'TESLİM TARİHİ', 'TESLİM YERİ', 'KAYIT CİHAZI (beyan)', 'KAYIT TARİHİ (beyan)'],
   originUnknown: 'bilinmiyor',
+  // v2.952 — Bütün kayıtlarda aynı olan köken bilgisi bir kez yazılır.
+  originCommonPrefix: 'Bütün kayıtlarda ortak bilgi:',
   originEmpty: '—',
   // v2.216: gözlenen dosya zamanları KAYIT zamanı değildir; raporda açıkça yazar.
   originFileTimeNote:
@@ -30010,6 +30012,34 @@ function originRows(c) {
   }
   return out;
 }
+// v2.952 — KÖKEN TABLOSU SADELEŞTİRME: bütün kayıtlarda AYNI olan sütunlar
+// tabloda yinelenmez; tek satırda "Ortak bilgi" olarak yazılır. Kayıt adı
+// sütunu her zaman tabloda kalır; hangi kaydın hangi bilgiyle geldiği korunur.
+// Veri değişmez, yalnız tekrar kaldırılır.
+function originTableCondensed(t) {
+  if (!t || !Array.isArray(t.rows) || t.rows.length < 2) return { common: '', table: t };
+  const headers = t.headers || [];
+  if (headers.length < 2) return { common: '', table: t };
+  const keep = headers.map((_, i) => i === 0 || new Set(t.rows.map((r) => String(r[i]))).size > 1);
+  if (keep.every(Boolean)) return { common: '', table: t };
+  const common = headers
+    .map((h, i) => [h, t.rows[0][i]])
+    .filter((_, i) => !keep[i])
+    .map(([h, v]) => `${h}: ${v}`)
+    .join(' · ');
+  const idx = headers.map((_, i) => i).filter((i) => keep[i]);
+  const widths =
+    Array.isArray(t.widths) && t.widths.length === headers.length ? idx.map((i) => t.widths[i]) : t.widths;
+  return {
+    common,
+    table: {
+      ...t,
+      headers: idx.map((i) => headers[i]),
+      rows: t.rows.map((r) => idx.map((i) => r[i])),
+      widths
+    }
+  };
+}
 function originFileTimeRows(c) {
   const out = [];
   for (const m of (c && c.materials) || []) {
@@ -38896,7 +38926,8 @@ function renderReport() {
     origin: () => {
       const P = (k) => reportPartOn(c, 'origin', k);
       const orgRows = originRows(c);
-      const t = reportTableColumns(c, 'origin', REPORT_TEXT.originHeaders, orgRows);
+      const t0 = reportTableColumns(c, 'origin', REPORT_TEXT.originHeaders, orgRows);
+      const { common, table: t } = originTableCondensed(t0);
       const body = !P('table')
         ? ''
         : t.empty
@@ -38905,7 +38936,8 @@ function renderReport() {
             ? paperTable(t)
             : `<p class="paper-muted">${esc(REPORT_TEXT.noMaterials)}</p>`;
       const meta = P('intro') && orgRows.length ? `<p>${esc(REPORT_TEXT.originIntro)}</p>` : '';
-      return `<div class="paper-section"><h3>${esc(H('origin'))}</h3>${meta}${body}</div>`;
+      const commonLine = common ? `<p class="paper-muted">${esc(`${REPORT_TEXT.originCommonPrefix} ${common}`)}</p>` : '';
+      return `<div class="paper-section"><h3>${esc(H('origin'))}</h3>${meta}${commonLine}${body}</div>`;
     },
     packagingRecord: () => {
       const P = (k) => reportPartOn(c, 'packagingRecord', k);
@@ -39919,10 +39951,12 @@ function docxXml(c) {
     origin: () => {
       const P = (k) => reportPartOn(c, 'origin', k);
       const dOrg = originRows(c);
-      const t = reportTableColumns(c, 'origin', REPORT_TEXT.originHeaders, dOrg);
+      const cd = originTableCondensed(reportTableColumns(c, 'origin', REPORT_TEXT.originHeaders, dOrg));
+      const t = cd.table;
       return (
         headingXml(H('origin')) +
         (P('intro') && dOrg.length ? wP(REPORT_TEXT.originIntro, { keep: true }) : '') +
+        (cd.common ? wP(`${REPORT_TEXT.originCommonPrefix} ${cd.common}`, { color: '74869A', size: 17, keepLines: true }) : '') +
         (!P('table')
           ? ''
           : t.empty
@@ -41135,9 +41169,11 @@ async function udfDocument(opts = {}) {
     origin: () => {
       const P = (k) => reportPartOn(c, 'origin', k);
       const uOrg = originRows(c);
-      const t = reportTableColumns(c, 'origin', REPORT_TEXT.originHeaders, uOrg);
+      const cd = originTableCondensed(reportTableColumns(c, 'origin', REPORT_TEXT.originHeaders, uOrg));
+      const t = cd.table;
       el.push(h(H('origin')));
       if (P('intro') && uOrg.length) el.push(paragraph(REPORT_TEXT.originIntro, { size: 10 }));
+      if (cd.common) el.push(paragraph(`${REPORT_TEXT.originCommonPrefix} ${cd.common}`, { size: 9, color: 'muted', after: 6 }));
       if (!P('table')) return;
       if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
       else if (t.rows.length) el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
@@ -53133,6 +53169,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.952': {
+    title: 'Köken tablosu aynı bilgiyi tekrarlamaz',
+    body:
+      '“Kayıt kökeni ve teslim bilgileri” tablosunda bütün kayıtlarda aynı olan sütunlar artık her satırda yinelenmiyor. Ortak bilgi (ör. teslim eden, teslim yeri, teslim tarihi) tablonun üstünde tek satırda yazıyor; tabloda yalnız kayıttan kayda değişen sütunlar ve her zaman KAYIT sütunu kalıyor. Yedi kayıt aynı yerden geldiyse tablo yedi kez aynı satırı basmaz. Hangi kaydın hangi bilgiyle geldiği korunur; veri değişmez.'
+  },
   '2.951': {
     title: 'Tek terim: “eşzamanlı konuşma”',
     body:

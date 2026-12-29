@@ -1,4 +1,4 @@
-# Özellikler (v2.951 — mevcut durum)
+# Özellikler (v2.952 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -913,6 +913,13 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
+
+## Köken tablosu tekrarı kaldırır (v2.952)
+
+- Bütün kayıtlarda aynı olan köken sütunları tabloda yinelenmez; ortak bilgi
+  tablonun üstünde tek satırda yazar.
+- Tabloda değişen sütunlar ve her zaman KAYIT sütunu kalır; veri değişmez.
+- Tek kayıtta sadeleştirme yapılmaz.
 
 ## Tek terim: eşzamanlı konuşma (v2.951)
 
