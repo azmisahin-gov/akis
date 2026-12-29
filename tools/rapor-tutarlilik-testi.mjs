@@ -299,7 +299,11 @@ function check(label, ok, detail = '') {
   console.log(`${ok ? 'GEÇTİ' : 'KALDI'}  ${label}${detail ? '  → ' + detail : ''}`);
 }
 function checkShared(label, text, H, U, D) {
-  const h = H.includes(text), u = U.includes(text), d = D.includes(text);
+  // v2.947 — HTML metni etiket sınırlarında satır sonu üretir (<b>etiket:</b> metin).
+  // Karşılaştırma boşluk duyarsızdır; üç çıktı aynı OKUNAN metni vermelidir.
+  const flat = (t) => t.replace(/\s+/g, ' ');
+  const needle = flat(text);
+  const h = flat(H).includes(needle), u = flat(U).includes(needle), d = flat(D).includes(needle);
   check(`${label} (H:${h} U:${u} D:${d})`, h && u && d,
     h && u && d ? '' : 'üç çıktıda da bulunmalı');
 }
@@ -335,6 +339,9 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   // v2.945 — Özet düz Türkçe: bölüm açıklaması ve onay cümlesi üç çıktıda aynı.
   checkShared('rapor özeti bölüm açıklaması', 'Bölüm, kaydın bir zaman aralığıdır', H, U, D);
   checkShared('rapor özeti onay cümlesi', 'ses kaydıyla karşılaştırarak onaylamıştır', H, U, D);
+  // v2.947 — Görevlendirme etiketi cümleye gömülü değil; üç çıktıda aynı metin.
+  checkShared('görevlendirme etiketli cümle', 'Görevlendirme: 01.01.2026 tarihli yazı ile yapılmıştır.', H, U, D);
+  check('görevlendirme etiketi HTML\u2019de kalın', /<b>Görevlendirme:<\/b>/.test(htmlRaw(c)), '');
 }
 
 // Senaryo 1a (v2.946): VARSAYILAN parça ayarında UDF de tarihlidir.

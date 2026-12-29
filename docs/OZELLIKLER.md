@@ -1,4 +1,4 @@
-# Özellikler (v2.946 — mevcut durum)
+# Özellikler (v2.947 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -913,6 +913,14 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
+
+## Görevlendirme bölümü tek biçim (v2.947)
+
+- Bölümdeki dört parçanın etiketi aynı biçimde (HTML’de kalın) yazılır; ilk
+  satırdaki “Görevlendirme:” de etikettir (önce cümleye gömülüydü ve normal
+  yazıyordu).
+- Terim raporda türden gelir: mahkeme “Görevlendirme”, kurum “Talep”.
+  Alt başlıklı gösterimde sözcük iki kez geçmez. Üç çıktı aynı metni üretir.
 
 ## Künye: son teslim tarihi ve tarihli UDF (v2.946)
 

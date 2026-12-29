@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.946.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.947.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,25 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.947 — Görevlendirme bölümü tek biçimde yazılır
+
+### KULLANICI NE GÖRECEK
+- Görevlendirme bölümündeki **dört satırın etiketi artık aynı biçimde (kalın)**.
+  Önce “Teknik inceleme konusu”, “Kapsam ve sınırlar”, “Kapsam değerlendirmesi”
+  kalın; ilk satırdaki “Görevlendirme:” normal yazıyordu.
+- **Metin değişmedi:** “Görevlendirme: 07.12.2026 tarihli yazı ile yapılmıştır.”
+- Kurum dosyalarında etiket türden gelir: **“Talep:”**. Alt başlıklı gösterimde
+  sözcük iki kez geçmez.
+- HTML/PDF, DOCX ve UDF aynı metni üretir.
+
+### TEKNİK
+- `assignmentLeadText` yalnız çekirdek cümleyi üretir; terim cümleye gömülmez.
+- `assignmentSectionParts` parça etiketini türden gelen terimle geçersiz kılar
+  (mahkeme “Görevlendirme”, kurum “Talep”); `headLabel` de aynı terimi izler.
+- Test: birim (etiket, alt başlık, kurum “Talep”), rapor tutarlılık (üç çıktıda
+  aynı cümle + HTML’de kalın etiket). `checkShared` artık boşluk duyarsız
+  karşılaştırır: HTML metni etiket sınırında satır sonu üretiyor.
 
 ## v2.946 — Künye: son teslim tarihi ve tarihli UDF
 

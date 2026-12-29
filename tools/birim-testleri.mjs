@@ -10264,7 +10264,12 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const parts = T.assignmentSectionParts(c);
   eq('üç parça var', parts.length, 3);
   // v2.431: merci adı künyede; cümlede tekrar etmez.
-  eq('görevlendirme bilgisi var', /^Görevlendirme: 01\.01\.2026 tarihli yazı ile yapılmıştır\.$/.test(parts[0].text), true);
+  // v2.947: terim cümleye gömülmez; dört parçanın etiketi aynı biçimde yazılır.
+  eq('görevlendirme metni', parts[0].text, '01.01.2026 tarihli yazı ile yapılmıştır.');
+  eq('görevlendirme etiketi', parts[0].label, 'Görevlendirme');
+  eq('görevlendirme alt başlığı', parts[0].headLabel, 'Görevlendirme');
+  const kurum = T.assignmentSectionParts({ ...c, reportType: 'kurum' });
+  eq('kurum türünde etiket Talep', kurum[0].label, 'Talep');
   eq('inceleme konusu etiketi', parts[1].label, 'Teknik inceleme konusu');
   eq('kapsam etiketi', parts[2].label, 'Kapsam ve sınırlar');
   const e = T.emptyCaseForTest({ id: 'd403b' });
@@ -11958,7 +11963,7 @@ console.log('\n[238] Alt bölüm motoru — Görevlendirme (v2.556)');
   c.assignmentScope = 'Kapsam metni';
   const p1 = T.assignmentSectionParts(c);
   eq('birleşik parça var', p1.length >= 3, true);
-  eq('birleşik ilk parça etiketsiz', p1[0].label, '');
+  eq('birleşik ilk parça etiketli', p1[0].label, 'Görevlendirme');
 
   c.report = { ...(c.report || {}), parts: { assignment: { subject: false } } };
   const p2 = T.assignmentSectionParts(c);
