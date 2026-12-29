@@ -1169,6 +1169,28 @@ eq('icra soru yok cümlesi', T.questionsFallbackText(cIcra), 'İcra Müdürlüğ
 eq('kurum soru yok cümlesi', T.questionsFallbackText(cKurum), 'Kurumca bilirkişiye soru yöneltilmemiştir.');
 eq('savcılıkta "mahkemece" GEÇMEZ', /mahkemece/i.test(T.questionsFallbackText(cSav)), false);
 eq('kurumda "görevlendirme yazısı" GEÇMEZ', /görevlendirme/i.test(T.questionsFallbackText(cKurum)), false);
+// v2.948 — Soru sorulmasa da incelemenin neye göre yapıldığı yazılır.
+const cScope = { reportType: 'hukuk', examinationSubject: 'Bellek incelemesi' };
+eq(
+  'kapsam varsa ikinci cümle',
+  T.questionsFallbackText(cScope),
+  'Mahkemece bilirkişiye soru yöneltilmemiştir. İnceleme, görevlendirme yazısında belirtilen konu ve kapsam esas alınarak yapılmıştır.'
+);
+eq(
+  'kapsam yoksa tek cümle',
+  T.questionsFallbackText({ reportType: 'hukuk', assignmentScope: '   ' }),
+  T.REPORT_TEXT.noQuestionsText
+);
+eq(
+  'kurumda talep yazısı denir',
+  T.questionsFallbackText({ reportType: 'kurum', assignmentScope: 'Kapsam' }),
+  'Kurumca bilirkişiye soru yöneltilmemiştir. İnceleme, talep yazısında belirtilen konu ve kapsam esas alınarak yapılmıştır.'
+);
+eq(
+  'savcılıkta ikinci cümle merci adını korur',
+  T.questionsFallbackText({ reportType: 'savcilik', examinationSubject: 'X' }).startsWith('Cumhuriyet Başsavcılığınca bilirkişiye soru yöneltilmemiştir.'),
+  true
+);
 
 // --- 11. Bölüm sınırı ve dinleme döngüsü ---------------------------------
 // v2.78: kullanıcı "dinlerken bölme çizgileri bozuluyor" dedi. İki gerçek hata

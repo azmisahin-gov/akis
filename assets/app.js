@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.947';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.947';
-import { openInUdfEditor } from './udf-editor.js?v=2.947';
-import { HELP_HTML } from './help-content.js?v=2.947';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.947';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.947';
-import { createStorage } from './storage/index.js?v=2.947';
-import { createPlatform } from './platform/index.js?v=2.947';
-import { iconSvg } from './icons.js?v=2.947';
+} from './schema.js?v=2.948';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.948';
+import { openInUdfEditor } from './udf-editor.js?v=2.948';
+import { HELP_HTML } from './help-content.js?v=2.948';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.948';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.948';
+import { createStorage } from './storage/index.js?v=2.948';
+import { createPlatform } from './platform/index.js?v=2.948';
+import { iconSvg } from './icons.js?v=2.948';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.947';
+} from './local-assistant.js?v=2.948';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.947';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.947';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.947';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.947';
+} from './assistant-tasks.js?v=2.948';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.948';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.948';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.948';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.947';
+const APP_VERSION = '2.948';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -29876,6 +29876,7 @@ const REPORT_TYPES = {
     date: 'OLAY TARİHİ',
     questionSource: 'Kurumca',
     assignmentLabel: 'Talep yazısı',
+    scopeBasis: 'talep yazısında',
     assignmentTerm: 'Talep',
     sectionTitles: { assignment: 'TALEP, İNCELEMENİN KONUSU VE SINIRLARI' },
     // v2.479 — üst yazı ve eksik alan dili kurum profilini izler.
@@ -30635,8 +30636,14 @@ function levelRowsForCase(c) {
 // gösterir. Her satır yalnızca gerçek veriden üretilir; tahmin içermez.
 function questionsFallbackText(c) {
   // v2.439 — soru yok cümlesi MERCI türüne göre söylenir (soru yönelten makam).
+  // v2.948 — Tek cümle yetmiyordu: "soru yöneltilmedi" der ama incelemenin neye
+  // göre yapıldığını söylemez. Konu/kapsam gerçekten girildiyse ikinci cümle
+  // eklenir; girilmediyse uydurma cümle yazılmaz.
   const spec = reportTypeSpec(c && c.reportType);
-  return `${(spec && spec.questionSource) || 'Mahkemece'} bilirkişiye soru yöneltilmemiştir.`;
+  const base = `${(spec && spec.questionSource) || 'Mahkemece'} bilirkişiye soru yöneltilmemiştir.`;
+  const hasScope = !!(examinationSubjectText(c) || String((c && c.assignmentScope) || '').trim());
+  const basis = (spec && spec.scopeBasis) || 'görevlendirme yazısında';
+  return hasScope ? `${base} İnceleme, ${basis} belirtilen konu ve kapsam esas alınarak yapılmıştır.` : base;
 }
 function reportTypeSpec(t) {
   return REPORT_TYPES[t] || REPORT_TYPES.hukuk;
@@ -53075,6 +53082,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.948': {
+    title: 'Soru sorulmadıysa incelemenin dayanağı da yazılır',
+    body:
+      'Mahkeme soru yöneltmediyse rapor artık yalnız “soru yöneltilmemiştir” demiyor; ikinci cümle incelemenin neye göre yapıldığını söylüyor: “İnceleme, görevlendirme yazısında belirtilen konu ve kapsam esas alınarak yapılmıştır.” Konu veya kapsam girilmemişse bu cümle yazılmaz (uydurma yok). Kurum dosyalarında “talep yazısında” denir. Bölümü açık bırakmanız doğrudur: sonradan “sorularımız cevaplanmadı” iddiasına karşı beyan yerinde durur.'
+  },
   '2.947': {
     title: 'Görevlendirme bölümü tek biçimde yazılır',
     body:

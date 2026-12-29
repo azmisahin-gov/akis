@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.947.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.948.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.948 — Soru sorulmadıysa incelemenin dayanağı da yazılır
+
+### KULLANICI NE GÖRECEK
+- Mahkeme soru yöneltmediyse rapor **iki cümle** yazar:
+  “Mahkemece bilirkişiye soru yöneltilmemiştir. **İnceleme, görevlendirme
+  yazısında belirtilen konu ve kapsam esas alınarak yapılmıştır.**”
+- İkinci cümle **yalnız konu veya kapsam gerçekten girildiyse** yazılır;
+  girilmediyse uydurma cümle basılmaz.
+- Kurum dosyalarında “**talep yazısında** belirtilen…” denir; savcılık/icra
+  dosyalarında ilk cümle kendi merciini söyler (“Cumhuriyet Başsavcılığınca…”).
+- Bölüm varsayılan olarak **açıktır**; soru sorulmasa da açık bırakmak doğrudur:
+  beyan raporda yer alır, sonradan “sorularımız cevaplanmadı” iddiasına karşı
+  durur. Soru listesi sonradan eklenirse bölüm onları listeler; cevapsız soru
+  varsa rapor çıktısı kilitlenir.
+- Üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
+
+### TEKNİK
+- `questionsFallbackText(c)`: merci türüne göre ilk cümle (v2.439) korunur;
+  konu/kapsam varsa ikinci cümle eklenir. Kapsam dayanağı türden gelir
+  (`scopeBasis`: “görevlendirme yazısında” / kurumda “talep yazısında”).
+- Test: birim (kapsam var/yok, kurum, savcılık) + rapor tutarlılık (üç çıktıda
+  aynı iki cümle).
 
 ## v2.947 — Görevlendirme bölümü tek biçimde yazılır
 

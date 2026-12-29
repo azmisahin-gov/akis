@@ -341,6 +341,14 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('rapor özeti onay cümlesi', 'ses kaydıyla karşılaştırarak onaylamıştır', H, U, D);
   // v2.947 — Görevlendirme etiketi cümleye gömülü değil; üç çıktıda aynı metin.
   checkShared('görevlendirme etiketli cümle', 'Görevlendirme: 01.01.2026 tarihli yazı ile yapılmıştır.', H, U, D);
+  // v2.948 — Soru yoksa incelemenin dayanağı da yazılır (üç çıktıda aynı).
+  checkShared(
+    'soru yok: kapsam cümlesi',
+    'İnceleme, görevlendirme yazısında belirtilen konu ve kapsam esas alınarak yapılmıştır.',
+    H,
+    U,
+    D
+  );
   check('görevlendirme etiketi HTML\u2019de kalın', /<b>Görevlendirme:<\/b>/.test(htmlRaw(c)), '');
 }
 

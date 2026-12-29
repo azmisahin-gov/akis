@@ -1,4 +1,4 @@
-# Özellikler (v2.947 — mevcut durum)
+# Özellikler (v2.948 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -913,6 +913,15 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
+
+## Soru yoksa incelemenin dayanağı (v2.948)
+
+- Mahkeme soru yöneltmediyse iki cümle yazılır: “soru yöneltilmemiştir” +
+  “İnceleme, görevlendirme yazısında belirtilen konu ve kapsam esas alınarak
+  yapılmıştır.” İkinci cümle yalnız konu/kapsam girildiyse yazılır.
+- Merci türü korunur: savcılık “Cumhuriyet Başsavcılığınca”, icra “İcra
+  Müdürlüğünce”, kurum “Kurumca” + “talep yazısında”.
+- Bölüm varsayılan açık; soru listesi yoksa da beyan raporda kalır.
 
 ## Görevlendirme bölümü tek biçim (v2.947)
 
