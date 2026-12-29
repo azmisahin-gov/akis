@@ -4538,6 +4538,39 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('DOCX hizalama kodları', /w:jc w:val="center"/.test(dr) && /w:jc w:val="right"/.test(dr));
 }
 
+// --- Senaryo 118b: v2.944 kapak dikey hizası -------------------------------
+{
+  console.log('\n[Senaryo 118b] Kapak dikey hizası (v2.944)');
+  const S = __schemaMod;
+  const mk = (va) =>
+    S.normalizeCase({
+      ...baseCase(),
+      report: { parts: baseCase().report.parts, sections: { cover: true }, coverVAlign: va }
+    });
+  const hTop = htmlRaw(mk('top'));
+  const uTop = await udfRaw(mk('top'));
+  const dTop = await docxRaw(mk('top'));
+  check('üst: HTML kapakta üst boşluk yok', !/paper-cover"[^>]*padding-top/.test(hTop));
+  check('üst: UDF üst boşluk paragrafı yok', !/SpaceAbove="[1-9][0-9]{2,}" SpaceBelow="0"/.test(uTop));
+  check('üst: DOCX üst boşluk paragrafı yok', !/w:line="20" w:lineRule="exact"/.test(dTop));
+
+  const hMid = htmlRaw(mk('middle'));
+  const uMid = await udfRaw(mk('middle'));
+  const dMid = await docxRaw(mk('middle'));
+  check('orta: HTML kapakta üst boşluk var', /paper-cover"[^>]*padding-top:[0-9.]+pt/.test(hMid));
+  check('orta: UDF üst boşluk paragrafı var', /SpaceAbove="[1-9][0-9]{2,}" SpaceBelow="0"/.test(uMid));
+  check('orta: DOCX üst boşluk paragrafı var', /w:line="20" w:lineRule="exact"/.test(dMid));
+
+  const hBot = htmlRaw(mk('bottom'));
+  const gapOf = (s) => Number((s.match(/paper-cover"[^>]*padding-top:([0-9.]+)pt/) || [])[1] || 0);
+  check('alt boşluğu ortadan büyük (HTML)', gapOf(hBot) > gapOf(hMid));
+
+  // Boşluk metin üretmez: üç çıktının metni üst ile aynı kalır.
+  check('orta metni üstle aynı (HTML)', htmlText(mk('middle')) === htmlText(mk('top')));
+  check('orta metni üstle aynı (UDF)', (await udfText(mk('middle'))) === (await udfText(mk('top'))));
+  check('orta metni üstle aynı (DOCX)', (await docxText(mk('middle'))) === (await docxText(mk('top'))));
+}
+
 // --- Senaryo 119: UDF zaman matrisi (görsel değil) ------------------------
 {
   console.log('\n[Senaryo 119] UDF zaman matrisi ve gövde yerleşimi (v2.797)');

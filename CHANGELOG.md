@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.943.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.944.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.944 — Kapak dikeyde ortalanabilir
+
+### KULLANICI NE GÖRECEK
+- Kapak düzenleyicisinde yeni **“Dikey hiza”** seçeneği var: **Üst / Orta / Alt**.
+  Klasik ve künye görünümünün ikisinde de çalışır.
+- **Orta** seçilince kapak içeriği ilk A4 sayfasının ortasına, **Alt** seçilince
+  altına yerleşir; yatay hiza (sola/ortalı/sağa) bundan bağımsız kalır.
+- **Varsayılan “Üst”tür**: seçmezseniz kapak bugünkü gibi görünür; mevcut
+  raporlar değişmez.
+- Üç çıktı da (HTML/PDF, DOCX, UDF) aynı dikey boşluğu kullanır. Boşluk metin
+  değildir; rapor metni, bölümler ve içerik değişmez.
+
+### TEKNİK
+- Şema: `COVER_VALIGNS`, `COVER_VALIGN_LABEL`, `normalizeCoverVAlign`; rapor
+  varsayılanı `coverVAlign:'top'`; `normalizeReport` alanı taşır.
+- `coverVerticalGapPt`: sayfa yüksekliği (yön + marj) ve kapak içerik yüksekliği
+  tahmininden üst boşluğu punto olarak hesaplar; üç çıktı aynı değeri kullanır.
+- HTML `padding-top`, DOCX `w:spacing before`, UDF `SpaceAbove` ile uygular.
+- Birim: 7 yeni kontrol; tutarlılık: Senaryo 118b (üst=boşluk yok, orta/alt
+  boşluk ekler, metin değişmez).
 
 ## v2.943 — Fizikî iade satırı ne yapılacağını söyler
 

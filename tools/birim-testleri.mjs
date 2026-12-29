@@ -12509,6 +12509,18 @@ console.log('\n[254] Kapak görünümü (v2.648)');
   const c = T.normalizeCaseForTest({ id: 'c648', report: { coverStyle: 'identity' } });
   eq('normalize korur', c.report.coverStyle, 'identity');
 }
+console.log('\n[254b] Kapak dikey hizası (v2.944)');
+{
+  const S = __schemaMod;
+  eq('varsayılan üst', S.normalizeCoverVAlign(''), 'top');
+  eq('orta korunur', S.normalizeCoverVAlign('middle'), 'middle');
+  eq('alt korunur', S.normalizeCoverVAlign('bottom'), 'bottom');
+  eq('geçersiz üst', S.normalizeCoverVAlign('yok'), 'top');
+  const c = T.normalizeCaseForTest({ id: 'c944', report: { coverVAlign: 'middle' } });
+  eq('normalize korur', c.report.coverVAlign, 'middle');
+  const d = T.normalizeCaseForTest({ id: 'c944d' });
+  eq('varsayılan üst (normalize)', d.report.coverVAlign, 'top');
+}
 console.log('\n[255] Yöntem alt parçaları (v2.649)');
 {
   const c = T.emptyCaseForTest({ id: 'm649' });

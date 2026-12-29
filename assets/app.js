@@ -186,6 +186,9 @@ import {
   COVER_STYLES,
   COVER_STYLE_LABEL,
   normalizeCoverStyle,
+  COVER_VALIGNS,
+  COVER_VALIGN_LABEL,
+  normalizeCoverVAlign,
   REPORT_VISUAL_SIZES,
   REPORT_VISUAL_SIZE_LABEL,
   normalizeReportVisualSize,
@@ -249,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.943';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.943';
-import { openInUdfEditor } from './udf-editor.js?v=2.943';
-import { HELP_HTML } from './help-content.js?v=2.943';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.943';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.943';
-import { createStorage } from './storage/index.js?v=2.943';
-import { createPlatform } from './platform/index.js?v=2.943';
-import { iconSvg } from './icons.js?v=2.943';
+} from './schema.js?v=2.944';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.944';
+import { openInUdfEditor } from './udf-editor.js?v=2.944';
+import { HELP_HTML } from './help-content.js?v=2.944';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.944';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.944';
+import { createStorage } from './storage/index.js?v=2.944';
+import { createPlatform } from './platform/index.js?v=2.944';
+import { iconSvg } from './icons.js?v=2.944';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.943';
+} from './local-assistant.js?v=2.944';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.943';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.943';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.943';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.943';
+} from './assistant-tasks.js?v=2.944';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.944';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.944';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.944';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.943';
+const APP_VERSION = '2.944';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4733,11 +4736,45 @@ function reportCoverStyle(c) {
 function reportCoverAlign(c) {
   return normalizeFrontAlign(c && c.report && c.report.coverAlign, { heading: 'center', body: 'center' });
 }
+// v2.944 — Kapak dikey hizası. Yatay hizadan (coverAlign) bağımsızdır.
+function reportCoverVAlign(c) {
+  return normalizeCoverVAlign(c && c.report && c.report.coverVAlign);
+}
+// Kapak içeriğinin yaklaşık yüksekliği (punto). Üç çıktı AYNI değeri kullanır;
+// amaç piksel eşitliği değil, sayfa içinde tutarlı dikey yerleşimdir.
+function coverContentHeightPt(c) {
+  let pt = 20; // üst dolgu (CSS .paper-cover padding)
+  for (const p of coverOrderedParts(c)) {
+    if (p.kind === 'court') pt += 20;
+    else if (p.kind === 'heading') pt += 38;
+    else pt += 16; // satır ve bilirkişi satırı
+  }
+  // Bilirkişi bloğunun üstündeki ek boşluk (bir kez).
+  if (coverOrderedExpert(c).length) pt += 12;
+  return pt;
+}
+// Dikey hiza için üstten bırakılacak boşluk (punto). 'top' → 0 (mevcut görünüm).
+// Sayfa kullanılabilir yüksekliği biçimden (yön + marj) gelir; tahmin yok.
+function coverVerticalGapPt(c) {
+  const va = reportCoverVAlign(c);
+  if (va === 'top') return 0;
+  const fmt = reportFormat(c);
+  const pageHmm = fmt.orientation === 'landscape' ? 210 : 297;
+  const usablePt = Math.max(0, pageHmm - fmt.marginsMm.top - fmt.marginsMm.bottom) * (72 / 25.4);
+  const free = Math.max(0, usablePt - coverContentHeightPt(c));
+  return va === 'middle' ? free / 2 : free;
+}
 function reportIdentityAlign(c) {
   return normalizeFrontAlign(c && c.report && c.report.identityAlign, { heading: 'left', body: 'left' });
 }
 function docxAlign(a) {
   return a === 'center' ? 'center' : a === 'right' ? 'right' : null;
+}
+// v2.944 — Kapak dikey hizası için DOCX üst boşluğu (punto → twip).
+function docxCoverGap(gapPt) {
+  if (!(gapPt > 0)) return '';
+  const tw = Math.round(gapPt * 20);
+  return `<w:p><w:pPr><w:spacing w:before="${tw}" w:after="0" w:line="20" w:lineRule="exact"/></w:pPr></w:p>`;
 }
 function udfAlign(a) {
   return a === 'center' ? 1 : a === 'right' ? 2 : 0;
@@ -32742,6 +32779,7 @@ function renderReportSectionEditor(c) {
       `</div></details>`;
   } else if (key === 'cover') {
     const st = reportCoverStyle(c);
+    const va = reportCoverVAlign(c);
     contentSection =
       `<details class="rse-section" open><summary>İçerik</summary><div class="rse-section-body">` +
       `<label class="field"><span>Kapak görünümü</span><select data-cover-style>` +
@@ -32749,7 +32787,12 @@ function renderReportSectionEditor(c) {
         (x) => `<option value="${x}"${st === x ? ' selected' : ''}>${esc(COVER_STYLE_LABEL[x] || x)}</option>`
       ).join('') +
       `</select></label>` +
-      `<p class="rse-note">Klasik: başlık ve satırlar. Künye görünümü: etiket/değer tablosu. İçerik aynıdır; yalnız görünüm değişir.</p>` +
+      `<label class="field"><span>Dikey hiza</span><select data-cover-valign>` +
+      COVER_VALIGNS.map(
+        (x) => `<option value="${x}"${va === x ? ' selected' : ''}>${esc(COVER_VALIGN_LABEL[x] || x)}</option>`
+      ).join('') +
+      `</select></label>` +
+      `<p class="rse-note">Klasik: başlık ve satırlar. Künye görünümü: etiket/değer tablosu. İçerik aynıdır; yalnız görünüm değişir. <b>Dikey hiza</b> içeriği sayfanın üstüne, ortasına veya altına yerleştirir; varsayılan <b>Üst</b>'tür.</p>` +
       frontAlignFieldsHtml(c, 'cover') +
       `</div></details>`;
   } else if (key === 'identity') {
@@ -38649,6 +38692,9 @@ function renderReport() {
     cover: () => {
       const ca = reportCoverAlign(c);
       const m = reportCoverModel(c);
+      // v2.944 — dikey hiza: içeriği sayfada üst/orta/alt konuma iter.
+      const vGap = coverVerticalGapPt(c);
+      const vGapStyle = vGap > 0 ? ` style="padding-top:${vGap.toFixed(1)}pt"` : '';
       // v2.648 — İkinci görünüm: künye gibi etiket/değer tablosu. Merci/başlık
       // üstte kalır; tablo ve bilirkişi satırları panel sırasını izler.
       if (reportCoverStyle(c) === 'identity') {
@@ -38670,7 +38716,7 @@ function renderReport() {
           ? `<div class="paper-cover-expert" style="text-align:${esc(ca.body)}">${expertLines.map(esc).join('<br>')}</div>`
           : '';
         return (
-          `<div class="paper-section paper-cover paper-cover-identity">` +
+          `<div class="paper-section paper-cover paper-cover-identity"${vGapStyle}>` +
           court +
           heading +
           table +
@@ -38701,7 +38747,7 @@ function renderReport() {
           body += `<div class="paper-cover-line" style="text-align:${esc(ca.body)}">${esc(p.label)}: ${esc(p.value)}</div>`;
       }
       flushExpert();
-      return `<div class="paper-section paper-cover">${body}</div><div class="paper-page-break"></div>`;
+      return `<div class="paper-section paper-cover"${vGapStyle}>${body}</div><div class="paper-page-break"></div>`;
     },
     // KÜNYE (v2.431): dosya kimliği ayrı bölüm.
     identity: () => {
@@ -39647,12 +39693,14 @@ function docxXml(c) {
       const ca = reportCoverAlign(c);
       const ha = docxAlign(ca.heading);
       const ba = docxAlign(ca.body);
+      // v2.944 — dikey hiza: kapak içeriğinden önce üst boşluk.
+      const gap = docxCoverGap(coverVerticalGapPt(c));
       // v2.648 — İkinci görünüm: merci/başlık üstte; tablo ve bilirkişi
       // satırları panel sırasını izler (v2.676).
       if (reportCoverStyle(c) === 'identity') {
         const rows = coverOrderedRows(c).map((p) => [p.label, p.value]);
         const expertLines = coverOrderedExpert(c).map((p) => p.value);
-        let out = '';
+        let out = gap;
         if (reportPartOn(c, 'cover', 'court') && m.court)
           out += wP(m.court.toLocaleUpperCase('tr-TR'), { bold: true, size: 28, align: ha, color: '1C426B', after: 120 });
         if (reportPartOn(c, 'cover', 'heading'))
@@ -39665,7 +39713,7 @@ function docxXml(c) {
         return out + pageBreakPara;
       }
       // v2.676 — Klasik kapak: tüm parçalar panel sırasında.
-      let out = '';
+      let out = gap;
       let expertRun = [];
       const flushExpert = () => {
         if (!expertRun.length) return;
@@ -40866,6 +40914,11 @@ async function udfDocument(opts = {}) {
       const ca = reportCoverAlign(c);
       const ha = udfAlign(ca.heading);
       const ba = udfAlign(ca.body);
+      // v2.944 — dikey hiza: kapak içeriğinden önce üst boşluk (SpaceAbove).
+      // Boş paragraf METİN ÜRETMEZ: run yok, yalnız dikey boşluk. Böylece üç
+      // çıktının metni aynı kalır (boşluk metin değildir).
+      const gapPt = coverVerticalGapPt(c);
+      if (gapPt > 0) el.push(`<paragraph Alignment="0" SpaceAbove="${Math.round(gapPt)}" SpaceBelow="0" LineSpacing="0.08"></paragraph>`);
       // v2.648 — İkinci görünüm: merci/başlık üstte; tablo ve bilirkişi
       // satırları panel sırasını izler (v2.676).
       if (reportCoverStyle(c) === 'identity') {
@@ -50570,6 +50623,17 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
     renderReport();
     return;
   }
+  // v2.944 — kapak dikey hizası.
+  const cv = e.target.closest('[data-cover-valign]');
+  if (cv) {
+    const c = currentCase();
+    if (!c) return;
+    c.report = c.report || {};
+    c.report.coverVAlign = normalizeCoverVAlign(cv.value);
+    persist();
+    renderReport();
+    return;
+  }
   // v2.643 — imza yöntemi (ıslak/e-imza).
   const sm = e.target.closest('[data-signature-method]');
   if (sm) {
@@ -52964,6 +53028,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.944': {
+    title: 'Kapak dikeyde ortalanabilir',
+    body:
+      'Kapak düzenleyicisine “Dikey hiza: Üst / Orta / Alt” eklendi. Klasik ve künye görünümünün ikisinde de çalışır. “Orta” kapağı ilk sayfanın ortasına, “Alt” altına yerleştirir; yatay hiza bundan bağımsızdır. Varsayılan “Üst”tür; seçmezseniz kapak bugünkü gibi görünür. Üç çıktı (HTML/PDF, DOCX, UDF) aynı dikey boşluğu kullanır; boşluk metin değildir, rapor metni değişmez.'
+  },
   '2.943': {
     title: 'Fizikî iade satırı ne yapılacağını söyler',
     body:

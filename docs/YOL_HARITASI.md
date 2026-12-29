@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.943.**
+yazılır. **Güncel sürüm: v2.944.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.944 Kapak dikeyde ortalanabilir** (2026-12-29):
+> Kapak düzenleyicisine “Dikey hiza: Üst / Orta / Alt” eklendi; klasik ve künye görünümünde çalışır. Varsayılan “Üst” (mevcut görünüm değişmez). Boşluk metin değildir; üç çıktı aynı dikey boşluğu kullanır. Akış 587/587.
 
 > **v2.943 Fizikî iade satırı yol gösterir** (2026-12-29):
 > Materyaller “İade edildi” ama “Fizikî dosya iade edildi mi?” alanı “Hayır” ise satır artık “0 materyal iade edilmedi” demez; o alanı “Evet, iade edildi” yapıp iade tarihini girmeyi söyler. Akış 587/587.

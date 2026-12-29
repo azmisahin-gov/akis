@@ -1910,6 +1910,13 @@ export const COVER_STYLE_LABEL = { classic: 'Klasik (ortalanmış)', identity: '
 export function normalizeCoverStyle(v) {
   return COVER_STYLES.includes(v) ? v : 'classic';
 }
+// v2.944 — Kapak DİKEY hizası: içerik sayfanın üstüne, ortasına veya altına.
+// Yatay hizadan (coverAlign) bağımsızdır; varsayılan 'top' mevcut görünümü korur.
+export const COVER_VALIGNS = ['top', 'middle', 'bottom'];
+export const COVER_VALIGN_LABEL = { top: 'Üst', middle: 'Orta', bottom: 'Alt' };
+export function normalizeCoverVAlign(v) {
+  return COVER_VALIGNS.includes(v) ? v : 'top';
+}
 // v2.673 — Kapak/künye başlık ve içerik hizası ayrı ayrı.
 export const REPORT_ALIGNMENTS = ['left', 'center', 'right'];
 export const REPORT_ALIGNMENT_LABEL = { left: 'Sola yaslı', center: 'Ortalı', right: 'Sağa yaslı' };
@@ -3058,6 +3065,8 @@ export function emptyCase(over = {}) {
       format: emptyReportFormat(),
       // v2.648 — kapak görünümü (klasik / künye tablosu).
       coverStyle: 'classic',
+      // v2.944 — kapak dikey hizası (üst / orta / alt). Varsayılan üst.
+      coverVAlign: 'top',
       // v2.669 — görsel bağlam karelerinin rapor yerleşimi.
       visualSize: 'medium',
       // v2.673 — kapak/künye başlık ve içerik hizası.
@@ -4738,6 +4747,7 @@ export function normalizeCase(src = {}) {
       // Rapor biçimi (v2.238): eksik/bozuk güvenli varsayılana çekilir.
       format: normalizeReportFormat(report.format),
       coverStyle: normalizeCoverStyle(report.coverStyle),
+      coverVAlign: normalizeCoverVAlign(report.coverVAlign),
       visualSize: normalizeReportVisualSize(report.visualSize),
       visualFields: normalizeReportVisualFields(report.visualFields),
       graphLabels: normalizeReportGraphLabels(report.graphLabels),
