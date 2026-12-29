@@ -1,4 +1,4 @@
-# Özellikler (v2.961 — mevcut durum)
+# Özellikler (v2.962 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -913,6 +913,14 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
+
+## Sınırlılıklar: içerik düzeni (v2.962)
+
+- Giriş: sınırlılığın tanımı + aşağıda ne olduğu (tek paragraf).
+- Sıra: Ölçülen sınırlılıklar → Sınırlılık açıklaması → Kapsam (kapalı) →
+  Ek rapor ve itiraz.
+- Yer tutucu “aşağıda yazılmıştır” cümlesi yok; ölçüm yoksa tek dürüst cümle.
+- Yüzde ifadeleri “%N kadarı” biçiminde (ek uyumu).
 
 ## Sınırlılıklar: gösterim şekli (v2.961)
 

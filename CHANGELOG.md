@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.961.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.962.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,35 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.962 — Sınırlılıklar bölümü yeniden düzenlendi
+
+### KULLANICI NE GÖRECEK
+- **Giriş kısaldı:** “Sınırlılık, kaydın kendisinden veya inceleme
+  koşullarından doğan ve sonucu etkileyebilecek durumdur. Aşağıda yalnız bu
+  incelemede karşılaşılan sınırlılıklar yer alır…”
+- **Sıra düzeldi:** önce **Ölçülen sınırlılıklar** (somut, madde madde),
+  sonra **Sınırlılık açıklaması** (uzmanın kendi metni).
+- **“Aşağıda yazılmıştır” gibi program kalıbı kaldırıldı.** Sınırlılık yoksa
+  tek dürüst cümle yazılır: “İnceleme sırasında kayda geçirilmiş bir sınırlılık
+  yoktur.”
+- **“Raporun kullanımı ve ek rapor”** yerine kısa **“Ek rapor ve itiraz”**:
+  “İlgili merci veya taraf daha ayrıntılı teknik açıklama ya da ek rapor talep
+  edebilir. Bir tespite itiraz edilecekse, itirazın hangi tespite ve hangi
+  gerekçeye yönelik olduğu belirtilmelidir.”
+- **Yüzde eki hatası düzeldi:** “%50’i” → **“Sesin %50 kadarı bölümlenmiştir.”**
+  (her sayıda doğru).
+- Kısa sınırlılık taslağı cümle oldu: “İnceleme sırasında şu durumlar sonucu
+  etkileyebilir: …”.
+
+### TEKNİK
+- `REPORT_SECTION_PARTS.limits` sırası: intro → measured → text → scopeNote →
+  procedureNote; “Sınırlılık metni” → “Sınırlılık açıklaması”, “Raporun
+  kullanımı ve ek rapor” → “Ek rapor ve itiraz”.
+- `defaultLimitations` boş: yer tutucu cümle rapora girmiyor; `limitsParagraphs`
+  ölçüm varsa boş, yoksa `noLimitations` döndürür.
+- Hazırlık uyarısı yalnız hiç içerik yoksa ve **bilgi** düzeyinde.
+- `%${pct}'i` kalıpları “%N kadarı” biçimine çevrildi (Türkçe ek uyumu).
 
 ## v2.961 — Sınırlılıklar bölümü gösterim şeklini izler
 

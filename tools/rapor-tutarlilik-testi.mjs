@@ -4883,18 +4883,18 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     report: { parts: {}, partMode: { limits: 'combined' } }
   });
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
-  check('sınırlılık metni etiketi kalın (H)', /<b>Sınırlılık metni:<\/b>/.test(htmlRaw(c)), '');
-  checkShared('sınırlılık metni üç çıktıda', 'Sınırlılık metni:', H, U, D);
-  checkShared('raporun kullanımı etiketi', 'Raporun kullanımı ve ek rapor:', H, U, D);
-  check('raporun kullanımı kalın (H)', /<b>Raporun kullanımı ve ek rapor:<\/b>/.test(htmlRaw(c)), '');
+  check('sınırlılık açıklaması etiketi kalın (H)', /<b>Sınırlılık açıklaması:<\/b>/.test(htmlRaw(c)), '');
+  checkShared('sınırlılık açıklaması üç çıktıda', 'Sınırlılık açıklaması:', H, U, D);
+  checkShared('ek rapor ve itiraz etiketi', 'Ek rapor ve itiraz:', H, U, D);
+  check('ek rapor ve itiraz kalın (H)', /<b>Ek rapor ve itiraz:<\/b>/.test(htmlRaw(c)), '');
 
   const headed = baseCase({
     limitationsText: 'Kayıt 2 cep telefonuyla alınmıştır.',
     report: { parts: {}, partMode: { limits: 'headed' } }
   });
   const rawH = htmlRaw(headed);
-  check('alt başlıklı sınırlılık h4 taşır', /<h4>[\s\S]{0,40}Sınırlılık metni<\/h4>/.test(rawH), '');
-  check('alt başlıkta etiket iki kez yazılmaz', !/Sınırlılık metni:\s*Sınırlılık metni/.test(htmlText(headed)), '');
+  check('alt başlıklı sınırlılık h4 taşır', /<h4>[\s\S]{0,40}Sınırlılık açıklaması<\/h4>/.test(rawH), '');
+  check('alt başlıkta etiket iki kez yazılmaz', !/Sınırlılık açıklaması:\s*Sınırlılık açıklaması/.test(htmlText(headed)), '');
 
   const off = baseCase({
     materials: [{ id: 'm1', name: 'a.wav', size: 0, duration: 0, segments: [], log: [] }],
@@ -4902,7 +4902,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   });
   check('ölçülen sınırlılık kapatılınca çizilmez', !htmlText(off).includes('Ölçülen sınırlılıklar'), '');
   const off2 = baseCase({ report: { parts: { limits: { procedureNote: false } } } });
-  check('kullanım notu kapatılınca çizilmez', !htmlText(off2).includes('Raporun kullanımı ve ek rapor'), '');
+  check('kullanım notu kapatılınca çizilmez', !htmlText(off2).includes('Ek rapor ve itiraz'), '');
 }
 
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);

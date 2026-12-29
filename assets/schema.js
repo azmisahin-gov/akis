@@ -2505,14 +2505,17 @@ export const REPORT_SECTION_PARTS = {
   ],
   limits: [
     { key: 'intro', label: 'Giriş' },
+    // v2.962 — SIRA: önce ÖLÇÜLEN somut sınırlılıklar (olgu), sonra uzmanın
+    // açıklaması. Önce ters sıradaydı; okuyucu soyut metni görüp somut maddeye
+    // sonra geliyordu.
+    { key: 'measured', label: 'Ölçülen sınırlılıklar' },
+    { key: 'text', label: 'Sınırlılık açıklaması' },
     // v2.633/v2.634 — 56.12 kapsam paragrafı atama/kapsam bölümünde var;
     // burada varsayılan KAPALI (tekrar yok). ANAHTAR `scopeNote`: eski
     // dosyalarda `scope:true` kayıtlı olsa bile yeni anahtar KAPALI başlar
     // (kayıt göçü); istenirse ayardan açılır.
     { key: 'scopeNote', label: 'Kapsam paragrafları', defaultOff: true },
-    { key: 'text', label: 'Sınırlılık metni' },
-    { key: 'measured', label: 'Ölçülen sınırlılıklar' },
-    { key: 'procedureNote', label: 'Raporun kullanımı ve ek rapor' }
+    { key: 'procedureNote', label: 'Ek rapor ve itiraz' }
   ],
   tech: [
     { key: 'intro', label: 'Giriş' },

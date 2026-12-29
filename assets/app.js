@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.961';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.961';
-import { openInUdfEditor } from './udf-editor.js?v=2.961';
-import { HELP_HTML } from './help-content.js?v=2.961';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.961';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.961';
-import { createStorage } from './storage/index.js?v=2.961';
-import { createPlatform } from './platform/index.js?v=2.961';
-import { iconSvg } from './icons.js?v=2.961';
+} from './schema.js?v=2.962';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.962';
+import { openInUdfEditor } from './udf-editor.js?v=2.962';
+import { HELP_HTML } from './help-content.js?v=2.962';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.962';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.962';
+import { createStorage } from './storage/index.js?v=2.962';
+import { createPlatform } from './platform/index.js?v=2.962';
+import { iconSvg } from './icons.js?v=2.962';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.961';
+} from './local-assistant.js?v=2.962';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.961';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.961';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.961';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.961';
+} from './assistant-tasks.js?v=2.962';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.962';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.962';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.962';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.961';
+const APP_VERSION = '2.962';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -435,8 +435,10 @@ const REPORT_TEXT = {
   noAnswerReasonLabel: 'Cevapsız kalma gerekçesi',
   noAnswerReasonMissing: 'gerekçe belirtilmedi.',
   defaultBasis: 'Belirtilmemiş',
-  defaultLimitations:
-    'İnceleme sırasında karşılaşılan sınırlılıklar, ilgili kayıt ve zaman aralığıyla birlikte aşağıda yazılmıştır.',
+  // v2.962 — YER TUTUCU CÜMLE KALDIRILDI: "aşağıda yazılmıştır" gibi program
+  // kalıbı rapora girmiyor. Sınırlılık yoksa tek dürüst cümle yazılır; varsa
+  // ölçülen maddeler basılır, uzman kendi açıklamasını ekleyebilir.
+  defaultLimitations: '',
   defaultConclusion:
     'Sonuç, yalnızca inceleme kapsamında tespit edilen ve gerekçelendirilen teknik bulgulara dayanılarak tarafımca yazılır. Bu sonuç; hangi materyalin incelendiğini, hangi işlemlerin yapıldığını, hangi bulgulara ulaşıldığını ve incelemenin hangi teknik sınırlar içinde değerlendirilmesi gerektiğini birlikte açıklar. Bu raporda konuşmacı kimliği, montaj veya değişiklik tespiti ve hukuki nitelendirme değerlendirilmemiştir.',
   defaultExpert: 'BİLİRKİŞİ',
@@ -716,13 +718,17 @@ Object.assign(REPORT_TEXT, {
   techEmpty: 'Teknik ortam bilgisi girilmedi.',
   answersIntro:
     'Görevlendirme kararındaki sorular, sorulma sırası korunarak aşağıda cevaplanmıştır. Her cevap, ilgili kayıt ve zaman aralığıyla ilişkilendirilir; cevaplanamayan sorunun nedeni açıkça yazılır. Sorular metni değiştirilmeden aktarılır.',
+  // v2.962 — SADE GİRİŞ: tanım + ne yapıldığı. "Bu bölümde ... yazılmıştır"
+  // gibi kendini anlatan kalıp kaldırıldı.
   limitsIntro:
-    'Bu bölümde yalnızca incelemeyi gerçekten zorlaştıran durumlar yazılmıştır. Sınırlılık; kaydın kendisinden veya inceleme koşullarından kaynaklanan ve sonucu etkileyebilecek durumdur (ör. gürültü, anlaşılmayan bölüm, kesinti). Ölçülmeyen bir değer yazılmaz; duyulmayan söz tahminle tamamlanmaz.',
+    'Sınırlılık, kaydın kendisinden veya inceleme koşullarından doğan ve sonucu etkileyebilecek durumdur. Aşağıda yalnız bu incelemede karşılaşılan sınırlılıklar yer alır; duyulmayan söz tahminle tamamlanmamıştır.',
   limitsMeasuredPrefix: 'Ölçülen sınırlılıklar: ',
   noLimitations: 'İnceleme sırasında kayda geçirilmiş bir sınırlılık yoktur.',
   // v2.654 — Bilirkişiyi ve tarafları koruyan usul bilgisi: ek/teknik rapor ve itiraz.
+  // v2.962 — KULLANIM NOTU: raporun kendini anlatması yerine merciin ne
+  // yapabileceğini söyleyen iki cümle.
   procedureNote:
-    'Bu rapor; incelemenin hangi materyaller üzerinde, hangi yöntemle ve hangi kontrollerle yapıldığını, hangi bulgulara ulaşıldığını ve bu bulguların hangi teknik sınırlar içinde değerlendirilmesi gerektiğini, teknik bilgisi olmayan bir kişinin de kendi başına okuyup anlayabileceği biçimde açıklar. İlgili merci veya taraf daha ayrıntılı teknik açıklama ya da ek rapor talep edebilir; böyle bir talep hâlinde inceleme ayrıntılandırılarak ayrıca sunulabilir. Bir tespite itiraz edilirse, itirazın hangi tespite ve hangi gerekçeye yönelik olduğunun açıkça belirtilmesi, itirazın sağlıklı değerlendirilmesine yardımcı olur.',
+    'İlgili merci veya taraf daha ayrıntılı teknik açıklama ya da ek rapor talep edebilir. Bir tespite itiraz edilecekse, itirazın hangi tespite ve hangi gerekçeye yönelik olduğu belirtilmelidir.',
   // Orijinalin korunması / bütünlük (v2.261): veriden üretilir, uydurulmaz.
   integrityIntro:
     'Orijinal dosya üzerine yazılmamıştır; inceleme, dosyanın değiştirilmeyen kopyası üzerinde yürütülmüştür. Dinleme yardımcıları (hız, filtre, kanal seçimi) kaydı değiştirmez ve deşifre metnini etkilemez. Aşağıdaki SHA-256 özetleri (dosyanın dijital parmak izi), hesaplandıkları andaki içerikle karşılaştırma yapılmasına yarar.',
@@ -30792,7 +30798,7 @@ const READINESS_SEVERITY = {
   assignmentScope: 'expert',
   examinationSubject: 'expert',
   answers: 'expert',
-  limitations: 'expert',
+  limitations: 'advisory',
   method: 'expert',
   language: 'expert',
   hallucination: 'expert',
@@ -31269,14 +31275,17 @@ function reportReadiness(c) {
   );
   // v2.473 — sınırlılık bölümü boşken yer tutucu cümle rapora giriyordu.
   // Kullanıcının kendi varsayılan metni varsa uyarı çıkmaz (bilinçli metindir).
+  // v2.962 — Ölçülen sınırlılık varsa bölüm zaten doludur; uzmanın ek
+  // açıklaması isteğe bağlıdır. Uyarı yalnız açıklama yoksa ve ölçüm de yoksa
+  // çıkar (bilgi düzeyinde).
   const limText = txt(c && c.limitationsText) || txt(defaultTextFor('limitationsText'));
-  const limPlaceholder = !txt(c && c.limitationsText) && limText === REPORT_TEXT.defaultLimitations;
+  const limPlaceholder = !limText && !limitsMeasuredLines(c).length;
   add(
     'limitations',
-    'Teknik sınırlılıklar yazılmadı',
+    'Sınırlılık açıklaması yazılmadı',
     limPlaceholder ? 1 : 0,
     'report',
-    'Bölüm varsayılan yer tutucu cümleyle yazılır; karşılaşılan sınırlılıkları somut kayıt ve zaman aralıklarıyla yazın.',
+    'Karşılaşılan sınırlılıkları kayıt ve zaman aralığıyla yazabilirsiniz.',
     '',
     'limits'
   );
@@ -36565,8 +36574,8 @@ function limitsMeasuredLines(c) {
   if (f.coverageKnown && f.gaps) {
     lines.push(
       f.gapsReviewed
-        ? `Sesin %${f.coveragePct}'i bölümlere ayrılmıştır. Bölümlenmemiş ${f.gaps} aralık (toplam ${fmtShort(f.gapSec)}) dinlenmiş; bu aralıklarda konuşma bulunmadığı için ayrı bölüm oluşturulmamıştır.`
-        : `Sesin %${f.coveragePct}'i bölümlere ayrılmıştır. ${f.gaps} aralık (toplam ${fmtShort(f.gapSec)}) bölümlenmemiştir; bu aralıkların konuşma içerip içermediği tespit edilmemiştir.`
+        ? `Sesin %${f.coveragePct} kadarı bölümlere ayrılmıştır. Bölümlenmemiş ${f.gaps} aralık (toplam ${fmtShort(f.gapSec)}) dinlenmiş; bu aralıklarda konuşma bulunmadığı için ayrı bölüm oluşturulmamıştır.`
+        : `Sesin %${f.coveragePct} kadarı bölümlere ayrılmıştır. ${f.gaps} aralık (toplam ${fmtShort(f.gapSec)}) bölümlenmemiştir; bu aralıkların konuşma içerip içermediği tespit edilmemiştir.`
     );
   }
   // ZAMAN BULGULARI AYRI AYRI yazılır (v2.661):
@@ -36615,13 +36624,13 @@ function limitsRenderGroups(c) {
 function limitsParagraphs(c) {
   const userText = String((c && c.limitationsText) || '').trim();
   if (userText) return narrativeParagraphs(userText);
-  const text = defaultTextFor('limitationsText');
-  // Kullanıcının kendi varsayılanı varsa o yazılır.
-  if (text !== REPORT_TEXT.defaultLimitations) return narrativeParagraphs(text);
-  // v2.633 — Ölçülen sınırlılık yoksa "aşağıda yazılmıştır" cümlesi ile
-  // "yoktur" cümlesi ÇELİŞMESİN: yalnız "yoktur" yazılır.
+  // Kullanıcının kendi kaydettiği varsayılanı varsa o yazılır.
+  const text = String(defaultTextFor('limitationsText') || '').trim();
+  if (text && text !== REPORT_TEXT.defaultLimitations) return narrativeParagraphs(text);
+  // v2.962 — VARSAYILAN YER TUTUCU BASILMAZ. Ölçülen sınırlılık yoksa tek
+  // dürüst cümle; varsa maddeler yazılır, uzman isterse açıklama ekler.
   if (!limitsMeasuredLines(c).length) return [REPORT_TEXT.noLimitations];
-  return narrativeParagraphs(text);
+  return [];
 }
 // v2.547 — İnsan incelemesi sayılan bölüm: onaylı + anlaşılmadı (dinlenmiş).
 // 'pending/relisten/machine/ambiguous' tamamlanmış dinleme DEĞİLDİR.
@@ -36676,11 +36685,11 @@ function conclusionDraftText(c) {
     if (!f.gaps) bits.push('Sesin tamamı bölümlere ayrılmıştır.');
     else if (f.gapsReviewed)
       bits.push(
-        `Ses kapsamı %${f.coveragePct}'tir; bölümlenmemiş ${f.gaps} aralık (toplam ${fmtShort(f.gapSec)}) dinlenmiş ve bu aralıklarda konuşma bulunmamıştır.`
+        `Sesin %${f.coveragePct} kadarı bölümlenmiştir; bölümlenmemiş ${f.gaps} aralık (toplam ${fmtShort(f.gapSec)}) dinlenmiş ve bu aralıklarda konuşma bulunmamıştır.`
       );
     else
       bits.push(
-        `Ses kapsamı %${f.coveragePct}'tir; ${f.gaps} aralık (toplam ${fmtShort(f.gapSec)}) bölümlenmemiştir; bu aralıkların konuşma içerip içermediği tespit edilmemiştir.`
+        `Sesin %${f.coveragePct} kadarı bölümlenmiştir; ${f.gaps} aralık (toplam ${fmtShort(f.gapSec)}) bölümlenmemiştir; bu aralıkların konuşma içerip içermediği tespit edilmemiştir.`
       );
   }
   // Mükerrer kayıt YALNIZ varsa ve sayıyla yazılır.
@@ -36748,12 +36757,12 @@ function limitationsBriefText(c) {
   if (f.coverageKnown && f.gaps)
     bits.push(
       f.gapsReviewed
-        ? `sesin %${f.coveragePct}'i bölümlendi; kalan aralıklar dinlendi, konuşma bulunmadı`
-        : `sesin %${f.coveragePct}'i bölümlendi; ${f.gaps} aralık bölümlenmedi`
+        ? `sesin %${f.coveragePct} kadarı bölümlendi; kalan aralıklar dinlendi, konuşma bulunmadı`
+        : `sesin %${f.coveragePct} kadarı bölümlendi; ${f.gaps} aralık bölümlenmedi`
     );
   if (f.embeddedCount) bits.push(`${f.embeddedCount} kayıtta dosyaya gömülü bilgi`);
   if (!bits.length) return REPORT_TEXT.noLimitations;
-  return `İncelemeyi zorlaştıran durumlar: ${bits.join('; ')}.`;
+  return `İnceleme sırasında şu durumlar sonucu etkileyebilir: ${bits.join('; ')}.`;
 }
 function conclusionBriefText(c) {
   const f = narrativeFacts(c);
@@ -36772,9 +36781,9 @@ function conclusionBriefText(c) {
     if (!f.gaps) bits.push('Sesin tamamı bölümlere ayrılmıştır.');
     else if (f.gapsReviewed)
       bits.push(
-        `Sesin %${f.coveragePct}'i bölümlenmiştir; bölümlenmemiş ${f.gaps} aralık dinlenmiş, bu aralıklarda konuşma bulunmamıştır.`
+        `Sesin %${f.coveragePct} kadarı bölümlenmiştir; bölümlenmemiş ${f.gaps} aralık dinlenmiş, bu aralıklarda konuşma bulunmamıştır.`
       );
-    else bits.push(`Sesin %${f.coveragePct}'i bölümlenmiştir; ${f.gaps} aralık bölümlenmemiştir.`);
+    else bits.push(`Sesin %${f.coveragePct} kadarı bölümlenmiştir; ${f.gaps} aralık bölümlenmemiştir.`);
   }
   bits.push('Rapor yalnız ses kayıtlarının metne dönüştürülmesine ilişkindir; kimlik, montaj ve hukuki nitelendirme değerlendirilmemiştir.');
   return bits.join(' ');
@@ -53432,6 +53441,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.962': {
+    title: 'Sınırlılıklar bölümü yeniden düzenlendi',
+    body:
+      'Sınırlılıklar bölümü sadeleşti. Giriş kısa: sınırlılığın ne olduğu ve aşağıda ne yazdığı. Sıra değişti: önce ÖLÇÜLEN somut sınırlılıklar (madde madde), sonra uzmanın “Sınırlılık açıklaması” (isterseniz). “Aşağıda yazılmıştır” gibi program kalıbı kaldırıldı; sınırlılık yoksa tek dürüst cümle yazılır. “Raporun kullanımı ve ek rapor” yerine kısa “Ek rapor ve itiraz” notu var. Ayrıca “%50’i” gibi hatalı ekler düzeldi: “Sesin %50 kadarı bölümlenmiştir.”'
+  },
   '2.961': {
     title: 'Sınırlılıklar bölümü gösterim şeklini izler',
     body:

@@ -10502,7 +10502,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('gömülü hariç sınırlılık', /rapora dahil edilmedi/.test(T.limitsMeasuredLines(cOffEmb).join(' ')), true);
   const cZero = { ...c, materials: [{ ...c.materials[0], size: 1000 }, { ...c.materials[0], id: 'mz', size: 0, duration: 0, segments: [] }] };
   eq('0 bayt sınırlılık', /1 kayıt 0 bayt olduğu için/.test(T.limitsMeasuredLines(cZero).join(' ')), true);
-  eq('sınırlılık kapsam (kontrol edilmedi)', /Sesin %\d+'i bölümlere ayrılmıştır\. 1 aralık \(toplam .*\) bölümlenmemiştir; bu aralıkların konuşma içerip içermediği tespit edilmemiştir/.test(limText), true);
+  eq('sınırlılık kapsam (kontrol edilmedi)', /Sesin %\d+ kadarı bölümlere ayrılmıştır\. 1 aralık \(toplam .*\) bölümlenmemiştir; bu aralıkların konuşma içerip içermediği tespit edilmemiştir/.test(limText), true);
   // v2.718 — Boşluklar dinlendiyse rapor "konuşma bulunmadı" der; otomatik değil.
   {
     const m0 = c.materials[0];
@@ -10526,7 +10526,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('sonuç tamamlanmamışta "değerlendirilmiştir" yok', /8 bölüm değerlendirilmiştir/.test(con), false);
   eq('sonuç onay dağılımı (kısmi) yazılmaz', /2 bölüm dinlenerek incelenmiştir/.test(con), false);
   eq('sonuçta teknik ölçüm tekrarı yok', /ses düzeyi|tepe kırpılma|sessizlik oranı|ses tutarlılığı|Ölçümler:/.test(con), false);
-  eq('sonuç kapsam', /Ses kapsamı %\d+/.test(con), true);
+  eq('sonuç kapsam', /Sesin %\d+ kadarı bölümlenmiştir/.test(con), true);
   eq('sonuç kanaat içermez', /kanaat|suç|sorumluluk/i.test(con), false);
   // 4) Yöntem: üç paragraf.
   eq('yöntem yedi paragraf', T.narrativeParagraphs(T.methodDraftText()).length, 7);
@@ -10700,7 +10700,9 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('cevapsız soru hedefi inceleme', noAns && noAns.target, 'questions');
   eq('cevapsız soru eylemi soru sekmesi', noAns && noAns.action, 'questions');
 
-  const noLim = item(T.reportReadiness(base({ limitationsText: '   ' })), 'limitations');
+  // v2.962 — Ölçülen sınırlılık varsa bölüm doludur; uyarı yalnız hiç içerik
+  // yokken çıkar. Ölçüm satırı olmayan dosyada uyarı beklenir.
+  const noLim = item(T.reportReadiness(base({ limitationsText: '   ', materials: [] })), 'limitations');
   eq('sınırlılık boş yakalanır', !!noLim, true);
   eq('sınırlılık hedefi rapor', noLim && noLim.target, 'report');
   eq('sınırlılık eylemi bölüm', noLim && noLim.action, 'limits');
@@ -10846,7 +10848,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('sonuç tamamı incelendi', /Bölümlerin tamamı dinlenerek incelenmiştir/.test(conAll), true);
   eq('sonuçta "0 tanesi" yok', /0 tanesi/.test(conAll), false);
   eq('sonuç tam kapsam doğal', /Sesin tamamı bölümlere ayrılmıştır/.test(conAll), true);
-  eq('sonuçta yüzde 100 ifadesi yok', /Ses kapsamı %100/.test(conAll), false);
+  eq('sonuçta yüzde 100 ifadesi yok', /%100/.test(conAll), false);
   eq('sonuç kapanışı', /Bu tespitler; kayıtların dinlenmesi/.test(conAll), true);
   eq('ölçüm yoksa Ölçümler başlığı yok', /Ölçümler:/.test(conAll), false);
   const conMixed = T.conclusionDraftText(make(['approved', 'approved', 'inaudible']));
@@ -12805,7 +12807,7 @@ console.log('\n[261] Varsayılan kapalı sütunlar (v2.656)');
 console.log('\n[262] Sade dil tanımları (v2.656)');
 {
   const R = T.REPORT_TEXT;
-  eq('sınırlılık tanımı var', /Sınırlılık;/.test(R.limitsIntro), true);
+  eq('sınırlılık tanımı var', /Sınırlılık,/.test(R.limitsIntro), true);
   eq('metadata sade açıklama', /dosyanın içine kaydedilmiş/.test(R.embeddedIntro), true);
   eq('SHA-256 dijital parmak izi', /dijital parmak izi/.test(R.integrityIntro), true);
   eq('edinmede SHA-256 açıklaması', /dijital parmak izi/.test(R.acqIntro), true);
@@ -13012,7 +13014,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('kısa yöntem ayrıntılıdan kısa', mb.length < T.methodDraftText(c).length, true);
   const lb = T.limitationsBriefText(c);
   eq('kısa sınırlılık kırpılma', /1 kayıtta kırpılma/.test(lb), true);
-  eq('kısa sınırlılık başlığı', /^İncelemeyi zorlaştıran durumlar:/.test(lb), true);
+  eq('kısa sınırlılık cümlesi', /^İnceleme sırasında şu durumlar sonucu etkileyebilir:/.test(lb), true);
   eq(
     'kısa sınırlılık ölçüm yoksa uydurmaz',
     T.limitationsBriefText(T.emptyCaseForTest({ id: 'brief667e' })),
