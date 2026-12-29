@@ -2675,8 +2675,12 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('zarf açma bilgisi paketleme bölümünde', 'Zarf/ambalajın açıldığı tarih ve saat', H, U, D);
   checkShared('zarf açma atfı', REPORT_TEXT.packagingPointer, H, U, D);
   checkShared('ağaç cihaz türü', 'USB flaş bellek', H, U, D);
-  checkShared('ağaç seri no', 'seri no SN-111', H, U, D);
-  checkShared('ağaç kapasite', 'kapasite 32 GB', H, U, D);
+  // v2.956 — maddi unsurlar artık TABLO: seri no ve kapasite kendi sütununda.
+  checkShared('maddi unsurlar seri no', 'SN-111', H, U, D);
+  checkShared('maddi unsurlar kapasite', '32 GB', H, U, D);
+  checkShared('maddi unsurlar etiket sütunu', 'ETİKET', H, U, D);
+  checkShared('maddi unsurlar kapasite sütunu', 'KAPASİTE', H, U, D);
+  checkShared('fizikî dosya satırı', 'Fizikî dosya: 2 klasör/cilt', H, U, D);
   checkShared('ağaç klasör', 'ses/', H, U, D);
   checkShared('ağaç dosya', 'k1.wav', H, U, D);
   checkShared('ağaç dijital ortam', 'Dijital ortam', H, U, D);

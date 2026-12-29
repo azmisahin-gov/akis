@@ -1154,7 +1154,7 @@ export const REPORT_COLUMN_TABLES = {
   materialSpeakers: ['code', 'label', 'personCode', 'personLabel', 'chapters', 'duration', 'span'],
   // v2.392 — Eksik kalan yedi tablo. Bunlar "Rapor alanları" panelinde
   // sütunlarıyla görünür; kapatılan sütun üç çıktıda da basılmaz.
-  physicalItems: ['index', 'type', 'label', 'serial', 'seal', 'condition', 'related', 'returned'],
+  physicalItems: ['index', 'type', 'label', 'code', 'serial', 'capacity', 'seal', 'condition', 'related', 'returned'],
   packagingItems: ['index', 'type', 'label', 'seal', 'opened', 'closedAt', 'closedBy', 'newSeal', 'note'],
   custodyLog: ['material', 'time', 'event', 'detail'],
   chronology: ['time', 'event', 'actor', 'record', 'detail'],
@@ -1292,8 +1292,10 @@ export const REPORT_COLUMN_LABELS = {
   physicalItems: {
     index: 'SIRA',
     type: 'TÜR',
-    label: 'MARKA / ETİKET',
+    label: 'MARKA / MODEL',
+    code: 'ETİKET',
     serial: 'SERİ NO',
+    capacity: 'KAPASİTE',
     seal: 'MÜHÜR / AMBALAJ',
     condition: 'FİZİKÎ DURUM',
     related: 'İLGİLİ KAYIT',
@@ -1367,7 +1369,7 @@ export const REPORT_COLUMN_WEIGHTS = {
   recordSpeakers: { code: 8, label: 16, material: 13, personCode: 8, role: 12, basis: 14, chapters: 8 },
   speakerDurations: { code: 7, label: 13, material: 11, chapters: 9, duration: 14, span: 20 },
   materialSpeakers: { code: 8, label: 12, personCode: 7, personLabel: 12, chapters: 9, duration: 12, span: 18 },
-  physicalItems: { index: 6, type: 8, label: 12, serial: 9, seal: 9, condition: 10, related: 9, returned: 9 },
+  physicalItems: { index: 6, type: 8, label: 12, code: 8, serial: 9, capacity: 8, seal: 9, condition: 10, related: 9, returned: 9 },
   packagingItems: { index: 6, type: 8, label: 12, seal: 10, opened: 8, closedAt: 12, closedBy: 10, newSeal: 10, note: 16 },
   custodyLog: { material: 12, time: 12, event: 16, detail: 30 },
   chronology: { time: 14, event: 24, actor: 16, record: 14, detail: 32 },

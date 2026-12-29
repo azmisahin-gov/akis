@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.955';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.955';
-import { openInUdfEditor } from './udf-editor.js?v=2.955';
-import { HELP_HTML } from './help-content.js?v=2.955';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.955';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.955';
-import { createStorage } from './storage/index.js?v=2.955';
-import { createPlatform } from './platform/index.js?v=2.955';
-import { iconSvg } from './icons.js?v=2.955';
+} from './schema.js?v=2.956';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.956';
+import { openInUdfEditor } from './udf-editor.js?v=2.956';
+import { HELP_HTML } from './help-content.js?v=2.956';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.956';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.956';
+import { createStorage } from './storage/index.js?v=2.956';
+import { createPlatform } from './platform/index.js?v=2.956';
+import { iconSvg } from './icons.js?v=2.956';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.955';
+} from './local-assistant.js?v=2.956';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.955';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.955';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.955';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.955';
+} from './assistant-tasks.js?v=2.956';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.956';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.956';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.956';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.955';
+const APP_VERSION = '2.956';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -803,7 +803,7 @@ Object.assign(REPORT_TEXT, {
   physicalReturnHeading: 'Fizikî dosya iadesi',
   physicalItemsHeading: 'Teslim alınan fizikî materyaller',
   physicalHandoverHeaders: ['KONU', 'KAYIT'],
-  physicalItemHeaders: ['SIRA', 'TÜR', 'MARKA / ETİKET', 'SERİ NO', 'MÜHÜR / AMBALAJ', 'FİZİKÎ DURUM', 'İLGİLİ KAYIT', 'İADE'],
+  physicalItemHeaders: ['SIRA', 'TÜR', 'MARKA / MODEL', 'ETİKET', 'SERİ NO', 'KAPASİTE', 'MÜHÜR / AMBALAJ', 'FİZİKÎ DURUM', 'İLGİLİ KAYIT', 'İADE'],
   physicalReturnHeaders: ['KONU', 'KAYIT'],
   physicalIndexUnknown: 'Dizi pusulası durumu belirtilmedi',
   physicalNoItems: 'Ayrı fizikî materyal teslim alınmamıştır.',
@@ -6511,7 +6511,7 @@ function physicalPanelHtml(c) {
         .map((it, i) => {
           const st = physicalItemReturnState(it);
           const cls = st === 'returned' ? 'pf-ok' : st === 'changed' ? 'pf-warn' : 'pf-bad';
-          return `<tr><td>${i + 1}</td><td>${esc(PHYSICAL_ITEM_LABEL[it.type] || it.type)}</td><td>${esc(it.label || '—')}</td><td>${esc(it.serial || '—')}</td><td>${esc(it.seal || '—')}</td><td>${esc(it.condition || '—')}</td><td>${it.related ? 'Evet' : 'Hayır'}</td><td class="${cls}">${esc(physicalItemStateText(it))}</td></tr>`;
+          return `<tr><td>${i + 1}</td><td>${esc(PHYSICAL_ITEM_LABEL[it.type] || it.type)}</td><td>${esc([it.label, it.code].filter(Boolean).join(' · ') || '—')}</td><td>${esc(it.serial || '—')}</td><td>${esc(it.seal || '—')}</td><td>${esc(it.condition || '—')}</td><td>${it.related ? 'Evet' : 'Hayır'}</td><td class="${cls}">${esc(physicalItemStateText(it))}</td></tr>`;
         })
         .join('')}</tbody></table>`
     : `<p class="dl-note-ok">${esc(REPORT_TEXT.physicalNoItems)}</p>`;
@@ -34891,6 +34891,18 @@ function capacityText(v) {
   const body = trCount(Number(whole)) + (frac ? ',' + frac.padEnd(2, '0') : '');
   return `${body} ${m[2].toUpperCase()}`;
 }
+// v2.956 — "Fizikî dosya: 1 klasör/cilt · durumu: ..." satırı tek yerden.
+function physicalFileSummaryText(c) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  const h = pf.handover || {};
+  if (!(h.delivered || pf.items.length)) return '';
+  if (!h.delivered) return 'Fizikî dosya';
+  const parts = [];
+  if (String(h.folders || '').trim()) parts.push(`${h.folders} klasör/cilt`);
+  if (String(h.pages || '').trim()) parts.push(`${h.pages} sayfa`);
+  if (String(h.condition || '').trim()) parts.push(`durumu: ${h.condition}`);
+  return `Fizikî dosya${parts.length ? `: ${parts.join(' · ')}` : ''}`;
+}
 function materialSummaryLines(c) {
   // v2.478 — Yalnız FİZİKÎ TESLİM: teslim anında dışarıdan gözlenebilen
   // dosya/kalem bilgisi. Dijital içerik ve kayıt bağı burada gösterilmez;
@@ -35216,8 +35228,10 @@ function physicalItemRows(c) {
       String(i + 1),
       PHYSICAL_ITEM_LABEL[it.type] || it.type,
       // v2.955 — kısa etiket/kod marka-model ile aynı hücrede, sonda yazar.
-      [pfText(it.label), it.code ? `etiket ${it.code}` : ''].filter(Boolean).join(' · ') || '—',
+      pfText(it.label),
+      pfText(it.code),
       pfText(it.serial),
+      pfText(it.capacity ? capacityText(it.capacity) : ''),
       pfText(it.seal),
       pfText(it.condition),
       linked.length ? linked.join(', ') : it.related ? 'Evet' : 'Hayır',
@@ -35232,8 +35246,9 @@ function physicalItemRows(c) {
 function physicalTutanakItemTable(c, includeReturn) {
   const rows = physicalItemRows(c);
   if (includeReturn) return { headers: REPORT_TEXT.physicalItemHeaders, rows };
-  const headers = REPORT_TEXT.physicalItemHeaders.slice(0, 7);
-  return { headers, rows: rows.map((r) => r.slice(0, 7)) };
+  // İADE sütunu tutanakta yoktur; son sütun düşer.
+  const headers = REPORT_TEXT.physicalItemHeaders.slice(0, -1);
+  return { headers, rows: rows.map((r) => r.slice(0, -1)) };
 }
 function physicalSignatureTable(c, kind) {
   const pf = normalizePhysicalFile(c && c.physicalFile);
@@ -38980,10 +38995,16 @@ function renderReport() {
     examinedItems: () => {
       const P = (k) => reportPartOn(c, 'examinedItems', k);
       const m = examinedItemsParts(c);
+      const t = reportTableColumns(c, 'physicalItems', REPORT_TEXT.physicalItemHeaders, physicalItemRows(c), undefined, undefined, [
+        'related',
+        'returned'
+      ]);
+      const fileLine = physicalFileSummaryText(c);
       const tree = !P('tree')
         ? ''
         : m.lines.length
-          ? `<pre class="paper-tree">${esc(m.lines.join('\n'))}</pre>`
+          ? (fileLine ? `<p>${esc(fileLine)}</p>` : '') +
+            (t.empty ? `<p class="paper-muted">${esc(REPORT_TEXT.noColumns)}</p>` : paperTable(t))
           : `<p class="paper-muted">${esc(m.empty)}</p>`;
       const refs = !P('refs') ? '' : m.refs.map((r) => `<p class="paper-muted">${esc(r)}</p>`).join('');
       return `<div class="paper-section"><h3>${esc(H('examinedItems'))}</h3>${P('intro') && m.intro ? `<p>${esc(m.intro)}</p>` : ''}${tree}${refs}</div>`;
@@ -40002,13 +40023,21 @@ function docxXml(c) {
     examinedItems: () => {
       const P = (k) => reportPartOn(c, 'examinedItems', k);
       const m = examinedItemsParts(c);
+      const t = reportTableColumns(c, 'physicalItems', REPORT_TEXT.physicalItemHeaders, physicalItemRows(c), undefined, undefined, [
+        'related',
+        'returned'
+      ]);
+      const fileLine = physicalFileSummaryText(c);
       return (
         headingXml(H('examinedItems')) +
         (P('intro') && m.intro ? wP(m.intro, { keep: true }) : '') +
         (!P('tree')
           ? ''
           : m.lines.length
-            ? m.lines.map((line) => wP(line, { size: 18, keepLines: true })).join('')
+            ? (fileLine ? wP(fileLine, { keep: true }) : '') +
+              (t.empty
+                ? wP(REPORT_TEXT.noColumns, { color: '74869A', size: 17, italic: true })
+                : wTable([[...t.headers], ...t.rows], { widths: t.widths, header: true, keepLast: true }))
             : wP(m.empty, { color: '74869A', size: 17, italic: true, keepLines: true })) +
         (!P('refs') ? '' : m.refs.map((r) => wP(r, { color: '74869A', size: 17, italic: true })).join(''))
       );
@@ -41226,8 +41255,16 @@ async function udfDocument(opts = {}) {
       const m = examinedItemsParts(c);
       if (P('intro') && m.intro) el.push(paragraph(m.intro));
       if (P('tree')) {
-        if (m.lines.length) for (const line of m.lines) el.push(paragraph(line, { size: 9, after: 1 }));
-        else el.push(paragraph(m.empty, { size: 9, italic: true, color: 'muted', after: 7 }));
+        if (m.lines.length) {
+          const t = reportTableColumns(c, 'physicalItems', REPORT_TEXT.physicalItemHeaders, physicalItemRows(c), undefined, undefined, [
+            'related',
+            'returned'
+          ]);
+          const fileLine = physicalFileSummaryText(c);
+          if (fileLine) el.push(paragraph(fileLine));
+          if (t.empty) el.push(paragraph(REPORT_TEXT.noColumns, { size: 9, italic: true, color: 'muted', after: 7 }));
+          else el.push(table([[...t.headers], ...t.rows], t.widths, { header: true }));
+        } else el.push(paragraph(m.empty, { size: 9, italic: true, color: 'muted', after: 7 }));
       }
       if (P('refs')) for (const r of m.refs) el.push(paragraph(r, { size: 9, italic: true, color: 'muted', after: 7 }));
     },
@@ -53234,6 +53271,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.956': {
+    title: 'Maddi unsurlar artık tablo',
+    body:
+      '“Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar” bölümü satır satır metin yerine tablo: SIRA · TÜR · MARKA / MODEL · ETİKET · SERİ NO · KAPASİTE · MÜHÜR / AMBALAJ · FİZİKÎ DURUM. Üstünde “Fizikî dosya: 1 klasör/cilt · durumu: …” satırı kalır. Kapasite Türkçe biçimde yazılır (14.688 MB). Sütunlar Rapor alanlarından açılıp kapatılabilir; üç çıktı aynı tabloyu üretir.'
+  },
   '2.955': {
     title: 'Cihaz etiketi artık ayrı ve tek: “Etiket / kod”',
     body:

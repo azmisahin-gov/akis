@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.955.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.956.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.956 — Maddi unsurlar artık tablo
+
+### KULLANICI NE GÖRECEK
+- “Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar” bölümü
+  satır satır metin yerine **tablo**: **SIRA · TÜR · MARKA / MODEL · ETİKET ·
+  SERİ NO · KAPASİTE · MÜHÜR / AMBALAJ · FİZİKÎ DURUM**.
+- Üstünde **“Fizikî dosya: 1 klasör/cilt · durumu: …”** satırı kalır.
+- **Kapasite Türkçe biçimde** yazılır: “14688.00 MB” → **“14.688 MB”**.
+- Sütunlar **Rapor alanları**ndan açılıp kapatılabilir; İLGİLİ KAYIT/İADE bu
+  bölümde gösterilmez (tutanakta vardır).
+- HTML/PDF, DOCX ve UDF **aynı tabloyu** üretir.
+
+### TEKNİK
+- `physicalItems` sütun kümesi: `code` (ETİKET) ve `capacity` (KAPASİTE)
+  eklendi; başlıklar tek kaynak (`physicalItemHeaders` = `REPORT_COLUMN_LABELS`).
+- `physicalItemRows` yeni sütun sırasını üretir; tutanak İADE sütununu düşürür.
+- `examinedItems` üç çıktıda `reportTableColumns` + `physicalItemRows` ile tablo
+  basar; `hideKeys` ile related/returned gizlenir.
+- `physicalFileSummaryText(c)`: dosya satırı tek yerden.
+- Test: sütun anahtarları, tutanak İADE indeksi, üç çıktıda başlık/değer.
 
 ## v2.955 — Cihaz etiketi ayrı ve tek: “Etiket / kod”
 

@@ -1,4 +1,4 @@
-# Özellikler (v2.955 — mevcut durum)
+# Özellikler (v2.956 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -913,6 +913,13 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
+
+## Maddi unsurlar tablosu (v2.956)
+
+- Maddi unsurlar tablo olarak basılır: SIRA · TÜR · MARKA / MODEL · ETİKET ·
+  SERİ NO · KAPASİTE · MÜHÜR / AMBALAJ · FİZİKÎ DURUM.
+- “Fizikî dosya” satırı tablonun üstünde kalır; kapasite Türkçe yazılır.
+- Sütunlar Rapor alanlarından yönetilir; İLGİLİ KAYIT/İADE tutanakta.
 
 ## Cihaz etiketi: ayrı “Etiket / kod” (v2.955)
 

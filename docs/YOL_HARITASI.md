@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.955.**
+yazılır. **Güncel sürüm: v2.956.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.956 Maddi unsurlar tablo** (2026-12-29):
+> Maddi unsurlar satır metni yerine tablo: TÜR · MARKA/MODEL · ETİKET · SERİ NO · KAPASİTE · MÜHÜR · DURUM. Kapasite Türkçe (14.688 MB); sütunlar açılıp kapanır; üç çıktı aynı.
 
 > **v2.955 Cihaz etiketi ayrı alan** (2026-12-29):
 > Maddi unsurlarda “Marka / model” ve “Etiket / kod” (ör. USB-01) ayrıldı; kod raporda yazar ve köken etiketiyle eşleşmeli. Aynı marka cihazlar sıra koduyla ayrılır.

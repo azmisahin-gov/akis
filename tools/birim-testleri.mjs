@@ -8777,7 +8777,7 @@ console.log('[108e] Ses profili ve spektral benzerlik (v2.787)');
   eq('teslim tablosu başlığı', b.blocks[1].title, T.REPORT_TEXT.physicalHandoverHeading);
   eq('dizi pusulası uyarısı', b.blocks[2].text, T.REPORT_TEXT.physicalNoIndexWarning);
   eq('materyal tablosu 3 satır', b.blocks[3].rows.length, 3);
-  eq('materyal iade sütunu', b.blocks[3].rows[1][7], T.REPORT_TEXT.physicalNotReturned);
+  eq('materyal iade sütunu', b.blocks[3].rows[1][9], T.REPORT_TEXT.physicalNotReturned);
   eq('iade tablosunda eksik uyarısı', b.blocks[4].rows.some((r) => /İADE EDİLMEDİ/.test(r[1])), true);
   // v2.426 — Eksik uyarısı TEK KEZ: iade tablosunun "Uyarı" satırı.
   eq('eksik uyarısı bir kez (satır)', b.blocks[4].rows.filter((r) => r[1] === T.REPORT_TEXT.physicalMissingWarning).length, 1);
@@ -9812,7 +9812,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   console.log('\n[191] Eksik 7 tablo rapor alanlarına eklendi (v2.392)');
   const S = __schemaMod;
   const expect = {
-    physicalItems: 'index,type,label,serial,seal,condition,related,returned',
+    physicalItems: 'index,type,label,code,serial,capacity,seal,condition,related,returned',
     custodyLog: 'material,time,event,detail',
     notationKey: 'symbol,meaning',
     embedded: 'name,recordingAt,encodingAt,releaseAt,software,source',
