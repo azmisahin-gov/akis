@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.948';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.948';
-import { openInUdfEditor } from './udf-editor.js?v=2.948';
-import { HELP_HTML } from './help-content.js?v=2.948';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.948';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.948';
-import { createStorage } from './storage/index.js?v=2.948';
-import { createPlatform } from './platform/index.js?v=2.948';
-import { iconSvg } from './icons.js?v=2.948';
+} from './schema.js?v=2.949';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.949';
+import { openInUdfEditor } from './udf-editor.js?v=2.949';
+import { HELP_HTML } from './help-content.js?v=2.949';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.949';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.949';
+import { createStorage } from './storage/index.js?v=2.949';
+import { createPlatform } from './platform/index.js?v=2.949';
+import { iconSvg } from './icons.js?v=2.949';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.948';
+} from './local-assistant.js?v=2.949';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.948';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.948';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.948';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.948';
+} from './assistant-tasks.js?v=2.949';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.949';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.949';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.949';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.948';
+const APP_VERSION = '2.949';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -442,8 +442,7 @@ const REPORT_TEXT = {
   defaultExpert: 'BİLİRKİŞİ',
   expertFieldHeading: 'UZMANLIK ALANI',
   defaultTitle: 'Bilirkişi',
-  defaultInventoryIntro:
-    'Bilirkişiden gözlemlenmesi ve incelenmesi istenen maddi unsurlar ile teslim alınan fizikî materyaller aşağıdadır.',
+  defaultInventoryIntro: 'Aşağıda teslim alınan fizikî materyaller yer alır.',
   inventoryPointer:
     'Dijital ortamların içeriği, ilgili kayıtları, dizin ağacı ve dosyaların biçim, boyut, süre, kanal, örnekleme hızı ile SHA-256 bilgileri ayrı “Dosya teknik envanteri” bölümündedir.',
   diskSummaryHeading: 'Dijital ortam bilgisi',
@@ -34769,6 +34768,19 @@ function linkedDiskRecordNames(c, d) {
 // v2.466 — AYNI CİHAZ TEK KAYIT: fizikî kalem ile ona bağlı dijital ortam
 // (item.diskId) ayrı iki cihaz gibi gösterilmez; edinim, kalemin altında
 // yazılır. Ortam başka bir kalemle eşleşmiyorsa "Dijital ortam" bloğunda kalır.
+// v2.949 — Kapasite raporda TÜRKÇE sayı biçimiyle yazılır: "14688.00 MB"
+// yerine "14.688 MB", "1.54 GB" yerine "1,54 GB". Ölçü birimi korunur;
+// değer değişmez. Tarayıcı yereline bağlı kalınmaz.
+function capacityText(v) {
+  const t = String(v == null ? '' : v).trim();
+  const m = t.match(/^(\d+(?:[.,]\d+)?)\s*(B|KB|MB|GB|TB)$/i);
+  if (!m) return t;
+  const n = Number(m[1].replace(',', '.'));
+  if (!Number.isFinite(n)) return t;
+  const [whole, frac] = (Math.round(n * 100) / 100).toString().split('.');
+  const body = trCount(Number(whole)) + (frac ? ',' + frac.padEnd(2, '0') : '');
+  return `${body} ${m[2].toUpperCase()}`;
+}
 function materialSummaryLines(c) {
   // v2.478 — Yalnız FİZİKÎ TESLİM: teslim anında dışarıdan gözlenebilen
   // dosya/kalem bilgisi. Dijital içerik ve kayıt bağı burada gösterilmez;
@@ -34783,7 +34795,7 @@ function materialSummaryLines(c) {
       const parts = [];
       if (String(h.folders || '').trim()) parts.push(`${h.folders} klasör/cilt`);
       if (String(h.pages || '').trim()) parts.push(`${h.pages} sayfa`);
-      if (String(h.condition || '').trim()) parts.push(`durum: ${h.condition}`);
+      if (String(h.condition || '').trim()) parts.push(`durumu: ${h.condition}`);
       push(0, `Fizikî dosya${parts.length ? `: ${parts.join(' · ')}` : ''}`);
     } else {
       push(0, 'Fizikî dosya');
@@ -34792,8 +34804,8 @@ function materialSummaryLines(c) {
       const bits = [];
       if (show('type')) bits.push(PHYSICAL_ITEM_LABEL[it.type] || it.type);
       if (show('label') && it.label) bits.push(it.label);
-      if (show('serial') && it.serial) bits.push(`seri ${it.serial}`);
-      if (it.capacity) bits.push(it.capacity);
+      if (show('serial') && it.serial) bits.push(`seri no ${it.serial}`);
+      if (it.capacity) bits.push(`kapasite ${capacityText(it.capacity)}`);
       if (show('seal') && it.seal) bits.push(`mühür ${it.seal}`);
       if (show('condition') && it.condition) bits.push(it.condition);
       if (!bits.length) bits.push(PHYSICAL_ITEM_LABEL[it.type] || it.type);
@@ -53082,6 +53094,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.949': {
+    title: 'Maddi unsurlar: sade giriş, okunur kapasite',
+    body:
+      'Maddi unsurlar bölümünün giriş cümlesi başlığı tekrar etmiyor: “Aşağıda teslim alınan fizikî materyaller yer alır.” Her kalemde “seri no” ve “kapasite” etiketi yazıyor; kapasite Türkçe sayı biçiminde gösteriliyor (“14688.00 MB” → “14.688 MB”, “1.54 GB” → “1,54 GB”). Fizikî dosya satırı “durumu:” der. Değerler değişmez; yalnız yazım okunur hâle gelir. Üç çıktı aynı metni üretir.'
+  },
   '2.948': {
     title: 'Soru sorulmadıysa incelemenin dayanağı da yazılır',
     body:

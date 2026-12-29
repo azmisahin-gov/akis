@@ -229,7 +229,7 @@ const EXPOSE = [
   // v2.330 — fizikî dosya teslim ve iade
   'physicalPanelHtml', 'physicalAnnexBlock', 'physicalTutanakCase', 'physicalTutanakBlocks',
   'physicalHandoverRows', 'physicalReturnRows', 'physicalItemRows', 'physicalSignatureTable',
-  'materialSummaryLines', 'digitalMediumRows', 'inventorySummaryModel', 'diskTypeText', 'MEDIUM_SOURCE_LABEL', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'duplicateNoticeModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
+  'materialSummaryLines', 'capacityText', 'digitalMediumRows', 'inventorySummaryModel', 'diskTypeText', 'MEDIUM_SOURCE_LABEL', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'duplicateNoticeModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartLabel', 'recordChildDefs', 'reportRecordHidden', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
   'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
@@ -9962,8 +9962,12 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const lines = T.materialSummaryLines(c);
   const joined = lines.join('\n');
   eq('özet zarf açma verisini TEKRARLAMAZ', /Zarf açma\/sayım/.test(joined), false);
-  eq('özet fizikî dosya', joined.includes('Fizikî dosya: 2 klasör/cilt · 340 sayfa · durum: sağlam'), true);
-  eq('özet cihaz satırı (etiket/seri/kapasite)', joined.includes('USB flaş bellek · Kingston DT-1 · seri SN-111 · 32 GB · mühür M-1'), true);
+  eq('özet fizikî dosya', joined.includes('Fizikî dosya: 2 klasör/cilt · 340 sayfa · durumu: sağlam'), true);
+  eq(
+    'özet cihaz satırı (etiket/seri/kapasite)',
+    joined.includes('USB flaş bellek · Kingston DT-1 · seri no SN-111 · kapasite 32 GB · mühür M-1'),
+    true
+  );
   eq('özet ilgili kayıt takma adı', joined.includes('→ ilgili kayıt: KAYIT-01'), false);
   eq('özet dijital ortam sayıları', /Dijital ortam[\s\S]*2 dosya · 1 ses/.test(joined), false);
   eq('özet dosya ağacı taşımaz', joined.includes('ses/'), false);
@@ -10005,6 +10009,13 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // 4) Kapatılan sütun özette de görünmez (Senaryo 67 sözleşmesi).
   const cOff = { ...c, report: { columns: { physicalItems: { serial: false } } } };
   eq('seri no kapalıysa özette yok', T.materialSummaryLines(cOff).join('\n').includes('SN-111'), false);
+
+  // v2.949 — Kapasite Türkçe sayı biçimiyle yazılır; değer değişmez.
+  eq('kapasite MB binlik ayırıcı', T.capacityText('14688.00 MB'), '14.688 MB');
+  eq('kapasite GB ondalık virgül', T.capacityText('1.54 GB'), '1,54 GB');
+  eq('kapasite tam sayı korunur', T.capacityText('32 GB'), '32 GB');
+  eq('kapasite serbest metin korunur', T.capacityText('yaklaşık 32 GB'), 'yaklaşık 32 GB');
+  eq('kapasite boş güvenli', T.capacityText(''), '');
 
   // 5) Kayıt yoksa UYDURMA yok; s3 dürüst cümle basar.
   eq('kayıt yoksa özet boş', T.materialSummaryLines(T.emptyCaseForTest({ id: 'e402' })).length, 0);
@@ -10098,7 +10109,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   }];
   const lines = T.materialSummaryLines(c);
   const joined = lines.join('\n');
-  eq('aynı cihaz fizikî satırda', /Fizikî dosya[\s\S]*1\. USB flaş bellek[\s\S]*seri SN-1/.test(joined), true);
+  eq('aynı cihaz fizikî satırda', /Fizikî dosya[\s\S]*1\. USB flaş bellek[\s\S]*seri no SN-1/.test(joined), true);
   eq('maddi unsurlarda edinim tekrarı yok', /→ edinim|→ içerik|→ ilgili kayıt|Dijital ortam/.test(joined), false);
   const rows = T.digitalMediumRows(c);
   eq('dijital ortam fizikî kaleme bağlanır', rows[0][0], 'fizikî kalem 1');

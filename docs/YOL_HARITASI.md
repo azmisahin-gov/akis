@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.948.**
+yazılır. **Güncel sürüm: v2.949.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.949 Maddi unsurlar sade** (2026-12-29):
+> Giriş cümlesi başlığı tekrar etmez; her kalemde “seri no” ve “kapasite” yazar; kapasite Türkçe biçimde (“14688.00 MB” → “14.688 MB”). Değer değişmez; üç çıktı aynı.
 
 > **v2.948 Soru yoksa incelemenin dayanağı** (2026-12-29):
 > “Soru yöneltilmemiştir” cümlesinin ardından “İnceleme, görevlendirme yazısında belirtilen konu ve kapsam esas alınarak yapılmıştır.” yazılır (konu/kapsam varsa; kurumda “talep yazısında”). Bölüm açık kalır; beyan raporda durur.

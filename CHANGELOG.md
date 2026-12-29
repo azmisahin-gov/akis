@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.948.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.949.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.949 — Maddi unsurlar: sade giriş, okunur kapasite
+
+### KULLANICI NE GÖRECEK
+- **Giriş cümlesi kısaldı:** bölüm başlığını tekrar eden uzun cümle yerine
+  “Aşağıda teslim alınan fizikî materyaller yer alır.”
+- Her kalemde **“seri no”** ve **“kapasite”** etiketi yazar:
+  “… · seri no 04017c… · kapasite 14.688 MB · zarf içinde dosyaya zımbalı”.
+- **Kapasite Türkçe sayı biçiminde:** “14688.00 MB” → **“14.688 MB”**,
+  “1.54 GB” → **“1,54 GB”**. Değer değişmez, yalnız yazımı okunur olur.
+- Fizikî dosya satırı “**durumu:**” der (önce “durum:”).
+- HTML/PDF, DOCX ve UDF aynı metni üretir.
+
+### TEKNİK
+- `capacityText(v)`: `B/KB/MB/GB/TB` biçimli değeri Türkçe binlik/ondalık
+  ayırıcıyla yazar; tanınmayan serbest metni **aynen** bırakır (uydurma yok).
+  Tarayıcı yereline bağlı değildir (`trCount` + elle ondalık).
+- `REPORT_TEXT.defaultInventoryIntro` sadeleşti; maddi unsurlar satırlarında
+  “seri no”, “kapasite”, “durumu” etiketleri.
+- Test: birim (kapasite biçimleri, etiketler, dosya durumu) + rapor tutarlılık
+  (üç çıktıda aynı seri/kapasite metni).
 
 ## v2.948 — Soru sorulmadıysa incelemenin dayanağı da yazılır
 

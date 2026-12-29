@@ -1,4 +1,4 @@
-# Özellikler (v2.948 — mevcut durum)
+# Özellikler (v2.949 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -913,6 +913,13 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
+
+## Maddi unsurlar: sade metin (v2.949)
+
+- Giriş cümlesi kısa: “Aşağıda teslim alınan fizikî materyaller yer alır.”
+- Kalem satırında “seri no” ve “kapasite” etiketi; kapasite Türkçe sayı
+  biçiminde (“14688.00 MB” → “14.688 MB”, “1.54 GB” → “1,54 GB”).
+- Tanınmayan kapasite metni aynen yazılır; değer uydurulmaz.
 
 ## Soru yoksa incelemenin dayanağı (v2.948)
 

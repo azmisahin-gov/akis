@@ -2675,8 +2675,8 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('zarf açma bilgisi paketleme bölümünde', 'Zarf/ambalajın açıldığı tarih ve saat', H, U, D);
   checkShared('zarf açma atfı', REPORT_TEXT.packagingPointer, H, U, D);
   checkShared('ağaç cihaz türü', 'USB flaş bellek', H, U, D);
-  checkShared('ağaç seri no', 'seri SN-111', H, U, D);
-  checkShared('ağaç kapasite', '32 GB', H, U, D);
+  checkShared('ağaç seri no', 'seri no SN-111', H, U, D);
+  checkShared('ağaç kapasite', 'kapasite 32 GB', H, U, D);
   checkShared('ağaç klasör', 'ses/', H, U, D);
   checkShared('ağaç dosya', 'k1.wav', H, U, D);
   checkShared('ağaç dijital ortam', 'Dijital ortam', H, U, D);
