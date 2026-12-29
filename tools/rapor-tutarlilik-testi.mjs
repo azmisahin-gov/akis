@@ -4828,5 +4828,30 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   check('köken ortak değer TEK kez (H)', (H.match(/K2/g) || []).length <= 2, String((H.match(/K2/g) || []).length));
 }
 
+// Senaryo 131 (v2.958): yöntem bölümü gösterim şeklini izler.
+{
+  console.log('\n[Senaryo 131] yöntem: birleşik/alt başlıklı + kalın etiket (v2.958)');
+  const combined = baseCase({ report: { parts: {}, partMode: { method: 'combined' } } });
+  const H = htmlText(combined), U = await udfText(combined), D = await docxText(combined);
+  checkShared('yöntem lead metni', 'İnceleme yöntemi:', H, U, D);
+  check('yöntem lead KALIN (H)', /<b>İnceleme yöntemi:<\/b>/.test(htmlRaw(combined)), '');
+  check('yöntem lead KALIN (D)', /<w:b\/>[\s\S]{0,200}İnceleme yöntemi:/.test(await docxRaw(combined)), '');
+  // UDF metni etiketleri sıyırdığı için kalınlık burada ölçülmez; UDF'te
+  // lead ayrı run olarak yazılır (bold) ve metin üç çıktıda aynıdır.
+  check('yöntem lead UDF metninde var', /İnceleme yöntemi:/.test(U), '');
+
+  const headed = baseCase({ report: { parts: {}, partMode: { method: 'headed' } } });
+  const rawH = htmlRaw(headed);
+  const HH = htmlText(headed);
+  check('alt başlıklı yöntem h4 taşır', /<h4>[\s\S]{0,40}İnceleme yöntemi<\/h4>/.test(rawH), '');
+  check('alt başlıkta sözcük iki kez yazılmaz', !/İnceleme yöntemi:\s*İnceleme yöntemi/.test(HH), '');
+  checkShared('alt başlıklı yöntem üç çıktıda', 'Bilimsel dayanak', HH, await udfText(headed), await docxText(headed));
+
+  const off = baseCase({ report: { parts: { method: { scientific: false } } } });
+  const HO = htmlText(off);
+  check('bilimsel dayanak kapatılınca çizilmez', !HO.includes('Bilimsel dayanak'), '');
+  check('teknik dayanak açık kalır', HO.includes('Teknik dayanak'), '');
+}
+
 console.log(`\n== Sonuç: ${failures === 0 ? 'TÜM KONTROLLER GEÇTİ' : failures + ' KONTROL KALDI'} ==`);
 process.exit(failures === 0 ? 0 : 1);

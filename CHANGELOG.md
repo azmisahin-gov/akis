@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.957.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.958.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.958 — Yöntem bölümü: kalın etiket ve alt başlıklı gösterim
+
+### KULLANICI NE GÖRECEK
+- “İnceleme yöntemi, bilimsel ve teknik dayanaklar” bölümü artık **Bölüm
+  ayarları → gösterim şekli**ni izliyor.
+- **Birleşik** gösterimde her paragrafın başlığı **kalın**: “**İnceleme
+  yöntemi:**”, “**İnceleme süreci:**”, “**Bilimsel dayanak:**”,
+  “**Teknik dayanak:**”…
+- **Alt başlıklı** gösterimde parça başlıkları alt başlık olur (2.1, 2.2…);
+  aynı sözcük cümlede ikinci kez yazılmaz.
+- **Parçalar tek tek açılıp kapatılır**: bilimsel dayanak kapatılınca çizilmez,
+  teknik dayanak açık kalır.
+- HTML/PDF, DOCX ve UDF aynı metni üretir.
+
+### TEKNİK
+- `methodRenderGroups(c)`: parça tanımı + aç/kapat + gösterim şekli + alt başlık
+  numarası + paragraf lead'i tek modelde toplanır.
+- `methodLeadSplit`: paragrafın “Başlık:” önekini ayırır (kalın run / `<b>`).
+- Üç çıktı bu modeli kullanır; `methodPartsOrdered` eski çağrılar için korunur.
+- Test: birleşik kalın etiket (HTML/DOCX), alt başlıklı h4, sözcük tekrarı yok,
+  parça kapatma.
 
 ## v2.957 — Bulgular: kayıt satırı ve giriş sadeleşti
 

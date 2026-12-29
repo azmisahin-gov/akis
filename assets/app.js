@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.957';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.957';
-import { openInUdfEditor } from './udf-editor.js?v=2.957';
-import { HELP_HTML } from './help-content.js?v=2.957';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.957';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.957';
-import { createStorage } from './storage/index.js?v=2.957';
-import { createPlatform } from './platform/index.js?v=2.957';
-import { iconSvg } from './icons.js?v=2.957';
+} from './schema.js?v=2.958';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.958';
+import { openInUdfEditor } from './udf-editor.js?v=2.958';
+import { HELP_HTML } from './help-content.js?v=2.958';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.958';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.958';
+import { createStorage } from './storage/index.js?v=2.958';
+import { createPlatform } from './platform/index.js?v=2.958';
+import { iconSvg } from './icons.js?v=2.958';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.957';
+} from './local-assistant.js?v=2.958';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.957';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.957';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.957';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.957';
+} from './assistant-tasks.js?v=2.958';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.958';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.958';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.958';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.957';
+const APP_VERSION = '2.958';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -36390,6 +36390,36 @@ function methodDefaultParagraphs(c) {
 function methodDetailedParagraphs(c) {
   return methodParagraphsFrom(DETAILED_METHOD, c, false);
 }
+// v2.958 — YÖNTEM GÖSTERİMİ: birleşik (etiket kalın) ve alt başlıklı.
+// Önce yalnız düz paragraflar basılıyordu; "Alt başlıklı" seçimi ve kalın
+// etiket yok sayılıyordu. Paragrafın kendi lead'i ("İnceleme süreci:" gibi)
+// birleşik gösterimde kalın yazılır; alt başlıklı gösterimde parça başlığı
+// h4 olur ve aynı sözcük ikinci kez yazılmaz.
+function methodLeadSplit(text) {
+  const t = String(text == null ? '' : text);
+  const m = t.match(/^([^:\n]{3,60}):\s*/);
+  if (!m) return { lead: '', rest: t, text: t };
+  return { lead: m[1], rest: t.slice(m[0].length), text: t };
+}
+function methodRenderGroups(c) {
+  const headed = reportPartMode(c, 'method') === 'headed';
+  const mp = methodParagraphParts(c);
+  return reportPartDefs(c, 'method')
+    .filter((d) => reportPartOn(c, 'method', d.key))
+    .map((d) => ({
+      key: d.key,
+      headed,
+      subNo: reportPartSubNo(c, 'method', d.key),
+      heading: reportPartLabel(c, 'method', d.key, true),
+      paras: (mp[d.key] || []).map(methodLeadSplit)
+    }))
+    .filter((g) => g.paras.length);
+}
+function methodLeadVisible(g, p) {
+  if (!p.lead) return false;
+  if (!g.headed) return true;
+  return String(p.lead).toLocaleLowerCase('tr-TR') !== String(g.heading).toLocaleLowerCase('tr-TR');
+}
 // Parça sırası ve aç/kapat durumuna göre yöntem paragrafları.
 function methodPartsOrdered(c) {
   const mp = methodParagraphParts(c);
@@ -39149,8 +39179,19 @@ function renderReport() {
           `<p class="paper-muted">${esc(REPORT_TEXT.speakerFootnote)}</p>`;
       return `<div class="paper-section"><h3>${esc(H('speakerDurations'))}</h3>${body}${notes}</div>`;
     },
-    method: () =>
-      `<div class="paper-section"><h3>${esc(H('method'))}</h3>${methodPartsOrdered(c).map((p) => `<p>${esc(p)}</p>`).join('')}</div>`,
+    method: () => {
+      const groups = methodRenderGroups(c);
+      let body = '';
+      for (const g of groups) {
+        if (g.headed) body += `<h4>${esc(g.subNo ? g.subNo + '. ' : '')}${esc(g.heading)}</h4>`;
+        for (const p of g.paras) {
+          body += methodLeadVisible(g, p)
+            ? `<p><b>${esc(p.lead)}:</b> ${esc(p.rest)}</p>`
+            : `<p>${esc(p.text)}</p>`;
+        }
+      }
+      return `<div class="paper-section"><h3>${esc(H('method'))}</h3>${body}</div>`;
+    },
     tech: () => {
       const P = (k) => reportPartOn(c, 'tech', k);
       const rows = reportTechRows(c);
@@ -40190,9 +40231,30 @@ function docxXml(c) {
             wP(REPORT_TEXT.speakerFootnote, { color: '74869A', size: 17, italic: true, keepLines: true }))
       );
     },
-    method: () =>
-      headingXml(H('method')) +
-      methodPartsOrdered(c).map((p) => wP(p, { align: 'both', firstLine: 709 })).join(''),
+    method: () => {
+      const groups = methodRenderGroups(c);
+      let out = headingXml(H('method'));
+      for (const g of groups) {
+        if (g.headed)
+          out += wP(`${g.subNo ? g.subNo + '. ' : ''}${g.heading}`, {
+            bold: true,
+            size: 20,
+            color: '385873',
+            before: 80,
+            after: 40,
+            keep: true
+          });
+        for (const p of g.paras) {
+          out += methodLeadVisible(g, p)
+            ? `<w:p><w:pPr><w:spacing w:after="80"/><w:jc w:val="both"/><w:ind w:firstLine="709"/></w:pPr>${wRun(
+                `${p.lead}: `,
+                { bold: true }
+              )}${wRun(p.rest)}</w:p>`
+            : wP(p.text, { align: 'both', firstLine: 709 });
+        }
+      }
+      return out;
+    },
     tech: () => {
       const P = (k) => reportPartOn(c, 'tech', k);
       const rows = reportTechRows(c);
@@ -41402,7 +41464,25 @@ async function udfDocument(opts = {}) {
     },
     method: () => {
       el.push(h(H('method')));
-      for (const p of methodPartsOrdered(c)) el.push(paragraph(p, { justify: true }));
+      for (const g of methodRenderGroups(c)) {
+        if (g.headed)
+          el.push(
+            paragraph(`${g.subNo ? g.subNo + '. ' : ''}${g.heading}`, {
+              size: 10,
+              bold: true,
+              color: 'mid',
+              before: 4,
+              after: 3
+            })
+          );
+        for (const p of g.paras) {
+          if (methodLeadVisible(g, p)) {
+            el.push(paragraphRuns([{ text: `${p.lead}: `, bold: true }, { text: p.rest }], { align: 3, after: 4 }));
+          } else {
+            el.push(paragraph(p.text, { justify: true, after: 4 }));
+          }
+        }
+      }
     },
     tech: () => {
       const P = (k) => reportPartOn(c, 'tech', k);
@@ -53273,6 +53353,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.958': {
+    title: 'Yöntem bölümü: kalın etiket ve alt başlıklı gösterim',
+    body:
+      '“İnceleme yöntemi” bölümü artık Bölüm ayarlarındaki gösterim şeklini izliyor. Birleşik gösterimde her paragrafın başlığı kalın yazılır (“İnceleme yöntemi:”, “İnceleme süreci:”, “Bilimsel dayanak:”…). “Alt başlıklı” seçilince parça başlıkları alt başlık olur ve aynı sözcük cümlede ikinci kez yazılmaz. Parçaları tek tek açıp kapatmak çalışır. HTML/PDF, DOCX ve UDF aynı metni üretir.'
+  },
   '2.957': {
     title: 'Bulgular: kayıt satırı ve giriş sadeleşti',
     body:
