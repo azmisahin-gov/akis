@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.936.**
+yazılır. **Güncel sürüm: v2.937.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.937 Dosya kontrolü ≠ kayıt işleri** (2026-12-28):
+> “Sıradaki iş” yalnız açık kaydın işlerini listeler; dosya geneli engeller durum çubuğundaki “Dosya kontrolü: N” çipinde ve tek satır bağlantıda. Rapor kontrolü “Dosya geneli” olarak işaretlendi, kayıt işlerine bağlantı verir ve rapor hazır olmasa da engelleri gösterir. Akış 580/580.
 
 > **v2.936 Tanımsız etiket “git” bulur** (2026-12-28):
 > “Tanımsız gösterim işareti” satırındaki git, geçersiz süzgeç yazdığı için boş liste gösteriyordu; artık ilk tanımsız etiketin kaydını/bölümünü açar ve “Tanımsız etiket” süzgecine alır. Rapor → Kontrol satırı da aynı yolu kullanır. Akış 578/578.

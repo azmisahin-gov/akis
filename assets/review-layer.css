@@ -1896,55 +1896,18 @@ body.detail-focus #view-audio > #reviewRecordsPanel { display: none; }
 #nextWorkDialog .nw-item-main small { display: block; color: var(--ink-3); }
 #nextWorkDialog .nw-item.tone-bad { box-shadow: inset 3px 0 0 var(--red); padding-left: 8px; }
 #nextWorkDialog .nw-item.tone-warn { box-shadow: inset 3px 0 0 var(--gold); padding-left: 8px; }
-#nextWorkDialog .nw-file {
-  margin: 0 0 12px;
-  padding: 8px 10px;
-  border: 1px solid var(--rv-border);
-  border-radius: var(--rv-radius-sm);
-  background: var(--surface-2);
-}
-#nextWorkDialog .nw-file.is-clear { background: var(--surface); }
-#nextWorkDialog .nw-file-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px;
-  margin-bottom: 3px;
-}
-#nextWorkDialog .nw-file-head b { color: var(--ink); }
-#nextWorkDialog .nw-note { margin: 0 0 5px; color: var(--ink-3); font-size: var(--fs-2xs); line-height: 1.45; }
-#nextWorkDialog .nw-file-list { display: grid; gap: 2px; margin: 4px 0 6px; }
-#nextWorkDialog .nw-file-row {
+#nextWorkDialog .nw-file-line {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 6px;
-  width: 100%;
-  padding: 4px 6px;
-  border: 0;
-  border-radius: 5px;
-  background: transparent;
+  margin: 8px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
   color: var(--ink-2);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
+  font-size: var(--fs-2xs);
 }
-#nextWorkDialog .nw-file-row:hover { background: var(--surface); color: var(--ink); }
-#nextWorkDialog .nw-file-row.tone-bad { box-shadow: inset 3px 0 0 var(--red); }
-#nextWorkDialog .nw-file-row.tone-warn { box-shadow: inset 3px 0 0 var(--gold); }
-#nextWorkDialog .nw-file-n {
-  min-width: 22px;
-  padding: 1px 7px;
-  border-radius: var(--r-pill);
-  background: var(--surface);
-  border: 1px solid var(--rv-border);
-  font: 700 var(--fs-2xs) var(--font-mono);
-  text-align: center;
-}
-#nextWorkDialog .nw-file-l { flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
-#nextWorkDialog .nw-file-go { color: var(--ink-3); font-size: var(--fs-2xs); }
-#nextWorkDialog .nw-file-row:hover .nw-file-go { color: var(--accent); }
+#nextWorkDialog .nw-file-line b { color: var(--ink); }
 #nextWorkDialog .nw-clear { margin: 0; color: var(--ink-2); }
 #view-audio .st-action {
   cursor: pointer;
@@ -1953,6 +1916,11 @@ body.detail-focus #view-audio > #reviewRecordsPanel { display: none; }
 }
 #view-audio .st-action:hover { border-color: var(--accent); color: var(--accent); }
 #sbNextWork .nw-short { display: none; }
+/* v2.937 — Dosya kontrolü çipi yalnız geniş ekranda; dar ekranda erişim
+   Sıradaki iş penceresinin alt satırındaki “Rapor → Kontrol” bağlantısıdır. */
+@media (max-width: 1200px) {
+  #sbFileGateWrap { display: none !important; }
+}
 /* ≤1200: durum çubuğu ikinci satıra inerse deşifre kartı 9 px kısalıyor ve
    sağ panel kırpılıyordu. Bu genişlikte özet gizlenir; aynı liste araç
    çubuğundaki ⚠ düğmesinden açılır. */

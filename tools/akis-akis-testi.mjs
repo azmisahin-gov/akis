@@ -2505,18 +2505,18 @@ async function run() {
     await waitFor("!!document.querySelector('#nextWorkDialog[open]')", 6000, 'sıradaki iş diyaloğu');
     const nwGate = await ev(`(() => {
       const d = document.querySelector('#nextWorkDialog');
-      const file = d.querySelector('.nw-file');
+      const line = d.querySelector('.nw-file-line');
       return {
-        file: !!file,
-        rows: file ? file.querySelectorAll('[data-nw-ready]').length : 0,
-        count: file ? Number(file.querySelector('.nw-count')?.textContent || 0) : 0,
+        line: !!line,
+        rows: d.querySelectorAll('[data-nw-ready]').length,
         reportBtn: !!d.querySelector('[data-nw-report]'),
-        text: file ? file.innerText.replace(/\s+/g, ' ').trim().slice(0, 160) : ''
+        statusGate: !!document.querySelector('#sbFileGateWrap') && !document.querySelector('#sbFileGateWrap').hidden,
+        text: line ? line.innerText.replace(/\s+/g, ' ').trim().slice(0, 160) : ''
       };
     })()`);
     check(
-      'sıradaki iş dosya geneli rapor kapısını eksiksiz gösterir',
-      nwGate.file && nwGate.rows >= 1 && nwGate.rows === nwGate.count && nwGate.reportBtn,
+      'sıradaki iş yalnız kayıt işlerini listeler; dosya kapısı tek satır',
+      nwGate.line && nwGate.rows === 0 && nwGate.reportBtn && nwGate.statusGate,
       JSON.stringify(nwGate)
     );
     await ev("document.querySelector('#nextWorkDialog [data-nw-report]').click()");
@@ -2535,6 +2535,8 @@ async function run() {
           pageOverflow: document.documentElement.scrollWidth - innerWidth
         };
       })()`);
+    const scopeNote = await ev("!!document.querySelector('#reportReadiness [data-report-to-record-work]')");
+    check('rapor kontrolü kayıt işlerine bağlantı verir', scopeNote);
     const layout1440 = await reportLayout();
     check('rapor öncesi kontrol madde listesi', layout1440.warningItems >= 1, JSON.stringify(layout1440));
     check('kontrol paneli 1440 px yatay taşmaz', layout1440.bodyOverflow <= 1 && layout1440.warnOverflow <= 1 && layout1440.pageOverflow <= 0, JSON.stringify(layout1440));
@@ -2595,9 +2597,21 @@ async function run() {
     await sleep(500);
     await ev("document.querySelector('#sbNextWork')?.click()");
     await waitFor("!!document.querySelector('#nextWorkDialog[open]')", 6000, 'sıradaki iş diyalogu (tanımsız)');
-    const hasUnknownRow = await ev("!!document.querySelector('#nextWorkDialog [data-nw-ready=\"unknownTags\"]')");
-    check('tanımsız etiket dosya kapısında görünür', hasUnknownRow);
-    await ev("document.querySelector('#nextWorkDialog [data-nw-ready=\"unknownTags\"]')?.click()");
+    const hasUnknownGate = await ev(
+      "!!document.querySelector('#sbFileGateWrap') && !document.querySelector('#sbFileGateWrap').hidden"
+    );
+    check('tanımsız etiket durum çubuğu dosya kontrolünde görünür', hasUnknownGate);
+    await ev("document.querySelector('#closeNextWork')?.click()");
+    await sleep(300);
+    await ev("document.querySelector('#sbFileGate')?.click()");
+    await waitFor(
+      "document.body.dataset.view==='report' && document.querySelector('#reportSide')?.classList.contains('open')",
+      8000,
+      'dosya kontrolü paneli'
+    );
+    const unknownReadyRow = await ev("!!document.querySelector('#reportReadiness [data-ready-key=\"unknownTags\"]')");
+    check('tanımsız etiket rapor kontrolünde görünür', unknownReadyRow);
+    await ev("document.querySelector('#reportReadiness [data-ready-key=\"unknownTags\"]')?.click()");
     await waitFor(
       "document.body.dataset.view==='review' && !!document.querySelector('#audioDetail .seg-filter-banner') && !document.querySelector('#audioDetail .seg-filter-banner').hidden",
       8000,

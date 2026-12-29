@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.936'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.937'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.936">
-  <link rel="stylesheet" href="assets/app.css?v=2.936">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.937">
+  <link rel="stylesheet" href="assets/app.css?v=2.937">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.936">
+  <link rel="stylesheet" href="assets/shell.css?v=2.937">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.936">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.936">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.937">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.937">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.936"></script>
+  <script type="module" src="assets/app.js?v=2.937"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -512,7 +512,7 @@
             <div class="report-group" id="reportControlGroup" role="group" aria-label="Kontrol">
               <span class="report-group-label">Kontrol</span>
               <div class="report-group-items">
-                <button type="button" class="report-mode-btn" id="reportModeBtn" aria-pressed="false" title="Kontrol panelini açar/kapatır. Panel açıkken rapor yapısı kilitlidir.">Kontrol</button>
+                <button type="button" class="report-mode-btn" id="reportModeBtn" aria-pressed="false" title="Dosya geneli rapor kontrolü. Kayıt bazlı işler İnceleme → Sıradaki iş’tedir. Panel açıkken rapor yapısı kilitlidir.">Kontrol</button>
                 <div class="report-status" id="reportStatus"><span class="status-dot"></span> Önizleme güncel</div>
                 <span class="report-due-chip" id="reportDueChip" title="Son teslim tarihine kalan süre"></span>
               </div>
@@ -660,6 +660,7 @@
         <span class="sb-item" id="sbSegmentsWrap"><b id="sbSegments">0</b> bölüm</span>
         <span class="sb-item" id="sbCheckWrap">denetim <b id="sbChecked">%0</b><button type="button" class="sb-pending" id="sbPending" hidden></button></span>
         <span class="sb-item" id="sbNextWorkWrap" hidden><button type="button" class="sb-pending" id="sbNextWork"></button></span>
+        <span class="sb-item" id="sbFileGateWrap" hidden><button type="button" class="sb-pending sb-filegate" id="sbFileGate"></button></span>
         <span class="sb-spacer"></span>
         <span class="sb-item sb-undo-wrap" id="sbUndoWrap"><button type="button" class="sb-undo" id="undoBtn" disabled title="İşlem geçmişi (Ctrl+Z) — geri alınacak işlem yok">İşlem geçmişi (0)</button><div class="undo-panel" id="undoPanel" hidden></div></span>
         <span class="sb-item sb-note">Teknik bulgular bilirkişi kontrolüyle kesinleşir</span>
@@ -902,7 +903,7 @@
   <dialog id="reportStructureDialog" class="help-dialog report-structure-dialog" aria-label="Belge yapısı"></dialog>
   <dialog id="versionDialog" class="help-dialog"><div class="dialog-head"><div><div class="eyebrow">SÜRÜM</div><h2>Sürüm geçmişi</h2></div><button id="closeVersion" class="icon-button" type="button">×</button></div><div class="dialog-body" id="versionHistoryList"></div></dialog>
   <dialog id="nextWorkDialog" class="help-dialog" aria-label="Sıradaki iş">
-    <div class="dialog-head"><div><div class="eyebrow">SIRADAKİ İŞ</div><h2>Deşifre iş listesi</h2></div><button id="closeNextWork" class="icon-button" type="button" aria-label="Kapat">×</button></div>
+    <div class="dialog-head"><div><div class="eyebrow">SIRADAKİ İŞ · YALNIZ BU KAYIT</div><h2>Bu kaydın işleri</h2></div><button id="closeNextWork" class="icon-button" type="button" aria-label="Kapat">×</button></div>
     <div class="dialog-body" id="nextWorkBody"></div>
   </dialog>
   <!-- v2.904 — SINIR ÖNERİSİ DİYALOĞU. Panel ekran dışına taşıyordu; liste

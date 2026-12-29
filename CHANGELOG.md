@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.936.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.937.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.937 — Dosya kontrolü ile kayıt işleri ayrıldı
+
+### KULLANICI NE GÖRECEK
+- **“Sıradaki iş” artık yalnız açık kaydın işlerini listeler.** Pencere başlığı
+  **“Bu kaydın işleri”**, üst etiket **“Sıradaki iş · yalnız bu kayıt”**dır.
+- **Dosya geneli rapor engelleri her kayıtta tekrarlanmaz.** Durum çubuğunda ayrı
+  **“Dosya kontrolü: N”** çipi vardır; tıklayınca Rapor → Kontrol paneli açılır.
+  (1200 px altında çip gizlenir; aynı bağlantı Sıradaki iş penceresinin alt
+  satırındadır, durum çubuğu ikinci satıra inmez.)
+- Kayıt işleri listesinin altında yalnız **tek satır** kalır:
+  “Dosya geneli rapor engeli: N · Rapor → Kontrol”.
+- **Rapor kontrolü “Dosya geneli” olarak işaretlendi**; panelin başında
+  **“İnceleme → Sıradaki iş”** bağlantısı vardır. Rapor hazır olmasa bile engelleri
+  görmek için kontrol paneli açılır; kâğıt “Rapor henüz açılmadı” der.
+- Böylece iki kontrol net ayrılır:
+  **Dosya kontrolü = rapor çıktısını engelleyen dosya geneli işler**;
+  **Sıradaki iş = bu kayıtta dinleme/düzeltme işleri**.
+- Veri, metin, onay ve rapor çıktıları değişmez.
+
+### TEKNİK
+- `nextWorkReadinessHtml`: madde listesi yerine tek satır + `data-nw-report`.
+- Durum çubuğuna `#sbFileGateWrap` / `#sbFileGate`; `#sbNextWork` yalnız kayıt işi.
+- `openReportReadinessGate`: `switchView('report', { allowIncomplete: true })`;
+  `renderReportGate` artık `renderReportReadiness` çağırır.
+- Rapor kontrolüne `data-report-to-record-work` bağlantısı.
+- Akış testi: kayıt listesinde dosya satırı yok, durum çipi ve rapor bağlantısı var;
+  tanımsız etiket hedefi (580/580).
 
 ## v2.936 — Tanımsız etiket “git” gerçek bölümü gösterir
 
