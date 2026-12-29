@@ -2764,9 +2764,9 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   checkShared('sınırlılık: gömülü metadata etiket', 'gömülü bilgi var; bu bilgi dosya etiketidir', H, U, D);
   checkShared('sınırlılık başlığı', REPORT_TEXT.limitsMeasuredPrefix, H, U, D);
   // 2) Yöntem ÜÇ paragraf (varsayılan); üç çıktıda aynı.
-  checkShared('yöntem 1. paragraf', 'İnceleme süreci: İnceleme, görevin ve inceleme materyallerinin teslim alınmasıyla başlamıştır.', H, U, D);
+  checkShared('yöntem 1. paragraf', 'İnceleme süreci: İnceleme, görevin ve materyallerin teslim alınmasıyla başlamıştır.', H, U, D);
   checkShared('yöntem 2. paragraf', 'Bilimsel dayanak:', H, U, D);
-  checkShared('yöntem 3. paragraf', 'Ses dosyalarının teknik özellikleri, orijinalin korunması', H, U, D);
+  checkShared('yöntem 3. paragraf', 'Dosyaların teknik özellikleri, orijinalin korunması', H, U, D);
   // 4) Sonuç TASLAĞI kendiliğinden GİRMEZ: varsayılan çerçeve basılır.
   checkShared('sonuç varsayılanı', 'tarafımca yazılır', H, U, D);
   check('sonuç taslağı otomatik girmez', !H.includes('Bu bulgular, yukarıdaki ölçüm') && !U.includes('Bu bulgular, yukarıdaki ölçüm') && !D.includes('Bu bulgular, yukarıdaki ölçüm'));
@@ -4398,7 +4398,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   });
   const H = htmlText(c);
   check('yöntem iş akışı yazar', /İnceleme süreci:/.test(H));
-  check('yöntem toplam süre/boyut yazar', /Toplam dosya boyutu 2\.0 KB/.test(H));
+  check('yöntem toplam süre/boyut yazar', /Toplam dosya boyutu 2,0 KB/.test(H));
   check('bilinçli üst üste konuşma sınır hatası sayılmaz', /bilerek çakışır ve bu bir sınır hatası değildir/.test(H));
   check('bilinçli çakışmada "sınırları kontrol et" denmez', !/aynı konuşmacının bölümleri zaman bakımından çakışmaktadır/.test(H));
   check('eski birleşik zaman ifadesi yok', !/zaman çakışması veya tekrarı/.test(H));

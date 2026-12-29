@@ -223,7 +223,7 @@ const EXPOSE = [
   'segObsText',
   'reportSectionsForPreset', 'reportPresetLayout', 'mainSectionNumbers', 'segSpeakerCells', 'decodeErrorText', 'isDecodeError', 'reportRecordFormat', 'materialWarningKind', 'reportMaterialWarning', 'unassignedSegments', 'reportNumbering',
   'DEFAULT_EXPERT_FIELD', 'expertFieldParts', 'normalizeExpertField',
-  'impartialityTemplateText', 'compareCases', 'DEFAULT_METHOD', 'REPORT_SECTION_DEFS', 'TEXT_DEFAULT_ITEMS', 'stripDerivedFields', 'PREV_DEFAULT_METHOD', 'PREV_DEFAULT_METHOD_V2',
+  'impartialityTemplateText', 'compareCases', 'DEFAULT_METHOD', 'DETAILED_METHOD', 'REPORT_SECTION_DEFS', 'TEXT_DEFAULT_ITEMS', 'stripDerivedFields', 'PREV_DEFAULT_METHOD', 'PREV_DEFAULT_METHOD_V2',
   'userDefaults', 'saveUserDefaults', 'defaultTextFor', 'USER_DEFAULT_FIELDS', 'USER_DEFAULTS_KEY',
   'textLibrary', 'saveLibraryEntry', 'removeLibraryEntry', 'libraryFor', 'TEXT_LIBRARY_KEY', 'TEXT_LIBRARY_MAX',
   // v2.330 — fizikî dosya teslim ve iade
@@ -232,7 +232,7 @@ const EXPOSE = [
   'materialSummaryLines', 'capacityText', 'digitalMediumRows', 'inventorySummaryModel', 'diskTypeText', 'MEDIUM_SOURCE_LABEL', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'duplicateNoticeModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartLabel', 'recordChildDefs', 'reportRecordHidden', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
-  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
+  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodDefaultParagraphs', 'methodDetailedParagraphs', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'recordNameNote', 'withRecordNameNote', 'aliasPitchText', 'neutralDocumentTitle',
   'physicalItemStateText', 'physicalStatusChip', 'niceDate', 'niceDateTime', 'matchPhysicalDocEntries',
@@ -10151,7 +10151,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const sum = T.inventorySummaryModel(c);
   eq('özet var', !!sum, true);
   eq('özet toplam dosya', sum.rows[0][1], '6');
-  eq('özet toplam boyut', sum.rows[1][1], '4.3 KB');
+  eq('özet toplam boyut', sum.rows[1][1], '4,3 KB');
   eq('özet ses', sum.rows[2][1], '1');
   eq('özet video', sum.rows[3][1], '4');
   eq('özet resim', sum.rows[4][1], '1');
@@ -10162,7 +10162,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('ortam modeli', rows[0][2], 'VendorCo ProductCode');
   eq('ortam seri no', rows[0][3], 'SN-687');
   eq('ortam dosya sayısı', rows[0][4], '6');
-  eq('ortam boyutu', rows[0][5], '4.3 KB');
+  eq('ortam boyutu', rows[0][5], '4,3 KB');
   const tree = T.caseInventoryTreeLines(c).join('\n');
   eq('ağaç benzersiz sıra numarası taşır', /#001 /.test(tree) && /#006 /.test(tree), true);
   const ayniLines = tree.split('\n').filter((l) => l.includes('ayni.mp4'));
@@ -10830,8 +10830,16 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('teknik dayanak alt başlığı', /^Teknik dayanak:/m.test(D), true);
   eq('yedi paragraf', T.narrativeParagraphs(D).length, 7);
   eq('bilimsel dayanak kimlik iddiası taşımaz', /kimlik tespiti değildir/.test(D), true);
-  eq('teknik dayanak ölçüm sınırı', /Ölçüm yapılmayan değer yazılmaz/.test(D), true);
+  eq('teknik dayanak ölçüm sınırı', /Ölçülmeyen değer yazılmaz/.test(D), true);
   eq('mevzuat künyesi uydurulmaz', /(kanun|yönetmelik|TBK|CMK)\s*(m\.|madde)/i.test(D), false);
+
+  // v2.950 — VARSAYILAN DENGELİ: aynı yedi başlık, kısa paragraflar.
+  // "Ayrıntılı taslak" uzun metni verir; ikisi aynı görünmez.
+  eq('dengeli varsayılan yedi paragraf', T.narrativeParagraphs(D).length, 7);
+  const detailed = T.DETAILED_METHOD;
+  eq('ayrıntılı yöntem yedi paragraf', T.narrativeParagraphs(detailed).length, 7);
+  eq('dengeli varsayılan ayrıntılıdan kısa', D.length < detailed.length, true);
+  eq('dengeli varsayılan belirgin kısa', detailed.length - D.length > 600, true);
 
   const c = T.emptyCaseForTest({ id: 'm481' });
   const m1 = T.emptyMaterialForTest({ id: 'm1', name: 'a.wav' });
@@ -10847,6 +10855,12 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('taslak ölçülen kayıt/bölüm', /2 ses kaydı ve 3 bölüm ayrı ayrı dinlenmiştir/.test(draft), true);
   eq('taslak bilimsel dayanak', /Bilimsel dayanak:/.test(draft), true);
   eq('taslak teknik dayanak', /Teknik dayanak:/.test(draft), true);
+  // v2.950 — Ayrıntılı taslak, varsayılan (dengeli) metinden uzundur.
+  eq(
+    'ayrıntılı taslak varsayılandan uzun',
+    draft.length > T.methodDefaultParagraphs(c).join('\n\n').length,
+    true
+  );
 }
 // [209] v2.482 — Dosya zamanları edinmede; 0 bayt kayıt kompakt.
 {
@@ -12747,7 +12761,7 @@ console.log('\n[265] Veriye dayalı yöntem, ayrı zaman bulguları, hukuki par�
   c.materials = [m];
   const md = T.methodDraftText(c);
   eq('yöntem toplam süre birimli', /Kayıtların toplam süresi 1 dakika 30 saniye/.test(md), true);
-  eq('yöntem toplam boyut', /Toplam dosya boyutu 2.0 KB/.test(md), true);
+  eq('yöntem toplam boyut', /Toplam dosya boyutu 2,0 KB/.test(md), true);
 
   const t = T.emptyCaseForTest({ id: 'v660c' });
   const tm = T.emptyMaterialForTest({ id: 'v660tm', name: 'b.wav' });
@@ -12818,18 +12832,18 @@ console.log('\n[267] Dizin ağacı ayrıntıları aç/kapat (v2.664)');
   const txt = T.caseInventoryTreeLines(c).join('\n');
   eq('kök dosya sayısı', /2 dosya/.test(txt), true);
   eq('kök ses sayısı', /1 ses/.test(txt), true);
-  eq('kök toplam boyut', /3\.0 KB/.test(txt), true);
+  eq('kök toplam boyut', /3,0 KB/.test(txt), true);
   eq('klasör dosya sayısı', /SES\/ \(2 dosya\)/.test(txt), true);
-  eq('dosya boyutu', /a\.wav\s+· 1\.0 KB/.test(txt), true);
+  eq('dosya boyutu', /a\.wav\s+· 1,0 KB/.test(txt), true);
   eq('tür özeti', /Türler: 1 ses · 1 diğer/.test(txt), true);
   eq('tür etiketi ses', /\[S\] a\.wav/.test(txt), true);
   eq('tür etiketi diğer', /\[D\] b\.txt/.test(txt), true);
-  eq('boyut sağa yaslı', /a\.wav\s{2,}· 1\.0 KB/.test(txt), true);
+  eq('boyut sağa yaslı', /a\.wav\s{2,}· 1,0 KB/.test(txt), true);
   eq('tarih varsayılan kapalı', /O:02\.11\.2026/.test(txt), false);
   eq('süre varsayılan kapalı', /00:00:12/.test(txt), false);
 
   const dur = T.normalizeCaseForTest({ ...c, report: { columns: { tree: { duration: true } } } });
-  eq('süre açılınca görünür', /a\.wav\s+· 1\.0 KB · 00:00:12/.test(T.caseInventoryTreeLines(dur).join('\n')), true);
+  eq('süre açılınca görünür', /a\.wav\s+· 1,0 KB · 00:00:12/.test(T.caseInventoryTreeLines(dur).join('\n')), true);
 
   const noCounts = T.normalizeCaseForTest({ ...c, report: { columns: { tree: { counts: false } } } });
   const nc = T.caseInventoryTreeLines(noCounts).join('\n');

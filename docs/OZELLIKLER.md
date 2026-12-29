@@ -1,4 +1,4 @@
-# Özellikler (v2.949 — mevcut durum)
+# Özellikler (v2.950 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -913,6 +913,15 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
+
+## Yöntem metni üç seviye (v2.950)
+
+- **Dengeli** (varsayılan): alan boşsa rapora yedi başlık kısa paragraflarla
+  yazılır (yöntem · süreç · bölümlendirme · konuşmacılar · kontrol/teslim ·
+  bilimsel dayanak · teknik dayanak).
+- **Ayrıntılı taslak**: aynı başlıklar, uzun anlatım (eski varsayılan metin).
+- **Kısa taslak**: tek paragraf, ölçülen sayılar.
+- Yazılı metin varsa değişmez; “Varsayılana dön” dengeli metni getirir.
 
 ## Maddi unsurlar: sade metin (v2.949)
 

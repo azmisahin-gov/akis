@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.949.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.950.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,36 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.950 — Yöntem metni dengeli gelir
+
+### KULLANICI NE GÖRECEK
+- **Varsayılan artık dengeli.** “İnceleme yöntemi” alanı boşsa rapora aynı
+  **yedi başlık** (yöntem · süreç · bölümlendirme · konuşmacılar · kontrol ve
+  teslim · bilimsel dayanak · teknik dayanak) **kısa paragraflarla** yazılır.
+- **Uzun anlatım kaybolmadı:** “**Ayrıntılı taslak**” düğmesi eski uzun metni,
+  “**Kısa taslak**” tek paragrafı verir. Böylece üç ayrı seviye oluştu:
+  Kısa · Dengeli (varsayılan) · Ayrıntılı.
+- Varsayılan ile ayrıntılı artık **aynı görünmez**; ayrıntılı metin belirgin
+  biçimde uzundur.
+- Mevcut dosyalarınızda **yazılı metin varsa değişmez**. “Varsayılana dön”
+  dengeli metni geri getirir.
+- **Dosya boyutları Türkçe ondalıkla** yazılır: “104.06 MB” → **“104,06 MB”**,
+  “1.0 KB” → “1,0 KB”. Değer değişmez; yalnız yazım düzelir.
+
+### TEKNİK
+- `DETAILED_METHOD`: eski yedi paragraflık uzun metin (ayrıntılı taslak).
+- `DEFAULT_METHOD`: aynı yedi başlıklı **dengeli** metin (varsayılan).
+- `methodParagraphsFrom(template, c, shortProcess)`: ortak iskelet; veriye
+  dayalı ölçek paragrafı, inceleme süreci, bilinçli üst üste konuşma notu ve
+  mükerrer paragrafı aynı biçimde ekler. Dengeli metinde süreç paragrafı kısa
+  (`methodProcessShortParagraph`).
+- `methodDraftText` (Ayrıntılı) uzun metni, `methodDefaultParagraphs` dengeli
+  metni üretir; `methodParagraphParts` varsayılanı dengeli okur.
+- `fmtSize` ondalık ayırıcıyı virgüle çevirir (B/KB/MB); rapor, envanter ve
+  yöntem metni aynı biçimi kullanır.
+- Test: birim (yedi paragraf, uzunluk farkı, ölçüm sınırı cümlesi, Türkçe
+  ondalık) + rapor tutarlılık (üç çıktıda aynı dengeli paragraflar).
 
 ## v2.949 — Maddi unsurlar: sade giriş, okunur kapasite
 

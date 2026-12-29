@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.949';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.949';
-import { openInUdfEditor } from './udf-editor.js?v=2.949';
-import { HELP_HTML } from './help-content.js?v=2.949';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.949';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.949';
-import { createStorage } from './storage/index.js?v=2.949';
-import { createPlatform } from './platform/index.js?v=2.949';
-import { iconSvg } from './icons.js?v=2.949';
+} from './schema.js?v=2.950';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.950';
+import { openInUdfEditor } from './udf-editor.js?v=2.950';
+import { HELP_HTML } from './help-content.js?v=2.950';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.950';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.950';
+import { createStorage } from './storage/index.js?v=2.950';
+import { createPlatform } from './platform/index.js?v=2.950';
+import { iconSvg } from './icons.js?v=2.950';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.949';
+} from './local-assistant.js?v=2.950';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.949';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.949';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.949';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.949';
+} from './assistant-tasks.js?v=2.950';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.950';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.950';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.950';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.949';
+const APP_VERSION = '2.950';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -1305,7 +1305,7 @@ Kontrol, okunabilirlik ve teslim: Oluşturulan metin, ilgili ses kaydı dinlener
 Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri yalnızca kayıt içinde ayırt etme amacı taşır; kimlik tespiti değildir. Anlaşılmayan veya belirsiz bölümler gizlenmez; seçim yapılmadığında belirsizlik açıkça yazılır. Tek bir ön deşifre metnine dayanılmaz; insan kontrolü esastır.
 
 Teknik dayanak: Ses dosyalarının teknik özellikleri, orijinalin korunması ve SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir. SHA-256, dosyanın içeriğinden üretilen ve o dosyaya özgü uzun bir dijital kontrol değeridir; dosyanın içeriğinde tek bir değişiklik olsa bile bu değer değişir. Bu değer tek başına dosyanın özgün olduğunu kanıtlamaz; yalnız inceleme öncesi ve sonrası karşılaştırmaya yarar. İlk aşamada oluşturulan metin bir ön deşifre metnidir; nihai metin, dinleme ve sesle karşılaştırma ile doğrulanır. Ölçüm yapılmayan değer yazılmaz; ölçüm varsa yöntemi ve sınırı ilgili bölümde belirtilir.`;
-const DEFAULT_METHOD = `İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Her kayıt önce bütün olarak dinlenmiş, ardından konuşma sırasına göre bölümlere ayrılmıştır. Deşifre metni, duyulan konuşmaların zaman bilgileriyle birlikte yazılmasıyla oluşturulmuştur. Metin, ses kaydıyla karşılaştırılarak kontrol edilmiştir.
+const DETAILED_METHOD = `İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Her kayıt önce bütün olarak dinlenmiş, ardından konuşma sırasına göre bölümlere ayrılmıştır. Deşifre metni, duyulan konuşmaların zaman bilgileriyle birlikte yazılmasıyla oluşturulmuştur. Metin, ses kaydıyla karşılaştırılarak kontrol edilmiştir.
 
 İnceleme süreci: İnceleme, görevin ve materyallerin teslim alınmasıyla başlamıştır. Fizikî materyaller teslim tutanağına işlenmiş; zarf veya ambalaj açılırken içeriği sayılmış ve türlerine göre ayrılmıştır. Dijital ortamdaki dosyalar açılmış, dosya sayısı ve türleri belirlenmiş, incelemeye konu ses kayıtları ayrılmıştır. Dosyaların bütünlüğü, alındıkları andaki dijital özet değerleriyle karşılaştırılmıştır. Ses kayıtları dinlenerek ön deşifre metni oluşturulmuş; metin bölümlere ayrılmış ve konuşmacılar kayıt içinde etiketlenmiştir. Ardından deşifre metni ses kaydıyla karşılaştırılarak kontrol edilmiş, ölçümler yapılmış ve bulgular rapora işlenmiştir. Rapor, üst yazıyla birlikte teslim edilmiş; inceleme materyalleri teslim tutanağındaki kayıtla iade edilmiştir.
 
@@ -1319,6 +1319,21 @@ Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgal
 
 Teknik dayanak: Ses dosyalarının teknik özellikleri, orijinalin korunması ve SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir. SHA-256, dosyanın içeriğinden üretilen ve o dosyaya özgü uzun bir dijital kontrol değeridir; dosyanın içeriğinde tek bir değişiklik olsa bile bu değer değişir. Bu değer tek başına dosyanın özgün olduğunu kanıtlamaz; yalnız inceleme öncesi ve sonrası karşılaştırmaya yarar. İlk aşamada oluşturulan metin bir ön deşifre metnidir; nihai metin, dinleme ve sesle karşılaştırma ile doğrulanır. Ölçüm yapılmayan değer yazılmaz; ölçüm varsa yöntemi ve sınırı ilgili bölümde belirtilir.`;
 
+// v2.950 — DENGELİ VARSAYILAN YÖNTEM. Aynı yedi başlık korunur; her paragraf
+// kısa tutulur. Uzun metin DETAILED_METHOD olarak "Ayrıntılı taslak"ta durur.
+const DEFAULT_METHOD = `İnceleme yöntemi: İnceleme kapsamında tarafıma sunulan ses kayıtları ayrı ayrı dinlenmiştir. Her kayıt önce bütün olarak dinlenmiş, ardından konuşma sırasına göre bölümlere ayrılmıştır. Deşifre metni, duyulan konuşmaların zaman bilgileriyle birlikte yazılarak oluşturulmuş ve ses kaydıyla karşılaştırılarak kontrol edilmiştir.
+
+İnceleme süreci: İnceleme, görevin ve materyallerin teslim alınmasıyla başlamıştır. Dosyalar açılmış, incelemeye konu ses kayıtları ayrılmış, bütünlük özetleri alındıkları değerlerle karşılaştırılmıştır. Kayıtlar dinlenerek ön deşifre metni oluşturulmuş; metin bölümlere ayrılmış, konuşmacılar etiketlenmiş ve bulgular rapora işlenmiştir.
+
+Kayıtların incelenmesi ve bölümlendirme: Her kayıt, konuşmacı değişimleri ve konu geçişleri dikkate alınarak bölümlere ayrılmış; her bölümün başlangıç ve bitiş zamanı kayda işlenmiştir. Amaç, konuşmanın kayıt üzerinde kolayca bulunabilmesidir.
+
+Konuşmacılar ve üst üste konuşma: Konuşmacılar yalnız kayıt içinde ayırt edilmek amacıyla etiketlenmiştir; bu etiketler kimlik veya kişisel nitelik tespiti değildir. Aynı anda konuşulan aralıklar belirlenmiş ve kimin ne zaman duyulduğu gösterilmiştir. Duyulmayan içerik tahminle tamamlanmamıştır.
+
+Kontrol, okunabilirlik ve teslim: Metin ses kaydıyla karşılaştırılmış; anlaşılmayan, belirsiz veya üst üste gelen bölümler gizlenmeden işaretlenmiştir. Orijinal kayıtlar değiştirilmeden korunmuş, teslim ve iade bilgileri ilgili bölümde gösterilmiştir.
+
+Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri kimlik tespiti değildir; anlaşılmayan yerler gizlenmez ve insan kontrolü esastır.
+
+Teknik dayanak: Dosyaların teknik özellikleri, orijinalin korunması ve SHA-256 doğrulaması ilgili bölümlerde gösterilmiştir. SHA-256 dosyaya özgü bir kontrol değeridir; tek başına özgünlük kanıtı değildir, inceleme öncesi ve sonrası karşılaştırmaya yarar. Ölçülmeyen değer yazılmaz.`;
 // KULLANICI VARSAYILANLARI (v2.342). Depo: yalnız bu tarayıcı (`akis.defaults`).
 // KURAL: varsayılan metin DOSYAYA YAZILMAZ; boş alanın yerine basılır. Böylece
 // "boş taslak kayda yazılmaz" (v2.109) bozulmaz ve bir dosyanın metni sonradan
@@ -1489,9 +1504,11 @@ function playTimeText(t, dur) {
 function fmtSize(n) {
   if (!Number.isFinite(n)) return '—';
   // Küçük dosya "0 KB" görünmesin: 1 KB altı bayt olarak yazılır.
+  // v2.950 — Ondalık ayırıcı TÜRKÇE (virgül): raporda "104,06 MB" yazar.
+  const dec = (v) => String(v).replace('.', ',');
   if (n < 1024) return `${Math.round(n)} B`;
-  if (n < 1024 * 1024) return `${(n / 1024).toFixed(n < 10 * 1024 ? 1 : 0)} KB`;
-  return `${(n / 1024 / 1024).toFixed(2)} MB`;
+  if (n < 1024 * 1024) return `${dec((n / 1024).toFixed(n < 10 * 1024 ? 1 : 0))} KB`;
+  return `${dec((n / 1024 / 1024).toFixed(2))} MB`;
 }
 function dateToday() {
   const d = new Date();
@@ -36214,8 +36231,23 @@ function methodReviewSentence(f) {
   if (reviewed >= total) return 'Bölümlerin tamamı dinlenerek kontrol edilmiştir.';
   return '';
 }
-function methodDefaultParagraphs(c) {
-  const paras = narrativeParagraphs(DEFAULT_METHOD);
+// v2.950 — KISA İNCELEME SÜRECİ: dengeli metinde uzun süreç paragrafı yerine
+// yalnız yapılan işi söyleyen üç cümle yazılır.
+function methodProcessShortParagraph(c) {
+  const pf = normalizePhysicalFile(c && c.physicalFile);
+  const bits = ['İnceleme, görevin ve materyallerin teslim alınmasıyla başlamıştır.'];
+  if (pf.handover.delivered || pf.items.length)
+    bits.push('Fizikî materyaller teslim tutanağına işlenmiş, zarf veya ambalaj açılırken içeriği sayılmıştır.');
+  bits.push(
+    'Dosyalar açılmış, incelemeye konu ses kayıtları ayrılmış ve bütünlük özetleri alındıkları değerlerle karşılaştırılmıştır.',
+    'Kayıtlar dinlenerek ön deşifre metni oluşturulmuş; metin bölümlere ayrılmış, konuşmacılar etiketlenmiş ve bulgular rapora işlenmiştir.'
+  );
+  return 'İnceleme süreci: ' + bits.join(' ');
+}
+// v2.950 — Şablon + ölçülen veri: dengeli (varsayılan) ve ayrıntılı aynı
+// iskeleti kullanır; yalnız inceleme süreci paragrafı ve metin uzunluğu değişir.
+function methodParagraphsFrom(template, c, shortProcess) {
+  const paras = narrativeParagraphs(template);
   const f = narrativeFacts(c);
   if (!f.materialCount) return paras;
   paras[0] = paras[0].replace(
@@ -36224,7 +36256,7 @@ function methodDefaultParagraphs(c) {
   );
   const revLine = methodReviewSentence(f);
   if (revLine) paras[0] += ' ' + revLine;
-  paras[1] = methodProcessParagraph(c);
+  paras[1] = shortProcess ? methodProcessShortParagraph(c) : methodProcessParagraph(c);
   // Bilinçli üst üste konuşma varsa yöntem bunu açıkça söyler (v2.661).
   if (f.timeKinds && f.timeKinds.simultaneous)
     paras[3] +=
@@ -36239,6 +36271,12 @@ function methodDefaultParagraphs(c) {
     );
   }
   return paras;
+}
+function methodDefaultParagraphs(c) {
+  return methodParagraphsFrom(DEFAULT_METHOD, c, true);
+}
+function methodDetailedParagraphs(c) {
+  return methodParagraphsFrom(DETAILED_METHOD, c, false);
 }
 // Parça sırası ve aç/kapat durumuna göre yöntem paragrafları.
 function methodPartsOrdered(c) {
@@ -36405,9 +36443,10 @@ function narrativeReviewedCount(f) {
 }
 // YÖNTEM TASLAĞI: ölçülen verilerden; olmayan bulguyu yazmaz.
 function methodDraftText(c) {
+  // v2.950 — "Ayrıntılı taslak" UZUN metni verir; varsayılan artık dengeli.
   const f = narrativeFacts(c);
-  if (!f.materialCount) return String(defaultTextFor('methodText') || '').trim();
-  return methodDefaultParagraphs(c).join('\n\n');
+  if (!f.materialCount) return DETAILED_METHOD.trim();
+  return methodDetailedParagraphs(c).join('\n\n');
 }
 // SINIRLILIK TASLAĞI: yalnız ölçülen, işi zorlaştıran kalemler; sade dil.
 function limitationsDraftText(c) {
@@ -53094,6 +53133,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.950': {
+    title: 'Yöntem metni dengeli gelir',
+    body:
+      'İnceleme yöntemi alanı boşsa rapora artık dengeli metin basılıyor: aynı yedi başlık (yöntem, süreç, bölümlendirme, konuşmacılar, kontrol/teslim, bilimsel dayanak, teknik dayanak) ama her paragraf kısa. Uzun anlatım kaybolmadı: “Ayrıntılı taslak” düğmesi eski uzun metni verir, “Kısa taslak” tek paragrafı verir. Böylece varsayılan ile ayrıntılı artık aynı görünmez. Dosya boyutları da Türkçe ondalıkla yazılır (“104,06 MB”). Mevcut dosyalarınızda yazılı metin varsa değişmez.'
+  },
   '2.949': {
     title: 'Maddi unsurlar: sade giriş, okunur kapasite',
     body:
