@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.938';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.938';
-import { openInUdfEditor } from './udf-editor.js?v=2.938';
-import { HELP_HTML } from './help-content.js?v=2.938';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.938';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.938';
-import { createStorage } from './storage/index.js?v=2.938';
-import { createPlatform } from './platform/index.js?v=2.938';
-import { iconSvg } from './icons.js?v=2.938';
+} from './schema.js?v=2.939';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.939';
+import { openInUdfEditor } from './udf-editor.js?v=2.939';
+import { HELP_HTML } from './help-content.js?v=2.939';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.939';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.939';
+import { createStorage } from './storage/index.js?v=2.939';
+import { createPlatform } from './platform/index.js?v=2.939';
+import { iconSvg } from './icons.js?v=2.939';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.938';
+} from './local-assistant.js?v=2.939';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.938';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.938';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.938';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.938';
+} from './assistant-tasks.js?v=2.939';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.939';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.939';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.939';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.938';
+const APP_VERSION = '2.939';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4972,6 +4972,8 @@ function caseWorkload(c) {
     long: 0,
     merge: 0,
     coverageGaps: 0,
+    coverageGapsDeclared: 0,
+    coverageGapSecDeclared: 0,
     coverageUnknown: 0
   };
   for (const m of mats) {
@@ -5027,7 +5029,12 @@ function caseWorkload(c) {
     flags.merge += k.merge;
     const cov = segmentCoverage(segs, matDur);
     if (cov && cov.ok) {
-      flags.coverageGaps += cov.gaps.length;
+      if (gapReviewState(m, cov).reviewed) {
+        flags.coverageGapsDeclared += cov.gaps.length;
+        flags.coverageGapSecDeclared += cov.gaps.reduce((t, g) => t + (g.b - g.a), 0);
+      } else {
+        flags.coverageGaps += cov.gaps.length;
+      }
       coverageCovered += Number(cov.coveredSec) || 0;
       coverageTotal += Number(cov.totalSec) || 0;
     } else flags.coverageUnknown++;
@@ -5112,7 +5119,8 @@ function verificationSummary(c) {
     speakerConflicts: 0,
     timeIssues: (w && w.flags && w.flags.time) || 0,
     coveragePct: (w && w.coveragePct != null) ? w.coveragePct : null,
-    coverageGaps: (w && w.flags && w.flags.coverageGaps) || 0
+    coverageGaps: (w && w.flags && w.flags.coverageGaps) || 0,
+    coverageGapsDeclared: (w && w.flags && w.flags.coverageGapsDeclared) || 0
   };
   if (!base.hasData) return base;
   const primaries = ((c && c.materials) || []).filter((m) => !(m && m.duplicateOf));
@@ -5188,6 +5196,10 @@ function verificationSummaryHtml(c) {
       ? chip(T.labels.coverage, `%${v.coveragePct}`, 'Bölümlerin kapladığı ses oranı.')
       : chip(T.labels.coverage, 'hesaplanamadı', 'Ses süresi bilinmediği için kapsam hesaplanamadı.');
   const gaps = v.coverageGaps > 0 ? chip(T.labels.gaps, v.coverageGaps, 'Bölümlerin arasında kalan süre; konuşma yok demek değildir.') : '';
+  const gapsDeclared =
+    v.coverageGapsDeclared > 0
+      ? chip('Dinlenmiş aralık', v.coverageGapsDeclared, 'Boşluklar dinlendi; konuşma yok beyanı verildi. Kalan iş değildir.')
+      : '';
   return (
     `<div class="verify-card">` +
     `<div class="verify-head"><b>${esc(T.title)}</b><small>${esc(T.hint)}</small></div>` +
@@ -5212,6 +5224,7 @@ function verificationSummaryHtml(c) {
     chip(T.labels.timeIssues, v.timeIssues, 'Çakışan/yinelenen zaman aralıkları.') +
     coverage +
     gaps +
+    gapsDeclared +
     `</div></div>` +
     `<p class="verify-note">${esc(T.labels.note)}</p>` +
     `</div>`
@@ -5524,6 +5537,7 @@ function workloadSummaryHtml(w, c = null) {
   const covChips =
     (w.coveragePct != null ? chip('Kapsam', `%${w.coveragePct}`) : chip('Kapsam', 'hesaplanamadı')) +
     (w.flags.coverageGaps ? chip('Bölümlenmemiş aralık (adet)', w.flags.coverageGaps) : '') +
+    (w.flags.coverageGapsDeclared ? chip('Dinlenmiş aralık', w.flags.coverageGapsDeclared) : '') +
     (w.flags.coverageUnknown ? chip('Kapsam hesaplanamayan kayıt', w.flags.coverageUnknown) : '');
   const e = completionEstimate(c);
   return (
@@ -5767,7 +5781,13 @@ function materialRemaining(m) {
   const audioSec = rem.reduce((n, s) => n + Math.max(0, segDurationSec(s)), 0);
   const cov = segmentCoverage(segs, matDurationSec(m));
   const known = !!(cov && cov.ok);
-  const gapSec = known ? Math.max(0, (Number(cov.totalSec) || 0) - (Number(cov.coveredSec) || 0)) : 0;
+  const gapSecAll = known ? Math.max(0, (Number(cov.totalSec) || 0) - (Number(cov.coveredSec) || 0)) : 0;
+  const gapCountAll = known ? (cov.gaps || []).length : 0;
+  // v2.939 — “Boşlukları dinledim — konuşma yok” beyanı verildiyse bu aralıklar
+  // KALAN İŞ değildir. Kapsam yüzdesi değişmez; yalnız dinleme işi düşer.
+  const gapDeclared = known && gapCountAll > 0 && gapReviewState(m, cov).reviewed;
+  const gapSec = gapDeclared ? 0 : gapSecAll;
+  const gapCount = gapDeclared ? 0 : gapCountAll;
   const days = done.map((s) => localDayKey(s.reviewedAt)).filter(Boolean).sort();
   return {
     total: segs.length,
@@ -5776,7 +5796,10 @@ function materialRemaining(m) {
     segments: rem.length,
     audioSec,
     gapSec,
-    gapCount: known ? (cov.gaps || []).length : 0,
+    gapCount,
+    gapSecAll,
+    gapCountAll,
+    gapDeclared,
     listenSec: audioSec + gapSec,
     known
   };
@@ -5787,6 +5810,8 @@ function remainingWork(c) {
   let audioSec = 0;
   let gapSec = 0;
   let gapCount = 0;
+  let gapDeclaredSec = 0;
+  let gapDeclaredCount = 0;
   let unsegmentedSec = 0;
   let unsegmentedCount = 0;
   let unknown = 0;
@@ -5803,6 +5828,8 @@ function remainingWork(c) {
     }
     gapSec += r.gapSec;
     gapCount += r.gapCount;
+    gapDeclaredSec += r.gapDeclared ? r.gapSecAll : 0;
+    gapDeclaredCount += r.gapDeclared ? r.gapCountAll : 0;
     if (!r.known) unknown += 1;
   }
   return {
@@ -5810,6 +5837,8 @@ function remainingWork(c) {
     audioSec,
     gapSec,
     gapCount,
+    gapDeclaredSec,
+    gapDeclaredCount,
     unsegmentedSec,
     unsegmentedCount,
     unknown,
@@ -6202,6 +6231,12 @@ function workEstimateHtml(c) {
           e.remaining.gapSec
         )} ses <b>dinleme süresi</b> olarak eklendi (${e.remaining.gapCount} aralık); karar süresiyle çarpılmaz.</p>`
       : '';
+  const gapDeclaredNote =
+    e.remaining.gapDeclaredSec > 0
+      ? `<p class="dash-note">Bölümlenmemiş ${e.remaining.gapDeclaredCount} aralık (${formatWorkloadDuration(
+          e.remaining.gapDeclaredSec
+        )}) <b>dinlendi — konuşma yok</b> beyanı verildi; süre tahminine iş olarak eklenmez.</p>`
+      : '';
   const unsegmentedNote = e.remaining.unsegmentedCount
     ? `<p class="dash-note">${e.remaining.unsegmentedCount} kayıt hiç bölümlenmedi (${formatWorkloadDuration(
         e.remaining.unsegmentedSec
@@ -6247,6 +6282,7 @@ function workEstimateHtml(c) {
       .toFixed(2)
       .replace('.', ',')} (kalan bölümlerin ses dakikasına düşen bölüm sayısı). <b>Tahmindir</b>; ölçülen hızınıza dayanır, garanti değildir. Rapora yazılmaz.</p>` +
     gapNote +
+    gapDeclaredNote +
     unsegmentedNote +
     undatedNote
   );
@@ -34334,16 +34370,38 @@ function deliveryChecklistRows(c) {
   const codeConf = speakerCodeIssues({ ...box, materials }).reduce((n, i) => n + (i.speakerIds.length - 1), 0);
   add('Konuşmacı kodu çakışması', codeConf ? badS : okS, codeConf ? `${codeConf} çakışma` : 'Çakışma yok.');
   // KAPSAMA: süre bilinmiyorsa "Bilgi" — uydurma yüzde/boşluk yok.
-  const covs = materials.map((m) => segmentCoverage((m && m.segments) || [], Number(m && m.duration) || 0)).filter((x) => x && x.ok);
-  if (!covs.length) add('Bölümlenmemiş ses aralığı', infoS, 'Kayıt süresi bilinmiyor; kapsama hesaplanamadı.');
+  // v2.939 — “Boşlukları dinledim — konuşma yok” beyanı verilen aralıklar EKSİK
+  // değildir; kalan boşluk yoksa satır “Tamam” olur ve beyan yazılır.
+  const covItems = materials
+    .map((m) => ({ m, cov: segmentCoverage((m && m.segments) || [], Number(m && m.duration) || 0) }))
+    .filter((x) => x.cov && x.cov.ok);
+  if (!covItems.length) add('Bölümlenmemiş ses aralığı', infoS, 'Kayıt süresi bilinmiyor; kapsama hesaplanamadı.');
   else {
-    const gaps = covs.reduce((n, x) => n + x.gaps.length, 0);
-    const gapSec = covs.reduce((n, x) => n + x.gaps.reduce((t, g) => t + (g.b - g.a), 0), 0);
-    add(
-      'Bölümlenmemiş ses aralığı',
-      gaps ? badS : okS,
-      gaps ? `${gaps} boşluk · ${String(gapSec.toFixed(1)).replace('.', ',')} sn` : 'Sesin tamamı bölümlendi.'
-    );
+    let gaps = 0;
+    let gapSec = 0;
+    let declared = 0;
+    let declaredSec = 0;
+    for (const { m, cov } of covItems) {
+      const sec = cov.gaps.reduce((t, g) => t + (g.b - g.a), 0);
+      if (gapReviewState(m, cov).reviewed) {
+        declared += cov.gaps.length;
+        declaredSec += sec;
+      } else {
+        gaps += cov.gaps.length;
+        gapSec += sec;
+      }
+    }
+    const declaredText = declared
+      ? ` ${declared} aralık dinlendi — konuşma yok beyanı (${String(declaredSec.toFixed(1)).replace('.', ',')} sn).`
+      : '';
+    if (!gaps && declared)
+      add('Bölümlenmemiş ses aralığı', okS, `Kalan boşluk yok.${declaredText}`);
+    else
+      add(
+        'Bölümlenmemiş ses aralığı',
+        gaps ? badS : okS,
+        gaps ? `${gaps} boşluk · ${String(gapSec.toFixed(1)).replace('.', ',')} sn.${declaredText}` : `Sesin tamamı bölümlendi.${declaredText}`
+      );
   }
   // SHA-256: yalnız ÖLÇÜLEN durumu yazar (uydurma "doğrulandı" yok).
   const hashed = materials.filter((m) => m && isSha256Hex(m.sha256)).length;
@@ -38358,6 +38416,7 @@ function renderReport() {
   const allSegs = materials.flatMap((m) => m.segments || []);
   const checked = allSegs.filter((s) => isReviewed(s)).length;
   const warnings = [];
+  const infos = [];
   // v2.685 — Aynı konuşmacının zaman çakışması çıktıyı kilitler; hangi
   // kayıt/bölüm olduğu yazılır, yalnız sayı verilmez.
   const timeConf = timeConflictList(c);
@@ -38424,7 +38483,9 @@ function renderReport() {
     warnings.push(unreviewedWarningText(allSegs, unreviewed, { locked: readinessSummary(reportReadiness(c)).blocking > 0 }));
   const anlasilmadi = allSegs.filter((s) => segReview(s) === 'inaudible').length;
   if (anlasilmadi)
-    warnings.push(`${anlasilmadi} bölüm "anlaşılmadı" olarak işaretlendi; bu bölümler için metin iddia edilmemelidir.`);
+    infos.push(
+      `${anlasilmadi} bölüm “Anlaşılmadı” olarak işaretli. Bu bölümlerde metin yazılmaması doğrudur; rapor bu bölümleri “anlaşılmadı” olarak yazar.`
+    );
   // v2.431 — künye kapatılırsa rapor kimliksiz kalır; sessiz geçmez.
   if (!reportSectionOn(c, 'identity')) warnings.push(REPORT_TEXT.kunyeClosedWarning);
   // v2.428 — cevapsız soru sessiz geçmez: sayı ve yapılacak iş yazılır.
@@ -38458,12 +38519,18 @@ function renderReport() {
     );
   }
   const warning = $('#reportWarning');
-  if (warnings.length) {
+  if (warnings.length || infos.length) {
     warning.classList.add('show');
     warning.innerHTML =
       `<div class="rw-head"><b>${esc(REPORT_TEXT.warnPreReport)}</b>` +
-      `<span class="rw-count">${warnings.length} uyarı</span></div>` +
-      `<ul class="rw-list">${warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` +
+      (warnings.length
+        ? `<span class="rw-count">${warnings.length} uyarı</span>`
+        : `<span class="rw-count is-info">bilgi</span>`) +
+      `</div>` +
+      (warnings.length ? `<ul class="rw-list">${warnings.map((w) => `<li>${esc(w)}</li>`).join('')}</ul>` : '') +
+      (infos.length
+        ? `<ul class="rw-list rw-info-list">${infos.map((w) => `<li class="rw-info">${esc(w)}</li>`).join('')}</ul>`
+        : '') +
       (unreviewed
         ? `<button type="button" class="button button-primary button-small" data-jump-unreviewed="${esc(unreviewed.materialId)}|${unreviewed.index}">İnceleme bölümüne git ›</button>`
         : '');
@@ -52827,6 +52894,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.939': {
+    title: 'Dinlenmiş boşluklar artık “eksik” sayılmaz',
+    body:
+      'Kapsam panelinde “Boşlukları dinledim — konuşma yok” beyanı verildiğinde bölümlenmemiş aralıklar teslim kontrolünde “Eksik” olmaktan çıkar; “Tamam” olur ve beyan yazılır. İş yükünde bu aralıklar kalan iş sayılmaz; “dinlenmiş aralık” olarak bilgi satırında görünür, süre tahminine iş olarak eklenmez. Ayrıca “N bölüm Anlaşılmadı” notu uyarı sayısından çıkarıldı; “bilgi” olarak gösterilir, çünkü bu bölümlerde metin yazılmaması doğrudur. Kapsam yüzdesi (%91) değişmez; yalnız kalan iş ve uyarı dili düzelir.'
+  },
   '2.938': {
     title: 'Teslim listesi: rapor içeriği özeti + teslim paketi',
     body:

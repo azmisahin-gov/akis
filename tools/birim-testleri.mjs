@@ -9104,6 +9104,15 @@ console.log('[165] Teslim kontrol listesi (v2.339)');
   eq('rapor tarihi zamanında', find(T.deliveryChecklistRows(okDate), 'Rapor tarihi ≤ son teslim')[1], 'Tamam');
   // 9) Fizikî kayıt yoksa "Bilgi" (zorunlu değil — uydurma eksik yok).
   eq('fizikî kayıt yoksa bilgi', find(full, 'Fizikî materyal iadesi')[1], 'Bilgi');
+  // v2.939 — Boşluk beyanı verilmişse teslim satırı EKSİK değildir.
+  const gapCase = mkCase();
+  gapCase.materials[0].duration = 30;
+  const gapCov = T.segmentCoverage(gapCase.materials[0].segments, 30);
+  gapCase.materials[0].gapReview = { sig: T.coverageGapSignature(gapCov), at: '2026-12-28T10:00:00.000Z' };
+  const gapRow = find(T.deliveryChecklistRows(gapCase), 'Bölümlenmemiş ses aralığı');
+  eq('beyanlı boşluk teslimde tamam', gapRow[1], 'Tamam');
+  eq('beyanlı boşluk açıklaması', /dinlendi/.test(gapRow[2]), true);
+
   // 10) Kapsama süresi bilinmiyorsa uydurma yüzde YOK.
   const noDur = mkCase();
   delete noDur.materials[0].duration;
@@ -14723,6 +14732,18 @@ console.log('\n[v2.857] İş yükü hızı ölçüm penceresiyle sınırlı; bo�
   eq('kalan bölüm sesi 300 sn', Math.round(rem.audioSec), 300);
   eq('bölümlenmemiş ses kalan işe girer', Math.round(rem.gapSec), 300);
   eq('dinlenecek toplam ses 600 sn', Math.round(rem.listenSec), 600);
+
+  // v2.939 — “Boşlukları dinledim — konuşma yok” beyanı kalan işi düşürür.
+  const covGap = T.segmentCoverage(m.segments, 2400);
+  m.gapReview = { sig: T.coverageGapSignature(covGap), at: '2026-12-28T10:00:00.000Z' };
+  const remDeclared = T.remainingWork(c);
+  eq('beyanlı boşluk kalan işe girmez', Math.round(remDeclared.gapSec), 0);
+  eq('beyanlı boşluk ayrı sayılır', Math.round(remDeclared.gapDeclaredSec), 300);
+  const mDeclared = T.materialRemaining(m);
+  eq('beyanlı boşluk kalan iş değil', Math.round(mDeclared.gapSec), 0);
+  eq('beyanlı boşluk toplamı korunur', Math.round(mDeclared.gapSecAll), 300);
+  eq('beyan işareti taşınır', mDeclared.gapDeclared, true);
+  m.gapReview = null; // aşağıdaki eski tahmin ölçümleri beyansız senaryoyu sınar.
 
   // Tahmin: bölüm sesi 300 sn × hız 2 = 600 sn; boşluk 300 sn dinleme (1×).
   const e = T.completionEstimate(c);

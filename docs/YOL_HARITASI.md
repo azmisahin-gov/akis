@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.938.**
+yazılır. **Güncel sürüm: v2.939.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.939 Dinlenmiş boşluk “eksik” değil** (2026-12-28):
+> “Boşlukları dinledim — konuşma yok” beyanı verilen aralıklar teslim kontrolünde “Tamam”, iş yükünde kalan iş değil; “dinlenmiş aralık” bilgi satırı. “N bölüm Anlaşılmadı” notu uyarı değil, bilgi. Kapsam %91 gerçeği korunur.
 
 > **v2.938 Teslim listesi iki katman** (2026-12-28):
 > Belgeler ve Teslim’de “Rapor içeriği özeti” (kapalı, ayrıntı Rapor → Kontrol’de) ve “Teslim paketi” ayrıldı; iki taraf birbirine bağlantı verir. Kontroller kaldırılmadı, gruplandı. Akış 581/581.

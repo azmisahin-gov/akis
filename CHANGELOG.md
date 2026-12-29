@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.938.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.939.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.939 — Dinlenmiş boşluklar “eksik” sayılmaz
+
+### KULLANICI NE GÖRECEK
+- Kapsam panelinde **“Boşlukları dinledim — konuşma yok”** beyanı verildiyse
+  bölümlenmemiş aralıklar **teslim kontrolünde “Eksik” olmaktan çıkar**:
+  satır **“Tamam”** olur ve “N aralık dinlendi — konuşma yok beyanı” yazar.
+- **İş yükü** bu aralıkları kalan iş saymaz. “Bölümlenmemiş 9 dk 55 sn dinleme”
+  satırı kalan iş olarak görünmez; **“dinlenmiş aralık”** bilgi satırı olur ve
+  süre tahminine iş olarak eklenmez.
+- **“N bölüm Anlaşılmadı”** notu artık **uyarı sayılmaz**; “bilgi” olarak
+  gösterilir. Bu bölümlerde metin yazılmaması doğrudur; rapor onları
+  “anlaşılmadı” olarak yazar.
+- Kapsam yüzdesi (%91) değişmez; kapsam gerçekten %100 değildir. Değişen,
+  **kalan iş** ve **uyarı dili**dir.
+- Veri, metin, onay ve rapor çıktıları değişmez.
+
+### TEKNİK
+- `materialRemaining`: `gapReviewState` geçerliyse `gapSec/gapCount=0`,
+  `gapSecAll/gapCountAll` korunur (`gapDeclared`).
+- `remainingWork`: `gapDeclaredSec/Count` ayrı toplanır.
+- `caseWorkload`: `coverageGapsDeclared`, `coverageGapSecDeclared`.
+- Teslim satırı ve iş yükü çipleri beyanı “dinlenmiş” olarak gösterir.
+- `reportWarning`: `infos` dizisi; “Anlaşılmadı” notu uyarı sayısına girmez.
+- Birim testleri: beyanlı boşluk kalan iş değil; teslimde “Tamam” (birim yeşil).
 
 ## v2.938 — Teslim listesi: rapor içeriği özeti + teslim paketi
 

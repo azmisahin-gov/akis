@@ -297,6 +297,12 @@ input::placeholder, textarea::placeholder {
   gap: 3px;
 }
 .report-warning .rw-list li { margin: 0; overflow-wrap: anywhere; }
+.report-warning .rw-count.is-info {
+  border-color: var(--line-2);
+  color: var(--ink-3);
+}
+.report-warning .rw-info-list { margin-bottom: 4px; }
+.report-warning .rw-list li.rw-info { color: var(--ink-2); }
 .warn-box.verify-ok { border-color: var(--green); background: var(--green-soft); color: var(--green); }
 .sn { font-size: var(--fs-2xs); border-radius: var(--r-pill); }
 .sn.bad { background: var(--gold-soft); color: var(--gold); border-color: var(--gold); }
