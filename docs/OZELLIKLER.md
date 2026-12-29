@@ -1,4 +1,4 @@
-# Özellikler (v2.958 — mevcut durum)
+# Özellikler (v2.959 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -913,6 +913,11 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
+
+## Süre biçimi ve çizelge açıklaması (v2.959)
+
+- 1 sn altı süre ondalık saniye (0,4 sn); üstü dk:sn.
+- Çizelge açıklaması yalnız açık etiketleri anar (S1 / ad / kişi kodu).
 
 ## Yöntem: kalın etiket ve alt başlık (v2.958)
 

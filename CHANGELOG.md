@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.958.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.959.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.959 — Süre hücresi ve çizelge açıklaması
+
+### KULLANICI NE GÖRECEK
+- Konuşmacı süresi **1 saniyenin altındaysa “00:00” görünmez**; ondalık saniye
+  yazılır: **“0,4 sn”**. 1 saniye ve üstü yine **dk:sn** (00:05).
+- **Konuşmacı zaman çizelgesi açıklaması** yalnız **açık** etiketleri anar:
+  - Konuşmacı kodu açık → “(S1, S2… · kişi kodu A/B/C)”
+  - Kod kapalı, ad açık → “(adlarıyla · kişi kodu A/B/C)”
+  - Yalnız kişi kodu açık → “(kişi kodu A/B/C)”
+  - Hiçbiri açık değil → parantez yok.
+- Elle yazılmış özel açıklama varsa **dokunulmaz**.
+
+### TEKNİK
+- `fmtDurationCell(sec)`: 0 → “—”, <1 sn → “0,4 sn”, ≥1 sn → `fmtShort` (dk:sn).
+- `speakerDurationRows` iki dalda da bu biçimi kullanır.
+- `reportTimelineNote(c, kind)`: `reportGraphLabels` durumuna göre parantez
+  kurulur; özel `report.timelineNote` önceliklidir.
+- `speakerFootnote`: 1 sn altı kuralı yazılı.
+- Test: süre biçimleri (0,4 / 5 / 65 / 0) + açıklama dört durumu.
 
 ## v2.958 — Yöntem bölümü: kalın etiket ve alt başlıklı gösterim
 

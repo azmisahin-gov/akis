@@ -207,7 +207,7 @@ const EXPOSE = [
   'speakerIndexList', 'assignSpeakerByIndex', 'speakerQueueIndexes', 'speakerStats', 'setSegmentSpeakerByName', 'renameSpeakerRecord', 'ensureSpeakers', 'waveBandSpeakerIndex', 'speakerCodeOrRow', 'segmentIndexForWavePick', 'SPEAKER_UI_COLORS', 'SPEAKER_TIMELINE_COLORS', 'computeSpectrogramFromSamples', 'SPEC_QUALITY', 'SPEC_QUALITY_ORDER', 'averageSpectrumDb', 'voiceProfileFromSamples', 'spectralSimilarity',
   'speakerGraphModel', 'speakerGraphHtml', 'speakerGraphDocx', 'SPEAKER_BAR_WIDTH',
   'reportGraphNoteOn', 'reportGraphLeadOn', 'reportGraphScopeOn', 'reportGraphLegendOn', 'reportTimelineNote',
-  'speakerLegendItems', 'materialSpeakerLine', 'speakerDurationRows', 'speakerTimelineRows', 'speakerGroups', 'materialSpeakerRows',
+  'speakerLegendItems', 'materialSpeakerLine', 'speakerDurationRows', 'fmtDurationCell', 'speakerTimelineRows', 'speakerGroups', 'materialSpeakerRows',
   'addManualSegment', 'addSpeakerAndAssign', 'selectViewHtml', 'speakerSelectViewText', 'listenFilterLabel', 'LISTEN_FILTERS',
   'speakerEmbeddingProfiles',
   'embeddingOutliers', 'embeddingChangeSuspects', 'embeddingSuggestions',
@@ -6496,6 +6496,27 @@ console.log('[108e] Ses profili ve spektral benzerlik (v2.787)');
       }
     ]
   };
+  // v2.959 — 1 sn altı süre "00:00" görünmez; ondalık saniye yazılır.
+  eq('süre 0,4 sn', T.fmtDurationCell(0.4), '0,4 sn');
+  eq('süre 5 sn mm:ss', T.fmtDurationCell(5), '00:05');
+  eq('süre 65 sn mm:ss', T.fmtDurationCell(65), '01:05');
+  eq('süre yok tire', T.fmtDurationCell(0), '—');
+  // v2.959 — Çizelge açıklaması yalnız AÇIK etiketleri anar.
+  const noteAll = T.reportTimelineNote({ report: {} }, 'image');
+  eq('açıklama açık kodları yazar', /S1, S2…/.test(noteAll) && /kişi kodu A\/B\/C/.test(noteAll), true);
+  const noteNoCode = T.reportTimelineNote({ report: { graphLabels: { speakerCode: false } } }, 'image');
+  eq('kod kapalıysa S1 yazılmaz', /S1, S2…/.test(noteNoCode), false);
+  eq('kod kapalıysa ad denir', /adlarıyla/.test(noteNoCode), true);
+  const notePersonOnly = T.reportTimelineNote(
+    { report: { graphLabels: { speakerCode: false, speakerName: false, personCode: true } } },
+    'image'
+  );
+  eq('yalnız kişi kodu kalır', /kişi kodu A\/B\/C/.test(notePersonOnly) && /S1, S2…/.test(notePersonOnly), false);
+  const noteNone = T.reportTimelineNote(
+    { report: { graphLabels: { speakerCode: false, speakerName: false, personCode: false, personLabel: false } } },
+    'image'
+  );
+  eq('hiçbiri açık değilse parantez yok', /\(S1, S2…\)|kişi kodu/.test(noteNone), false);
   eq('speakerDurationRows tanımlı', typeof T.speakerDurationRows, 'function');
   const rows = T.speakerDurationRows(c);
   eq('bir satır', rows.length, 1);

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.958.**
+yazılır. **Güncel sürüm: v2.959.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.959 Süre ve çizelge açıklaması** (2026-12-29):
+> 1 sn altı süre “0,4 sn” yazılır; çizelge açıklaması yalnız açık etiketleri anar (S1/ad/kişi kodu).
 
 > **v2.958 Yöntem gösterimi** (2026-12-29):
 > Yöntem bölümü birleşik/alt başlıklı gösterimi izler; lead etiketleri kalın, alt başlıklıda h4 ve sözcük tekrarı yok. Parçalar açılıp kapanır; üç çıktı aynı.

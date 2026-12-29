@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.958';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.958';
-import { openInUdfEditor } from './udf-editor.js?v=2.958';
-import { HELP_HTML } from './help-content.js?v=2.958';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.958';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.958';
-import { createStorage } from './storage/index.js?v=2.958';
-import { createPlatform } from './platform/index.js?v=2.958';
-import { iconSvg } from './icons.js?v=2.958';
+} from './schema.js?v=2.959';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.959';
+import { openInUdfEditor } from './udf-editor.js?v=2.959';
+import { HELP_HTML } from './help-content.js?v=2.959';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.959';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.959';
+import { createStorage } from './storage/index.js?v=2.959';
+import { createPlatform } from './platform/index.js?v=2.959';
+import { iconSvg } from './icons.js?v=2.959';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.958';
+} from './local-assistant.js?v=2.959';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.958';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.958';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.958';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.958';
+} from './assistant-tasks.js?v=2.959';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.959';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.959';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.959';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.958';
+const APP_VERSION = '2.959';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -770,7 +770,7 @@ Object.assign(REPORT_TEXT, {
   // v2.268 — süre/aralık AYRI tabloda; ana tablo sıkışmaz.
   speakerDurationHeaders: ['KOD', 'ETİKET', 'KAYIT', 'BÖLÜM', 'SÜRE (dk:sn)', 'İLK DUYULMA – SON DUYULMA'],
   speakerFootnote:
-    'Süre (dk:sn), ilgili konuşmacının bölümlerinin toplamı; ilk duyulma–son duyulma, kayıtta duyulduğu zaman aralığıdır. Ölçülmeyen değer “—” olarak yazılır.',
+    'Süre (dk:sn), ilgili konuşmacının bölümlerinin toplamı; ilk duyulma–son duyulma, kayıtta duyulduğu zaman aralığıdır. 1 saniyenin altındaki süreler ondalık saniye (ör. 0,4 sn) yazılır. Ölçülmeyen değer “—” olarak yazılır.',
   speakerVerifiedSuffix: 'doğrulandı',
   // v2.383 — raporda KAYIT sütunu kısa etiket taşır; tam ad bu satırda yazılır.
   speakerRecordLegendPrefix: 'KAYIT NUMARALARI',
@@ -13745,7 +13745,7 @@ function materialSpeakerRows(c, m) {
       code: it.code || '—',
       name: it.name || '—',
       count: `${it.count} bölüm`,
-      total: st.totalSec ? fmtShort(st.totalSec) : '—',
+      total: fmtDurationCell(st.totalSec),
       span: st.first && st.last ? tcRange(st.first, st.last) : '—',
       personCode: person ? casePersonCourtCode(person) : '—',
       personLabel: person ? (person.label || person.name || '—') : '—'
@@ -23509,7 +23509,16 @@ function reportGraphLegendOn(c) {
 function reportTimelineNote(c, kind) {
   const custom = c && c.report && typeof c.report.timelineNote === 'string' ? c.report.timelineNote.trim() : '';
   if (custom) return custom;
-  return kind === 'table' ? REPORT_TEXT.speakerGraphNote : REPORT_TEXT.speakerGraphImageNote;
+  // v2.959 — Açıklama yalnız AÇIK etiketleri anar: konuşmacı kodu kapalıysa
+  // "(S1, S2…)" yazılmaz; kişi kodu açıksa o belirtilir.
+  const gl = reportGraphLabels(c);
+  const bits = [];
+  if (gl.speakerCode) bits.push('S1, S2…');
+  else if (gl.speakerName) bits.push('adlarıyla');
+  if (gl.personCode) bits.push('kişi kodu A/B/C');
+  const who = bits.length ? ` (${bits.join(' · ')})` : '';
+  const base = kind === 'table' ? REPORT_TEXT.speakerGraphNote : REPORT_TEXT.speakerGraphImageNote;
+  return base.replace(' (S1, S2…)', who);
 }
 function speakerGraphHtml(c, m, { heading = true } = {}) {
   const g = speakerGraphModel(c, m);
@@ -30494,6 +30503,14 @@ function speakerGroups(c) {
  * Süre tablosu satırları (v2.268): KONUŞMACI · BÖLÜM · SÜRE · İLK – SON.
  * Ölçülmemiş değer uydurulmaz; süre 0 ise "—" yazılır.
  */
+// v2.959 — SÜRE HÜCRESİ: mm:ss yeterli; ama 1 saniyenin altındaki süre "00:00"
+// görünüp sıfır sanılmasın diye ondalık saniye yazılır (0,4 sn).
+function fmtDurationCell(sec) {
+  const n = Number(sec) || 0;
+  if (n <= 0) return '—';
+  if (n < 1) return `${String(Math.round(n * 10) / 10).replace('.', ',')} sn`;
+  return fmtShort(n);
+}
 function speakerDurationRows(c) {
   const out = [];
   for (const g of speakerGroups(c)) {
@@ -30504,7 +30521,7 @@ function speakerDurationRows(c) {
         g.name,
         g.material || '—',
         `${g.count} bölüm`,
-        g.totalSec ? fmtShort(g.totalSec) : '—',
+        fmtDurationCell(g.totalSec),
         g.first && g.last ? tcRange(g.first, g.last) : '—'
       ]);
       continue;
@@ -30517,7 +30534,7 @@ function speakerDurationRows(c) {
         g.name,
         l.m.name,
         `${st.count} bölüm`,
-        st.totalSec ? fmtShort(st.totalSec) : '—',
+        fmtDurationCell(st.totalSec),
         st.first && st.last ? tcRange(st.first, st.last) : '—'
       ]);
     }
@@ -53353,6 +53370,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.959': {
+    title: 'Süre hücresi ve çizelge açıklaması düzeldi',
+    body:
+      'Konuşmacı süresi 1 saniyenin altındaysa artık “00:00” görünmüyor; ondalık saniye yazılıyor (0,4 sn). Konuşmacı zaman çizelgesinin açıklaması yalnız AÇIK etiketleri anıyor: konuşmacı kodunu kapatırsanız “(S1, S2…)” yazılmaz, adlar kullanılır; kişi kodu açıksa o belirtilir. Metin buna göre kurulur; elle yazılan özel açıklama varsa dokunulmaz.'
+  },
   '2.958': {
     title: 'Yöntem bölümü: kalın etiket ve alt başlıklı gösterim',
     body:
