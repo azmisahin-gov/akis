@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.956';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.956';
-import { openInUdfEditor } from './udf-editor.js?v=2.956';
-import { HELP_HTML } from './help-content.js?v=2.956';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.956';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.956';
-import { createStorage } from './storage/index.js?v=2.956';
-import { createPlatform } from './platform/index.js?v=2.956';
-import { iconSvg } from './icons.js?v=2.956';
+} from './schema.js?v=2.957';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.957';
+import { openInUdfEditor } from './udf-editor.js?v=2.957';
+import { HELP_HTML } from './help-content.js?v=2.957';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.957';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.957';
+import { createStorage } from './storage/index.js?v=2.957';
+import { createPlatform } from './platform/index.js?v=2.957';
+import { iconSvg } from './icons.js?v=2.957';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.956';
+} from './local-assistant.js?v=2.957';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.956';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.956';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.956';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.956';
+} from './assistant-tasks.js?v=2.957';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.957';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.957';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.957';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.956';
+const APP_VERSION = '2.957';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -483,7 +483,7 @@ const REPORT_TEXT = {
   notationKeyIntro:
     'Raporda kullanılan konuşmacı kodları, metin işaretleri, deşifre yazım kuralları, gözlem işaretleri ve teknik terimlerin sade açıklamaları aşağıdadır. Bu deşifre, kayıtta işitilebilen konuşmanın ortografik (yazı diliyle) ayrıntılı verbatim aktarımıdır; Jeffersonian konuşma çözümlemesi transkripti değildir. Tekrarlar, yarım kalan sözler, durak ve kendini düzeltmeler duyulduğu gibi korunur; daha önce söylenmiş bir söz olduğu gibi yinelendiğinde tırnak içinde (“…”) gösterilir ve bu, sözün o anda söylendiği anlamına gelmez; duyulmayan söz tahminle tamamlanmaz. Zaman kodları kayıt başlangıcına göre [SS:DD:SS.mmm] biçimindedir. Deşifre metni kaynak ses kaydının yerine geçmez; özellikle belirsiz bölümler, gösterilen zaman aralıkları esas alınarak kaynak kayıtla birlikte değerlendirilmelidir. Görevlendiren merciin özel gösterim talimatı varsa o talimat önceliklidir. Metin işaretleri ve yazım kuralları deşifre metninin içinde görünür; gözlem işaretleri ilgili bölümün yanında yazılır. Teknik terimlerin sade açıklaması bu bölümdeki “Teknik terimler” tablosundadır.',
   noMaterials: 'İncelemeye sunulan ses kaydı bulunmamaktadır.',
-  segmentCountLabel: 'Deşifre bölümü',
+  segmentCountLabel: 'Bölüm',
   noTranscript: 'Bu kayıt için deşifre metni oluşturulmamıştır.',
   noTranscriptFailed: 'Bu kayıt için deşifre metni oluşturulamamıştır.',
   // v2.427 — 0 bayt/bozuk dosya "henüz deşifre edilmedi" DEĞİLDİR: teknik
@@ -747,7 +747,7 @@ Object.assign(REPORT_TEXT, {
   // v2.284 — kayıt altı blokları KISA etiketle tanıtılır; uzun açıklama
   // bölüm başında BİR KEZ verilir (her dosyada yinelenmez).
   s5Intro:
-    'Her kayıt için kayıt bilgisi, o kayıtta konuşanlar, varsa uyarılar ve zaman damgalı deşifre tablosu verilir. Bu açıklama her kayıtta yinelenmez. Aynı içeriği taşıyan mükerrer kayıtlar ayrıca gösterilir ve bir kez değerlendirilir; eşzamanlı konuşmalar kimin ne zaman konuştuğunu göstermek üzere ayrıştırılır.',
+    'Her kayıt için kayıt bilgisi, konuşanlar, varsa uyarılar ve zaman damgalı deşifre tablosu verilir. Aynı içeriği taşıyan mükerrer kayıtlar bir kez değerlendirilir; eşzamanlı konuşmalar kimin ne zaman konuştuğunu göstermek üzere ayrıştırılır.',
   recordSpeakersHeading: 'Konuşmacılar (bu kayıt)',
   recordTranscriptHeading: 'Deşifre (zaman damgalı)',
   // Konuşmacı zaman çizelgesi (v2.600; v2.795'te ad ve okunabilirlik;
@@ -30190,7 +30190,9 @@ function reportMaterialWarning(m) {
   return REPORT_TEXT.genericAnalysisNote;
 }
 function recordMetaText(m) {
-  const dur = matDuration(m) ? `${fmtTime(matDuration(m))} (sa:dk:sn)` : 'Bilinmiyor';
+  // v2.957 — "(sa:dk:sn)" ipucu tablo başlığında var; kayıt satırında tekrar
+  // edilmez. Satır: "Süre: 00:00:20 · Biçim: WAV · Bölüm: 2".
+  const dur = matDuration(m) ? fmtTime(matDuration(m)) : 'Bilinmiyor';
   return `Süre: ${dur} · Biçim: ${reportRecordFormat(m)} · ${REPORT_TEXT.segmentCountLabel}: ${(m.segments || []).length}`;
 }
 // v2.756 — Kayıt inceleme özeti. v2.763 — Rapor YALNIZ nihai durumu yazar:
@@ -53271,6 +53273,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.957': {
+    title: 'Bulgular: kayıt satırı ve giriş sadeleşti',
+    body:
+      'Bulgularda kayıt başlık satırı sadeleşti: “Süre: 00:00:20 · Biçim: WAV · Bölüm: 2”. Süre birimi ipucu tablo başlığında olduğu için satırda yinelenmiyor; “Deşifre bölümü” yerine “Bölüm” yazıyor. Bölüm girişindeki kendini anlatan cümle (“Bu açıklama her kayıtta yinelenmez”) kaldırıldı. Deşifre, kanıt tablosu ve onay değişmez.'
+  },
   '2.956': {
     title: 'Maddi unsurlar artık tablo',
     body:

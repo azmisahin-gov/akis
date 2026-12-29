@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.956.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.957.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,23 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.957 — Bulgular: kayıt satırı ve giriş sadeleşti
+
+### KULLANICI NE GÖRECEK
+- Bulgularda kayıt başlık satırı kısaldı:
+  “**Süre: 00:00:20 · Biçim: WAV · Bölüm: 2**”.
+- Süre birimi ipucu (“sa:dk:sn”) tablo başlığında olduğu için satırda
+  **yinelenmiyor**; “Deşifre bölümü” yerine **“Bölüm”** yazıyor.
+- Bölüm girişindeki kendini anlatan cümle (“Bu açıklama her kayıtta
+  yinelenmez”) kaldırıldı; metin daha kısa.
+- Deşifre, kanıt tablosu, onay ve üç çıktı eşitliği **değişmedi**.
+
+### TEKNİK
+- `segmentCountLabel`: “Bölüm”.
+- Kayıt satırı: `Süre: <fmtTime> · Biçim: … · Bölüm: N` (birim ipucu yok).
+- `s5Intro`: meta cümle çıkarıldı.
+- Test: rapor tutarlılık kayıt satırı birebir güncellendi.
 
 ## v2.956 — Maddi unsurlar artık tablo
 

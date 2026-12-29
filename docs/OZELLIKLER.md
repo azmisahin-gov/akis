@@ -1,4 +1,4 @@
-# Özellikler (v2.956 — mevcut durum)
+# Özellikler (v2.957 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -913,6 +913,12 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
+
+## Bulgular sade kayıt satırı (v2.957)
+
+- Kayıt satırı: “Süre: 00:00:20 · Biçim: WAV · Bölüm: 2”.
+- Süre birimi ipucu ve “Deşifre bölümü” tekrarı kaldırıldı.
+- Bölüm girişindeki meta cümle çıkarıldı; deşifre/onay değişmez.
 
 ## Maddi unsurlar tablosu (v2.956)
 
