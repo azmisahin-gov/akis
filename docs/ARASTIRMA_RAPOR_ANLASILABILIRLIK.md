@@ -9,6 +9,12 @@
 > **Güncelleme (v2.753):** “Hâkim özeti” **RAPOR ÖZETİ** adıyla uygulandı.
 > Yöntem/sınırlılık/sonuç metinlerini okumaz; yalnız sayı, durum ve bölüm
 > işareti üretir. Böylece bu bölümlerle tekrar etmez.
+>
+> **Güncelleme (v2.945):** Özet düz Türkçeyle yazılır. “Bölüm” bir kez
+> açıklanır (kaydın bir zaman aralığı); sıfır olan sayı hiç yazılmaz; her durum
+> kendi cümlesiyle anlatılır (onaylı, anlaşılmadı, belirsiz okuma, yeniden
+> dinlenecek, makine çözümlemesi, henüz dinlenmemiş). Sayılar binlik ayırıcıyla
+> yazılır. Yeni iddia/kanaat eklenmez; üç çıktı aynı metni üretir.
 
 ## 0. Kısa sonuç
 

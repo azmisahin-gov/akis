@@ -1,4 +1,4 @@
-# Özellikler (v2.944 — mevcut durum)
+# Özellikler (v2.945 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -914,12 +914,17 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
 
-## Rapor özeti (v2.753)
+## Rapor özeti (v2.753 → sade dil v2.945)
 
-- Raporun başında numarasız **RAPOR ÖZETİ**: kaç kayıt, toplam süre, kaç bölüm,
-  kaç onaylı/bekleyen, hangi bölümde ne var.
+- Raporun başında numarasız **RAPOR ÖZETİ**: kaç soru, kaç kayıt, toplam süre,
+  kaç bölüm, bölümlerin durumu, hangi bölümde ne var.
+- **Düz Türkçe (v2.945):** “bölüm”ün ne olduğu bir kez açıklanır (kaydın bir
+  zaman aralığı). **Sıfır olan sayı yazılmaz** (“0 bölüm kontrol bekliyor” gibi
+  ifadeler kalktı). Her durum kendi cümlesiyle anlatılır: onaylı, anlaşılmadı,
+  belirsiz okuma, yeniden dinlenecek, makine çözümlemesi, henüz dinlenmemiş.
+  Sayılar binlik ayırıcıyla yazılır (2.584).
 - Yöntem, sınırlılık ve sonuç metinlerini **okumaz/tekrar etmez**; yeni iddia
-  veya kanaat eklemez. Model kullanılmaz.
+  veya kanaat eklemez. Model kullanılmaz. Ölçülmeyen değer yazılmaz.
 - Yeni dosyada açık, eski dosyada kapalı; Rapor → Bölümler’den aç/kapat.
   HTML/DOCX/UDF aynı metni üretir.
 

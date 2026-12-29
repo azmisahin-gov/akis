@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.944.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.945.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,41 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.945 — Rapor özeti merciin anlayacağı dille yazılır
+
+### KULLANICI NE GÖRECEK
+- Raporun başındaki **RAPOR ÖZETİ** artık kısa, düz cümlelerle yazılır; hukukçu
+  olmayan bir okuyucu da ne denildiğini anlar.
+- **“0 bölüm kontrol bekliyor” gibi ifadeler kalktı.** Sıfır olan sayı hiç
+  yazılmaz; yalnız gerçekten var olan durum yazılır.
+- **“Bölüm” bir kez açıklanır:** “Bölüm, kaydın bir zaman aralığıdır; bu sayede
+  rapordaki her sözün kayıtta hangi anda geçtiği bulunabilir.”
+- Her durum **kendi cümlesiyle** anlatılır: onaylı (dinlenip ses kaydıyla
+  karşılaştırıldı), anlaşılmadı, belirsiz okuma, yeniden dinlenecek, makine
+  çözümlemesi, henüz dinlenmemiş.
+- Sayılar **binlik ayırıcıyla** yazılır (2584 → 2.584).
+- Özet yine yöntem, sınırlılık ve sonuç metinlerini **tekrar etmez**; yeni iddia
+  veya kanaat eklemez. HTML/DOCX/UDF aynı metni üretir.
+
+### ÖRNEK (aynı veri, yeni metin)
+- Önce: “Kayıtlarda 2584 bölüm oluşturulmuş; 2547 bölüm onaylı, 0 bölüm kontrol
+  bekliyor, 37 bölüm anlaşılmadı/belirsiz.”
+- Sonra: “Kayıtlar 2.584 bölüme ayrılmıştır. Bölüm, kaydın bir zaman aralığıdır…”
+  · “Bilirkişi 2.584 bölümün 2.547 tanesini dinlemiş, metinlerini ses kaydıyla
+  karşılaştırarak onaylamıştır.” · “37 bölümde ses anlaşılamamıştır. Bu bölümler
+  raporda “anlaşılmadı” olarak işaretlenmiş, hangi kayıtta ve hangi saatte olduğu
+  yazılmıştır.”
+
+### TEKNİK
+- `reportSummaryLines` yalnız sayı/durum üretmeye devam eder; yöntem, sınırlılık
+  ve sonuç metinlerini okumaz (tasarım testi bu kuralı korur).
+- Durum sayımı `segReview` kodlarıyla tek tek yapılır; `inaudible`, `ambiguous`,
+  `relisten`, `machine`, `pending` ayrı cümle alır. Önceki metin `machine`
+  durumunu “anlaşılmadı/belirsiz” içinde yutuyordu.
+- `trCount` binlik ayırıcıyı tarayıcı yereline bağlı kalmadan üretir.
+- Birim testleri: sıfır sayı yazılmadığı, her durumun kendi satırı olduğu ve
+  binlik ayırıcı ölçülür. Akış testi özet kapısı yeni metne göre güncellendi.
 
 ## v2.944 — Kapak dikeyde ortalanabilir
 

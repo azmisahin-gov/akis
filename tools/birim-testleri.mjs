@@ -14074,14 +14074,44 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   const text = T.reportSummaryLines(c).join(' ');
   eq('özet kayıt sayısı', /2 ses\/video kaydı/.test(text), true);
   eq('özet toplam süre', /43 dakika 12 saniye/.test(text), true);
-  eq('özet bölüm sayısı', /3 bölüm oluşturulmuş/.test(text), true);
-  eq('özet onay sayısı', /2 bölüm onaylı/.test(text), true);
-  eq('özet bekleyen sayısı', /1 bölüm kontrol bekliyor/.test(text), true);
+  eq('özet bölüm sayısı', /3 bölüme ayrılmıştır/.test(text), true);
+  eq('özet onay sayısı', /2 tanesini dinlemiş/.test(text), true);
+  eq('özet bekleyen sayısı', /1 bölüm henüz dinlenmemiştir\./.test(text), true);
   eq('özet yöntem metnini tekrar etmez', text.includes('SENTINEL YÖNTEM'), false);
   eq('özet sınırlılık metnini tekrar etmez', text.includes('SENTINEL SINIR'), false);
   eq('özet sonuç metnini tekrar etmez', text.includes('SENTINEL SONUÇ'), false);
   eq('özet kanaat notu', /tespit ve kanaat ilgili bölümlerdedir/.test(text), true);
   eq('veri yoksa özet yok', T.reportSummaryLines(T.freshCase()).length, 0);
+
+  // v2.945 — ÖZET DÜZ TÜRKÇE: "bölüm" bir kez açıklanır, sıfır sayı YAZILMAZ.
+  eq('özet bölümü açıklar', /zaman aralığı/.test(text), true);
+  eq('özet sıfır sayı yazmaz', /0 bölüm|0 tanesini/.test(text), false);
+  eq('özet "kontrol bekliyor" demez', /kontrol bekliyor/i.test(text), false);
+  eq('özet "oluşturulmuş" demez', /oluşturulmuş/.test(text), false);
+
+  // Durum satırları yalnız VARSA yazılır; her durum kendi cümlesiyle.
+  const st = T.freshCase();
+  st.materials = [
+    {
+      id: 'm1',
+      name: 'KAYIT-01',
+      duration: 60,
+      segments: [
+        ...Array.from({ length: 1200 }, (_, i) => ({ id: `a${i}`, text: 'x', review: 'approved' })),
+        { id: 'i1', text: '', review: 'inaudible' },
+        { id: 'b1', text: 'a/b', review: 'ambiguous' },
+        { id: 'r1', text: 'x', review: 'relisten' },
+        { id: 'c1', text: 'x', review: 'machine' }
+      ]
+    }
+  ];
+  const stText = T.reportSummaryLines(st).join(' ');
+  eq('anlaşılmadı satırı', /1 bölümde ses anlaşılamamıştır/.test(stText), true);
+  eq('belirsiz okuma satırı', /1 bölümde ses duyulmakta/.test(stText), true);
+  eq('yeniden dinleme satırı', /1 bölümün yeniden dinlenmesi/.test(stText), true);
+  eq('makine satırı', /1 bölüm otomatik çözümlemeyle/.test(stText), true);
+  eq('onay sayısı binlik ayırıcılı', /1\.200 tanesini/.test(stText), true);
+  eq('bekleyen bölüm yoksa satır yok', /1 bölüm henüz dinlenmemiştir\./.test(stText), false);
 }
 
 // [292] v2.754 — KAYIT KAYIT BULGU PARÇALARI.

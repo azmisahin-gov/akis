@@ -1790,7 +1790,12 @@ async function run() {
     await waitFor("document.body.dataset.view==='report'", 6000, 'rapor görünümü');
     await sleep(500);
     check('rapor özeti görünür', /RAPOR ÖZETİ/.test(await txt('#reportPreview')));
-    check('rapor özeti sayı ve yönlendirme taşır', /ses\/video kaydı/.test(await txt('#reportPreview')) && /bölüm onaylı/.test(await txt('#reportPreview')));
+    check(
+      'rapor özeti sayı ve yönlendirme taşır',
+      /ses\/video kaydı/.test(await txt('#reportPreview')) &&
+        /bölüme ayrılmıştır/.test(await txt('#reportPreview')) &&
+        /onaylamıştır/.test(await txt('#reportPreview'))
+    );
     await click('#reportOutlineBtn');
     await sleep(200);
     // v2.754 — Bulgular: kayıt kayıt parça ayarı.

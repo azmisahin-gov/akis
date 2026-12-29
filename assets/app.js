@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.944';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.944';
-import { openInUdfEditor } from './udf-editor.js?v=2.944';
-import { HELP_HTML } from './help-content.js?v=2.944';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.944';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.944';
-import { createStorage } from './storage/index.js?v=2.944';
-import { createPlatform } from './platform/index.js?v=2.944';
-import { iconSvg } from './icons.js?v=2.944';
+} from './schema.js?v=2.945';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.945';
+import { openInUdfEditor } from './udf-editor.js?v=2.945';
+import { HELP_HTML } from './help-content.js?v=2.945';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.945';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.945';
+import { createStorage } from './storage/index.js?v=2.945';
+import { createPlatform } from './platform/index.js?v=2.945';
+import { iconSvg } from './icons.js?v=2.945';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.944';
+} from './local-assistant.js?v=2.945';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.944';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.944';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.944';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.944';
+} from './assistant-tasks.js?v=2.945';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.945';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.945';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.945';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.944';
+const APP_VERSION = '2.945';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -33096,6 +33096,13 @@ function freeBlockHtml(c, key) {
 // v2.753 — RAPOR ÖZETİ. Yalnız SAYI, DURUM ve BÖLÜM İŞARETİ üretir.
 // Yöntem/sınırlılık/sonuç METİNLERİNİ OKUMAZ; böylece onları tekrar edemez.
 // Yeni iddia/kanaat yoktur. Veri yoksa bölüm çizilmez.
+// v2.945 — Metin merciin anlayacağı düz Türkçeyle yazılır: "bölüm" bir kez
+// açıklanır, sıfır olan sayı satırı hiç yazılmaz, her durum kendi cümlesiyle
+// anlatılır. Sayılar binlik ayırıcıyla yazılır (2.584).
+function trCount(n) {
+  const s = String(Math.max(0, Math.floor(Number(n) || 0)));
+  return s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+}
 function reportSummaryHasData(c) {
   const mats = (c && c.materials) || [];
   return mats.some((m) => m && !m.duplicateOf) || (c && (c.questions || []).length > 0);
@@ -33106,24 +33113,53 @@ function reportSummaryLines(c) {
   const segs = mats.flatMap((m) => m.segments || []);
   const qs = (c.questions || []).filter((q) => q && String(q.question || '').trim());
   const lines = [];
-  if (qs.length) lines.push(`Görevlendirmede ${qs.length} soru yer almaktadır.`);
+  if (qs.length) lines.push(`Görevlendirmede bilirkişiye ${trCount(qs.length)} soru yöneltilmiştir.`);
   if (mats.length) {
     const total = mats.reduce((n, m) => n + (Number(m.duration) || 0), 0);
     lines.push(
-      `İnceleme ${mats.length} ses/video kaydı üzerinde yapılmıştır${total > 0 ? `; toplam süre ${fmtDurationLong(total)}` : ''}.`
+      `İnceleme, ${trCount(mats.length)} ses/video kaydı üzerinde yapılmıştır.` +
+        (total > 0 ? ` Kayıtların toplam süresi ${fmtDurationLong(total)}.` : '')
     );
   }
   if (segs.length) {
-    const approved = segs.filter((s) => segReview(s) === 'approved').length;
-    const pending = segs.filter((s) => segReview(s) === 'pending').length;
-    const other = segs.length - approved - pending;
+    const n = { approved: 0, pending: 0, inaudible: 0, relisten: 0, ambiguous: 0, machine: 0 };
+    for (const s of segs) {
+      const r = segReview(s);
+      if (n[r] !== undefined) n[r]++;
+    }
     lines.push(
-      `Kayıtlarda ${segs.length} bölüm oluşturulmuş; ${approved} bölüm onaylı, ${pending} bölüm kontrol bekliyor${
-        other ? `, ${other} bölüm anlaşılmadı/belirsiz` : ''
-      }.`
+      `Kayıtlar ${trCount(segs.length)} bölüme ayrılmıştır. Bölüm, kaydın bir zaman aralığıdır; ` +
+        'bu sayede rapordaki her sözün kayıtta hangi anda geçtiği bulunabilir.'
     );
+    if (n.approved) {
+      const onay = 'metinlerini ses kaydıyla karşılaştırarak onaylamıştır.';
+      lines.push(
+        n.approved === segs.length
+          ? `Bilirkişi bütün bölümleri (${trCount(n.approved)}) dinlemiş, ${onay}`
+          : `Bilirkişi ${trCount(segs.length)} bölümün ${trCount(n.approved)} tanesini dinlemiş, ${onay}`
+      );
+    }
+    if (n.inaudible) {
+      lines.push(
+        `${trCount(n.inaudible)} bölümde ses anlaşılamamıştır. Bu bölümler raporda “anlaşılmadı” ` +
+          'olarak işaretlenmiş, hangi kayıtta ve hangi saatte olduğu yazılmıştır.'
+      );
+    }
+    if (n.ambiguous) {
+      lines.push(
+        `${trCount(n.ambiguous)} bölümde ses duyulmakta, ancak birden fazla okuma mümkündür. ` +
+          'Bu bölümler raporda belirsiz okuma olarak gösterilir.'
+      );
+    }
+    if (n.relisten) lines.push(`${trCount(n.relisten)} bölümün yeniden dinlenmesi gerekmektedir.`);
+    if (n.machine) {
+      lines.push(
+        `${trCount(n.machine)} bölüm otomatik çözümlemeyle yazılmıştır; bu bölümler henüz dinlenmemiştir.`
+      );
+    }
+    if (n.pending) lines.push(`${trCount(n.pending)} bölüm henüz dinlenmemiştir.`);
   } else if (mats.length) {
-    lines.push('Kayıtlarda henüz bölüm oluşturulmamıştır.');
+    lines.push('Kayıtlar henüz bölümlere ayrılmamıştır.');
   }
   const num = reportNumberLabelMap(c);
   const ptr = [];
@@ -53028,6 +53064,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.945': {
+    title: 'Rapor özeti sade Türkçeyle yazılır',
+    body:
+      'Raporun başındaki “RAPOR ÖZETİ” artık merciin anlayacağı düz cümlelerle yazılır. “Bölüm”ün ne olduğu bir kez açıklanır (kaydın bir zaman aralığı); sıfır olan sayı hiç yazılmaz, böylece “0 bölüm kontrol bekliyor” gibi ifadeler kalkar. Her durum kendi cümlesiyle anlatılır: onaylı, anlaşılmadı, belirsiz okuma, yeniden dinlenecek, makine çözümlemesi, henüz dinlenmemiş. Sayılar binlik ayırıcıyla yazılır (2.584). Yöntem, sınırlılık ve sonuç metinleri yine tekrar edilmez; üç çıktı aynı metni üretir.'
+  },
   '2.944': {
     title: 'Kapak dikeyde ortalanabilir',
     body:

@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.944.**
+yazılır. **Güncel sürüm: v2.945.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.945 Rapor özeti merciin anlayacağı dille** (2026-12-29):
+> RAPOR ÖZETİ düz cümlelerle yazılır: “bölüm” bir kez açıklanır, sıfır olan sayı yazılmaz, her durum (onaylı, anlaşılmadı, belirsiz okuma, yeniden dinlenecek, makine, henüz dinlenmemiş) kendi cümlesiyle anlatılır, sayılar binlik ayırıcılıdır. Yöntem/sınırlılık/sonuç tekrar edilmez; üç çıktı aynı metni üretir.
 
 > **v2.944 Kapak dikeyde ortalanabilir** (2026-12-29):
 > Kapak düzenleyicisine “Dikey hiza: Üst / Orta / Alt” eklendi; klasik ve künye görünümünde çalışır. Varsayılan “Üst” (mevcut görünüm değişmez). Boşluk metin değildir; üç çıktı aynı dikey boşluğu kullanır. Akış 587/587.

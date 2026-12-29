@@ -332,6 +332,9 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   // v2.753 — Rapor özeti üç çıktıda aynı; yöntem/sınırlılık/sonuç metni değil.
   checkShared('rapor özeti başlığı', 'RAPOR ÖZETİ', H, U, D);
   checkShared('rapor özeti kanaat notu', REPORT_TEXT.summaryNote, H, U, D);
+  // v2.945 — Özet düz Türkçe: bölüm açıklaması ve onay cümlesi üç çıktıda aynı.
+  checkShared('rapor özeti bölüm açıklaması', 'Bölüm, kaydın bir zaman aralığıdır', H, U, D);
+  checkShared('rapor özeti onay cümlesi', 'ses kaydıyla karşılaştırarak onaylamıştır', H, U, D);
 }
 
 // Senaryo 1b: okunamayan (boş olmayan) dosya — rapor dili resmî, "henüz" yok.
