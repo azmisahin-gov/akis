@@ -1,4 +1,4 @@
-# Özellikler (v2.960 — mevcut durum)
+# Özellikler (v2.961 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -913,6 +913,12 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
+
+## Sınırlılıklar: gösterim şekli (v2.961)
+
+- Birleşik gösterimde parça başlıkları kalın; alt başlıklıda h4 ve sözcük
+  tekrarı yok.
+- Parçalar tek tek açılıp kapatılır; üç çıktı aynı metni üretir.
 
 ## Kayıt konuşmacı tablosu: rol/dayanak/not (v2.960)
 

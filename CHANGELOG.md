@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.960.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.961.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.961 — Sınırlılıklar bölümü gösterim şeklini izler
+
+### KULLANICI NE GÖRECEK
+- “Anlaşılabilirlik ve teknik sınırlılıklar” bölümü artık **Bölüm ayarları →
+  gösterim şekli**ni izliyor.
+- **Birleşik** gösterimde parça başlıkları **kalın**: “**Sınırlılık metni:**”,
+  “**Ölçülen sınırlılıklar:**”, “**Raporun kullanımı ve ek rapor:**”.
+- **Alt başlıklı** gösterimde parça başlıkları alt başlık olur; aynı sözcük
+  cümlede ikinci kez yazılmaz.
+- Parçalar tek tek açılıp kapatılır; kapatılan parça **çizilmez**.
+- Giriş paragrafı sade kalır (etiket basılmaz); ölçülen sınırlılıklar madde
+  listesi olarak yazılır.
+- HTML/PDF, DOCX ve UDF aynı metni üretir.
+
+### TEKNİK
+- `limitsRenderGroups(c)`: parça + aç/kapat + gösterim şekli + alt başlık no +
+  paragraflar/madde listesi tek modelde.
+- Üç çıktı bu modeli kullanır; `limitsMeasuredPrefix` sabiti korunur.
+- Test: birleşik kalın etiket (H), alt başlıklı h4, sözcük tekrarı yok,
+  measured/procedureNote kapatma, üç çıktı eşitliği.
 
 ## v2.960 — Kayıt konuşmacı tablosuna ROL · DAYANAK · NOT
 

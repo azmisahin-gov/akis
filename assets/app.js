@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.960';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.960';
-import { openInUdfEditor } from './udf-editor.js?v=2.960';
-import { HELP_HTML } from './help-content.js?v=2.960';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.960';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.960';
-import { createStorage } from './storage/index.js?v=2.960';
-import { createPlatform } from './platform/index.js?v=2.960';
-import { iconSvg } from './icons.js?v=2.960';
+} from './schema.js?v=2.961';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.961';
+import { openInUdfEditor } from './udf-editor.js?v=2.961';
+import { HELP_HTML } from './help-content.js?v=2.961';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.961';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.961';
+import { createStorage } from './storage/index.js?v=2.961';
+import { createPlatform } from './platform/index.js?v=2.961';
+import { iconSvg } from './icons.js?v=2.961';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.960';
+} from './local-assistant.js?v=2.961';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.960';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.960';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.960';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.960';
+} from './assistant-tasks.js?v=2.961';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.961';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.961';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.961';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.960';
+const APP_VERSION = '2.961';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -36586,6 +36586,32 @@ function limitsMeasuredLines(c) {
 // v2.453 — Sınırlılık paragrafları TEK KAYNAK: kullanıcı metni yoksa ve
 // ölçülmüş sınırlılık da yoksa "kayda geçirilmiş sınırlılık yok" AÇIKÇA yazılır
 // (giriş cümlesi bunu vaat eder). Kullanıcı varsayılanı varsa ona dokunulmaz.
+// v2.961 — SINIRLILIKLAR GÖSTERİMİ: parça aç/kapat + birleşik/alt başlıklı.
+// Önce parçalar yalnız P() ile süzülüyordu; "Alt başlıklı" seçimi ve kalın
+// etiket yok sayılıyordu.
+function limitsRenderGroups(c) {
+  const headed = reportPartMode(c, 'limits') === 'headed';
+  const out = [];
+  const push = (key, paras, extra = {}) => {
+    if (!reportPartOn(c, 'limits', key)) return;
+    const list = (paras || []).map((p) => String(p || '').trim()).filter(Boolean);
+    if (!list.length && !extra.items) return;
+    out.push({
+      key,
+      headed,
+      subNo: reportPartSubNo(c, 'limits', key),
+      heading: reportPartLabel(c, 'limits', key, true),
+      paras: list,
+      ...extra
+    });
+  };
+  push('intro', [REPORT_TEXT.limitsIntro], { muted: true });
+  push('scopeNote', scopeParagraphs(c));
+  push('text', limitsParagraphs(c));
+  push('measured', [], { items: limitsMeasuredLines(c) });
+  push('procedureNote', [REPORT_TEXT.procedureNote]);
+  return out;
+}
 function limitsParagraphs(c) {
   const userText = String((c && c.limitationsText) || '').trim();
   if (userText) return narrativeParagraphs(userText);
@@ -39373,22 +39399,21 @@ function renderReport() {
     },
     // v2.261 — SINIRLILIKLAR: serbest metin + bölüm işaretlerinden ölçülen özet.
     limits: () => {
-      const P = (k) => reportPartOn(c, 'limits', k);
-      const measLines = limitsMeasuredLines(c);
-      return (
-        `<div class="paper-section"><h3>${esc(H('limits'))}</h3>` +
-        (P('intro') ? `<p class="paper-muted">${esc(REPORT_TEXT.limitsIntro)}</p>` : '') +
-        (P('scopeNote') ? scopeParagraphs(c).map((p) => `<p>${esc(p)}</p>`).join('') : '') +
-        (P('text') ? limitsParagraphs(c).map((p) => `<p>${esc(p)}</p>`).join('') : '') +
-        (P('measured') && measLines.length
-          ? `<div class="paper-muted"><p><b>${esc(REPORT_TEXT.limitsMeasuredPrefix)}</b></p><ul class="paper-list">${measLines
-              .map((l) => `<li>${esc(l)}</li>`)
-              .join('')}</ul></div>`
-          : '') +
-        (P('procedureNote') ? `<p class="paper-muted">${esc(REPORT_TEXT.procedureNote)}</p>` : '') +
-        timeConflictInlineHtml(c) +
-        `</div>`
-      );
+      let body = '';
+      for (const g of limitsRenderGroups(c)) {
+        if (g.headed) body += `<h4>${esc(g.subNo ? g.subNo + '. ' : '')}${esc(g.heading)}</h4>`;
+        if (g.items) {
+          if (!g.headed) body += `<p><b>${esc(g.heading)}:</b></p>`;
+          body += `<ul class="paper-list">${g.items.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`;
+          continue;
+        }
+        const cls = g.muted ? ' class="paper-muted"' : '';
+        g.paras.forEach((p, i) => {
+          if (!g.headed && i === 0 && !g.muted) body += `<p><b>${esc(g.heading)}:</b> ${esc(p)}</p>`;
+          else body += `<p${cls}>${esc(p)}</p>`;
+        });
+      }
+      return `<div class="paper-section"><h3>${esc(H('limits'))}</h3>${body}${timeConflictInlineHtml(c)}</div>`;
     },
     // v2.261 — ORİJİNALİN KORUNMASI / BÜTÜNLÜK: SHA-256 + doğrulama + zincir.
     integrity: () => {
@@ -40447,21 +40472,36 @@ function docxXml(c) {
         });
       return out;
     },
-    // v2.261 — SINIRLILIKLAR ayrı bölüm.
+    // v2.261 — SINIRLILIKLAR ayrı bölüm. v2.961 — gösterim şekli + kalın etiket.
     limits: () => {
-      const P = (k) => reportPartOn(c, 'limits', k);
-      const measLines = limitsMeasuredLines(c);
-      return (
-        headingXml(H('limits')) +
-        (P('intro') ? wP(REPORT_TEXT.limitsIntro, { color: '6F8295', size: 17, keep: true }) : '') +
-        (P('scopeNote') ? scopeParagraphs(c).map((p) => wP(p, { align: 'both', firstLine: 709 })).join('') : '') +
-        (P('text') ? limitsParagraphs(c).map((p) => wP(p, { align: 'both', firstLine: 709 })).join('') : '') +
-        (P('measured') && measLines.length
-          ? wP(REPORT_TEXT.limitsMeasuredPrefix, { bold: true, color: '6F8295', size: 17, keepLines: true }) +
-            measLines.map((l) => wP(`• ${l}`, { color: '6F8295', size: 17, italic: true, keepLines: true })).join('')
-          : '') +
-        (P('procedureNote') ? wP(REPORT_TEXT.procedureNote, { color: '6F8295', size: 17, keepLines: true }) : '')
-      );
+      let out = headingXml(H('limits'));
+      for (const g of limitsRenderGroups(c)) {
+        if (g.headed)
+          out += wP(`${g.subNo ? g.subNo + '. ' : ''}${g.heading}`, {
+            bold: true,
+            size: 20,
+            color: '385873',
+            before: 80,
+            after: 40,
+            keep: true
+          });
+        if (g.items) {
+          if (!g.headed) out += wP(`${g.heading}:`, { bold: true, color: '6F8295', size: 17, keepLines: true });
+          out += g.items.map((l) => wP(`• ${l}`, { color: '6F8295', size: 17, italic: true, keepLines: true })).join('');
+          continue;
+        }
+        g.paras.forEach((p, i) => {
+          if (!g.headed && i === 0 && !g.muted) {
+            out += `<w:p><w:pPr><w:spacing w:after="80"/><w:jc w:val="both"/><w:ind w:firstLine="709"/></w:pPr>${wRun(
+              `${g.heading}: `,
+              { bold: true }
+            )}${wRun(p)}</w:p>`;
+          } else {
+            out += wP(p, g.muted ? { color: '6F8295', size: 17, keep: true } : { align: 'both', firstLine: 709 });
+          }
+        });
+      }
+      return out;
     },
     // v2.261 — ORİJİNALİN KORUNMASI / BÜTÜNLÜK.
     integrity: () => {
@@ -41712,17 +41752,31 @@ async function udfDocument(opts = {}) {
     },
     // v2.261 — SINIRLILIKLAR ayrı bölüm.
     limits: () => {
-      const P = (k) => reportPartOn(c, 'limits', k);
-      const measLines = limitsMeasuredLines(c);
       el.push(h(H('limits')));
-      if (P('intro')) el.push(paragraph(REPORT_TEXT.limitsIntro, { size: 9, italic: true, color: 'muted', after: 4 }));
-      if (P('scopeNote')) for (const p of scopeParagraphs(c)) el.push(paragraph(p, { justify: true }));
-      if (P('text')) for (const p of limitsParagraphs(c)) el.push(paragraph(p, { justify: true }));
-      if (P('measured') && measLines.length) {
-        el.push(paragraph(REPORT_TEXT.limitsMeasuredPrefix, { size: 9, bold: true, color: 'muted', after: 2 }));
-        for (const l of measLines) el.push(paragraph(`• ${l}`, { size: 9, italic: true, color: 'muted', after: 2 }));
+      for (const g of limitsRenderGroups(c)) {
+        if (g.headed)
+          el.push(
+            paragraph(`${g.subNo ? g.subNo + '. ' : ''}${g.heading}`, {
+              size: 10,
+              bold: true,
+              color: 'mid',
+              before: 4,
+              after: 3
+            })
+          );
+        if (g.items) {
+          if (!g.headed) el.push(paragraph(`${g.heading}:`, { size: 9, bold: true, color: 'muted', after: 2 }));
+          for (const l of g.items) el.push(paragraph(`• ${l}`, { size: 9, italic: true, color: 'muted', after: 2 }));
+          continue;
+        }
+        g.paras.forEach((p, i) => {
+          if (!g.headed && i === 0 && !g.muted) {
+            el.push(paragraphRuns([{ text: `${g.heading}: `, bold: true }, { text: p }], { align: 3, after: 4 }));
+          } else {
+            el.push(paragraph(p, g.muted ? { size: 9, italic: true, color: 'muted', after: 4 } : { justify: true }));
+          }
+        });
       }
-      if (P('procedureNote')) el.push(paragraph(REPORT_TEXT.procedureNote, { size: 9, italic: true, color: 'muted', after: 4 }));
     },
     // v2.261 — ORİJİNALİN KORUNMASI / BÜTÜNLÜK.
     integrity: () => {
@@ -53378,6 +53432,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.961': {
+    title: 'Sınırlılıklar bölümü gösterim şeklini izler',
+    body:
+      '“Anlaşılabilirlik ve teknik sınırlılıklar” bölümü artık Bölüm ayarlarındaki gösterim şeklini izliyor. Birleşik gösterimde parça başlıkları kalın yazılır (“Sınırlılık metni:”, “Ölçülen sınırlılıklar:”, “Raporun kullanımı ve ek rapor:”); alt başlıklı gösterimde alt başlık olur ve aynı sözcük cümlede tekrarlanmaz. Parçaları tek tek açıp kapatmak çalışır; kapatılan parça çizilmez. Üç çıktı aynı metni üretir.'
+  },
   '2.960': {
     title: 'Kayıt konuşmacı tablosuna ROL · DAYANAK · NOT',
     body:
