@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.952';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.952';
-import { openInUdfEditor } from './udf-editor.js?v=2.952';
-import { HELP_HTML } from './help-content.js?v=2.952';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.952';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.952';
-import { createStorage } from './storage/index.js?v=2.952';
-import { createPlatform } from './platform/index.js?v=2.952';
-import { iconSvg } from './icons.js?v=2.952';
+} from './schema.js?v=2.953';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.953';
+import { openInUdfEditor } from './udf-editor.js?v=2.953';
+import { HELP_HTML } from './help-content.js?v=2.953';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.953';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.953';
+import { createStorage } from './storage/index.js?v=2.953';
+import { createPlatform } from './platform/index.js?v=2.953';
+import { iconSvg } from './icons.js?v=2.953';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.952';
+} from './local-assistant.js?v=2.953';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.952';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.952';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.952';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.952';
+} from './assistant-tasks.js?v=2.953';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.953';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.953';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.953';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.952';
+const APP_VERSION = '2.953';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -612,8 +612,13 @@ const REPORT_TEXT = {
   levelIntro:
     'Aşağıdaki değerler, kayıtların örneklerinden ölçülen düzey değerleridir; kalibre edilmiş ses basınç düzeyi (dB SPL) ölçümü değildir. Tepe ve RMS dBFS (0 dBFS = tam ölçek) cinsindendir; gürültü tabanı ve sinyal/gürültü oranı kısa pencerelerin RMS dağılımından okunur. Değerler yalnız düzey ve kırpılma durumunu gösterir; kaydın içeriğini veya güvenilirliğini tek başına kanıtlamaz. Bu ölçümler deşifreye destek verisidir; ayrı bir akustik/teknik bilirkişilik değerlendirmesi, kalibre edilmiş dB SPL ölçümü, kayıt zinciri analizi veya montaj tespiti değildir. Bu tablodaki terimlerin sade açıklaması “Deşifre gösterim anahtarı” bölümündeki “Teknik terimler” tablosundadır.',
   levelHeaders: ['KAYIT', 'TEPE (dBFS)', 'RMS (dBFS)', 'TEPE KIRPILMA', 'GÜRÜLTÜ TABANI', 'SİNYAL / GÜRÜLTÜ', 'EK ÖLÇÜMLER'],
+  // v2.953 — ATIF DÜZELTİLDİ: bu bilgiler bilirkişinin beyanı DEĞİL, dosyadaki
+  // tutanak/edinim kaydıdır. "(beyan)" sütunları da dosyada bildirileni gösterir.
   originIntro:
-    'Kayıtların hangi ortamdan geldiği, kim tarafından ve ne zaman teslim edildiği aşağıda gösterilmiştir. Bu bilgiler tarafımca yapılan beyana ve teslim tutanağına dayanır; ortam türü kendiliğinden tespit edilmemiştir.',
+    'Kayıtların hangi ortamdan geldiği, kim tarafından ve ne zaman teslim edildiği aşağıda gösterilmiştir. ' +
+    'Bu bilgiler dosyadaki teslim tutanağına, dizi pusulasına ve edinim kayıtlarına dayanır; tarafımca ayrıca doğrulanmamıştır. ' +
+    'Tablodaki “(beyan)” ifadeleri dosyada bildirilen bilgiyi gösterir; tarafımca yapılan bir beyan değildir. ' +
+    'Ortam türü ve cihaz bilgisi kendiliğinden tespit edilmemiştir.',
   originHeaders: ['KAYIT', 'ORTAM TÜRÜ', 'ORTAM ETİKETİ', 'TESLİM EDEN', 'TESLİM TARİHİ', 'TESLİM YERİ', 'KAYIT CİHAZI (beyan)', 'KAYIT TARİHİ (beyan)'],
   originUnknown: 'bilinmiyor',
   // v2.952 — Bütün kayıtlarda aynı olan köken bilgisi bir kez yazılır.
@@ -30903,6 +30908,30 @@ function reportReadiness(c) {
     'expertField'
   );
   add('materials', 'Ses kaydı yok', materials.length ? 0 : 1, 'evidence', 'Envanter ve deşifre bölümleri boş görünür.');
+  // v2.953 — AYNI CİHAZ İKİ ADLA: kökende "FLASH-02", maddi unsurlarda "USB-02"
+  // gibi iki farklı etiket yazılmışsa merci hangi cihaz olduğunu bilemez.
+  // Otomatik DÜZELTME yok (veri değişmez); yalnız uyarı ve tek tıkla bölüme git.
+  {
+    const pfLabel = normalizePhysicalFile(c && c.physicalFile);
+    const mism = [];
+    for (const m of materials) {
+      const item = (pfLabel.items || []).find((it) => it && it.materialId === m.id && String(it.label || '').trim());
+      if (!item) continue;
+      const a = String((m.origin && m.origin.mediumLabel) || '').trim();
+      const b2 = String(item.label || '').trim();
+      if (a && b2 && a.toLocaleLowerCase('tr-TR') !== b2.toLocaleLowerCase('tr-TR'))
+        mism.push(`${reportRecordName(c, m)}: kökende “${a}”, maddi unsurlarda “${b2}”`);
+    }
+    add(
+      'originLabel',
+      'Ortam etiketi iki yerde farklı',
+      mism.length,
+      'evidence',
+      `${mism.slice(0, 3).join(' · ')}${mism.length > 3 ? ` · +${mism.length - 3}` : ''}. Tek etiket kullanın; iki bölüm aynı cihazı anlatmalı.`,
+      '',
+      'origin'
+    );
+  }
   // v2.940 — Geçerli “boşlukları dinledim — konuşma yok” beyanı olan,
   // tamamen bölümlenmemiş kayıt hazırlıkta eksik sayılmaz.
   const noSegOpen = materials.filter(materialUnsegmentedOpen).length;
@@ -53169,6 +53198,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.953': {
+    title: 'Köken bilgisi kime ait, etiket tutarsızlığı uyarısı',
+    body:
+      '“Kayıt kökeni” girişi artık bu bilgilerin bilirkişi beyanı olmadığını açıkça söylüyor: bilgiler dosyadaki teslim tutanağına, dizi pusulasına ve edinim kayıtlarına dayanır; “(beyan)” sütunları dosyada bildirileni gösterir, tarafımca yapılan beyan değildir. Ayrıca aynı cihaz iki yerde farklı etiketle yazılmışsa (ör. kökende FLASH-02, maddi unsurlarda USB-02) Rapor → Kontrol’de “Ortam etiketi iki yerde farklı” uyarısı çıkar ve bölüme götürür; veri değişmez, otomatik düzeltme yapılmaz.'
+  },
   '2.952': {
     title: 'Köken tablosu aynı bilgiyi tekrarlamaz',
     body:

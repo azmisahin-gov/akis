@@ -3648,6 +3648,25 @@ console.log('\n== [60] Rapor hazırlık denetimi (v2.150)');
     const full = T.reportReadiness(base({}));
     eq('tam dosya hazır', full.ok, true);
     eq('tam dosyada madde yok', full.items.length, 0);
+    // v2.953 — AYNI CİHAZ İKİ ADLA: köken etiketi ile fizikî kalem etiketi
+    // farklıysa hazırlık uyarır (otomatik düzeltme YOK, veri değişmez).
+    const mism = T.reportReadiness(
+      base({
+        physicalFile: { items: [{ id: 'pf1', type: 'usb', label: 'USB-02', materialId: 'm1' }] },
+        materials: [mat({ origin: { mediumType: 'usb', mediumLabel: 'FLASH-02', deliveredBy: 'X', deliveredAt: '2026-01-01' } })]
+      })
+    );
+    eq('etiket uyuşmazlığı uyarısı', keys(mism).includes('originLabel'), true);
+    const same = T.reportReadiness(
+      base({
+        physicalFile: { items: [{ id: 'pf1', type: 'usb', label: 'USB-02', materialId: 'm1' }] },
+        materials: [mat({ origin: { mediumType: 'usb', mediumLabel: 'USB-02', deliveredBy: 'X', deliveredAt: '2026-01-01' } })]
+      })
+    );
+    eq('aynı etikette uyarı yok', keys(same).includes('originLabel'), false);
+    // v2.953 — KÖKEN GİRİŞİ bilirkişi beyanına ATFEDİLMEZ.
+    eq('köken girişi bilirkişi beyanı demez', /tarafımca yapılan beyana/i.test(T.REPORT_TEXT.originIntro), false);
+    eq('köken girişi dosya kaynağını söyler', /dosyadaki teslim tutanağına/i.test(T.REPORT_TEXT.originIntro), true);
     eq('uydurma yüzde yok', 'pct' in full, false);
 
     const noFile = T.reportReadiness(base({ fileNo: '   ' }));

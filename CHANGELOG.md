@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.952.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.953.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.953 — Köken bilgisi kime ait + etiket tutarsızlığı uyarısı
+
+### KULLANICI NE GÖRECEK
+- “Kayıt kökeni” girişi artık **bilirkişi beyanı** demiyor: bu bilgiler
+  **dosyadaki teslim tutanağına, dizi pusulasına ve edinim kayıtlarına** dayanır;
+  tarafımca ayrıca doğrulanmamıştır.
+- Tablodaki **“(beyan)”** sütunları **dosyada bildirilen** bilgiyi gösterir;
+  bilirkişinin beyanı değildir. Bu, giriş metninde açıkça yazılır.
+- Aynı cihaz iki yerde farklı etiketle yazılmışsa (ör. kökende **FLASH-02**,
+  maddi unsurlarda **USB-02**) **Rapor → Kontrol**’de “Ortam etiketi iki yerde
+  farklı” uyarısı çıkar; hangi kayıt olduğunu söyler ve bölüme götürür.
+- Uyarı **engellemez** ve **veriyi değiştirmez**; etiketi siz tek yaparsınız.
+
+### TEKNİK
+- `originIntro`: “tarafımca yapılan beyana” ifadesi kaldırıldı; kaynak dosya
+  tutanağı/edinim kaydı olarak yazıldı. Üçüncü kişi (“bilirkişi tarafından”)
+  kullanılmaz; rapor birinci kişi ağzını korur.
+- `reportReadiness`: `originLabel` maddesi — köken `mediumLabel` ile bağlı
+  fizikî kalem `label` karşılaştırılır (Türkçe küçük/büyük harf duyarsız).
+- Test: birim (uyarı var/yok, atıf metni) + rapor tutarlılık (üç çıktıda aynı
+  giriş metni).
 
 ## v2.952 — Köken tablosu aynı bilgiyi tekrarlamaz
 

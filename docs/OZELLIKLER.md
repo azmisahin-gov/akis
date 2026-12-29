@@ -1,4 +1,4 @@
-# Özellikler (v2.952 — mevcut durum)
+# Özellikler (v2.953 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -913,6 +913,14 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
+
+## Köken bilgisinin kaynağı ve etiket uyarısı (v2.953)
+
+- Köken girişi bilgilerin **dosyadaki tutanağa/edinim kaydına** dayandığını
+  söyler; bilirkişi beyanı olmadığını açıkça yazar.
+- “(beyan)” sütunları dosyada bildirileni gösterir.
+- Köken etiketi ile bağlı fizikî kalem etiketi farklıysa Rapor → Kontrol
+  “Ortam etiketi iki yerde farklı” uyarısı verir; veri değişmez.
 
 ## Köken tablosu tekrarı kaldırır (v2.952)
 
