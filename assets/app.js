@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.937';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.937';
-import { openInUdfEditor } from './udf-editor.js?v=2.937';
-import { HELP_HTML } from './help-content.js?v=2.937';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.937';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.937';
-import { createStorage } from './storage/index.js?v=2.937';
-import { createPlatform } from './platform/index.js?v=2.937';
-import { iconSvg } from './icons.js?v=2.937';
+} from './schema.js?v=2.938';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.938';
+import { openInUdfEditor } from './udf-editor.js?v=2.938';
+import { HELP_HTML } from './help-content.js?v=2.938';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.938';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.938';
+import { createStorage } from './storage/index.js?v=2.938';
+import { createPlatform } from './platform/index.js?v=2.938';
+import { iconSvg } from './icons.js?v=2.938';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.937';
+} from './local-assistant.js?v=2.938';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.937';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.937';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.937';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.937';
+} from './assistant-tasks.js?v=2.938';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.938';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.938';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.938';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.937';
+const APP_VERSION = '2.938';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -36612,7 +36612,8 @@ function renderReportReadiness(c) {
   el.classList.toggle('is-ok', r.ok);
   el.innerHTML =
     `<p class="ready-scope-note"><b>Dosya geneli</b> rapor kontrolü. Kayıt bazlı işler ` +
-    `<button type="button" class="mini-button" data-report-to-record-work="1" title="İnceleme ekranına geçer ve bu kaydın iş listesini açar">İnceleme → Sıradaki iş</button></p>` +
+    `<button type="button" class="mini-button" data-report-to-record-work="1" title="İnceleme ekranına geçer ve bu kaydın iş listesini açar">İnceleme → Sıradaki iş</button>` +
+    ` · Teslim paketi <button type="button" class="mini-button" data-open-delivery-from-readiness="1" title="Belgeler ve Teslim penceresini açar">Belgeler ve Teslim</button></p>` +
     `<div class="report-due ${deliveryToneClass(info)}" title="${esc(deliveryDetailText(info))}">` +
     `<b>Teslim</b> <span>${esc(deliveryDetailText(info))}</span></div>` +
     `<div class="ready-head"><b>Rapor hazırlığı</b><small>${
@@ -46445,16 +46446,44 @@ function refreshDeliveryChecklist() {
       : `${rows.length} kontrol · tümü tamam${info ? ` · ${info} bilgi` : ''}`;
     sum.classList.toggle('is-warn', bad > 0);
   }
-  host.innerHTML =
-    `<p class="drawer-note">${esc(defaultTextFor('deliveryCheckNote'))}</p>` +
+  // v2.938 — İKİ KATMAN AYRI GÖSTERİLİR: rapor içeriği (özet, varsayılan
+  // kapalı) ve teslim paketi. Aynı maddeler iki listede yan yana görünüp
+  // "hangisi geçerli?" sorusu doğurmaz; içerik ayrıntısı Rapor → Kontrol’dedir.
+  const CONTENT_LABELS = new Set([
+    'Dosya numarası',
+    'Mahkeme',
+    'Bilirkişi adı',
+    'Konu (künye)',
+    'Ses/video kaydı',
+    'Bölümlenmemiş kayıt',
+    'Kontrol edilmemiş bölüm',
+    'Belirsiz okumada seçim',
+    'Konuşmacı atanmamış bölüm',
+    'Konuşmacı kodu çakışması',
+    'Bölümlenmemiş ses aralığı'
+  ]);
+  const contentRows = rows.filter((r) => CONTENT_LABELS.has(r[0]));
+  const packageRows = rows.filter((r) => !CONTENT_LABELS.has(r[0]));
+  const badOf = (list) => list.filter((r) => r[1] === REPORT_TEXT.deliveryCheckStateMissing).length;
+  const tableHtml = (list) =>
     `<table class="paper-table delivery-table"><thead><tr>${REPORT_TEXT.deliveryCheckHeaders.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>` +
-    rows
+    list
       .map(
         (r) =>
           `<tr><td>${esc(r[0])}</td><td><span class="dl-chip ${deliveryTone(r[1])}">${esc(deliveryStateSymbol(r[1]))} ${esc(r[1])}</span></td><td>${esc(r[2])}</td></tr>`
       )
       .join('') +
     `</tbody></table>`;
+  host.innerHTML =
+    `<p class="drawer-note">${esc(defaultTextFor('deliveryCheckNote'))}</p>` +
+    `<p class="dl-scope-note"><b>Bu liste teslim paketini denetler.</b> Rapor içeriği ayrıdır; ayrıntı ve tek tek düzeltme ` +
+    `<button type="button" class="mini-button" data-delivery-check="1" title="Rapor ekranını dosya geneli Kontrol modunda açar">Rapor → Kontrol</button></p>` +
+    `<details class="dl-content-summary"><summary>Rapor içeriği özeti · ${contentRows.length} madde` +
+    `${badOf(contentRows) ? ` · ${badOf(contentRows)} eksik` : ''} — ayrıntı Rapor → Kontrol’de</summary>` +
+    tableHtml(contentRows) +
+    `</details>` +
+    `<h4 class="dl-group-title">Teslim paketi</h4>` +
+    tableHtml(packageRows);
 }
 // v2.682 — Teslim ZIP kapısı: rapor hazırlığı engelleyen eksik taşıyorsa
 // tek ZIP üretilmez; neden görünür.
@@ -46855,6 +46884,13 @@ function setupEvents() {
   $('#deliveryPanel')?.addEventListener('click', (e) => {
     const b = e.target && e.target.closest ? e.target.closest('[data-delivery-check]') : null;
     if (!b) return;
+    setReportMode('check');
+    switchView('report');
+  });
+  $('#deliveryChecklist')?.addEventListener('click', (e) => {
+    const b = e.target && e.target.closest ? e.target.closest('[data-delivery-check]') : null;
+    if (!b) return;
+    closeDeliveryDialog();
     setReportMode('check');
     switchView('report');
   });
@@ -49503,6 +49539,11 @@ if (ministryBox)
 const readyBox = $('#reportReadiness');
 if (readyBox)
   readyBox.addEventListener('click', (e) => {
+    const dl = e.target && e.target.closest ? e.target.closest('[data-open-delivery-from-readiness]') : null;
+    if (dl) {
+      openDeliveryDialog();
+      return;
+    }
     const rw = e.target && e.target.closest ? e.target.closest('[data-report-to-record-work]') : null;
     if (rw) {
       const mm = activeMaterial() || nextWorkDialogMaterial();
@@ -52786,6 +52827,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.938': {
+    title: 'Teslim listesi: rapor içeriği özeti + teslim paketi',
+    body:
+      'Belgeler ve Teslim penceresindeki kontrol listesi iki katmana ayrıldı: “Rapor içeriği özeti” (varsayılan kapalı; ayrıntı ve tek tek düzeltme Rapor → Kontrol’de) ve “Teslim paketi” (SHA-256, tarihler, fizikî iade, UYAP alındısı, imzalı UDF, ZIP). Böylece aynı içerik maddeleri iki listede yan yana görünüp “hangisi geçerli?” sorusu doğurmaz. Rapor kontrolünden Belgeler ve Teslim’e, teslim listesinden Rapor → Kontrol’e bağlantı vardır. Kontroller kaldırılmadı; yalnız gruplandı. Veri, metin ve çıktılar değişmez.'
+  },
   '2.937': {
     title: 'Dosya kontrolü ile kayıt işleri ayrıldı',
     body:

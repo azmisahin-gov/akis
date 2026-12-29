@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.937.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.938.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.938 — Teslim listesi: rapor içeriği özeti + teslim paketi
+
+### KULLANICI NE GÖRECEK
+- **Belgeler ve Teslim → Teslim kontrolü iki katmana ayrıldı:**
+  - **Rapor içeriği özeti** — künye, kayıt/bölüm, kontrol, konuşmacı, kapsam
+    maddeleri. **Varsayılan kapalıdır**; başlıkta madde ve eksik sayısı yazar.
+    Ayrıntı ve tek tek düzeltme **Rapor → Kontrol**’dedir.
+  - **Teslim paketi** — SHA-256 doğrulaması, teslim/rapor tarihi, fizikî iade,
+    UYAP alındısı, imzalı UDF, belge ZIP’i.
+- Teslim listesinin başında **“Bu liste teslim paketini denetler; rapor içeriği
+  ayrıdır”** açıklaması ve **Rapor → Kontrol** düğmesi vardır.
+- Rapor kontrolünde **Belgeler ve Teslim** düğmesi vardır; iki taraf birbirine
+  bağlanır.
+- Kontroller **kaldırılmadı**; yalnız gruplandı. Sayılar ve çıktılar değişmez.
+
+### TEKNİK
+- `refreshDeliveryChecklist`: `CONTENT_LABELS` ile içerik/paket ayrımı;
+  içerik `<details>` kapalı, paket tablosu açık.
+- `#deliveryChecklist` için `data-delivery-check` delegasyonu.
+- Rapor kontrolüne `data-open-delivery-from-readiness`.
+- Akış testi: teslim listesinde kapsam notu, kapalı içerik özeti ve paket
+  başlığı (581/581).
 
 ## v2.937 — Dosya kontrolü ile kayıt işleri ayrıldı
 

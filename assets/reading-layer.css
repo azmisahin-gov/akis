@@ -5745,6 +5745,42 @@ body.report-full #reportSectionEditor.drawer { transform: translateX(102%); }
   font-size: var(--fs-sm);
   color: var(--ink);
 }
+/* v2.938 — Teslim penceresi: rapor içeriği özeti (kapalı) + teslim paketi. */
+.dl-scope-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 10px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--fs-2xs);
+  line-height: 1.45;
+}
+.dl-scope-note b { color: var(--ink); }
+.dl-content-summary {
+  margin: 0 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  background: var(--surface);
+}
+.dl-content-summary > summary {
+  cursor: pointer;
+  padding: 7px 9px;
+  color: var(--ink-2);
+  font-size: var(--fs-2xs);
+  font-weight: 700;
+}
+.dl-content-summary[open] > summary { border-bottom: 1px solid var(--line); }
+.dl-content-summary .delivery-table { margin: 0; }
+.dl-group-title {
+  margin: 12px 0 6px;
+  color: var(--ink);
+  font-size: var(--fs-sm);
+}
 .delivery-table { width: 100%; }
 .delivery-table th,
 .delivery-table td {

@@ -1392,6 +1392,17 @@ async function run() {
     const zipDisabled = await ev("!!document.querySelector('#deliveryZipBtn')?.disabled");
     const zipTitle = await ev("document.querySelector('#deliveryZipBtn')?.title || ''");
     check('Çıktı kapalıysa nedeni yazılı', !zipDisabled || String(zipTitle).length > 0, `kapalı: ${zipDisabled}`);
+    const dlScope = await ev(`(() => {
+      const h = document.querySelector('#deliveryChecklist');
+      return {
+        scope: !!h.querySelector('.dl-scope-note'),
+        content: !!h.querySelector('details.dl-content-summary'),
+        contentOpen: h.querySelector('details.dl-content-summary')?.open === true,
+        packageTitle: h.querySelector('.dl-group-title')?.textContent || '',
+        reportBtn: !!h.querySelector('[data-delivery-check]')
+      };
+    })()`);
+    check('teslim listesi paket/içerik ayrımını gösterir', dlScope.scope && dlScope.content && !dlScope.contentOpen && /Teslim paketi/.test(dlScope.packageTitle) && dlScope.reportBtn, JSON.stringify(dlScope));
     await click('#closeDelivery');
     await shot('07-teslim');
 
