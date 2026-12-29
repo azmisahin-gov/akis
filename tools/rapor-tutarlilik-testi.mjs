@@ -337,6 +337,24 @@ console.log('== Rapor tutarlılık kontrolü ==\n');
   checkShared('rapor özeti onay cümlesi', 'ses kaydıyla karşılaştırarak onaylamıştır', H, U, D);
 }
 
+// Senaryo 1a (v2.946): VARSAYILAN parça ayarında UDF de tarihlidir.
+// Ölçüldü: rapor tarihi künyede kapalıyken UDF'te tarih hiç geçmiyordu
+// (content.xml'de 0 kez); DOCX/HTML alt bilgide yazıyordu. UDF alt bilgi
+// taşımadığı için tarih künyeden gelmek zorundadır.
+{
+  const c = baseCase({
+    report: { parts: {} },
+    assignment: { date: '2026-01-01', durationDays: 30, dueDate: '2026-02-01' }
+  });
+  c.report.sections = { ...(c.report.sections || {}), identity: true };
+  const U = await udfText(c);
+  const H = htmlText(c);
+  check('varsayılan UDF: rapor tarihi yazılır', U.includes('RAPOR TARİHİ') && U.includes('10.02.2026'), '');
+  check('varsayılan UDF: son teslim tarihi yazılır', U.includes('SON TESLİM TARİHİ') && U.includes('01.02.2026'), '');
+  check('varsayılan UDF: teslim durumu sade', U.includes('TESLİM DURUMU') && U.includes('Süresinden 9 gün sonra'), '');
+  check('varsayılan HTML: rapor tarihi künyede', H.includes('RAPOR TARİHİ'), '');
+}
+
 // Senaryo 1b: okunamayan (boş olmayan) dosya — rapor dili resmî, "henüz" yok.
 {
   const c = withMaterial({

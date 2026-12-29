@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.945.**
+yazılır. **Güncel sürüm: v2.946.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.946 Künye: son teslim tarihi + tarihli UDF** (2026-12-29):
+> Künyeye “Son teslim tarihi” eklendi; “Erken teslim: 8 gün erken” → “Teslim durumu: Süresinden 8 gün önce” (geç/aynı gün için “sonra”/“Süresinde”). “Rapor tarihi” künyede varsayılan açık: UDF alt bilgi taşımadığı için tarihsiz kalıyordu; artık üç çıktı da tarihli.
 
 > **v2.945 Rapor özeti merciin anlayacağı dille** (2026-12-29):
 > RAPOR ÖZETİ düz cümlelerle yazılır: “bölüm” bir kez açıklanır, sıfır olan sayı yazılmaz, her durum (onaylı, anlaşılmadı, belirsiz okuma, yeniden dinlenecek, makine, henüz dinlenmemiş) kendi cümlesiyle anlatılır, sayılar binlik ayırıcılıdır. Yöntem/sınırlılık/sonuç tekrar edilmez; üç çıktı aynı metni üretir.

@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.945';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.945';
-import { openInUdfEditor } from './udf-editor.js?v=2.945';
-import { HELP_HTML } from './help-content.js?v=2.945';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.945';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.945';
-import { createStorage } from './storage/index.js?v=2.945';
-import { createPlatform } from './platform/index.js?v=2.945';
-import { iconSvg } from './icons.js?v=2.945';
+} from './schema.js?v=2.946';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.946';
+import { openInUdfEditor } from './udf-editor.js?v=2.946';
+import { HELP_HTML } from './help-content.js?v=2.946';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.946';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.946';
+import { createStorage } from './storage/index.js?v=2.946';
+import { createPlatform } from './platform/index.js?v=2.946';
+import { iconSvg } from './icons.js?v=2.946';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.945';
+} from './local-assistant.js?v=2.946';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.945';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.945';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.945';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.945';
+} from './assistant-tasks.js?v=2.946';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.946';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.946';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.946';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.945';
+const APP_VERSION = '2.946';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -4806,6 +4806,7 @@ function reportCoverModel(c) {
   add('assignmentDate', 'GÖREVLENDİRME TARİHİ', aDate);
   const aDur = String((c && c.assignmentDurationDays) || '').trim();
   add('assignmentDuration', 'VERİLEN SÜRE', aDur ? `${aDur} gün` : '');
+  add('dueDate', 'SON TESLİM TARİHİ', caseDueDate(c) ? niceDate(caseDueDate(c)) : '');
   add('inspectionDate', 'İNCELEME TARİHİ', c && c.inspectionDate ? niceDate(c.inspectionDate) : '');
   add('reportDate', 'RAPOR TARİHİ', c && (c.reportDate || (c.report && c.report.date)) ? niceDate(c.reportDate || (c.report && c.report.date)) : '');
   const expert = [];
@@ -4836,6 +4837,10 @@ function reportCoverModel(c) {
     expertKeys
   };
 }
+// v2.946 — Son teslim tarihi TEK yerden okunur (elle girilen alan önce gelir).
+function caseDueDate(c) {
+  return String((c && c.assignment && c.assignment.dueDate) || (c && c.dueDate) || '').trim();
+}
 // KÜNYE satırları (v2.431): dosya kimliği tek yerde. Sıra sabittir; boş alan
 // satır üretmez. Üç çıktı (HTML/DOCX/UDF) yalnız bu işlevi çağırır.
 function reportIdentityParts(c) {
@@ -4863,20 +4868,25 @@ function reportIdentityParts(c) {
   add('assignmentDate', 'Görevlendirme tarihi', c && c.assignmentDate ? niceDate(c.assignmentDate) : '');
   const aDur = String((c && c.assignmentDurationDays) || '').trim();
   add('assignmentDuration', 'Verilen süre', aDur ? `${aDur} gün` : '');
-  // v2.722 — ERKEN TESLİM: önce UYAP alındısındaki GÖNDERİM tarihi, yoksa
+  // v2.946 — SON TESLİM TARİHİ yazılmadan "8 gün erken" doğrulanamıyordu.
+  const dueRaw = caseDueDate(c);
+  add('dueDate', 'Son teslim tarihi', dueRaw ? niceDate(dueRaw) : '');
+  // v2.722 — TESLİM DURUMU: önce UYAP alındısındaki GÖNDERİM tarihi, yoksa
   // rapor tarihi esas alınır. İkisi de yoksa satır yazılmaz. Değer uydurulmaz.
   const uyapDay = dateValueToDay(c && c.uyapReceipt && c.uyapReceipt.at);
   const reportDay = dateValueToDay(c && (c.reportDate || (c.report && c.report.date)));
   const basisDay = uyapDay || reportDay;
-  const dueDay = dateValueToDay(c && (c.assignment && c.assignment.dueDate ? c.assignment.dueDate : c.dueDate));
+  const dueDay = dateValueToDay(dueRaw);
   if (dueDay && basisDay) {
     const n = calendarDaysBetween(basisDay, dueDay);
     if (n != null) {
-      // v2.843 — Mahkeme belgesinde parantezli hesap açıklaması YOK: künye
-      // "28 gün erken" der. Dayanak artık ekranda: rapor tarihi rapor ekranı
-      // açılınca bugüne çekilir; elle sabitlenmiş eski tarihte dashboard notu
-      // farkı açıklar. Belge kendi hesabını anlatmaz.
-      add('earlyDelivery', 'Erken teslim', n > 0 ? `${n} gün erken` : n === 0 ? 'Süresinde' : `${Math.abs(n)} gün gecikmeli`);
+      // v2.946 — Sade dil: "8 gün erken" yerine "Süresinden 8 gün önce".
+      // Belge kendi hesabını anlatmaz (parantezli açıklama yok).
+      add(
+        'earlyDelivery',
+        'Teslim durumu',
+        n > 0 ? `Süresinden ${n} gün önce` : n === 0 ? 'Süresinde' : `Süresinden ${Math.abs(n)} gün sonra`
+      );
     }
   }
   add(
@@ -53064,6 +53074,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.946': {
+    title: 'Künye: son teslim tarihi ve tarihli UDF',
+    body:
+      'Künyeye “Son teslim tarihi” satırı eklendi; “Erken teslim: 8 gün erken” yerine “Teslim durumu: Süresinden 8 gün önce” yazıyor (geç teslimde “Süresinden N gün sonra”, tam gününde “Süresinde”). Böylece merci erken/geç teslimi kendisi doğrulayabilir. Ayrıca “Rapor tarihi” künyede varsayılan olarak açık: UYAP’a giden UDF alt bilgi taşımadığı için tarihsiz kalıyordu; artık UDF de tarihli. Mevcut dosyalarınız bozulmaz; bu iki satırı Rapor → Bölümler → Künye ayarlarından kapatabilirsiniz.'
+  },
   '2.945': {
     title: 'Rapor özeti sade Türkçeyle yazılır',
     body:

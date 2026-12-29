@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.945.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.946.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,33 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.946 — Künye: son teslim tarihi ve tarihli UDF
+
+### KULLANICI NE GÖRECEK
+- Künyeye **“Son teslim tarihi”** satırı eklendi (ör. 06.01.2027). Artık merci
+  “30 gün verilmiş, 8 gün erken” cümlesini kendi doğrulayabiliyor.
+- **“Erken teslim: 8 gün erken”** yerine sade dil: **“Teslim durumu: Süresinden
+  8 gün önce”**. Geç teslimde “Süresinden 4 gün sonra”, tam gününde “Süresinde”.
+- **“Rapor tarihi” künyede varsayılan açık.** Ölçülen kusur: UYAP’a giden UDF alt
+  bilgi (footer) taşımadığı için, tarih künyede kapalıyken **UDF tamamen
+  tarihsiz** kalıyordu (content.xml’de tarih 0 kez geçiyordu); HTML ve DOCX
+  tarihi alt bilgide yazıyordu. Artık üç çıktı da tarihli.
+- İki satırı istemezseniz **Rapor → Bölümler → Künye** ayarlarından kapatılır;
+  kapakta da “Son teslim tarihi” parçası vardır (varsayılan kapalı).
+- Mevcut dosyalarınız bozulmaz; veri değişmez.
+
+### TEKNİK
+- Şema: `identity` parçalarına `dueDate`, kapak parçalarına `dueDate`
+  (`defaultOff`); `identity.reportDate` artık varsayılan açık; `earlyDelivery`
+  etiketi “Teslim durumu”.
+- `caseDueDate(c)` tek kaynak (elle girilen `assignment.dueDate` önce gelir);
+  künye ve kapak aynı değeri kullanır.
+- Değer biçimi sadeleşti: `Süresinden N gün önce` / `Süresinde` /
+  `Süresinden N gün sonra`. Hesap değişmedi (UYAP gönderim tarihi varsa o,
+  yoksa rapor tarihi esas).
+- Test: birim (varsayılanlar, dört durum, etiket, son teslim değeri) + rapor
+  tutarlılık (varsayılan ayarda **UDF’te tarih**, DOCX/UDF/HTML eşitliği).
 
 ## v2.945 — Rapor özeti merciin anlayacağı dille yazılır
 

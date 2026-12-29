@@ -1,4 +1,4 @@
-# Özellikler (v2.945 — mevcut durum)
+# Özellikler (v2.946 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -913,6 +913,16 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
+
+## Künye: son teslim tarihi ve tarihli UDF (v2.946)
+
+- Künyede **Son teslim tarihi** ve **Teslim durumu** (“Süresinden 8 gün önce” /
+  “Süresinde” / “Süresinden N gün sonra”) yazar; “8 gün erken” tek başına
+  doğrulanamıyordu.
+- **Rapor tarihi** künyede varsayılan açık. Sebep: UDF alt bilgi taşımıyor;
+  tarih künyede kapalıyken UDF tarihsiz kalıyordu (ölçüldü: content.xml’de 0 kez).
+- Kapakta da “Son teslim tarihi” parçası vardır (varsayılan kapalı). İki satır
+  Rapor → Bölümler → Künye’den kapatılabilir; veri değişmez.
 
 ## Rapor özeti (v2.753 → sade dil v2.945)
 

@@ -12127,8 +12127,8 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
 {
   const S = __schemaMod;
   for (const [k, n] of [
-    ['cover', 19],
-    ['identity', 19],
+    ['cover', 20],
+    ['identity', 20],
     ['questions', 1],
     ['answers', 2],
     ['limits', 5],
@@ -13013,9 +13013,14 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   // alanları kapakta olduğu için künyede kapalı; erken teslim açık.
   eq('künye varsayılan merci açık', T.reportPartOn(c, 'identity', 'merci'), true);
   eq('künye varsayılan rapor no kapalı', T.reportPartOn(c, 'identity', 'reportNo'), false);
-  eq('künye varsayılan erken teslim açık', T.reportPartOn(c, 'identity', 'earlyDelivery'), true);
+  eq('künye varsayılan teslim durumu açık', T.reportPartOn(c, 'identity', 'earlyDelivery'), true);
   eq('künye varsayılan bilirkişi kapalı', T.reportPartOn(c, 'identity', 'expertName'), false);
-  // Erken teslim: son teslim 2026-02-01, rapor 2026-01-22 → 10 gün erken.
+  // v2.946 — UDF'te rapor tarihi yoktu: künyede varsayılan AÇIK olmalı.
+  eq('künye varsayılan rapor tarihi açık', T.reportPartOn(c, 'identity', 'reportDate'), true);
+  // v2.946 — "8 gün erken" doğrulanabilsin diye son teslim tarihi yazılır.
+  eq('künye varsayılan son teslim açık', T.reportPartOn(c, 'identity', 'dueDate'), true);
+  eq('son teslim tarihi yazılır', T.reportIdentityParts(c).find((p) => p.key === 'dueDate')?.value, '01.02.2026');
+  // Teslim durumu: son teslim 2026-02-01, rapor 2026-01-22 → süresinden 10 gün önce.
   const early = T.reportIdentityParts({
     ...c,
     reportDate: '2026-01-22',
@@ -13023,13 +13028,27 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   }).find((p) => p.key === 'earlyDelivery');
   // v2.842 — DAYANAK değerde yazılır: canlı "kalan gün" ile karışmasın.
   // v2.843 — Künye temiz: parantezli hesap açıklaması belgeye girmez.
-  eq('erken teslim hesaplanır', early && early.value, '10 gün erken');
+  eq('teslim durumu sade yazılır', early && early.value, 'Süresinden 10 gün önce');
+  eq('teslim durumu etiketi', early && early.label, 'TESLİM DURUMU');
+  // Aynı gün: "Süresinde"; geç: "Süresinden N gün sonra".
+  const onTime = T.reportIdentityParts({
+    ...c,
+    reportDate: '2026-02-01',
+    report: { ...c.report, date: '2026-02-01' }
+  }).find((p) => p.key === 'earlyDelivery');
+  eq('süresinde teslim', onTime && onTime.value, 'Süresinde');
+  const late = T.reportIdentityParts({
+    ...c,
+    reportDate: '2026-02-05',
+    report: { ...c.report, date: '2026-02-05' }
+  }).find((p) => p.key === 'earlyDelivery');
+  eq('geç teslim sade yazılır', late && late.value, 'Süresinden 4 gün sonra');
   const noDate = T.reportIdentityParts({
     ...c,
     reportDate: '',
     report: { ...c.report, date: '' }
   }).find((p) => p.key === 'earlyDelivery');
-  eq('tarih yoksa erken teslim satırı yok', noDate, undefined);
+  eq('tarih yoksa teslim durumu satırı yok', noDate, undefined);
   // v2.842 — KALAN GÜN (canlı) ile ERKEN TESLİM (sabit dayanak) ayrı sorulardır.
   const dc = T.emptyCaseForTest({ id: 'dlv' });
   dc.assignment = { date: '2026-12-07', durationDays: 30, dueDate: '2027-01-06', dueDateManual: true };
@@ -13067,7 +13086,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
     reportDate: '2026-01-25',
     report: { ...c.report, date: '2026-01-25' }
   }).find((p) => p.key === 'earlyDelivery');
-  eq('UYAP tarihi öncelikli', uyapEarly && uyapEarly.value, '12 gün erken');
+  eq('UYAP tarihi öncelikli', uyapEarly && uyapEarly.value, 'Süresinden 12 gün önce');
 
   const rev = [
     'expertField', 'registryNo', 'expertTitle', 'expertName', 'reportDate', 'inspectionDate',
