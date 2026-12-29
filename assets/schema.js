@@ -379,7 +379,7 @@ export const OBS_DEFS = [
     key: 'phoneRing',
     label: 'telefon zili / çalma sesi',
     short: 'zil sesi',
-    hint: 'Ortamda çalan telefon zili; konuşma değildir, arayan/aranan bilinmez. Görüşme için "telefon görüşmesi", zil anında konuşma varsa ayrıca "üst üste konuşma" işaretini kullanın.', reportHint: 'Ortamda çalan telefon zili; konuşma değildir, arayan/aranan bilinmez. Görüşme "telefon görüşmesi" işaretiyle, zil anındaki konuşma ayrıca "üst üste konuşma" işaretiyle gösterilir.'
+    hint: 'Ortamda çalan telefon zili; konuşma değildir, arayan/aranan bilinmez. Görüşme için "telefon görüşmesi", zil anında konuşma varsa ayrıca "eşzamanlı konuşma" işaretini kullanın.', reportHint: 'Ortamda çalan telefon zili; konuşma değildir, arayan/aranan bilinmez. Görüşme "telefon görüşmesi" işaretiyle, zil anındaki konuşma ayrıca "eşzamanlı konuşma" işaretiyle gösterilir.'
   },
   {
     key: 'noSpeech',

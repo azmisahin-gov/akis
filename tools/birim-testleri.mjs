@@ -12638,7 +12638,9 @@ console.log('\n[258] Yöntem dili: otomatik çözümleme terimi (v2.652)');
     false
   );
   eq('yöntemde bölümlendirme var', /Kayıtların incelenmesi ve bölümlendirme:/.test(D), true);
-  eq('yöntemde üst üste var', /üst üste/i.test(D), true);
+  // v2.951 — terim TEK: raporun tamamı "eşzamanlı konuşma" der.
+  eq('yöntemde eşzamanlı konuşma var', /eşzamanlı konuşma/i.test(D), true);
+  eq('yöntemde "üst üste konuşma" YOK', /üst üste konuşma/i.test(D), false);
   eq('yöntemde teslim var', /teslim ve iade/i.test(D), true);
   const R = T.REPORT_TEXT;
   eq('model hata metninde terim yok', /otomatik çözümleme/i.test(R.modelFailedNote || ''), false);
@@ -12774,7 +12776,7 @@ console.log('\n[265] Veriye dayalı yöntem, ayrı zaman bulguları, hukuki par�
   const lim = T.limitsMeasuredLines(t).join(' ');
   eq('aynı konuşmacı çakışması raporda işlem dili yok', /aynı konuşmacının bölümleri zaman bakımından çakışmaktadır/.test(lim), false);
   eq('eski birleşik ifade yok', /zaman çakışması veya tekrarı/.test(lim), false);
-  eq('üst üste konuşma gözlem işareti ayrı satır', /üst üste konuşma gözlem işareti vardır/.test(lim), true);
+  eq('eşzamanlı konuşma gözlem işareti ayrı satır', /eşzamanlı konuşma gözlem işareti vardır/.test(lim), true);
   eq('mükerrer yoksa sonuçta mükerrer cümlesi yok', /mükerrer/i.test(T.conclusionDraftText(c)), false);
 }
 console.log('\n[266] Üst üste konuşma ile sınır hatası ayrıldı (v2.661)');

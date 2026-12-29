@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.950 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.951 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -50,9 +50,9 @@ değişince kendiliğinden değişmez.
 >
 > Kayıtların incelenmesi ve bölümlendirme: Her kayıt, konuşmacı değişimleri ve konu geçişleri dikkate alınarak bölümlere ayrılmış; her bölümün başlangıç ve bitiş zamanı kayda işlenmiştir. Amaç, konuşmanın kayıt üzerinde kolayca bulunabilmesidir.
 >
-> Konuşmacılar ve üst üste konuşma: Konuşmacılar yalnız kayıt içinde ayırt edilmek amacıyla etiketlenmiştir; bu etiketler kimlik veya kişisel nitelik tespiti değildir. Aynı anda konuşulan aralıklar belirlenmiş ve kimin ne zaman duyulduğu gösterilmiştir. Duyulmayan içerik tahminle tamamlanmamıştır.
+> Konuşmacılar ve eşzamanlı konuşma: Konuşmacılar yalnız kayıt içinde ayırt edilmek amacıyla etiketlenmiştir; bu etiketler kimlik veya kişisel nitelik tespiti değildir. Aynı anda konuşulan aralıklar belirlenmiş ve kimin ne zaman duyulduğu gösterilmiştir. Duyulmayan içerik tahminle tamamlanmamıştır.
 >
-> Kontrol, okunabilirlik ve teslim: Metin ses kaydıyla karşılaştırılmış; anlaşılmayan, belirsiz veya üst üste gelen bölümler gizlenmeden işaretlenmiştir. Orijinal kayıtlar değiştirilmeden korunmuş, teslim ve iade bilgileri ilgili bölümde gösterilmiştir.
+> Kontrol, okunabilirlik ve teslim: Metin ses kaydıyla karşılaştırılmış; anlaşılmayan, belirsiz veya eşzamanlı bölümler gizlenmeden işaretlenmiştir. Orijinal kayıtlar değiştirilmeden korunmuş, teslim ve iade bilgileri ilgili bölümde gösterilmiştir.
 >
 > Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri kimlik tespiti değildir; anlaşılmayan yerler gizlenmez ve insan kontrolü esastır.
 >
@@ -83,7 +83,7 @@ Durum sütunu, metnin kaynakta gerçekten çağrılıp çağrılmadığını gö
 - **Tür:** otomatik açıklama
 - **Durum:** Aktif
 
-> Her kayıt için kayıt bilgisi, o kayıtta konuşanlar, varsa uyarılar ve zaman damgalı deşifre tablosu verilir. Bu açıklama her kayıtta yinelenmez. Aynı içeriği taşıyan mükerrer kayıtlar ayrıca gösterilir ve bir kez değerlendirilir; üst üste konuşmalar kimin ne zaman konuştuğunu göstermek üzere ayrıştırılır.
+> Her kayıt için kayıt bilgisi, o kayıtta konuşanlar, varsa uyarılar ve zaman damgalı deşifre tablosu verilir. Bu açıklama her kayıtta yinelenmez. Aynı içeriği taşıyan mükerrer kayıtlar ayrıca gösterilir ve bir kez değerlendirilir; eşzamanlı konuşmalar kimin ne zaman konuştuğunu göstermek üzere ayrıştırılır.
 
 **`answersIntro`**
 

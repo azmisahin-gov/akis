@@ -1,4 +1,4 @@
-# Özellikler (v2.950 — mevcut durum)
+# Özellikler (v2.951 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
@@ -476,19 +476,19 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 ## Konuşmacı kulvarları (v2.799)
 - Ekrandaki `spk-timeline` şeridinin rapor hâli: satır=konuşmacı, sütun=zaman.
 - Konuşulan kova konuşmacı rengiyle dolar; ■ konuşma, · sessizlik.
-- Aynı sütunda iki ■ üst üste konuşma; renk yalnız kolaylık, ■ siyah-beyazda da var.
+- Aynı sütunda iki ■ eşzamanlı konuşma; renk yalnız kolaylık, ■ siyah-beyazda da var.
 - Satır etiketi `S1 · Koca (arayan) — A`; altında kişi anahtarı.
 - Üç çıktı aynı (HTML arka plan, DOCX/UDF hücre dolgusu); varsayılan kapalı.
 
 ## Konuşma sırası listesi (v2.798)
 - Matris kaldırıldı; deşifre listesi diliyle `ZAMAN · KONUŞMACI · SÜRE`.
-- Bitişik aynı konuşmacı tek satırda birleşir; üst üste konuşma ayrı satırlarda.
+- Bitişik aynı konuşmacı tek satırda birleşir; eşzamanlı konuşma ayrı satırlarda.
 - Altında kişi anahtarı: `A = Koca (eş) · B = Ağabey (kardeş)`.
 - Parça adı “Konuşma sırası”; varsayılan kapalı; üç çıktı aynı.
 
 ## Zaman çizelgesi metin matris oldu (v2.797)
 - PNG grafik kaldırıldı; 16 aralıklı tablo: `ZAMAN · S1 · S2`, `■` konuşma,
-  `·` sessizlik; aynı satırda iki `■` üst üste konuşma.
+  `·` sessizlik; aynı satırda iki `■` eşzamanlı konuşma.
 - Anahtar: `S1 = Koca (arayan) — A`; hangi alanların görüneceği Grafik
   etiketleri onay kutularıyla belirlenir.
 - Görsel gömme/medya dosyası yok; HTML/DOCX/UDF aynı tabloyu basar.
@@ -913,6 +913,13 @@ anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** 
 - Diğer kayıtlar genel “Kayıt bloğu” varsayılanını kullanır; “varsayılana dön”
   özel ayarı siler. HTML/DOCX/UDF aynı; veri silinmez.
 - Parça başlığı/sırası şimdilik genel ayardan gelir.
+
+## Tek terim: eşzamanlı konuşma (v2.951)
+
+- Rapor ve ekran **“eşzamanlı konuşma”** der: yöntem, sınırlılık, bulgular
+  girişi, terim tablosu, süzgeç çipi, rozet, O kısayolu.
+- “üst üste konuşma” yalnız eski dosyaların tanınmasında (göç) kalır.
+- Anlam aynı: sorun değil, kimin ne zaman konuştuğunu gösteren bulgu.
 
 ## Yöntem metni üç seviye (v2.950)
 

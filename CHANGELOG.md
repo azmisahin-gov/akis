@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.950.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.951.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.951 — Tek terim: “eşzamanlı konuşma”
+
+### KULLANICI NE GÖRECEK
+- Rapor ve ekran **tek terim** kullanıyor: **“eşzamanlı konuşma”**.
+  Yöntem metni, sınırlılıklar, bulgular girişi, terim tablosu, süzgeç çipi,
+  bölüm rozeti ve **O** kısayolu aynı sözcüğü söyler.
+- Bulgularda “eşzamanlı”, yöntemde “üst üste” demesi bitti; etiketlerken hangi
+  terimi kullanacağınız konusunda tereddüt kalmaz.
+- Anlam değişmedi: eşzamanlı konuşma **sorun değil**, kimin ne zaman
+  konuştuğunu gösteren bulgu olarak yazılır; bilinçli çakışma raporu kilitlemez.
+- Eski dosyalar bozulmaz: “üst üste konuşma” yalnız eski metinlerin
+  tanınmasında (göç) kalır.
+
+### TEKNİK
+- `DEFAULT_METHOD` / `DETAILED_METHOD`: “Konuşmacılar ve eşzamanlı konuşma”,
+  “eşzamanlı bölümler”.
+- `s5Intro` (bulgular girişi), ölçülen/kısa sınırlılık cümleleri, terim tablosu
+  (`Eşzamanlı konuşma`), süzgeç/rozet/toast metinleri aynı terime çekildi.
+- `PREV_DEFAULT_METHOD*`/`LEGACY_DEFAULT_METHOD` **değişmedi**: birebir
+  karşılaştırmayla göç işareti olarak kullanılıyor.
+- Test: yöntem metninde “üst üste konuşma” **yok**, “eşzamanlı konuşma” var;
+  sınırlılık satırı eşzamanlı; üç çıktı eşitliği korunuyor.
 
 ## v2.950 — Yöntem metni dengeli gelir
 

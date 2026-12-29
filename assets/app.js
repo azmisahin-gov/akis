@@ -252,15 +252,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.950';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.950';
-import { openInUdfEditor } from './udf-editor.js?v=2.950';
-import { HELP_HTML } from './help-content.js?v=2.950';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.950';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.950';
-import { createStorage } from './storage/index.js?v=2.950';
-import { createPlatform } from './platform/index.js?v=2.950';
-import { iconSvg } from './icons.js?v=2.950';
+} from './schema.js?v=2.951';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.951';
+import { openInUdfEditor } from './udf-editor.js?v=2.951';
+import { HELP_HTML } from './help-content.js?v=2.951';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.951';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.951';
+import { createStorage } from './storage/index.js?v=2.951';
+import { createPlatform } from './platform/index.js?v=2.951';
+import { iconSvg } from './icons.js?v=2.951';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +277,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.950';
+} from './local-assistant.js?v=2.951';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +299,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.950';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.950';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.950';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.950';
+} from './assistant-tasks.js?v=2.951';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.951';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.951';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.951';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.950';
+const APP_VERSION = '2.951';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -740,7 +740,7 @@ Object.assign(REPORT_TEXT, {
   // v2.284 — kayıt altı blokları KISA etiketle tanıtılır; uzun açıklama
   // bölüm başında BİR KEZ verilir (her dosyada yinelenmez).
   s5Intro:
-    'Her kayıt için kayıt bilgisi, o kayıtta konuşanlar, varsa uyarılar ve zaman damgalı deşifre tablosu verilir. Bu açıklama her kayıtta yinelenmez. Aynı içeriği taşıyan mükerrer kayıtlar ayrıca gösterilir ve bir kez değerlendirilir; üst üste konuşmalar kimin ne zaman konuştuğunu göstermek üzere ayrıştırılır.',
+    'Her kayıt için kayıt bilgisi, o kayıtta konuşanlar, varsa uyarılar ve zaman damgalı deşifre tablosu verilir. Bu açıklama her kayıtta yinelenmez. Aynı içeriği taşıyan mükerrer kayıtlar ayrıca gösterilir ve bir kez değerlendirilir; eşzamanlı konuşmalar kimin ne zaman konuştuğunu göstermek üzere ayrıştırılır.',
   recordSpeakersHeading: 'Konuşmacılar (bu kayıt)',
   recordTranscriptHeading: 'Deşifre (zaman damgalı)',
   // Konuşmacı zaman çizelgesi (v2.600; v2.795'te ad ve okunabilirlik;
@@ -1311,9 +1311,9 @@ const DETAILED_METHOD = `İnceleme yöntemi: İnceleme kapsamında tarafıma sun
 
 Kayıtların incelenmesi ve bölümlendirme: Her kayıt, konuşmacı değişimleri ve konu geçişleri dikkate alınarak bölümlere ayrılmıştır. Bölüm sınırları konuşmanın doğru yerinden geçecek şekilde belirlenmiş; cümle ortasında kalan yerlerde bölüm gerekirse birleştirilmiş veya doğru sınırdan yeniden bölünmüştür. Her bölümün başlangıç ve bitiş zamanı kayda işlenmiştir. Amaç, mahkemenin konuşmayı kayıt üzerinde kolayca bulabilmesi ve okuyabilmesidir.
 
-Konuşmacılar ve üst üste konuşma: Konuşmacılar, kayıt içinde birbirinden ayırt edilmek amacıyla etiketlenmiştir; bu etiketler kimlik veya kişisel nitelik tespiti değildir. İki veya daha fazla kişinin aynı anda konuştuğu aralıklar ayrıca belirlenmiş; hangi konuşmacının hangi zaman aralığında duyulduğu gösterilmiştir. Üst üste konuşma, kimin ne zaman konuştuğunu gösteren bir bulgu olarak yazılmıştır. Arka planda duyulan başka konuşmalar, duyulabildiği ölçüde ayrıca belirtilmiş; duyulmayan içerik tahminle tamamlanmamıştır.
+Konuşmacılar ve eşzamanlı konuşma: Konuşmacılar, kayıt içinde birbirinden ayırt edilmek amacıyla etiketlenmiştir; bu etiketler kimlik veya kişisel nitelik tespiti değildir. İki veya daha fazla kişinin aynı anda konuştuğu aralıklar ayrıca belirlenmiş; hangi konuşmacının hangi zaman aralığında duyulduğu gösterilmiştir. Eşzamanlı konuşma, kimin ne zaman konuştuğunu gösteren bir bulgu olarak yazılmıştır. Arka planda duyulan başka konuşmalar, duyulabildiği ölçüde ayrıca belirtilmiş; duyulmayan içerik tahminle tamamlanmamıştır.
 
-Kontrol, okunabilirlik ve teslim: Oluşturulan metin, ilgili ses kaydı dinlenerek karşılaştırılmış; yanlış veya eksik duyulan sözler düzeltilmiş, konuşmacı ayrımları ve zaman bilgileri kontrol edilmiştir. Anlaşılmayan, belirsiz veya üst üste gelen bölümler gizlenmemiş; ilgili yerde açıkça işaretlenmiştir. Bölüm sınırları ve zaman sırası gözden geçirilmiş; aynı terim ve konuşmacı etiketleri rapor boyunca aynı anlamda kullanılmıştır. Rapor, mahkemenin ve tarafların ek açıklama istemeden okuyabileceği düzende hazırlanmıştır. Orijinal kayıtlar değiştirilmeden korunmuş; teslim ve iade bilgileri ilgili bölümde gösterilmiştir.
+Kontrol, okunabilirlik ve teslim: Oluşturulan metin, ilgili ses kaydı dinlenerek karşılaştırılmış; yanlış veya eksik duyulan sözler düzeltilmiş, konuşmacı ayrımları ve zaman bilgileri kontrol edilmiştir. Anlaşılmayan, belirsiz veya eşzamanlı bölümler gizlenmemiş; ilgili yerde açıkça işaretlenmiştir. Bölüm sınırları ve zaman sırası gözden geçirilmiş; aynı terim ve konuşmacı etiketleri rapor boyunca aynı anlamda kullanılmıştır. Rapor, mahkemenin ve tarafların ek açıklama istemeden okuyabileceği düzende hazırlanmıştır. Orijinal kayıtlar değiştirilmeden korunmuş; teslim ve iade bilgileri ilgili bölümde gösterilmiştir.
 
 Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri yalnızca kayıt içinde ayırt etme amacı taşır; kimlik tespiti değildir. Anlaşılmayan veya belirsiz bölümler gizlenmez; seçim yapılmadığında belirsizlik açıkça yazılır. Tek bir ön deşifre metnine dayanılmaz; insan kontrolü esastır.
 
@@ -1327,9 +1327,9 @@ const DEFAULT_METHOD = `İnceleme yöntemi: İnceleme kapsamında tarafıma sunu
 
 Kayıtların incelenmesi ve bölümlendirme: Her kayıt, konuşmacı değişimleri ve konu geçişleri dikkate alınarak bölümlere ayrılmış; her bölümün başlangıç ve bitiş zamanı kayda işlenmiştir. Amaç, konuşmanın kayıt üzerinde kolayca bulunabilmesidir.
 
-Konuşmacılar ve üst üste konuşma: Konuşmacılar yalnız kayıt içinde ayırt edilmek amacıyla etiketlenmiştir; bu etiketler kimlik veya kişisel nitelik tespiti değildir. Aynı anda konuşulan aralıklar belirlenmiş ve kimin ne zaman duyulduğu gösterilmiştir. Duyulmayan içerik tahminle tamamlanmamıştır.
+Konuşmacılar ve eşzamanlı konuşma: Konuşmacılar yalnız kayıt içinde ayırt edilmek amacıyla etiketlenmiştir; bu etiketler kimlik veya kişisel nitelik tespiti değildir. Aynı anda konuşulan aralıklar belirlenmiş ve kimin ne zaman duyulduğu gösterilmiştir. Duyulmayan içerik tahminle tamamlanmamıştır.
 
-Kontrol, okunabilirlik ve teslim: Metin ses kaydıyla karşılaştırılmış; anlaşılmayan, belirsiz veya üst üste gelen bölümler gizlenmeden işaretlenmiştir. Orijinal kayıtlar değiştirilmeden korunmuş, teslim ve iade bilgileri ilgili bölümde gösterilmiştir.
+Kontrol, okunabilirlik ve teslim: Metin ses kaydıyla karşılaştırılmış; anlaşılmayan, belirsiz veya eşzamanlı bölümler gizlenmeden işaretlenmiştir. Orijinal kayıtlar değiştirilmeden korunmuş, teslim ve iade bilgileri ilgili bölümde gösterilmiştir.
 
 Bilimsel dayanak: Yöntem, ses kaydının doğrudan dinlenmesine ve zaman damgalı deşifrenin kayıtla karşılaştırılmasına dayanır. Konuşmacı etiketleri kimlik tespiti değildir; anlaşılmayan yerler gizlenmez ve insan kontrolü esastır.
 
@@ -15471,7 +15471,7 @@ const SEG_FILTERS = [
   ['merge', 'Birleştirme adayı', 'Aynı konuşmacı, kısa, cümle sonu yok, boşluk ≤0,5 sn — birleştirmeye uygun (işaret; otomatik birleştirmez).'],
   ['boundary', 'Sınır önerisi', 'Böl/bitir için gerekçeli öneri var. Rozet ve panel; otomatik uygulanmaz.'],
   ['long', 'Uzun · bölünmeli', 'Tek bölüm 45 sn üstünde; bölmeyi düşünün.'],
-  ['overlap', 'Üst üste (gözlem)', 'Gözlem işareti: üst üste konuşma.'],
+  ['overlap', 'Eşzamanlı (gözlem)', 'Gözlem işareti: eşzamanlı konuşma.'],
   ['inaudibleObs', 'Anlaşılmayan (gözlem)', 'Gözlem işareti: anlaşılmayan bölüm.'],
   ['notAudible', 'Duyulmuyor (gözlem)', 'Gözlem işareti: ses yok/çok kısık; işitilmiyor.'],
   ['distance', 'Uzaktan (gözlem)', 'Gözlem işareti: uzaktan/zayıf konuşma.'],
@@ -15920,7 +15920,7 @@ function segQuickCheck(s, prev) {
   else if (d < 1.2) reasons.push('çok kısa bölüm');
   if (segmentRepetitionFlag(s)) reasons.push('model tekrarı');
   const o = s.obs || {};
-  if (o.overlap) reasons.push('üst üste konuşma işaretli');
+  if (o.overlap) reasons.push('eşzamanlı konuşma işaretli');
   if (o.inaudible) reasons.push('anlaşılmaz işaretli');
   if (prev && !segmentsSimultaneous(s, prev)) {
     // Farklı konuşmacıların bilinçli üst üste konuşması hızlı onayı engellemez.
@@ -17488,7 +17488,7 @@ function openSegMenu(m, index, anchor) {
     `<button role="menuitem" data-split-silence="${index}" title="Bölüm içindeki en uzun sessizliği bulur; onaydan sonra oradan böler.">Sessizlikten böl</button>` +
     `<button role="menuitem" data-split-play="${index}" title="Oynatma imlecinden böler ve yeni bölümü hemen dinletir.">Böl ve dinlet</button>` +
     `<button role="menuitem" data-nested-seg="${index}" title="A–B aralığını başka konuşmacının sözü olarak bu bölümün İÇİNE yerleştirir (E). Ana konuşmacı susmadıysa kullanın; ana bölüm bölünmez, araya yeni satır girer.">Eşzamanlı bölüm (A–B)</button>` +
-    `<button role="menuitem" data-duplicate-seg="${index}" title="Aynı zaman aralığında ikinci bir bölüm oluşturur. Üst üste konuşmada iki konuşmacıyı ayrı bölümlerde tutmak için kullanın; sınırları ana dalgada sürükleyin.">Çoğalt (üst üste)</button>` +
+    `<button role="menuitem" data-duplicate-seg="${index}" title="Aynı zaman aralığında ikinci bir bölüm oluşturur. Eşzamanlı konuşmada iki konuşmacıyı ayrı bölümlerde tutmak için kullanın; sınırları ana dalgada sürükleyin.">Çoğalt (üst üste)</button>` +
     `<button role="menuitem" data-retranscribe-seg="${index}" aria-keyshortcuts="Alt+Ç" title="Bu bölümün ses aralığını yeniden çözümler (Alt+Ç). Diğer bölümlere dokunmaz.">↻ Bu aralığı çözümle</button>` +
     `<button role="menuitem" data-suggest-speaker="${index}">≈ Konuşmacıyı tahmin et</button>` +
     `<button role="menuitem" data-assistant-seg="${index}" title="Seçili metni veya bölümün tamamını yerel modele gönderir; kabul etmeden metne yazılmaz.">Yerel yardımcı (seçim veya bölüm)</button>` +
@@ -18310,7 +18310,7 @@ function segmentWorkSummary(s, opts = {}) {
       tone: sim ? 'info' : 'warn'
     });
   }
-  if (o.overlap) flags.push({ key: 'overlap', label: 'Üst üste gözlem', hint: 'Bu aralıkta üst üste konuşma gözlem işareti konmuş.', tone: 'warn' });
+  if (o.overlap) flags.push({ key: 'overlap', label: 'Eşzamanlı gözlem', hint: 'Bu aralıkta eşzamanlı konuşma gözlem işareti konmuş.', tone: 'warn' });
   if (o.inaudible) flags.push({ key: 'inaudibleObs', label: 'Anlaşılmayan gözlem', hint: 'Bu aralık anlaşılmayan gözlem işaretiyle işaretlenmiş.', tone: 'warn' });
   if (o.noSpeech) flags.push({ key: 'noSpeech', label: 'Sessizlik gözlem', hint: 'Konuşma yok olarak işaretlenmiş (ölçülen sessizlik oranından ayrıdır).', tone: 'info' });
   if (o.phone) flags.push({ key: 'phone', label: 'Telefon gözlem', hint: 'Telefon görüşmesi olarak işaretlenmiş.', tone: 'info' });
@@ -21352,8 +21352,8 @@ function toggleOverlapHotkey(m, card) {
   scheduleLightRefresh(m);
   showToast(
     s.obs.overlap
-      ? `Bölüm ${idx + 1}: üst üste konuşma işaretlendi.`
-      : `Bölüm ${idx + 1}: üst üste konuşma işareti kaldırıldı.`
+      ? `Bölüm ${idx + 1}: eşzamanlı konuşma işaretlendi.`
+      : `Bölüm ${idx + 1}: eşzamanlı konuşma işareti kaldırıldı.`
   );
   return true;
 }
@@ -23226,7 +23226,7 @@ function liveStripBodyHtml(st) {
     })
     .join('');
   const ov = st.overlap
-    ? `<span class="live-overlap" title="Zaman damgaları çakışıyor: aynı anda birden fazla bölüm var. Bu bir ses analizi değildir.">üst üste · ${st.speakers.length} konuşmacı</span>`
+    ? `<span class="live-overlap" title="Zaman damgaları çakışıyor: aynı anda birden fazla bölüm var. Bu bir ses analizi değildir.">eşzamanlı · ${st.speakers.length} konuşmacı</span>`
     : '';
   return chips + ov;
 }
@@ -25090,7 +25090,7 @@ function insertSimultaneousSegment(m, index, opts = {}) {
     return {
       ok: false,
       reason: 'sameSpeaker',
-      text: 'Eşzamanlı bölüm ana bölümle AYNI konuşmacıya atanamaz; üst üste konuşan kişi başka olmalı.'
+      text: 'Eşzamanlı bölüm ana bölümle AYNI konuşmacıya atanamaz; eşzamanlı konuşan kişi başka olmalı.'
     };
   }
   for (let i = 0; i < segs.length; i++) {
@@ -35535,7 +35535,7 @@ function recordSectionDefs(c) {
             ['Deşifre', 'Ses kaydında duyulan konuşmanın yazıya dökülmesi.'],
             ['Zaman kodu [SS:DD:SS.mmm]', 'Kaydın başından itibaren saat:dakika:saniye.milisaniye. Örnek: 00:01:23.450 = 1 dakika 23 saniye 450 milisaniye.'],
             ['Konuşmacı Kodu (S1, S2…)', 'Aynı kayıtta konuşanları ayırt etmek için verilen geçici ad. Kimlik tespiti değildir; her kayıtta S1’den başlar.'],
-            ['Eşzamanlı konuşma (üst üste konuşma)', 'İki veya daha fazla kişinin aynı anda konuşması. Bir sorun değil, kimin ne zaman konuştuğunu gösteren bulgudur; mümkün olduğunca ayrıştırılır.'],
+            ['Eşzamanlı konuşma', 'İki veya daha fazla kişinin aynı anda konuşması. Bir sorun değil, kimin ne zaman konuştuğunu gösteren bulgudur; mümkün olduğunca ayrıştırılır.'],
             // v2.835 — İç içe satırın ne demek olduğu SADE dille, tablo okunurken
             // başvurulacak yerde yazılır. B numarası gerektirmez (NO sütunu
             // varsayılan kapalı); "üstteki satır" denmez, çünkü ikinci karşılığın
@@ -36412,7 +36412,7 @@ function limitsMeasuredLines(c) {
     );
   if (f.overlapObs)
     lines.push(
-      `${f.overlapObs} bölümde üst üste konuşma gözlem işareti vardır; bu aralıklarda konuşmacıların ayrıştırılması zorlaşabilir. Kimin ne zaman konuştuğu konuşmacı–metin zaman grafiğinde gösterilmiştir.`
+      `${f.overlapObs} bölümde eşzamanlı konuşma gözlem işareti vardır; bu aralıklarda konuşmacıların ayrıştırılması zorlaşabilir. Kimin ne zaman konuştuğu konuşmacı–metin zaman grafiğinde gösterilmiştir.`
     );
   return lines;
 }
@@ -36504,7 +36504,7 @@ function conclusionDraftText(c) {
     );
   if (f.overlapObs)
     bits.push(
-      `${f.overlapObs} bölümde üst üste konuşma gözlem işareti vardır; bu aralıklarda kimin ne zaman konuştuğu konuşmacı–metin zaman grafiğinde gösterilmiştir.`
+      `${f.overlapObs} bölümde eşzamanlı konuşma gözlem işareti vardır; bu aralıklarda kimin ne zaman konuştuğu konuşmacı–metin zaman grafiğinde gösterilmiştir.`
     );
   if (reviewed >= total) {
     bits.push(
@@ -36547,8 +36547,8 @@ function limitationsBriefText(c) {
   if (r.ambiguousUnchosen) bits.push(`${r.ambiguousUnchosen} bölümde iki okuma mümkün (seçim yok)`);
   if (f.clipped) bits.push(`${f.clipped} kayıtta kırpılma`);
   if (f.silenceSegments) bits.push(`${f.silenceSegments} bölümde konuşma yok`);
-  if (f.overlapObs) bits.push(`${f.overlapObs} bölümde üst üste konuşma gözlemi`);
-  if (tk.simultaneous) bits.push(`${tk.simultaneous} bölümde bilinçli üst üste konuşma`);
+  if (f.overlapObs) bits.push(`${f.overlapObs} bölümde eşzamanlı konuşma gözlemi`);
+  if (tk.simultaneous) bits.push(`${tk.simultaneous} bölümde bilinçli eşzamanlı konuşma`);
   if (f.voiceOutliers) bits.push(`${f.voiceOutliers} bölümde ses tutarlılığı şüphesi`);
   const emptyFiles = ((c && c.materials) || []).filter((m) => matSize(m) === 0).length;
   if (emptyFiles) bits.push(`${emptyFiles} kayıt 0 bayt`);
@@ -53133,6 +53133,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.951': {
+    title: 'Tek terim: “eşzamanlı konuşma”',
+    body:
+      'Raporun tamamı ve ekran artık aynı terimi kullanıyor: “eşzamanlı konuşma”. Yöntem metni, sınırlılıklar, bulgular girişi, terim tablosu, süzgeç çipi, bölüm rozeti ve O kısayolu aynı sözcüğü söyler; “üst üste konuşma” yalnız eski dosyaların tanınmasında kaldı. Metinlerin anlamı değişmedi; eşzamanlı konuşma yine sorun değil, kimin ne zaman konuştuğunu gösteren bulgu olarak yazılır.'
+  },
   '2.950': {
     title: 'Yöntem metni dengeli gelir',
     body:

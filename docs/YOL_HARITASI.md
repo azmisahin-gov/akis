@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.950.**
+yazılır. **Güncel sürüm: v2.951.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.951 Tek terim: eşzamanlı konuşma** (2026-12-29):
+> Rapor ve ekran “eşzamanlı konuşma” der; yöntemdeki “üst üste” kalktı (göç metinleri hariç). Süzgeç, rozet, O kısayolu ve terim tablosu aynı sözcüğü kullanır; anlam değişmez.
 
 > **v2.950 Yöntem metni dengeli** (2026-12-29):
 > Yöntem alanı boşsa aynı yedi başlık kısa paragraflarla yazılır (dengeli varsayılan). “Ayrıntılı taslak” eski uzun metni, “Kısa taslak” tek paragrafı verir; varsayılan ile ayrıntılı artık aynı görünmez.
