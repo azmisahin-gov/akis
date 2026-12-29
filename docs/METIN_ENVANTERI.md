@@ -1,6 +1,6 @@
 # Metin Envanteri (uygulamadaki tüm belge metinleri)
 
-**Üretildiği uygulama sürümü:** v2.941 (kaynaktan okunur)
+**Üretildiği uygulama sürümü:** v2.942 (kaynaktan okunur)
 
 Bu dosya **koddaki güncel metinleri** tek yerde toplar. Amacı hukuk danışmanlığı ve
 denetimde “hangi metin, hangi belgede, hangi koşulda, kim düzenleyebilir” sorusunu
@@ -1352,29 +1352,29 @@ sabitlerinden gelmediği için gözden kaçabilir. Tarama bunu engeller.
 | `letterDefaultBody` | 37124 | belge metni | Mahkemenizin dosyasında tarafıma tevdi edilen bilirkişilik görevi kapsamında hazırlanan bilirkişi raporu EK-1 olarak sunulmaktadır. |
 | `letterDefaultBody` | 37128 | belge metni | İncelemeye ilişkin teknik destek belgeleri EK-2 ve devamındaki eklerde sunulmuştur. |
 | `letterPaperHtml` | 37229 | belge metni | Bu alanları Dosya sayfasından tamamlayın; eksik bilgiyle üst yazı üretilmez. |
-| `renderReport` | 38463 | parça (dinamik) | yerde aynı konuşmacının bölümleri zaman bakımından çakışıyor ( |
-| `renderReport` | 38465 | belge metni | ); sınırlar düzeltilmeden rapor çıktısı kilitlidir. |
-| `renderReport` | 38471 | belge metni | Teknik inceleme konusu girilmedi; görevlendirme bölümünde bu satır görünmez. |
-| `renderReport` | 38473 | belge metni | Görevlendirme kapsamı ve sınırları girilmedi; raporda “Kapsam ve sınırlar” satırı görünmez. |
-| `renderReport` | 38478 | belge metni | Teknik sınırlılıklar yazılmadı; bölüm varsayılan yer tutucu cümleyle yazılır. |
-| `renderReport` | 38483 | belge metni | İnceleme yöntemi varsayılan metinle yazıldı; kendi yönteminizi doğrulayın. |
-| `renderReport` | 38495 | parça (dinamik) | kayıt dosyası boş (0 bayt); bu kayıtlar bakımından deşifre oluşturulamaz. |
-| `renderReport` | 38498 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
-| `renderReport` | 38509 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
-| `renderReport` | 38515 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
-| `renderReport` | 38525 | parça (dinamik) | bölüm “Anlaşılmadı” olarak işaretli. Bu bölümlerde metin yazılmaması doğrudur; rapor bu bölümleri “anlaşılmadı” olarak yazar. |
-| `renderReport` | 38546 | parça (dinamik) | onaylı deşifre bölümünde anlamlı metin yok (dolgu/boş). |
-| `renderReport` | 38548 | parça (dinamik) | onaylı deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
-| `renderReport` | 38556 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
-| `docxLetterXml` | 39560 | belge metni | Ön envanter hazır değil: mahkeme/merci, dosya no ve bilirkişi adı eksik. |
-| `docxXml` | 39929 | belge metni | Konuşmacı Kodu: S1/S2 (kayıt içi). Kişi Kodu: A/B/C (dosya geneli). |
-| `udfDocument` | 40628 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
-| `udfDocument` | 40631 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
-| `udfDocument` | 40636 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
-| `udfDocument` | 41648 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
-| `udfDocument` | 41663 | hata/arayüz | Ön envanter UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
-| `udfDocument` | 41665 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
-| `udfDocument` | 41666 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `renderReport` | 38472 | parça (dinamik) | yerde aynı konuşmacının bölümleri zaman bakımından çakışıyor ( |
+| `renderReport` | 38474 | belge metni | ); sınırlar düzeltilmeden rapor çıktısı kilitlidir. |
+| `renderReport` | 38480 | belge metni | Teknik inceleme konusu girilmedi; görevlendirme bölümünde bu satır görünmez. |
+| `renderReport` | 38482 | belge metni | Görevlendirme kapsamı ve sınırları girilmedi; raporda “Kapsam ve sınırlar” satırı görünmez. |
+| `renderReport` | 38487 | belge metni | Teknik sınırlılıklar yazılmadı; bölüm varsayılan yer tutucu cümleyle yazılır. |
+| `renderReport` | 38492 | belge metni | İnceleme yöntemi varsayılan metinle yazıldı; kendi yönteminizi doğrulayın. |
+| `renderReport` | 38504 | parça (dinamik) | kayıt dosyası boş (0 bayt); bu kayıtlar bakımından deşifre oluşturulamaz. |
+| `renderReport` | 38507 | parça (dinamik) | gün önce geçti; rapor gecikmeli teslim ediliyor. |
+| `renderReport` | 38518 | parça (dinamik) | kaydın teslim bilgisi (ortam türü/teslim eden) girilmedi; raporda "—" olarak görünecek. |
+| `renderReport` | 38524 | parça (dinamik) | kaydın delil günlüğünde zincir kırığı var; günlük sonradan değiştirilmiş olabilir. |
+| `renderReport` | 38534 | parça (dinamik) | bölüm “Anlaşılmadı” olarak işaretli. Bu bölümlerde metin yazılmaması doğrudur; rapor bu bölümleri “anlaşılmadı” olarak yazar. |
+| `renderReport` | 38555 | parça (dinamik) | onaylı deşifre bölümünde anlamlı metin yok (dolgu/boş). |
+| `renderReport` | 38557 | parça (dinamik) | onaylı deşifre bölümünde model tekrarı olasılığı var; kaydı dinleyerek doğrulayın. |
+| `renderReport` | 38565 | parça (dinamik) | önerilen 1–3 cümle veya 15–30 sn, üst sınır 45 sn. |
+| `docxLetterXml` | 39569 | belge metni | Ön envanter hazır değil: mahkeme/merci, dosya no ve bilirkişi adı eksik. |
+| `docxXml` | 39938 | belge metni | Konuşmacı Kodu: S1/S2 (kayıt içi). Kişi Kodu: A/B/C (dosya geneli). |
+| `udfDocument` | 40637 | hata/arayüz | UDF oluşturma bileşeni yüklenemedi. Sayfayı yenileyip tekrar deneyin. |
+| `udfDocument` | 40640 | hata/arayüz | Boş UYAP UDF şablonu bulunamadı. templates/BOS.udf dosyasını kontrol edin. |
+| `udfDocument` | 40645 | belge metni | Boş UYAP UDF şablonunun sayfa veya stil tanımları okunamadı. |
+| `udfDocument` | 41657 | hata/arayüz | UDF XML yapısı doğrulanamadı; çıktı oluşturulmadı. |
+| `udfDocument` | 41672 | hata/arayüz | Ön envanter UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `udfDocument` | 41674 | hata/arayüz | Üst yazı UDF oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
+| `udfDocument` | 41675 | hata/arayüz | UDF raporu oluşturuldu. UYAP Editöründe son görünümü kontrol edin. |
 
 ## 7) Kısa etiket ve başlıklar (60 karakterden kısa)
 

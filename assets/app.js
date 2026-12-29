@@ -249,15 +249,15 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.941';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.941';
-import { openInUdfEditor } from './udf-editor.js?v=2.941';
-import { HELP_HTML } from './help-content.js?v=2.941';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.941';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.941';
-import { createStorage } from './storage/index.js?v=2.941';
-import { createPlatform } from './platform/index.js?v=2.941';
-import { iconSvg } from './icons.js?v=2.941';
+} from './schema.js?v=2.942';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.942';
+import { openInUdfEditor } from './udf-editor.js?v=2.942';
+import { HELP_HTML } from './help-content.js?v=2.942';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.942';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.942';
+import { createStorage } from './storage/index.js?v=2.942';
+import { createPlatform } from './platform/index.js?v=2.942';
+import { iconSvg } from './icons.js?v=2.942';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -274,7 +274,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.941';
+} from './local-assistant.js?v=2.942';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -296,17 +296,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.941';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.941';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.941';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.941';
+} from './assistant-tasks.js?v=2.942';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.942';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.942';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.942';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.941';
+const APP_VERSION = '2.942';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -37296,7 +37296,7 @@ function renderLetterFields(c) {
           .join('')}</ul><button type="button" class="mini-button" data-letter-goto="case">Dosya bilgilerine git</button></div>`
       : '') +
     letterFieldHtml('Yer', 'place', L.place, { placeholder: 'ör. Antalya', title: 'Yazının altına yazılacak yer. Boşsa yalnız tarih yazılır.' }) +
-    letterFieldHtml('Tarih', 'date', L.date, { type: 'date', title: 'Üst yazının kendi tarihi. Boşsa ilk açılışta BİR KEZ bugün yazılır ve kayda geçer; sonra değişmez.' }) +
+    letterFieldHtml('Tarih', 'date', L.date, { type: 'date', title: 'Üst yazının kendi tarihi. Elle değiştirmezseniz rapor tarihini izler; yazdığınızda sabitlenir.' }) +
     letterFieldHtml('Konu', 'subject', L.subject, { placeholder: m.subject, title: 'Boşsa varsayılan konu yazılır.' }) +
     letterFieldHtml('Muhatap (isteğe bağlı)', 'addressee', L.addressee, {
       placeholder: m.courtLine || 'Muhatap adı',
@@ -38070,15 +38070,24 @@ function refreshLetterStatus(c) {
   }
 }
 
+// v2.942 — Üst yazı tarihi: elle yazılmadıysa RAPOR TARİHİNİ izler; elle
+// yazıldıysa sabit kalır. Paket ertesi gün açılınca tarih eskimez.
+function letterDateValue(c, today) {
+  const L = normalizeLetter((c && c.letter) || {});
+  if (L.dateManual && L.date) return L.date;
+  const reportDate = String((c && c.report && c.report.date) || (c && c.reportDate) || '').trim();
+  return reportDate || today || dateToday();
+}
 function renderLetter() {
   const c = currentCase();
   if (!c) return;
   applyDocumentTitle(c);
-  // ÜST YAZI TARİHİ (standart §2.7): boşsa BİR KEZ bugün yazılır ve kayda geçer;
-  // her açılışta sessizce değişmez. Dosya açmak `updatedAt`i tazelemez.
+  // ÜST YAZI TARİHİ (v2.942): elle yazılmadıysa rapor tarihini izler; elle
+  // yazıldıysa sessizce değişmez. Dosya açmak `updatedAt`i tazelemez.
   const L = normalizeLetter(c.letter || {});
-  if (!L.date) {
-    c.letter = { ...L, date: dateToday() };
+  const wantDate = letterDateValue(c);
+  if (L.date !== wantDate) {
+    c.letter = { ...L, date: wantDate };
     persist({ touch: false });
   }
   applyLetterFormat();
@@ -49402,6 +49411,9 @@ document.addEventListener('click', (e) => {
     if (!c) return;
     c.letter = normalizeLetter(c.letter || {});
     const field = el.dataset.letterField;
+    // v2.942 — Tarihi kullanıcı yazdıysa sabitlenir; boşaltılırsa rapor
+    // tarihini izlemeye döner.
+    if (field === 'date') c.letter.dateManual = !!String(el.value || '').trim();
     if (field === 'signaturePhysical') {
       c.letter.signatureMode = el.checked ? 'physical' : 'electronic';
     } else {
@@ -49646,7 +49658,11 @@ if (ministryBox)
       updatedAt: new Date().toISOString()
     };
     persist();
-    renderReportReadiness(c);
+    // v2.942 — Listeyi YENİDEN ÇİZME: <details> kapanıyordu. Yalnız sayacı
+    // güncelle; işaret ve açık liste yerinde kalsın.
+    const done = MINISTRY_CHECK_ITEMS.filter(([k]) => c.ministryChecklist[k]).length;
+    const pill = ministryBox.querySelector('.mc-head .subtle-pill');
+    if (pill) pill.textContent = `${done}/${MINISTRY_CHECK_ITEMS.length}`;
   });
 const readyBox = $('#reportReadiness');
 if (readyBox)
@@ -52940,6 +52956,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.942': {
+    title: 'Üst yazı tarihi ve Bakanlık listesi düzeldi',
+    body:
+      'Üst yazı tarihi artık rapor tarihini izler; paket ertesi gün açılsa da tarih eskimez. Tarihi elle yazarsanız sabitlenir; alanı boşaltırsanız yeniden rapor tarihine döner. Bakanlık usul kontrolünde bir maddeyi işaretlediğinizde liste kapanmaz; açık kalır ve başlıktaki sayaç (0/7 → 1/7) yerinde güncellenir. Bu liste kişisel usul kontrolüdür; rapora, UDF/DOCX’e ve belge paketine girmez, dosya/paketle taşınır.'
+  },
   '2.941': {
     title: 'Dosya sayfasındaki düğmeler yeniden çalışıyor',
     body:

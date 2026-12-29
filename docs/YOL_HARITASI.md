@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.941.**
+yazılır. **Güncel sürüm: v2.942.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.942 Teslim ekranı: üst yazı tarihi + Bakanlık listesi** (2026-12-29):
+> Üst yazı tarihi rapor tarihini izler; elle yazılınca sabitlenir. Bakanlık usul kontrolünde işaretleme listeyi kapatmaz; sayaç yerinde güncellenir. Liste rapora/pakete girmez. Akış 586/586.
 
 > **v2.941 Dosya şablonu düğmeleri çalışır** (2026-12-29):
 > Şablondan sonradan klonlanan Dosya formunda “Bu dosyayı arşivle”, “Ekip üyesi ekle” ve “Süreye göre hesapla” düğmeleri ölüydü; artık `#casePageBody` delegasyonuyla çalışır. Akış 584/584.

@@ -2738,6 +2738,9 @@ export function emptyLetter() {
   return {
     place: '', // "Antalya" — boşsa yazılmaz
     date: '', // boşsa rapor tarihi
+    // v2.942 — Tarih KULLANICI tarafından yazıldıysa sabitlenir; yazılmadıysa
+    // rapor tarihini izler. Böylece paket ertesi gün açılınca tarih eskimez.
+    dateManual: false,
     addressee: '', // boşsa mahkeme adından türetilir
     subject: '', // boşsa varsayılan konu
     bodyText: '', // boşsa varsayılan gövde (tek kaynak)
@@ -2761,6 +2764,7 @@ export function normalizeLetter(v) {
   }
   out.signatureMode = out.signatureMode === 'physical' ? 'physical' : 'electronic';
   out.showReference = out.showReference !== false;
+  out.dateManual = out.dateManual === true;
   // v2.387 — kaldırılan ölü alanlar eski kayıttan TAŞINMAZ.
   delete out.enabled;
   delete out.showRegistry;

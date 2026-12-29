@@ -148,7 +148,7 @@ const EXPOSE = [
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'centeredScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'recentWorkPace', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
   'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'simultaneousSpeakerChoices', 'SIMULTANEOUS_EDGE_TOL', 'isCaseLocked', 'lockSignature', 'captureLockBaselines', 'captureCaseLockBaseline', 'revertLockedCases', 'lockBlockedSegKey', 'LOCK_TRANSIENT_KEYS', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'boundaryIssueNote', 'boundaryDismissedFor', 'saveBoundaryDismissed', 'hiddenBoundaryCount', 'textTagsHiddenFor', 'setTextTagsHidden', 'hiddenTextTagsCount', 'TEXT_TAGS_HIDDEN_KEY', 'BOUNDARY_DISMISS_KEY', 'BOUNDARY_DISMISS_MAX', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
-  'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'reportStructureModel', 'reportStructureHtml',
+  'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'letterDateValue', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
   'QUICK_TAGS', 'QUICK_TAG_GROUPS', 'QUICK_TAG_DEFS', 'quickTagButton', 'quickMenuHtml', 'quickTagRecent', 'rememberQuickTag', 'filterQuickMenu',
@@ -8471,6 +8471,9 @@ console.log('[108e] Ses profili ve spektral benzerlik (v2.787)');
   eq('bilinmeyen alan korunur', L.gelecek, 'x');
   eq('ölü alan taşınmaz (enabled)', L.enabled, undefined);
   eq('ölü alan taşınmaz (showRegistry)', L.showRegistry, undefined);
+  // v2.942 — Üst yazı tarihi elle yazıldı mı?
+  eq('dateManual normalize', S.normalizeLetter({ dateManual: true }).dateManual, true);
+  eq('dateManual varsayılan false', S.normalizeLetter({}).dateManual, false);
 
   // MODEL: hazır dosya
   const c = T.emptyCaseForTest({
@@ -8487,6 +8490,19 @@ console.log('[108e] Ses profili ve spektral benzerlik (v2.787)');
   eq('mahkeme satırı bitişik ek', m.courtLine, 'ANTALYA 4. ASLİYE HUKUK MAHKEMESİNE');
   eq('konu varsayılan', m.subject, 'Bilirkişi Raporunun Sunulması');
   eq('tarih rapor tarihinden', m.dateText, '15.11.2026');
+  // v2.942 — Üst yazı tarihi: elle yazılmadıysa rapor tarihini izler.
+  eq('üst yazı tarihi rapor tarihini izler', T.letterDateValue({ report: { date: '2026-12-29' } }, '2026-12-30'), '2026-12-29');
+  eq('üst yazı tarihi boşsa bugün', T.letterDateValue({ report: { date: '' } }, '2026-12-30'), '2026-12-30');
+  eq(
+    'elle yazılan üst yazı tarihi sabit',
+    T.letterDateValue({ report: { date: '2026-12-29' }, letter: { date: '2026-12-31', dateManual: true } }, '2026-12-30'),
+    '2026-12-31'
+  );
+  eq(
+    'boş elle tarih izlemeye döner',
+    T.letterDateValue({ report: { date: '2026-12-29' }, letter: { date: '', dateManual: true } }, '2026-12-30'),
+    '2026-12-29'
+  );
   eq('EK-1 rapor', m.annexes.map((a) => a.no + ' ' + a.display).join('|'), 'EK-1 Bilirkişi Raporu');
   eq('sicil otomatik', m.signerRegistry, 'Bilirkişilik Sicil No: 1234');
   eq('ilk paragraf standart cümle', /bilirkişi raporu EK-1 olarak sunulmaktadır/.test(m.paragraphs[0]), true);

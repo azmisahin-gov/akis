@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.941.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.942.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.942 — Teslim ekranı: üst yazı tarihi ve Bakanlık listesi
+
+### KULLANICI NE GÖRECEK
+- **Üst yazı tarihi** artık **rapor tarihini izler**. Paket ertesi gün açılsa da
+  tarih eskimez; rapor tarihi 29.12 ise üst yazı da 29.12 olur. Tarihi **elle
+  yazarsanız sabitlenir**; alanı boşaltırsanız yeniden rapor tarihine döner.
+- **Bakanlık usul kontrolü** listesinde bir maddeyi işaretlediğinizde liste
+  **kapanmaz**; açık kalır ve başlıktaki sayaç (0/7 → 1/7) yerinde güncellenir.
+  Yedi maddeyi burada işaretlersiniz.
+- Bu liste **kişisel usul kontrolüdür**: rapora, UDF/DOCX’e ve belge paketine
+  **girmez**; dosya/paketle taşınır. Belgeleri indirme ekranında değil,
+  **Rapor → Kontrol** panelinde işaretlenir.
+- Veri, metin ve rapor çıktıları değişmez (üst yazı tarihi hariç).
+
+### TEKNİK
+- `letter.dateManual`: elle yazılan tarih sabit; yazılmayan tarih
+  `report.date`/`reportDate`/bugünü izler. `letterDateValue()` tek kaynak.
+- `renderLetter`: tarih boşsa bir kez yazma yerine rapor tarihine eşitler.
+- `#ministryChecklist` change: tam yeniden çizim yerine yalnız sayaç güncellenir
+  (`<details>` açık kalır).
+- Birim: 6 yeni tarih testi; akış: liste açık kalma + sayaç (586/586).
 
 ## v2.941 — Dosya sayfasındaki şablon düğmeleri çalışır
 

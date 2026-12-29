@@ -1483,13 +1483,19 @@ async function run() {
     await sleep(600);
     check('Bakanlık kontrolü 7 madde', await ev("document.querySelectorAll('#ministryChecklist [data-ministry-check]').length === 7"));
     check('Bakanlık kontrolü rapora girmez der', await ev("/rapora girmez/.test(document.querySelector('#ministryChecklist')?.textContent || '')"));
-    await ev("document.querySelector('#ministryChecklist [data-ministry-check]')?.click()");
-    await sleep(350);
-    check('Bakanlık kontrolü işaretlenir', await ev("document.querySelector('#ministryChecklist [data-ministry-check]')?.checked === true"));
     check('Bakanlık listesi varsayılan kapalı', await ev("!!document.querySelector('#ministryChecklist details.mc-box') && !document.querySelector('#ministryChecklist details.mc-box').open"));
     await ev("document.querySelector('#ministryChecklist details.mc-box > summary').click()");
     await sleep(150);
     check('Bakanlık listesi başlıktan açılır', await ev("document.querySelector('#ministryChecklist details.mc-box').open === true"));
+    await ev("document.querySelector('#ministryChecklist [data-ministry-check]')?.click()");
+    await sleep(350);
+    check('Bakanlık kontrolü işaretlenir', await ev("document.querySelector('#ministryChecklist [data-ministry-check]')?.checked === true"));
+    check(
+      'Bakanlık listesi işaretleyince AÇIK kalır',
+      await ev("document.querySelector('#ministryChecklist details.mc-box')?.open === true")
+    );
+    const mcCount = await ev("document.querySelector('#ministryChecklist .mc-head .subtle-pill')?.textContent || ''");
+    check('Bakanlık sayacı 1/7', mcCount === '1/7', mcCount);
 
     // ---- v2.542 — Oynatma durumu tek kaynak ------------------------------
     await click('[data-view="review"]');
