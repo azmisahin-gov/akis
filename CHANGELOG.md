@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.962.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.963.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.963 — Atölye: Temel Bilirkişi Raporu (Deneysel)
+
+### KULLANICI NE GÖRECEK
+- **Atölye iki modlu:** “Temel Bilirkişi Raporu (Deneysel)” (varsayılan) ve
+  “Özet atölyesi”. Özet atölyesinin verisi, taslağı ve davranışı değişmedi.
+- **Rapor otomatik hazırlanır:** Açık dosyanın verisinden, ayar sormadan,
+  bölüm seçtirmeden ve “Oluştur” düğmesi olmadan gelir.
+- **Asgari unsur odaklı:** Künye (merci, dosya no, taraflar, görevlendirme
+  tarihi/süresi, inceleme konusu), maddi unsurlar ve ses kayıtları, yöntem ve
+  bilimsel/teknik dayanak, sorular-cevaplar, kayıt bazında deşifre, gerekçeli
+  sonuç, rapor tarihi ve imza.
+- **Eksik uydurulmaz:** Dosyada boş olan zorunlu alanlar **EKSİK** rozetiyle
+  ve üstteki “Bilirkişi kontrolü gereken eksikler” kutusunda gösterilir.
+- **Deşifre korunur:** Metin, konuşmacı ve zaman damgaları aynen yazılır;
+  hukuki nitelendirme yapılmaz.
+- **Yazdır / PDF:** Ayrı A4 yazdırma penceresi açılır. Ana raporun bölüm,
+  parça, sütun ve arşiv ayarları bu ekranı etkilemez; dosya verisi değişmez.
+- **Deneysel:** Ana rapora, HTML/DOCX/UDF çıktısına ve `.akis` paketine girmez.
+
+### SINIR
+- Rapor, yalnız dosyadaki mevcut veriyi kullanır; boş alanı tamamlamaz.
+- Resmî 56.12 şablonu doğrulanmadan “zorunlu şablon” iddiası yoktur; ekran
+  Yönetmelikteki asgari unsurları esas alır.
+- Ana raporun üç çıktısı ve mevcut davranışı değişmedi.
 
 ## v2.962 — Sınırlılıklar bölümü yeniden düzenlendi
 

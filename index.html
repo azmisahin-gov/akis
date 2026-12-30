@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.962'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.963'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.962">
-  <link rel="stylesheet" href="assets/app.css?v=2.962">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.963">
+  <link rel="stylesheet" href="assets/app.css?v=2.963">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.962">
+  <link rel="stylesheet" href="assets/shell.css?v=2.963">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.962">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.962">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.963">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.963">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.962"></script>
+  <script type="module" src="assets/app.js?v=2.963"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -373,12 +373,29 @@
         <div class="section-intro atolye-intro">
           <div>
             <div class="eyebrow atolye-eyebrow">ATÖLYE / DENEYSEL</div>
-            <h2 class="atolye-title">Özet atölyesi</h2>
-            <p class="atolye-lead">Kayıt ve dosya özeti taslağı burada çalışılır. Taslak rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez; yalnız bu oturumda saklanır.</p>
+            <h2 class="atolye-title" id="atolyeTitle">Özet atölyesi</h2>
+            <p class="atolye-lead" id="atolyeLead">Kayıt ve dosya özeti taslağı burada çalışılır. Taslak rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez; yalnız bu oturumda saklanır.</p>
           </div>
           <div class="sum-ws-badges"><span class="sum-badge">DENEYSEL</span><span class="sum-badge warn">Rapora girmez</span></div>
         </div>
-        <div id="summaryWorkspace" class="summary-workspace" aria-label="Özet atölyesi çalışma alanı">
+        <div class="atolye-mode" id="atolyeMode" role="tablist" aria-label="Atölye modu">
+          <button type="button" class="atolye-mode-btn" role="tab" id="atolyeModeReportBtn" aria-selected="true" aria-controls="temelRaporPanel" data-atolye-mode="temel-rapor">Temel Bilirkişi Raporu (Deneysel)</button>
+          <button type="button" class="atolye-mode-btn" role="tab" id="atolyeModeSummaryBtn" aria-selected="false" aria-controls="summaryWorkspace" data-atolye-mode="summary" tabindex="-1">Özet atölyesi</button>
+        </div>
+        <div class="temel-rapor-workspace" id="temelRaporPanel" role="tabpanel" aria-labelledby="atolyeModeReportBtn" hidden aria-label="Temel bilirkişi raporu">
+          <div class="temel-rapor-toolbar">
+            <div>
+              <div class="eyebrow">DENEYSEL RAPOR</div>
+              <b>Temel Bilirkişi Raporu</b>
+              <p class="dash-note" id="temelRaporStatus" role="status" aria-live="polite"></p>
+            </div>
+            <div class="temel-rapor-actions">
+              <button type="button" class="button button-primary button-small" id="temelRaporPrintBtn" title="Yazdırma penceresinde hedef olarak “PDF olarak kaydet”i seçin.">Yazdır / PDF</button>
+            </div>
+          </div>
+          <div class="temel-rapor-paper" id="temelRaporBody"></div>
+        </div>
+        <div id="summaryWorkspace" class="summary-workspace" role="tabpanel" aria-labelledby="atolyeModeSummaryBtn" aria-label="Özet atölyesi çalışma alanı">
           <div class="sum-ws-toolbar">
             <div class="sum-scope-row">
               <div class="sum-scope" id="summaryScope"></div>

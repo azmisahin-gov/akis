@@ -252,15 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.962';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.962';
-import { openInUdfEditor } from './udf-editor.js?v=2.962';
-import { HELP_HTML } from './help-content.js?v=2.962';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.962';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.962';
-import { createStorage } from './storage/index.js?v=2.962';
-import { createPlatform } from './platform/index.js?v=2.962';
-import { iconSvg } from './icons.js?v=2.962';
+} from './schema.js?v=2.963';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.963';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.963';
+import { openInUdfEditor } from './udf-editor.js?v=2.963';
+import { HELP_HTML } from './help-content.js?v=2.963';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.963';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.963';
+import { createStorage } from './storage/index.js?v=2.963';
+import { createPlatform } from './platform/index.js?v=2.963';
+import { iconSvg } from './icons.js?v=2.963';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -277,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.962';
+} from './local-assistant.js?v=2.963';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -299,17 +300,19 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.962';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.962';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.962';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.962';
+} from './assistant-tasks.js?v=2.963';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.963';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.963';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.963';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.962';
+const APP_VERSION = '2.963';
+// v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
+let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
 // Ortam AÇIKÇA verilir; böylece test sandbox'ı da gerçek adaptörü kullanır.
 const storage = createStorage({
@@ -8233,9 +8236,13 @@ function applyStateTitle(viewId) {
         : st === 'draft'
           ? 'Yeni dosya'
           : v.title
-      : viewId === 'case' && st === 'draft'
-        ? 'Yeni dosya'
-        : v.title;
+      : viewId === 'atolye'
+        ? atolyeMode === 'temel-rapor'
+          ? 'Temel bilirkişi raporu'
+          : 'Özet atölyesi'
+        : viewId === 'case' && st === 'draft'
+          ? 'Yeni dosya'
+          : v.title;
   const el = $('#pageTitle');
   if (el) el.textContent = title;
 }
@@ -45995,12 +46002,99 @@ function summarySetModeUi(m, acceptedCount = 0) {
   const sourceHeading = $('#summarySourceHeading');
   if (sourceHeading) sourceHeading.textContent = mode === 'case' ? 'Dosya özeti kaynağı' : 'Kaynak';
 }
+function temelRaporModelFor(c) {
+  const spec = REPORT_TYPES[(c && c.reportType) || 'hukuk'] || REPORT_TYPES.hukuk;
+  return buildTemelRapor(c, { roles: spec.roles });
+}
+function applyAtolyeMode(mode, opts = {}) {
+  atolyeMode = mode === 'summary' ? 'summary' : 'temel-rapor';
+  const summary = $('#summaryWorkspace');
+  const report = $('#temelRaporPanel');
+  if (summary) summary.hidden = atolyeMode !== 'summary';
+  if (report) report.hidden = atolyeMode !== 'temel-rapor';
+  $$('#atolyeMode [data-atolye-mode]').forEach((b) => {
+    const on = b.dataset.atolyeMode === atolyeMode;
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+    b.classList.toggle('is-active', on);
+    b.tabIndex = on ? 0 : -1;
+  });
+  const title = $('#atolyeTitle');
+  const lead = $('#atolyeLead');
+  const pageTitle = $('#pageTitle');
+  if (title) title.textContent = atolyeMode === 'temel-rapor' ? 'Temel bilirkişi raporu' : 'Özet atölyesi';
+  if (pageTitle) pageTitle.textContent = atolyeMode === 'temel-rapor' ? 'Temel bilirkişi raporu' : 'Özet atölyesi';
+  if (lead)
+    lead.textContent =
+      atolyeMode === 'temel-rapor'
+        ? 'Açık dosyanın verilerinden otomatik hazırlanan, Bilirkişilik Yönetmeliği asgari unsurlarını esas alan deneysel rapordur. Ana rapora girmez; doğrudan yazdırılabilir.'
+        : 'Kayıt ve dosya özeti taslağı burada çalışılır. Taslak rapora, HTML/DOCX/UDF çıktısına ve .akis paketine girmez; yalnız bu oturumda saklanır.';
+  setSummaryScopeDrawer(false);
+  if (opts.render === false) return;
+  if (atolyeMode === 'temel-rapor') renderTemelRapor();
+  else {
+    const c = currentCase();
+    const mats = c ? summaryMaterials(c) : [];
+    if (c && !mats.some((m) => m.id === summarySelectedId) && mats.length) summarySelectedId = mats[0].id;
+    renderSummaryPanel();
+  }
+}
+function renderTemelRapor() {
+  const c = currentCase();
+  const body = $('#temelRaporBody');
+  if (!body) return;
+  if (!c) {
+    body.innerHTML = '<p class="temel-muted">Rapor için açık dosya yok.</p>';
+    return;
+  }
+  const model = temelRaporModelFor(c);
+  body.innerHTML = temelRaporHtml(model);
+  const status = $('#temelRaporStatus');
+  if (status) {
+    const bits = [`${model.counts.records} kayıt`, `${model.counts.segments} bölüm`];
+    if (model.counts.questions) bits.push(`${model.counts.questions} soru`);
+    bits.push(model.counts.missing ? `${model.counts.missing} eksik` : 'zorunlu alanlar dolu');
+    status.textContent = bits.join(' · ');
+  }
+}
+function printTemelRapor() {
+  const c = currentCase();
+  if (!c) {
+    showToast('Rapor için açık dosya yok.', true);
+    return;
+  }
+  const html = temelRaporPrintHtml(temelRaporModelFor(c));
+  let win = null;
+  try {
+    win = window.open('', '_blank');
+  } catch (err) {
+    win = null;
+  }
+  if (!win || !win.document) {
+    showToast('Yazdırma penceresi açılamadı; açılır pencereyi engellemeyin.', true);
+    return;
+  }
+  win.document.open();
+  win.document.write(html);
+  win.document.close();
+  setTimeout(() => {
+    try {
+      win.focus();
+      win.print();
+    } catch (err) {
+      showToast('Yazdırma başlatılamadı; tarayıcı iznini kontrol edin.', true);
+    }
+  }, 150);
+}
 function renderAtolyePage() {
   const c = currentCase();
   if (!c) return;
-  const mats = summaryMaterials(c);
-  if (!mats.some((m) => m.id === summarySelectedId) && mats.length) summarySelectedId = mats[0].id;
-  renderSummaryPanel();
+  applyAtolyeMode(atolyeMode, { render: false });
+  if (atolyeMode === 'temel-rapor') renderTemelRapor();
+  else {
+    const mats = summaryMaterials(c);
+    if (!mats.some((m) => m.id === summarySelectedId) && mats.length) summarySelectedId = mats[0].id;
+    renderSummaryPanel();
+  }
 }
 function renderSummaryPanel() {
   const c = currentCase();
@@ -50346,6 +50440,20 @@ $('#reportSideTabs')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rside-tab]');
   if (b) applyReportSideTab(b.dataset.rsideTab);
 });
+// v2.963 — Atölye modu: deneysel temel rapor (varsayılan) ve özet atölyesi.
+$('#atolyeMode')?.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-atolye-mode]');
+  if (!b || atolyeMode === b.dataset.atolyeMode) return;
+  applyAtolyeMode(b.dataset.atolyeMode);
+});
+$('#atolyeMode')?.addEventListener('keydown', (e) => {
+  if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+  e.preventDefault();
+  const next = atolyeMode === 'temel-rapor' ? 'summary' : 'temel-rapor';
+  applyAtolyeMode(next);
+  document.querySelector(`#atolyeMode [data-atolye-mode="${next}"]`)?.focus();
+});
+$('#temelRaporPrintBtn')?.addEventListener('click', printTemelRapor);
 // v2.879 — Özet atölyesi: tam ekran, rapora girmez; yalnız oturumluk.
 $('#summaryMode')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-sum-mode]');
@@ -53441,6 +53549,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.963': {
+    title: 'Atölye: Temel Bilirkişi Raporu (Deneysel)',
+    body:
+      'Atölye artık iki modlu: “Temel Bilirkişi Raporu (Deneysel)” ve “Özet atölyesi”. Temel rapor, açık dosyanın verisinden otomatik hazırlanır; ayar sormaz, bölüm seçtirmez. Bilirkişilik Yönetmeliği’ndeki asgari unsurları esas alır: künye, görevlendirme, maddi unsurlar ve ses kayıtları, yöntem/dayanak, sorular-cevaplar, kayıt bazında deşifre, gerekçeli sonuç, rapor tarihi ve imza. Dosyada boş olan zorunlu alanlar “EKSİK” rozetiyle ve üstteki kontrol kutusunda gösterilir; uygulama değer uydurmaz. Deşifre metni ve zaman damgaları aynen korunur. “Yazdır / PDF” ayrı A4 belge açar. Bu ekran ana raporun bölüm/parça/sütun ayarlarından ve çıktılarından bağımsızdır; deneyseldir, ana rapora girmez.'
+  },
   '2.962': {
     title: 'Sınırlılıklar bölümü yeniden düzenlendi',
     body:

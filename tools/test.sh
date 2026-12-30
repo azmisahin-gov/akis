@@ -42,6 +42,10 @@ echo "### Tasarım tutarlılık testi ###"
 node tools/tasarim-testi.mjs || fail=1
 
 echo
+echo "### Temel bilirkişi raporu (deneysel) testi ###"
+node tools/temel-rapor-testi.mjs || fail=1
+
+echo
 echo "### Veri şeması testi ###"
 node tools/sema-testi.mjs || fail=1
 

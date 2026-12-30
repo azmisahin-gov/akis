@@ -2052,6 +2052,21 @@ async function run() {
     check('özet atölyesi popup değil', await ev("document.querySelector('#summaryWorkspace')?.tagName === 'DIV'"));
     check('özet rapora girmez etiketi', /Rapora girmez/.test(await txt('#view-atolye')));
     check(
+      'atölye deneysel rapor varsayılan',
+      await ev("document.querySelector('#temelRaporPanel')?.hidden === false && document.querySelector('#summaryWorkspace')?.hidden === true")
+    );
+    check('temel rapor içeriği üretilir', /TEMEL BİLİRKİŞİ RAPORU/.test(await txt('#temelRaporBody')));
+    check('temel rapor deşifreyi taşır', /Merhaba dünya nasılsın/.test(await txt('#temelRaporBody')));
+    check('temel rapor eksikleri gösterir', /EKSİK/.test(await txt('#temelRaporBody')));
+    check('temel rapor yazdır düğmesi', await ev("!!document.querySelector('#temelRaporPrintBtn')"));
+    await shot('atolye-temel-rapor');
+    await click('#atolyeModeSummaryBtn');
+    await waitFor("document.querySelector('#summaryWorkspace')?.hidden === false", 4000, 'özet atölyesine dönüş');
+    check(
+      'özet atölyesine dönülür',
+      await ev("document.querySelector('#atolyeModeSummaryBtn')?.getAttribute('aria-selected') === 'true'")
+    );
+    check(
       'atölye mod seçici var',
       await ev("!!document.querySelector('#summaryMode [data-sum-mode=\"record\"]') && !!document.querySelector('#summaryMode [data-sum-mode=\"case\"]')")
     );

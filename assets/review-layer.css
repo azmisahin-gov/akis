@@ -3249,3 +3249,166 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
   }
   body.printing-summary .reading-cite { color: #000 !important; }
 }
+
+/* v2.963 — Atölye: deneysel temel bilirkişi raporu.
+   Ana rapor kâğıdından bağımsız; kendi görünürlük ve yazdırma düzeni vardır.
+   Kırpma yok: dar ekranda tablo yatay kayar, metin sarar. */
+#view-atolye .atolye-mode {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 12px;
+}
+#view-atolye .atolye-mode-btn {
+  border: 1px solid var(--line, #c9d2dc);
+  background: transparent;
+  color: inherit;
+  border-radius: 999px;
+  padding: 7px 13px;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+#view-atolye .atolye-mode-btn[aria-selected="true"] {
+  background: var(--ink, #1f2937);
+  color: #fff;
+  border-color: var(--ink, #1f2937);
+}
+#view-atolye .atolye-mode-btn:focus-visible {
+  outline: 2px solid var(--accent, #2563eb);
+  outline-offset: 2px;
+}
+#temelRaporPanel[hidden],
+#summaryWorkspace[hidden] {
+  display: none !important;
+}
+.temel-rapor-workspace {
+  padding: 0 0 28px;
+  min-width: 0;
+}
+.temel-rapor-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 0 0 12px;
+}
+.temel-rapor-toolbar b { font-size: 15px; }
+.temel-rapor-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.temel-rapor-paper {
+  background: #fff;
+  color: #111;
+  width: 100%;
+  max-width: 210mm;
+  margin: 0 auto;
+  padding: 16mm 14mm;
+  border: 1px solid #d7dde5;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, .16);
+  font-family: "Times New Roman", Times, serif;
+  font-size: 15px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.temel-rapor-paper .temel-head { text-align: center; margin: 0 0 16px; }
+.temel-rapor-paper .temel-kicker { font-size: 12px; letter-spacing: 1px; margin: 0 0 2px; }
+.temel-rapor-paper .temel-head h1 { font-size: 22px; margin: 0 0 4px; letter-spacing: .4px; }
+.temel-rapor-paper .temel-sub { font-size: 13px; margin: 0 0 2px; }
+.temel-rapor-paper .temel-sub2 { font-size: 12px; margin: 0 0 5px; }
+.temel-rapor-paper .temel-head-meta { font-size: 12px; margin: 0; }
+.temel-rapor-paper .temel-check {
+  border: 1px solid #111;
+  background: #fafafa;
+  padding: 10px 12px;
+  margin: 0 0 16px;
+}
+.temel-rapor-paper .temel-check h2 { font-size: 14px; margin: 0 0 5px; border: 0; padding: 0; }
+.temel-rapor-paper .temel-check p { margin: 0 0 5px; font-size: 13px; }
+.temel-rapor-paper .temel-check-list,
+.temel-rapor-paper .temel-warn-list { margin: 0; padding-left: 20px; font-size: 13px; }
+.temel-rapor-paper .temel-warn-title { font-size: 13px; margin: 9px 0 3px; }
+.temel-rapor-paper .temel-ok { font-weight: bold; }
+.temel-rapor-paper .temel-section { margin: 0 0 16px; }
+.temel-rapor-paper .temel-section h2 {
+  font-size: 16px;
+  margin: 0 0 8px;
+  padding-bottom: 3px;
+  border-bottom: 1px solid #111;
+}
+.temel-rapor-paper .temel-section h3 { font-size: 15px; margin: 10px 0 5px; }
+.temel-rapor-paper .temel-no { font-weight: bold; }
+.temel-rapor-paper .temel-text { margin: 0 0 8px; text-align: justify; white-space: pre-wrap; }
+.temel-rapor-paper .temel-muted { font-style: italic; color: #4b5563; }
+.temel-rapor-paper .temel-table-wrap { width: 100%; overflow-x: auto; }
+.temel-rapor-paper .temel-table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  margin: 4px 0 9px;
+  font-size: 13px;
+}
+.temel-rapor-paper .temel-table th,
+.temel-rapor-paper .temel-table td {
+  border: 1px solid #6b7280;
+  padding: 4px 5px;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+.temel-rapor-paper .temel-table th { background: #f3f4f6; text-align: left; }
+.temel-rapor-paper .temel-kv { width: 100%; border-collapse: collapse; table-layout: fixed; margin: 0 0 8px; }
+.temel-rapor-paper .temel-kv th,
+.temel-rapor-paper .temel-kv td {
+  border: 1px solid #6b7280;
+  padding: 4px 5px;
+  vertical-align: top;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.temel-rapor-paper .temel-kv th { width: 34%; background: #f3f4f6; }
+.temel-rapor-paper .temel-eksik {
+  border: 1px solid #111;
+  padding: 0 4px;
+  font-weight: bold;
+  font-size: 11px;
+  white-space: nowrap;
+}
+.temel-rapor-paper .temel-eksik-not { font-size: 11px; font-style: italic; }
+.temel-rapor-paper .temel-question { margin: 0 0 10px; }
+.temel-rapor-paper .temel-question h3 { font-size: 14px; margin: 0 0 4px; }
+.temel-rapor-paper .temel-basis { font-size: 13px; margin: 4px 0; }
+.temel-rapor-paper .temel-evidence { margin: 4px 0 0; padding-left: 20px; font-size: 12px; }
+.temel-rapor-paper .temel-record { margin: 0 0 14px; }
+.temel-rapor-paper .temel-hash { font-size: 11px; margin: 0 0 4px; overflow-wrap: anywhere; }
+.temel-rapor-paper .temel-sign-line { letter-spacing: 1px; }
+.temel-rapor-paper .temel-print-note { font-size: 11px; margin: 5px 0 0; color: #4b5563; }
+@media (max-width: 720px) {
+  .temel-rapor-paper { padding: 18px 14px; font-size: 14px; }
+  .temel-rapor-paper .temel-head h1 { font-size: 19px; }
+  .temel-rapor-paper .temel-table,
+  .temel-rapor-paper .temel-kv { font-size: 12px; }
+  .temel-rapor-paper .temel-table { table-layout: auto; }
+  .temel-rapor-paper .temel-table thead { display: none; }
+  .temel-rapor-paper .temel-table,
+  .temel-rapor-paper .temel-table tbody,
+  .temel-rapor-paper .temel-table tr,
+  .temel-rapor-paper .temel-table td { display: block; width: 100%; }
+  .temel-rapor-paper .temel-table tr {
+    border: 1px solid #6b7280;
+    margin: 0 0 8px;
+    padding: 4px 6px;
+  }
+  .temel-rapor-paper .temel-table td {
+    border: 0;
+    border-bottom: 1px solid #d1d5db;
+    padding: 4px 0;
+  }
+  .temel-rapor-paper .temel-table td:last-child { border-bottom: 0; }
+  .temel-rapor-paper .temel-table td::before {
+    content: attr(data-label);
+    display: block;
+    font-weight: bold;
+    font-size: 11px;
+  }
+  .temel-rapor-toolbar { align-items: flex-start; }
+}

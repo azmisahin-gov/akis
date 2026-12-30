@@ -25,10 +25,20 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import * as schema from '../assets/schema.js';
+import * as temelRapor from '../assets/temel-rapor.js';
 import * as reportModel from '../assets/report-model.js';
 import * as helpContent from '../assets/help-content.js';
 import * as icons from '../assets/icons.js';
 import * as privacy from '../assets/privacy.js';
+import * as views from '../assets/views.js';
+import * as commands from '../assets/commands.js';
+import * as storageMod from '../assets/storage/index.js';
+import * as platformMod from '../assets/platform/index.js';
+import * as udfEditor from '../assets/udf-editor.js';
+import * as localAssistant from '../assets/local-assistant.js';
+import * as assistantTasks from '../assets/assistant-tasks.js';
+import * as contextMenu from '../assets/context-menu.js';
+import * as tabGuard from '../assets/tab-guard.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = path.join(ROOT, 'sample_data/denetim/2026-214');
@@ -74,10 +84,14 @@ const documentStub = {
 };
 const localStorageStub = { _d: {}, getItem(k) { return this._d[k] ?? null; }, setItem(k, v) { this._d[k] = v; }, removeItem(k) { delete this._d[k]; } };
 
-const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'icons.js': '__icons', 'assistant-tasks.js': '__assistantTasks', 'privacy.js': '__privacy' };
+const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'views.js': '__views', 'commands.js': '__commands', 'storage/index.js': '__storage', 'platform/index.js': '__platform', 'icons.js': '__icons', 'udf-editor.js': '__udfEditor', 'local-assistant.js': '__localAssistant', 'assistant-tasks.js': '__assistantTasks', 'context-menu.js': '__contextMenu', 'privacy.js': '__privacy', 'tab-guard.js': '__tabGuard', 'temel-rapor.js': '__temelRapor' };
 const __inlineImports = (src) =>
   src.replace(/^import\s+\{([\s\S]*?)\}\s+from\s+'([^']+)';\s*$/gm, function (_m, names, spec) {
-    const file = (spec.match(/([^/]+\.js)/) || [])[1];
+    const file = spec.includes('storage/index.js')
+      ? 'storage/index.js'
+      : spec.includes('platform/index.js')
+        ? 'platform/index.js'
+        : (spec.match(/([^/]+\.js)/) || [])[1];
     const target = __importTargets[file];
     if (!target) return _m;
     const list = names.split(',').map(function (n) { return n.trim(); }).filter(Boolean);
@@ -96,7 +110,7 @@ code += `\n;globalThis.__api={
 };\n`;
 
 const sandbox = {
-  __schema: schema, __reportModel: reportModel, __helpContent: helpContent, __icons: icons, __privacy: privacy,
+  __schema: schema, __reportModel: reportModel, __helpContent: helpContent, __views: views, __commands: commands, __storage: storageMod, __platform: platformMod, __icons: icons, __udfEditor: udfEditor, __localAssistant: localAssistant, __assistantTasks: assistantTasks, __contextMenu: contextMenu, __privacy: privacy, __tabGuard: tabGuard, __temelRapor: temelRapor,
   console, document: documentStub, localStorage: localStorageStub,
   window: {}, navigator: {},
   getComputedStyle: () => ({ display: 'block', height: '0px', marginLeft: '0px', overflowX: 'visible' }),

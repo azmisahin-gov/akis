@@ -50,7 +50,7 @@ const JSZip = (await import(path.join(ROOT, 'assets/vendor/jszip.min.js'))).defa
 // içinde çalıştırdığı için import bloğu, aynı adları sandbox global'inden alan
 // bir atama bloğuna çevrilir. Böylece testler GERÇEK şemayı kullanır (kopya
 // değil); şema ayrıca tools/sema-testi.mjs ile ayrıntılı sınanır.
-const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'views.js': '__views', 'commands.js': '__commands', 'storage/index.js': '__storage', 'platform/index.js': '__platform', 'icons.js': '__icons' , 'udf-editor.js': '__udfEditor', 'local-assistant.js': '__localAssistant', 'assistant-tasks.js': '__assistantTasks', 'context-menu.js': '__contextMenu', 'privacy.js': '__privacy', 'tab-guard.js': '__tabGuard' };
+const __importTargets = { 'schema.js': '__schema', 'report-model.js': '__reportModel', 'help-content.js': '__helpContent', 'views.js': '__views', 'commands.js': '__commands', 'storage/index.js': '__storage', 'platform/index.js': '__platform', 'icons.js': '__icons' , 'udf-editor.js': '__udfEditor', 'local-assistant.js': '__localAssistant', 'assistant-tasks.js': '__assistantTasks', 'context-menu.js': '__contextMenu', 'privacy.js': '__privacy', 'tab-guard.js': '__tabGuard', 'temel-rapor.js': '__temelRapor' };
 const __inlineImports = (src) =>
   src.replace(/^import\s+\{([\s\S]*?)\}\s+from\s+'([^']+)';\s*$/gm, function (_m, names, spec) {
     const file = spec.includes('storage/index.js')
@@ -90,6 +90,7 @@ import * as __assistantTasksMod from '../assets/assistant-tasks.js';
 import * as __contextMenuMod from '../assets/context-menu.js';
 import * as __privacyMod from '../assets/privacy.js';
 import * as __tabGuardMod from '../assets/tab-guard.js';
+import * as __temelRaporMod from '../assets/temel-rapor.js';
 const sandbox = {
   __schema: __schemaMod,
   __reportModel: __reportModelMod,
@@ -105,6 +106,7 @@ const sandbox = {
   __contextMenu: __contextMenuMod,
   __privacy: __privacyMod,
   __tabGuard: __tabGuardMod,
+  __temelRapor: __temelRaporMod,
   console, document: documentStub, localStorage: localStorageStub,
   window: {}, navigator: {},
   getComputedStyle: () => ({ display: 'block', height: '0px', marginLeft: '0px', overflowX: 'visible' }),

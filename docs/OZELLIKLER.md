@@ -1,10 +1,26 @@
-# Özellikler (v2.962 — mevcut durum)
+# Özellikler (v2.963 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Atölye: Temel Bilirkişi Raporu (Deneysel) (v2.963)
+
+- Atölye sayfası iki modludur: **Temel Bilirkişi Raporu (Deneysel)** (varsayılan)
+  ve **Özet atölyesi**. İki mod birbirinin verisini ve ayarını değiştirmez.
+- Rapor, açık dosyanın mevcut verisinden **otomatik** üretilir; bölüm/tablo
+  seçimi, ayar veya ayrı “Oluştur” adımı yoktur.
+- İçerik, Bilirkişilik Yönetmeliği'ndeki asgari unsurları esas alır: künye,
+  görevlendirme, maddi unsurlar/ses kayıtları, yöntem ve bilimsel/teknik
+  dayanak, sorular-cevaplar, kayıt bazında deşifre, gerekçeli sonuç, rapor
+  tarihi ve imza.
+- Boş zorunlu alanlar **EKSİK** rozetiyle ve üstteki kontrol kutusunda görünür;
+  değer uydurulmaz. Deşifre metni, konuşmacı ve zaman damgaları aynen korunur.
+- **Yazdır / PDF** ayrı A4 belge üretir. Ana raporun bölüm, parça, sütun ve
+  arşiv ayarları bu ekranı etkilemez. Rapor ana rapora ve `.akis` paketine
+  girmez; deneyseldir.
 
 ## Atölye: kabul et ve oku + rapor gibi okuma (v2.897)
 

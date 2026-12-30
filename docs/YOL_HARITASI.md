@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.962.**
+yazılır. **Güncel sürüm: v2.963.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.963 Atölye: Temel Bilirkişi Raporu (Deneysel)** (2026-12-30):
+> Atölye iki modlu. “Temel Bilirkişi Raporu (Deneysel)” açık dosyanın verisinden otomatik hazırlanır; Yönetmelik asgari unsurlarını esas alır, eksikleri EKSİK rozetiyle gösterir, deşifre/zamanı korur, ayrı A4 yazdırma penceresi açar. Ana raporun görünürlük ayarlarından ve çıktılarından bağımsızdır.
 
 > **v2.962 Sınırlılıklar yeniden düzenlendi** (2026-12-29):
 > Giriş kısa; önce ölçülen sınırlılıklar, sonra açıklama; “aşağıda yazılmıştır” kalıbı kaldırıldı; “Ek rapor ve itiraz” kısaldı; “%50’i” → “%50 kadarı”.
