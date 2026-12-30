@@ -10574,7 +10574,20 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('metinsiz final', f.silenceSegments, 3);
   eq('anlaşılmadı/metinsiz kesişimi', f.inaudibleSilenceBoth, 1);
   const lim = T.limitsMeasuredLines(c).join(' ');
-  eq('20/24 ilişkisi: alt küme', /Bu 3 bölümden 1 tanesi yukarıdaki sözleri anlaşılamayan bölümlerle aynıdır; 2 tanesinde ise konuşma duyulmamış veya anlamlı bir metin oluşmamıştır/.test(lim), true);
+  // v2.970 — 17/25 kökü: ONAYLI ama yalnız [etiket] taşıyan bölüm "metinsiz"tir,
+  // 25 sayısına girer ve bulunabilir olmalı. Eski metin bu 8'i "konuşma duyulmamış"
+  // diye anıyor ama hiçbir listede göstermiyordu.
+  eq('metinsiz/17 ilişkisi: alt küme', /Bunlardan 1 tanesi yukarıda “anlaşılmadı” olarak işaretlenen bölümlerdir; kalan 2 tanesi onaylı ya da belirsiz okumalı olup metninde anlamlı söz bulunmayan bölümlerdir ve bunların kararı gözden geçirilmelidir/.test(lim), true);
+  const tagSeg = T.emptySegmentForTest({ id: 'tag', start: '00:00:20.000', end: '00:00:22.000', speaker: 'S1', review: 'approved', text: '[anlaşılmıyor]' });
+  eq('onaylı [anlaşılmıyor] metinsiz sayılır', T.segBlankApproved(tagSeg), true);
+  eq('blank filtresi onaylı [anlaşılmıyor] seçer', T.segMatchesFilter(tagSeg, 'blank'), true);
+  const cTag = T.emptyCaseForTest({ id: 'cTag' });
+  const mTag = T.emptyMaterialForTest({ id: 'mTag', fileName: 'b.wav', durationSec: 10 });
+  mTag.segments = [tagSeg];
+  cTag.materials = [mTag];
+  const tagItem = (T.reportReadiness(cTag).items || []).find((x) => x.key === 'blankText');
+  eq('onaylı [anlaşılmıyor] hazırlıkta görünür', !!tagItem, true);
+  eq('onaylı [anlaşılmıyor] sayısı 1', tagItem && tagItem.count, 1);
   eq('533/756 ilişkisi: kesişim', /Bu bölümlerden 1 tanesi, aşağıdaki eşzamanlı konuşma gözlem işareti taşıyan bölümlerle kesişir; 2 bölüm yalnız zaman çakışması taşır/.test(lim), true);
   eq('756/533 ilişkisi: yalnız gözlem', /Bu bölümlerden 1 tanesi yalnız gözlem işareti taşır; 1 bölüm zaman çakışmasıyla ortaktır/.test(lim), true);
   const con = T.conclusionDraftText(c);

@@ -1,10 +1,23 @@
-# Özellikler (v2.969 — mevcut durum)
+# Özellikler (v2.970 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Metinsiz bölüm tutarlılığı — 17/25 kökü (v2.970)
+- “25 bölümde anlaşılabilir konuşma yok” sayısına girip “anlaşılmadı” işaretli
+  olmayan bölümler (onaylı ama metni boş ya da yalnız `[anlaşılmıyor]` gibi bir
+  etiketten oluşanlar) artık **Rapor → Kontrol** panelinde
+  **“Onaylı ama metinsiz bölüm (anlamlı söz yok)”** satırıyla görünür; “git ›”
+  yalnız o bölümleri listeler.
+- Bu satır sınırlılıktaki “metinsiz” sayısıyla **aynı kuralı**
+  (`hasMeaningfulTranscript`) kullanır. “Anlaşılmadı” satırı 17’yi, bu satır
+  kalan 8’i gösterir; ikisi toplamı 25’tir.
+- Sınırlılık cümlesi sadeleşti: metinsiz bölümlerin metninin boş/etiket olduğu,
+  17’sinin “anlaşılmadı”, kalan 8’inin onaylı/belirsiz olduğu ve **kararlarının
+  gözden geçirilmesi gerektiği** yazılır. Veri ve üç çıktı değişmez.
 
 ## 17/25 ayrımı ve ses tutarlılığı notu (v2.969)
 - “17 bölümde konuşma duyulmuş, sözler anlaşılamamış” ile “25 bölümde

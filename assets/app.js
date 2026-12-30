@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.969';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.969';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.969';
-import { openInUdfEditor } from './udf-editor.js?v=2.969';
-import { HELP_HTML } from './help-content.js?v=2.969';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.969';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.969';
-import { createStorage } from './storage/index.js?v=2.969';
-import { createPlatform } from './platform/index.js?v=2.969';
-import { iconSvg } from './icons.js?v=2.969';
+} from './schema.js?v=2.970';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.970';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.970';
+import { openInUdfEditor } from './udf-editor.js?v=2.970';
+import { HELP_HTML } from './help-content.js?v=2.970';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.970';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.970';
+import { createStorage } from './storage/index.js?v=2.970';
+import { createPlatform } from './platform/index.js?v=2.970';
+import { iconSvg } from './icons.js?v=2.970';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.969';
+} from './local-assistant.js?v=2.970';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.969';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.969';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.969';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.969';
+} from './assistant-tasks.js?v=2.970';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.970';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.970';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.970';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.969';
+const APP_VERSION = '2.970';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -16546,7 +16546,12 @@ function segSpeakerMissing(s) {
   return hasMeaningfulTranscript(s && s.text);
 }
 function segBlankApproved(s) {
-  return segReview(s) === 'approved' && isHallucination(s && s.text);
+  // v2.970 — "metinsiz" TEK KURAL. Önce yalnız isHallucination (dolgu sözcük)
+  // aranıyordu; onaylı ama metni yalnız [anlaşılmıyor] gibi bir gösterim etiketi
+  // olan bölüm yakalanmıyordu. Bu bölümler "25 metinsiz" sayısına giriyor ama
+  // hiçbir listede görünmüyordu (17/25 kafa karışıklığının kökü). Artık anlamlı
+  // söz içermeyen her onaylı bölüm buraya girer.
+  return segReview(s) === 'approved' && (isHallucination(s && s.text) || !hasMeaningfulTranscript(s && s.text));
 }
 function segMatchesFilter(s, filter, prev, idx, issueSet, mergeSet, boundarySet) {
   const r = segReview(s);
@@ -31052,16 +31057,16 @@ function reportReadiness(c) {
   );
   const noSpk = segs.filter(segSpeakerMissing).length;
   add('speaker', 'Konuşmacı atanmamış bölüm', noSpk, 'audio', 'Raporda konuşmacı sütunu boş kalır.', 'noSpeaker');
-  // v2.473 — onaylanmış ama metni boş/dolgu ya da tekrarlı bölüm, "onaylı"
-  // görünüp rapora anlamsız metin taşıyordu. Bekleyen bölüm zaten "pending"
-  // maddesinde sayılır; burada yalnız onaylılar denetlenir (çift sayım yok).
+  // v2.970 — 17/25 kökü: bu satır artık ONAYLI ama metni boş ya da yalnız
+  // [anlaşılmıyor] gibi bir gösterim etiketi olan bölümleri de sayar. Sınırlılıkta
+  // "metinsiz" sayısına giren bu bölümler önceden hiçbir listede görünmüyordu.
   const blankText = segs.filter(segBlankApproved).length;
   add(
     'blankText',
-    'Onaylı ama anlamlı metni olmayan bölüm',
+    'Onaylı ama metinsiz bölüm (anlamlı söz yok)',
     blankText,
     'audio',
-    'Dolgu/boş metin onaylanmış; rapora anlamsız satır girer. Dinleyip düzeltin veya “anlaşılmadı” işaretleyin.',
+    'Metin boş ya da yalnız [etiket] içeriyor; bu bölüm “metinsiz” sayılır ve sınırlılıktaki sayıya girer. Gerçek sözü yazın veya durumu “Anlaşılmadı” yapın. “git ›” ile yalnız bu bölümleri görürsünüz.',
     'blank'
   );
   const repetition = segs.filter((s) => segReview(s) === 'approved' && segmentRepetitionFlag(s)).length;
@@ -36626,12 +36631,21 @@ function limitsMeasuredLines(c) {
       `${f.clipped} kayıtta ses, kayıt sırasında olması gerekenden yüksek olduğu için bozulmuştur (kırpılma). Bu kayıtlarda bazı hece veya sözlerin eksik duyulması mümkündür; duyulmayan içerik tahminle tamamlanmamıştır.`
     );
   if (f.silenceSegments) {
-    let line = `${f.silenceSegments} bölümde anlaşılabilir bir konuşma tespit edilememiştir; bu bölümlerde deşifre metni oluşmamıştır.`;
+    // v2.970 — 17/25 AYRIMI SADELEŞTİRİLDİ. Eski cümle "konuşma duyulmamış veya
+    // anlamlı bir metin oluşmamıştır" diyor ama bu 8 bölümün onaylı olduğunu ve
+    // nerede bulunacağını söylemiyordu. Artık metinsiz sayının "anlaşılmadı"
+    // bölümlerinden farkı ve kalan onaylı/belirsiz bölümlerin gözden geçirilmesi
+    // gerektiği açıkça yazılır.
+    let line = `${f.silenceSegments} bölümde anlaşılabilir bir konuşma tespit edilememiştir; bu bölümlerin metni boş ya da yalnız gösterim etiketi içerir.`;
     if (r.inaudible) {
-      if (f.inaudibleSilenceBoth === r.inaudible)
-        line += ` Bu ${f.silenceSegments} bölümden ${r.inaudible} tanesi yukarıdaki sözleri anlaşılamayan bölümlerle aynıdır; ${f.silenceSegments - r.inaudible} tanesinde ise konuşma duyulmamış veya anlamlı bir metin oluşmamıştır.`;
-      else if (f.inaudibleSilenceBoth > 0)
-        line += ` Bu ${f.silenceSegments} bölümden ${f.inaudibleSilenceBoth} tanesi yukarıdaki sözleri anlaşılamayan bölümlerle kesişir.`;
+      if (f.inaudibleSilenceBoth === r.inaudible) {
+        const other = f.silenceSegments - r.inaudible;
+        line +=
+          other > 0
+            ? ` Bunlardan ${r.inaudible} tanesi yukarıda “anlaşılmadı” olarak işaretlenen bölümlerdir; kalan ${other} tanesi onaylı ya da belirsiz okumalı olup metninde anlamlı söz bulunmayan bölümlerdir ve bunların kararı gözden geçirilmelidir.`
+            : ` Bu bölümlerin tamamı yukarıda “anlaşılmadı” olarak işaretlenen bölümlerdir.`;
+      } else if (f.inaudibleSilenceBoth > 0)
+        line += ` Bu ${f.silenceSegments} bölümden ${f.inaudibleSilenceBoth} tanesi “anlaşılmadı” işaretli bölümlerle kesişir; kalan ${f.silenceSegments - f.inaudibleSilenceBoth} tanesinin kararı gözden geçirilmelidir.`;
       else line += ' Bu ölçüm, yukarıdaki sözleri anlaşılamayan bölümlerden ayrıdır.';
     }
     if (f.maxSilencePct) line += ` (Bu bölümlerde ölçülen en yüksek sessizlik oranı %${f.maxSilencePct}.)`;
@@ -54099,6 +54113,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.970': {
+    title: 'Metinsiz bölüm artık bulunabiliyor (17/25)',
+    body:
+      'Sınırlılıktaki “25 bölümde anlaşılabilir konuşma yok” sayısına giren ama “anlaşılmadı” işaretli olmayan bölümler (onaylı olup metni boş ya da yalnız [anlaşılmıyor] gibi bir etiketten oluşanlar) önceden hiçbir listede görünmüyordu; bu yüzden 17 ile 25 arasındaki 8 bölüm bulunamıyordu. Artık Rapor → Kontrol panelinde “Onaylı ama metinsiz bölüm (anlamlı söz yok)” satırı çıkar; “git ›” ile yalnız o bölümler listelenir. “Anlaşılmadı” satırı 17’yi, bu satır kalan 8’i gösterir; toplam 25. Sınırlılık cümlesi sadeleşti: metinsiz bölümlerin metninin boş/etiket olduğu, kalan onaylı ya da belirsiz bölümlerin kararının gözden geçirilmesi gerektiği yazılır. Veri ve üç çıktı (HTML/DOCX/UDF) değişmez.'
+  },
   '2.969': {
     title: '17/25 ayrımı ve ses tutarlılığı notu',
     body:

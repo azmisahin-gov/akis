@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.969.**
+yazılır. **Güncel sürüm: v2.970.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.970 Metinsiz bölüm tutarlılığı (17/25 kökü)** (2026-12-30):
+> “25 bölümde anlaşılabilir konuşma yok” sayısına girip “anlaşılmadı” işaretli olmayan bölümler (onaylı ama metni boş ya da yalnız `[anlaşılmıyor]` etiketli) önceden hiçbir listede görünmüyordu. Artık Rapor → Kontrol’de “Onaylı ama metinsiz bölüm (anlamlı söz yok)” satırı çıkar; “git ›” yalnız o bölümleri listeler. “Anlaşılmadı” satırı 17’yi, bu satır kalan 8’i gösterir; toplam 25. Sınırlılık cümlesi sadeleşti ve “kararı gözden geçirilmelidir” eylemini yazar. Tek kural `hasMeaningfulTranscript`; veri ve üç çıktı değişmez.
 
 > **v2.969 17/25 ayrımı ve ses tutarlılığı notu** (2026-12-30):
 > “17 bölümde konuşma duyulmuş, sözler anlaşılamamış” ile “25 bölümde anlaşılabilir konuşma yok” ayrımı netleşti; 25’in 17’si alt küme, 8’i diğer. Otomatik ses tutarlılığı ölçümü varsayılan olarak sınırlılık listesine girmez; istenirse “Ses tutarlılığı ölçüm notu” parçasıyla teknik not eklenir. “36 saniyedir” yazımı düzeltildi.

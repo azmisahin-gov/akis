@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.969.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.970.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,38 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.970 — Metinsiz bölüm tutarlılığı (17/25 kökü)
+
+### KULLANICI NE GÖRECEK
+- **17 ile 25 arasındaki fark artık bulunabilir.** “25 bölümde anlaşılabilir
+  konuşma yok” sayısına giren ama “anlaşılmadı” işaretli olmayan bölümler
+  (onaylı olup metni boş ya da yalnız `[anlaşılmıyor]` gibi bir etiketten
+  oluşanlar) önceden hiçbir listede görünmüyordu. Artık **Rapor → Kontrol**
+  panelinde **“Onaylı ama metinsiz bölüm (anlamlı söz yok)”** satırı çıkar;
+  “git ›” ile yalnız o bölümler listelenir.
+- Bu satır, sınırlılıktaki “metinsiz” sayısıyla **aynı kuralı** kullanır
+  (`hasMeaningfulTranscript`). “Anlaşılmadı” satırı 17’yi, bu satır kalan 8’i
+  gösterir; ikisi toplamı 25’tir.
+- **Sınırlılık cümlesi sadeleşti:** “… bölümde anlaşılabilir bir konuşma tespit
+  edilememiştir; bu bölümlerin metni boş ya da yalnız gösterim etiketi içerir.
+  Bunlardan 17 tanesi ‘anlaşılmadı’ işaretli bölümlerdir; kalan 8 tanesi onaylı
+  ya da belirsiz okumalı olup metninde anlamlı söz bulunmayan bölümlerdir ve
+  bunların kararı gözden geçirilmelidir.”
+- Veri değişmez; yalnız metin ve bulunabilirlik düzeltildi. Üç çıktı (HTML /
+  DOCX / UDF) aynı metni üretir.
+
+### TEKNİK
+- `segBlankApproved`: `isHallucination` yerine `isHallucination ||
+  !hasMeaningfulTranscript`. Onaylı ama yalnız etiket/boş metinli bölüm artık
+  “metinsiz” sayılır (25 sayısıyla tek kural).
+- Hazırlık satırı `blankText` etiketi ve açıklaması netleştirildi; “git ›”
+  süzgeci (`blank`) aynı bölümleri seçer.
+- `limitsMeasuredLines` sessizlik/metinsiz cümlesi yeniden yazıldı; 17/25
+  ilişkisi ve “kararı gözden geçirilmelidir” eylemi açıkça yazılır.
+- Birim testleri: yeni “onaylı `[anlaşılmıyor]` metinsiz” ve “hazırlıkta
+  görünür” kontrolleri eklendi; sınırlılık cümlesi testi yeni metne göre
+  güncellendi. `docs/METIN_ENVANTERI.md` yenilendi.
 
 ## v2.969 — 17/25 ayrımı ve ses tutarlılığı notu
 
