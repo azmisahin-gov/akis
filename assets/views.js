@@ -104,6 +104,19 @@ export const VIEWS = Object.freeze([
     render: 'renderReport'
   }),
   Object.freeze({
+    // v2.965 — DENETİM: açık dosyanın verisinden kişisel veri içermeyen
+    // tanı raporu üretir; kullanıcı bunu geliştiriciye gönderebilir.
+    id: 'diagnostics',
+    route: 'denetim',
+    label: 'Denetim',
+    title: 'Denetim ve tanı raporu',
+    eyebrow: 'DENETİM / AKİS',
+    icon: 'shield',
+    group: 'work',
+    order: 55,
+    render: 'renderDiagnosticsPage'
+  }),
+  Object.freeze({
     id: 'process',
     route: 'surec',
     label: 'Süreç',

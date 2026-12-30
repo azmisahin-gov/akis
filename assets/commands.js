@@ -70,6 +70,13 @@ export const COMMANDS = Object.freeze([
     shortcut: 'Alt+5'
   }),
   Object.freeze({
+    id: 'view.diagnostics',
+    label: 'Denetim',
+    group: 'view',
+    view: 'diagnostics',
+    selector: '[data-view="diagnostics"]'
+  }),
+  Object.freeze({
     id: 'view.process',
     label: 'Süreç',
     group: 'view',

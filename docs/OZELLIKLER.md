@@ -1,10 +1,19 @@
-# Özellikler (v2.964 — mevcut durum)
+# Özellikler (v2.965 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Denetim ve tanı raporu (v2.965)
+- Sol menüde **Denetim** sayfası; açık dosyadan otomatik, salt okunur tanı.
+- **Kişisel veri içermez:** mahkeme, dosya no, ad, dosya adı, deşifre, soru,
+  sonuç ve sınırlılık metni yoktur; yalnız sayılar, kodlar ve ayar adları.
+- Bulgular **engelleyen / uzman / öneri** olarak gruplanır; veri özeti, kontrol
+  durumu ve rapor yapısı ayrı tablolarda gösterilir.
+- **Panoya kopyala**, **Markdown indir**, **JSON indir**, **Yenile**.
+- `.akis` dosyasını paylaşmadan geliştiriciye gönderilebilir; veri yazmaz.
 
 ## Sınırlılık ve sonuç tutarlılığı (v2.964)
 

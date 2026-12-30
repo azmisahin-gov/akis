@@ -1517,6 +1517,13 @@ body.curtain-open { overflow: hidden; }
     overscroll-behavior: contain;
     scrollbar-gutter: stable;
   }
+  /* v2.965 — Denetim de belge sayfasıdır: kendi içinde kayar. */
+  #view-diagnostics.active {
+    overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+  }
   /* v2.887 — Atölye de belge sayfasıdır: kendi içinde kayar, yükseklik dayatmaz. */
   #view-atolye.active {
     overflow-y: auto;

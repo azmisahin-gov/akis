@@ -42,7 +42,7 @@
        `window.__akisIdle` ile bildirir. -->
   <script>
     (function () {
-      var RUNNING = '2.964'; // bu dosyanın sürümü (surum-testi doğrular)
+      var RUNNING = '2.965'; // bu dosyanın sürümü (surum-testi doğrular)
       var CHECK_MS = 30000; // 30 sn'de bir denetle (v2.319)
       var notified = false;
       function banner(msg) {
@@ -115,17 +115,17 @@
   </script>
   <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
   <link rel="alternate icon" href="favicon.ico">
-  <link rel="stylesheet" href="assets/tokens.css?v=2.964">
-  <link rel="stylesheet" href="assets/app.css?v=2.964">
+  <link rel="stylesheet" href="assets/tokens.css?v=2.965">
+  <link rel="stylesheet" href="assets/app.css?v=2.965">
   <!-- Kabuk katmanı (v2.500): ray grupları ve masaüstüne taşınacak yerleşim
        ilkelleri. Eski katmanı ezmez; okuma katmanından önce yüklenir. -->
-  <link rel="stylesheet" href="assets/shell.css?v=2.964">
+  <link rel="stylesheet" href="assets/shell.css?v=2.965">
   <!-- Okuma katmanı en sonda: eski yamaları geçersiz kılar, tek tutarlı
        tipografi/kontrast/tema katmanı kurar (bkz. dosya başlığı). -->
-  <link rel="stylesheet" href="assets/reading-layer.css?v=2.964">
-  <link rel="stylesheet" href="assets/review-layer.css?v=2.964">
+  <link rel="stylesheet" href="assets/reading-layer.css?v=2.965">
+  <link rel="stylesheet" href="assets/review-layer.css?v=2.965">
   <script src="assets/vendor/jszip.min.js" defer></script>
-  <script type="module" src="assets/app.js?v=2.964"></script>
+  <script type="module" src="assets/app.js?v=2.965"></script>
 </head>
 <body>
   <!-- Sürüm notu: kritik düzeltmeler bir kez gösterilir (v2.87). -->
@@ -175,6 +175,7 @@
           <button class="nav-item" data-view="atolye" data-command="view.atolye" title="Özet atölyesi — deneysel; rapora girmez" aria-label="Atölye" type="button"><span class="nav-icon">✎</span><span class="rail-label">Atölye</span></button>
           <button class="nav-item" data-view="workload" data-command="view.workload" title="İş yükü ve tamamlanma tahmini" aria-label="İş yükü" type="button"><span class="nav-icon">◫</span><span class="rail-label">İş yükü</span></button>
           <button class="nav-item" data-view="report" data-command="view.report" title="Rapor oluştur" aria-label="Rapor oluştur" type="button"><span class="nav-icon">▧</span><span class="rail-label">Rapor</span></button>
+          <button class="nav-item" data-view="diagnostics" data-command="view.diagnostics" title="Denetim ve tanı raporu — kişisel veri içermez" aria-label="Denetim" type="button"><span class="nav-icon">◎</span><span class="rail-label">Denetim</span></button>
         </div>
         <div class="rail-sep" role="separator" aria-hidden="true"></div>
         <div class="rail-caption" aria-hidden="true">Rehber</div>
@@ -511,6 +512,14 @@
           <span class="subtle-pill">ölçüm · tahmin</span>
         </div>
         <div class="panel workload-panel" id="workloadPanel" aria-label="İş yükü: karar, ölçüm ve dağılım"></div>
+      </section>
+
+      <section class="view" id="view-diagnostics">
+        <div class="section-intro diag-intro">
+          <p class="dash-note">Açık dosyanın verisinden otomatik tanı çıkarır. Kişi adı, mahkeme, dosya no, dosya adı, deşifre metni ve serbest rapor metni rapora girmez.</p>
+          <div class="sum-ws-badges"><span class="sum-badge">SALT OKUNUR</span><span class="sum-badge warn">Kişisel veri yok</span></div>
+        </div>
+        <div id="diagnosticsPageBody"></div>
       </section>
 
       <section class="view" id="view-report">

@@ -232,7 +232,7 @@ const EXPOSE = [
   'materialSummaryLines', 'capacityText', 'digitalMediumRows', 'inventorySummaryModel', 'diskTypeText', 'MEDIUM_SOURCE_LABEL', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'duplicateNoticeModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartLabel', 'recordChildDefs', 'reportRecordHidden', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
-  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodDefaultParagraphs', 'methodDetailedParagraphs', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'textOverlapWarningHtml', 'measuredLimitNumbers', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
+  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodDefaultParagraphs', 'methodDetailedParagraphs', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'textOverlapWarningHtml', 'measuredLimitNumbers', 'diagnosticModel', 'diagnosticMarkdown', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'recordNameNote', 'withRecordNameNote', 'aliasPitchText', 'neutralDocumentTitle',
   'physicalItemStateText', 'physicalStatusChip', 'niceDate', 'niceDateTime', 'matchPhysicalDocEntries',
@@ -10589,6 +10589,70 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   c20.limitationsText = '20 bölümde söylenenler anlaşılamamıştır. 24 bölümde konuşma yoktur.';
   const warn = T.textOverlapWarningHtml(c20, 'limitationsText');
   eq('editör tekrar uyarısı sayıları gösterir', /20, 24/.test(warn), true);
+}
+
+// [198c] v2.965 — Denetim raporu: kişisel veri sızdırmaz.
+{
+  console.log('\n[198c] Denetim ve tanı raporu (v2.965)');
+  const c = T.emptyCaseForTest({
+    id: 'diag1',
+    court: 'GİZLİ MAHKEME',
+    fileNo: '2026/GİZLİ',
+    expertName: 'GİZLİ UZMAN',
+    subject: 'GİZLİ KONU',
+    conclusionText: 'GİZLİ SONUÇ',
+    limitationsText: 'GİZLİ SINIR'
+  });
+  const m = T.emptyMaterialForTest({ id: 'dm', fileName: 'gizli-dosya.wav', durationSec: 10 });
+  m.segments = [
+    T.emptySegmentForTest({ id: 'ds', start: '00:00:00.000', end: '00:00:05.000', text: 'GİZLİ DEŞİFRE', review: 'pending' })
+  ];
+  c.materials = [m];
+  c.questions = [{ id: 'q1', question: 'GİZLİ SORU', answer: '' }];
+  const model = T.diagnosticModel(c);
+  const md = T.diagnosticMarkdown(model);
+  const json = JSON.stringify(model);
+  for (const secret of [
+    'GİZLİ MAHKEME',
+    '2026/GİZLİ',
+    'GİZLİ UZMAN',
+    'GİZLİ KONU',
+    'GİZLİ SONUÇ',
+    'GİZLİ SINIR',
+    'gizli-dosya.wav',
+    'GİZLİ DEŞİFRE',
+    'GİZLİ SORU'
+  ]) {
+    eq(`denetim sızdırmaz: ${secret}`, md.includes(secret) || json.includes(secret), false);
+  }
+  eq('denetim sürümü var', typeof model.meta.appVersion === 'string' && model.meta.appVersion.length > 0, true);
+  eq('denetim dosya var', model.case.hasCase, true);
+  eq('denetim kayıt sayısı', model.data.materialCount, 1);
+  eq('denetim bölüm sayısı', model.data.segmentCount, 1);
+  eq('denetim bekleyen bulgusu', model.findings.some((f) => f.code === 'pending' && f.count === 1), true);
+  eq('denetim markdown başlığı', md.includes('# AKİS Denetim Raporu'), true);
+  eq('denetim gizlilik notu', /kişi adı/.test(md), true);
+  const empty = T.diagnosticModel(null);
+  eq('boş denetim çalışır', empty.case.hasCase, false);
+  eq('boş denetim markdown', T.diagnosticMarkdown(empty).includes('# AKİS Denetim Raporu'), true);
+
+  const c20 = T.emptyCaseForTest({ id: 'diag20' });
+  const m20 = T.emptyMaterialForTest({ id: 'dm20', fileName: 'a.wav', durationSec: 24 });
+  m20.segments = Array.from({ length: 24 }, (_, i) =>
+    T.emptySegmentForTest({
+      id: `ds${i}`,
+      start: `00:00:${String(i).padStart(2, '0')}.000`,
+      end: `00:00:${String(i + 1).padStart(2, '0')}.000`,
+      review: i < 20 ? 'inaudible' : 'approved',
+      text: ''
+    })
+  );
+  c20.materials = [m20];
+  c20.limitationsText = '20 bölümde anlaşılamadı; 24 bölümde konuşma yok.';
+  c20.conclusionText = '20 bölümde anlaşılamadı; 24 bölümde konuşma yok.';
+  const m20model = T.diagnosticModel(c20);
+  eq('denetim ortak sayıları', m20model.report.sharedNumbers.includes('20') && m20model.report.sharedNumbers.includes('24'), true);
+  eq('denetim tekrar bulgusu', m20model.findings.some((f) => f.code === 'limitsConclusionRepeat'), true);
 }
 
 // [199] v2.405 — Teslim: UYAP alındısı, imzalı UDF, belge seti, .akis manifesti.

@@ -2699,6 +2699,26 @@ async function run() {
     const dueValue = await ev("document.querySelector('#dueDate')?.value || ''");
     check('şablon düğmesi: süreden son teslim hesaplanır', dueValue === '2026-12-31', `due=${dueValue}`);
 
+    // ---- v2.965 — Denetim ve tanı raporu --------------------------------
+    await click('[data-view="diagnostics"]');
+    await waitFor("document.body.dataset.view==='diagnostics'", 6000, 'Denetim görünümü');
+    check('denetim sayfası açılır', await ev("document.querySelector('#view-diagnostics')?.classList.contains('active')"));
+    const diagText = await txt('#diagnosticsPageBody');
+    check('denetim raporu üretilir', /Bulgular/.test(diagText) && /Rapor yapısı/.test(diagText));
+    check('denetim eylemleri var', await ev("!!document.querySelector('[data-diag-copy]') && !!document.querySelector('[data-diag-md]') && !!document.querySelector('[data-diag-json]')"));
+    check('denetim kişisel veri uyarısı', /kişisel veri/i.test(await txt('#view-diagnostics')));
+    check(
+      'denetim mahkeme/dosya no sızdırmaz',
+      !diagText.includes('Antalya') && !diagText.includes('2026/123')
+    );
+    check('denetim deşifre metni sızdırmaz', !diagText.includes('Merhaba dünya nasılsın'));
+    await click('[data-diag-refresh]');
+    await sleep(150);
+    check('denetim yenilenir', /Bulgular/.test(await txt('#diagnosticsPageBody')));
+    await shot('denetim');
+    await click('[data-view="case"]');
+    await waitFor("document.body.dataset.view==='case'", 6000, 'Dosya görünümüne dönüş');
+
     await ev("document.querySelector('.case-section-btn[data-case-section=\"case-sec-9\"]')?.click()");
     await sleep(200);
     const beforeArchive = await ev("document.querySelector('#archiveBtn')?.textContent || ''");

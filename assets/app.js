@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.964';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.964';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.964';
-import { openInUdfEditor } from './udf-editor.js?v=2.964';
-import { HELP_HTML } from './help-content.js?v=2.964';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.964';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.964';
-import { createStorage } from './storage/index.js?v=2.964';
-import { createPlatform } from './platform/index.js?v=2.964';
-import { iconSvg } from './icons.js?v=2.964';
+} from './schema.js?v=2.965';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.965';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.965';
+import { openInUdfEditor } from './udf-editor.js?v=2.965';
+import { HELP_HTML } from './help-content.js?v=2.965';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.965';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.965';
+import { createStorage } from './storage/index.js?v=2.965';
+import { createPlatform } from './platform/index.js?v=2.965';
+import { iconSvg } from './icons.js?v=2.965';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.964';
+} from './local-assistant.js?v=2.965';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.964';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.964';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.964';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.964';
+} from './assistant-tasks.js?v=2.965';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.965';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.965';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.965';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.964';
+const APP_VERSION = '2.965';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -1755,7 +1755,7 @@ function caseState(c, opts = {}) {
   return 'delivered';
 }
 // Görünüm kapısı: her görünümün hangi durumdan itibaren açıldığı.
-const CASE_GATE_LEVEL = { overview: 0, process: 0, settings: 0, case: 1, evidence: 2, review: 3, atolye: 4, report: 5 };
+const CASE_GATE_LEVEL = { overview: 0, process: 0, settings: 0, diagnostics: 0, case: 1, evidence: 2, review: 3, atolye: 4, report: 5 };
 const CASE_STATE_RANK = { none: 0, draft: 1, identity: 2, evidence: 3, review: 4, report: 5, delivered: 6 };
 function caseGateReason(view, state) {
   if (view === 'case') return 'Önce yeni dosya oluşturun veya paketten yükleyin.';
@@ -4071,6 +4071,7 @@ function switchView(name, opts = {}) {
   // Her açılışta yeniden çiz: önceki dosyanın durumu ekranda kalmaz (v2.487).
   if (name === 'process') renderProcess(processCase(), true);
   if (name === 'workload') renderWorkload(currentCase());
+  if (name === 'diagnostics') renderDiagnosticsPage();
   if (name === 'case') {
     renderCasePage(currentCase());
     // Form yeni yerleştirildiyse alanları dosyadan doldur; her görünüm
@@ -46068,6 +46069,392 @@ function summarySetModeUi(m, acceptedCount = 0) {
   const sourceHeading = $('#summarySourceHeading');
   if (sourceHeading) sourceHeading.textContent = mode === 'case' ? 'Dosya özeti kaynağı' : 'Kaynak';
 }
+// v2.965 — DENETİM VE TANI RAPORU.
+// Açık dosyanın verisinden kişisel veri İÇERMEYEN bir tanı raporu üretir:
+// yalnız sayılar, kodlar, ayar adları ve bulgu etiketleri. Amaç, kullanıcının
+// .akis dosyasını paylaşmadan geliştiriciye gönderilebilir bir denetim raporu
+// almasıdır. Veri yazmaz; rapor metnini değiştirmez.
+const DIAG_TARGET_LABEL = {
+  case: 'Dosya',
+  evidence: 'Deliller',
+  audio: 'İnceleme',
+  questions: 'Sorular',
+  report: 'Rapor',
+  physical: 'Fizikî dosya',
+  atolye: 'Atölye'
+};
+const DIAG_SEVERITY_LABEL = { blocking: 'Engelleyen', expert: 'Uzman', advisory: 'Öneri' };
+const DIAG_STATE_LABEL = {
+  none: 'Dosya yok',
+  draft: 'Taslak',
+  identity: 'Künye tamam',
+  evidence: 'Delil eklendi',
+  review: 'İnceleme',
+  report: 'Rapor hazır',
+  delivered: 'Teslim edildi'
+};
+const diagState = (s) => DIAG_STATE_LABEL[s] || s || '—';
+const diagTarget = (t) => DIAG_TARGET_LABEL[t] || t || '—';
+const diagSev = (s) => DIAG_SEVERITY_LABEL[s] || s || '—';
+
+function diagEnvironment() {
+  const nav = typeof navigator !== 'undefined' ? navigator : {};
+  let tz = '';
+  try {
+    tz = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  } catch (e) {}
+  return {
+    userAgent: String(nav.userAgent || ''),
+    platform: String(nav.platform || ''),
+    language: String(nav.language || ''),
+    timezone: tz,
+    online: nav.onLine !== false,
+    serviceWorker: !!(nav.serviceWorker && nav.serviceWorker.controller),
+    screen: typeof screen !== 'undefined' ? `${screen.width}x${screen.height}` : '',
+    dpr: typeof devicePixelRatio !== 'undefined' ? devicePixelRatio : 1,
+    standalone: typeof matchMedia === 'function' ? matchMedia('(display-mode: standalone)').matches : false
+  };
+}
+
+function diagnosticModel(c) {
+  const hasCase = !!c;
+  const f = hasCase ? narrativeFacts(c) : null;
+  const readiness = hasCase ? reportReadiness(c) : { items: [] };
+  const summary = hasCase ? readinessSummary(readiness) : { blocking: 0, expert: 0, advisory: 0, total: 0 };
+  const validation = hasCase ? validateCase(c) : { ok: true, errors: [], warnings: [] };
+  const materials = hasCase ? (c.materials || []).filter((m) => m && !m.duplicateOf) : [];
+  const questions = hasCase ? c.questions || [] : [];
+  const unanswered = questions.filter((q) => !questionAnswered(q)).length;
+  const dup = hasCase ? duplicateReportModel(c) : { groups: [], rows: [] };
+  const sectionsOff = hasCase
+    ? REPORT_SECTION_DEFS.filter((d) => !reportSectionOn(c, d.key) && !reportSectionArchived(c, d.key)).map((d) => d.key)
+    : [];
+  const archived = hasCase ? REPORT_SECTION_DEFS.filter((d) => reportSectionArchived(c, d.key)).map((d) => d.key) : [];
+  const partsOff = [];
+  if (hasCase) {
+    for (const [parent, defs] of Object.entries(REPORT_SECTION_PARTS)) {
+      for (const d of defs) if (!reportPartOn(c, parent, d.key)) partsOff.push(`${parent}.${d.key}`);
+    }
+  }
+  const columnsOff = [];
+  if (hasCase) {
+    for (const [table, cols] of Object.entries(REPORT_COLUMN_TABLES)) {
+      for (const key of cols) if (!reportColumnOn(c, table, key)) columnsOff.push(`${table}.${key}`);
+    }
+  }
+  const experimental = hasCase ? buildTemelRapor(c, { roles: reportTypeSpec(c.reportType).roles }) : null;
+  const measured = hasCase ? measuredLimitNumbers(c) : new Set();
+  const limText = String((c && c.limitationsText) || '');
+  const conText = String((c && c.conclusionText) || '');
+  const sharedNumbers = [...measured].filter(
+    (n) => new RegExp(`(^|\\D)${n}(\\D|$)`).test(limText) && new RegExp(`(^|\\D)${n}(\\D|$)`).test(conText)
+  );
+  const findings = [];
+  for (const it of readiness.items) {
+    findings.push({
+      severity: it.severity || readinessSeverity(it.key),
+      code: it.key,
+      label: it.label,
+      count: it.count,
+      target: it.target || ''
+    });
+  }
+  if (validation.errors.length)
+    findings.push({ severity: 'blocking', code: 'validationErrors', label: 'Veri doğrulama hatası', count: validation.errors.length, target: 'case' });
+  if (validation.warnings.length)
+    findings.push({ severity: 'advisory', code: 'validationWarnings', label: 'Veri doğrulama uyarısı', count: validation.warnings.length, target: 'case' });
+  if (sharedNumbers.length >= 2)
+    findings.push({
+      severity: 'expert',
+      code: 'limitsConclusionRepeat',
+      label: 'Sınırlılık ve sonuç aynı ölçüm sayılarını içeriyor',
+      count: sharedNumbers.length,
+      target: 'report'
+    });
+  if (experimental && experimental.missing.length)
+    findings.push({
+      severity: 'advisory',
+      code: 'experimentalMissing',
+      label: 'Deneysel raporda eksik zorunlu alan',
+      count: experimental.missing.length,
+      target: 'atolye'
+    });
+  if (f && f.timeKinds && f.timeKinds.simultaneous)
+    findings.push({ severity: 'advisory', code: 'simultaneous', label: 'Eşzamanlı konuşma (benzersiz bölüm)', count: f.timeKinds.simultaneous, target: 'audio' });
+  if (f && f.overlapObs)
+    findings.push({ severity: 'advisory', code: 'overlapObs', label: 'Eşzamanlı gözlem işareti', count: f.overlapObs, target: 'audio' });
+  if (f && f.inaudibleSilenceBoth)
+    findings.push({ severity: 'advisory', code: 'inaudibleSilenceBoth', label: 'Anlaşılmadı/metinsiz kesişimi', count: f.inaudibleSilenceBoth, target: 'audio' });
+  if (f && f.simultaneousOverlapBoth)
+    findings.push({ severity: 'advisory', code: 'simultaneousOverlapBoth', label: 'Zaman/gözlem kesişimi', count: f.simultaneousOverlapBoth, target: 'audio' });
+  if (sectionsOff.length) findings.push({ severity: 'advisory', code: 'sectionsOff', label: 'Kapalı bölüm', count: sectionsOff.length, target: 'report' });
+  if (archived.length) findings.push({ severity: 'advisory', code: 'archived', label: 'Arşivde bölüm', count: archived.length, target: 'report' });
+  if (partsOff.length) findings.push({ severity: 'advisory', code: 'partsOff', label: 'Kapalı bölüm parçası', count: partsOff.length, target: 'report' });
+  if (columnsOff.length) findings.push({ severity: 'advisory', code: 'columnsOff', label: 'Kapalı tablo sütunu', count: columnsOff.length, target: 'report' });
+  const rank = { blocking: 0, expert: 1, advisory: 2 };
+  findings.sort((a, b) => (rank[a.severity] ?? 9) - (rank[b.severity] ?? 9) || String(a.label).localeCompare(String(b.label), 'tr'));
+
+  const fmt = hasCase ? reportFormat(c) : null;
+  const data = {
+    materialCount: f ? f.materialCount : 0,
+    segmentCount: f ? f.segmentCount : 0,
+    durationSec: f ? f.totalSec : 0,
+    sizeBytes: f ? f.totalSize : 0,
+    review: f ? { ...f.review } : {},
+    questions: questions.length,
+    unanswered,
+    physicalItems: hasCase && c.physicalFile && Array.isArray(c.physicalFile.items) ? c.physicalFile.items.length : 0,
+    disks: hasCase && Array.isArray(c.disks) ? c.disks.length : 0,
+    visuals: hasCase && Array.isArray(c.visuals) ? c.visuals.length : 0,
+    gaps: f ? f.gaps : 0,
+    gapSec: f ? f.gapSec : 0,
+    coveragePct: f ? f.coveragePct : null,
+    simultaneous: f && f.timeKinds ? f.timeKinds.simultaneous : 0,
+    overlapObs: f ? f.overlapObs : 0,
+    inaudibleSilenceBoth: f ? f.inaudibleSilenceBoth : 0,
+    simultaneousOverlapBoth: f ? f.simultaneousOverlapBoth : 0,
+    duplicateGroups: dup.groups.length,
+    duplicateCopies: Math.max(0, dup.rows.length - dup.groups.length),
+    hashMissing: materials.filter((m) => !isSha256Hex(m && m.sha256)).length,
+    emptyFiles: materials.filter(materialZeroBytes).length,
+    logBroken: materials.filter((m) => m && logChainState(m.log).state === 'broken').length,
+    levelsMeasured: f ? f.levelsMeasured : 0,
+    voiceMeasured: f ? f.voiceMeasured : 0,
+    embeddedCount: f ? f.embeddedCount : 0
+  };
+  const report = {
+    sectionsOn: hasCase
+      ? REPORT_SECTION_DEFS.filter((d) => reportSectionOn(c, d.key) && !reportSectionArchived(c, d.key)).length
+      : 0,
+    sectionsTotal: REPORT_SECTION_DEFS.length,
+    sectionsOff,
+    archived,
+    partsOff,
+    columnsOff,
+    experimentalMissing: experimental ? experimental.missing.map((m) => m.key) : [],
+    sharedNumbers,
+    numbering: hasCase ? (c.report && c.report.numbering) || 'auto' : 'auto',
+    format: fmt ? { fontFamily: fmt.fontFamily, fontSizePt: fmt.fontSizePt, orientation: fmt.orientation, marginsMm: fmt.marginsMm } : null
+  };
+  return {
+    meta: {
+      appVersion: APP_VERSION,
+      schemaVersion: SCHEMA_VERSION,
+      generatedAt: new Date().toISOString(),
+      environment: diagEnvironment()
+    },
+    case: {
+      hasCase,
+      status: hasCase ? c.status || '' : '',
+      reportType: hasCase ? c.reportType || '' : '',
+      state: hasCase ? caseState(c, { light: true }) : 'none'
+    },
+    summary,
+    data,
+    report,
+    findings,
+    privacy:
+      'Bu raporda kişi adı, mahkeme, dosya no, dosya adı, deşifre metni, soru metni ve serbest rapor metni yoktur; yalnız sayılar, kodlar ve ayar adları vardır.'
+  };
+}
+
+const mdCell = (v) => String(v == null ? '' : v).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
+function diagnosticMarkdown(model) {
+  const m = model;
+  const rows = (pairs) => pairs.map(([k, v]) => `| ${mdCell(k)} | ${mdCell(v)} |`).join('\n');
+  const findingRows = m.findings.length
+    ? m.findings.map((f) => `| ${mdCell(diagSev(f.severity))} | ${mdCell(f.label)} | ${f.count} | ${mdCell(diagTarget(f.target))} |`).join('\n')
+    : '| — | Bulgu yok | 0 | — |';
+  const review = m.data.review || {};
+  return (
+    `# AKİS Denetim Raporu\n\n` +
+    `> ${m.privacy}\n\n` +
+    `## Ortam\n\n` +
+    `| Alan | Değer |\n|---|---|\n` +
+    rows([
+      ['Uygulama sürümü', `v${m.meta.appVersion}`],
+      ['Şema sürümü', m.meta.schemaVersion],
+      ['Üretildi', m.meta.generatedAt],
+      ['Tarayıcı', m.meta.environment.userAgent],
+      ['Platform', m.meta.environment.platform],
+      ['Dil', m.meta.environment.language],
+      ['Saat dilimi', m.meta.environment.timezone],
+      ['Ekran', m.meta.environment.screen],
+      ['Piksel oranı', m.meta.environment.dpr],
+      ['Çevrimiçi', m.meta.environment.online ? 'Evet' : 'Hayır'],
+      ['Service worker', m.meta.environment.serviceWorker ? 'Etkin' : 'Etkin değil'],
+      ['Kurulu uygulama', m.meta.environment.standalone ? 'Evet' : 'Hayır']
+    ]) +
+    `\n\n## Dosya özeti\n\n` +
+    `| Ölçü | Değer |\n|---|---|\n` +
+    rows([
+      ['Açık dosya', m.case.hasCase ? 'Var' : 'Yok'],
+      ['Dosya durumu', diagState(m.case.state)],
+      ['Rapor türü', m.case.reportType],
+      ['Kayıt', m.data.materialCount],
+      ['Bölüm', m.data.segmentCount],
+      ['Süre', fmtDurationLong(m.data.durationSec)],
+      ['Boyut', fmtSize(m.data.sizeBytes)],
+      ['Soru / cevapsız', `${m.data.questions} / ${m.data.unanswered}`],
+      ['Fizikî materyal', m.data.physicalItems],
+      ['Dijital ortam', m.data.disks],
+      ['Görsel', m.data.visuals],
+      ['Kapsam', m.data.coveragePct == null ? 'hesaplanamadı' : `%${m.data.coveragePct}`],
+      ['Bölümlenmemiş aralık', `${m.data.gaps} · ${fmtShort(m.data.gapSec)}`],
+      ['Eşzamanlı konuşma (benzersiz bölüm)', m.data.simultaneous],
+      ['Eşzamanlı gözlem işareti', m.data.overlapObs],
+      ['Anlaşılmadı/metinsiz kesişimi', m.data.inaudibleSilenceBoth],
+      ['Zaman/gözlem kesişimi', m.data.simultaneousOverlapBoth],
+      ['Mükerrer grup / kopya', `${m.data.duplicateGroups} / ${m.data.duplicateCopies}`],
+      ['SHA-256 eksik kayıt', m.data.hashMissing],
+      ['0 bayt kayıt', m.data.emptyFiles],
+      ['Günlük zinciri kırık', m.data.logBroken],
+      ['Seviye ölçümü', m.data.levelsMeasured],
+      ['Ses tutarlılığı ölçümü', m.data.voiceMeasured],
+      ['Gömülü bilgi', m.data.embeddedCount]
+    ]) +
+    `\n\n## Kontrol durumu\n\n` +
+    `| Durum | Bölüm |\n|---|---:|\n` +
+    rows([
+      ['Onaylı', review.approved || 0],
+      ['Anlaşılmadı', review.inaudible || 0],
+      ['Belirsiz', review.ambiguous || 0],
+      ['Yeniden dinlenecek', review.relisten || 0],
+      ['Makine taslağı', review.machine || 0],
+      ['Bekleyen', review.pending || 0]
+    ]) +
+    `\n\n## Bulgular\n\n` +
+    `| Önem | Kontrol | Sayı | Alan |\n|---|---|---:|---|\n` +
+    findingRows +
+    `\n\n## Rapor yapısı\n\n` +
+    `| Ölçü | Değer |\n|---|---|\n` +
+    rows([
+      ['Açık bölüm', `${m.report.sectionsOn} / ${m.report.sectionsTotal}`],
+      ['Kapalı bölüm', m.report.sectionsOff.length ? m.report.sectionsOff.join(', ') : '—'],
+      ['Arşivde bölüm', m.report.archived.length ? m.report.archived.join(', ') : '—'],
+      ['Kapalı parça', m.report.partsOff.length],
+      ['Kapalı sütun', m.report.columnsOff.length],
+      ['Deneysel raporda eksik alan', m.report.experimentalMissing.length],
+      ['Sınırlılık/sonuç ortak sayıları', m.report.sharedNumbers.length ? m.report.sharedNumbers.join(', ') : '—'],
+      ['Numaralandırma', m.report.numbering],
+      ['Biçim', m.report.format ? `${m.report.format.fontFamily} · ${m.report.format.fontSizePt} pt · ${m.report.format.orientation}` : '—']
+    ]) +
+    `\n\n## Gizlilik\n\n${m.privacy}\n`
+  );
+}
+
+function diagnosticJson(model) {
+  return JSON.stringify(model, null, 2);
+}
+
+function diagnosticFileName(ext) {
+  const d = new Date();
+  const p = (n) => String(n).padStart(2, '0');
+  return `akis-denetim-${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${ext}`;
+}
+
+function diagnosticHtml(model) {
+  const m = model;
+  const cards = [
+    ['Uygulama', `v${m.meta.appVersion}`, `Şema ${m.meta.schemaVersion}`],
+    ['Dosya', m.case.hasCase ? diagState(m.case.state) : 'yok', m.case.reportType || '—'],
+    ['Kayıt / bölüm', `${m.data.materialCount} / ${m.data.segmentCount}`, `${fmtDurationLong(m.data.durationSec)} · ${fmtSize(m.data.sizeBytes)}`],
+    ['Bulgu', `${m.summary.blocking} engel · ${m.summary.expert} uzman · ${m.summary.advisory} öneri`, `${m.findings.length} kontrol satırı`]
+  ]
+    .map(([k, v, s]) => `<div class="diag-card"><span>${esc(k)}</span><b>${esc(v)}</b><small>${esc(s)}</small></div>`)
+    .join('');
+  const findingRows = m.findings.length
+    ? m.findings
+        .map(
+          (f) =>
+            `<tr><td><span class="diag-sev diag-sev-${esc(f.severity)}">${esc(diagSev(f.severity))}</span></td>` +
+            `<td>${esc(f.label)}</td><td class="diag-num">${f.count}</td><td>${esc(diagTarget(f.target))}</td></tr>`
+        )
+        .join('')
+    : '<tr><td colspan="4" class="diag-empty">Bulgu yok.</td></tr>';
+  const review = m.data.review || {};
+  const dataRows = [
+    ['Kayıt', m.data.materialCount],
+    ['Bölüm', m.data.segmentCount],
+    ['Süre', fmtDurationLong(m.data.durationSec)],
+    ['Boyut', fmtSize(m.data.sizeBytes)],
+    ['Soru / cevapsız', `${m.data.questions} / ${m.data.unanswered}`],
+    ['Fizikî materyal', m.data.physicalItems],
+    ['Dijital ortam', m.data.disks],
+    ['Görsel', m.data.visuals],
+    ['Kapsam', m.data.coveragePct == null ? 'hesaplanamadı' : `%${m.data.coveragePct}`],
+    ['Bölümlenmemiş aralık', `${m.data.gaps} · ${fmtShort(m.data.gapSec)}`],
+    ['Eşzamanlı konuşma (benzersiz)', m.data.simultaneous],
+    ['Eşzamanlı gözlem işareti', m.data.overlapObs],
+    ['Anlaşılmadı/metinsiz kesişimi', m.data.inaudibleSilenceBoth],
+    ['Zaman/gözlem kesişimi', m.data.simultaneousOverlapBoth],
+    ['Mükerrer grup / kopya', `${m.data.duplicateGroups} / ${m.data.duplicateCopies}`],
+    ['SHA-256 eksik', m.data.hashMissing],
+    ['0 bayt', m.data.emptyFiles],
+    ['Günlük zinciri kırık', m.data.logBroken],
+    ['Seviye ölçümü', m.data.levelsMeasured],
+    ['Ses tutarlılığı', m.data.voiceMeasured],
+    ['Gömülü bilgi', m.data.embeddedCount]
+  ]
+    .map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`)
+    .join('');
+  const reportRows = [
+    ['Açık bölüm', `${m.report.sectionsOn} / ${m.report.sectionsTotal}`],
+    ['Kapalı bölüm', m.report.sectionsOff.length ? m.report.sectionsOff.join(', ') : '—'],
+    ['Arşivde bölüm', m.report.archived.length ? m.report.archived.join(', ') : '—'],
+    ['Kapalı parça', m.report.partsOff.length],
+    ['Kapalı sütun', m.report.columnsOff.length],
+    ['Deneysel eksik alan', m.report.experimentalMissing.length],
+    ['Sınırlılık/sonuç ortak sayıları', m.report.sharedNumbers.length ? m.report.sharedNumbers.join(', ') : '—'],
+    ['Numaralandırma', m.report.numbering],
+    ['Biçim', m.report.format ? `${m.report.format.fontFamily} · ${m.report.format.fontSizePt} pt · ${m.report.format.orientation}` : '—']
+  ]
+    .map(([k, v]) => `<tr><th scope="row">${esc(k)}</th><td>${esc(v)}</td></tr>`)
+    .join('');
+  return (
+    `<div class="diag-wrap">` +
+    `<div class="diag-actions">` +
+    `<button type="button" class="button button-primary button-small" data-diag-copy>Panoya kopyala</button>` +
+    `<button type="button" class="button button-light button-small" data-diag-md>Markdown indir</button>` +
+    `<button type="button" class="button button-light button-small" data-diag-json>JSON indir</button>` +
+    `<button type="button" class="button button-light button-small" data-diag-refresh>Yenile</button>` +
+    `<span class="dash-note">Rapor kişisel veri içermez; geliştiriciye gönderebilirsiniz.</span>` +
+    `</div>` +
+    `<div class="diag-cards">${cards}</div>` +
+    `<section class="diag-panel"><h3>Bulgular</h3><div class="diag-table-wrap"><table class="diag-table">` +
+    `<thead><tr><th scope="col">Önem</th><th scope="col">Kontrol</th><th scope="col">Sayı</th><th scope="col">Alan</th></tr></thead>` +
+    `<tbody>${findingRows}</tbody></table></div></section>` +
+    `<div class="diag-two">` +
+    `<section class="diag-panel"><h3>Veri özeti</h3><table class="diag-kv"><tbody>${dataRows}</tbody></table>` +
+    `<h4>Kontrol durumu</h4><table class="diag-kv"><tbody>` +
+    `<tr><th scope="row">Onaylı</th><td>${review.approved || 0}</td></tr>` +
+    `<tr><th scope="row">Anlaşılmadı</th><td>${review.inaudible || 0}</td></tr>` +
+    `<tr><th scope="row">Belirsiz</th><td>${review.ambiguous || 0}</td></tr>` +
+    `<tr><th scope="row">Yeniden dinlenecek</th><td>${review.relisten || 0}</td></tr>` +
+    `<tr><th scope="row">Makine taslağı</th><td>${review.machine || 0}</td></tr>` +
+    `<tr><th scope="row">Bekleyen</th><td>${review.pending || 0}</td></tr>` +
+    `</tbody></table></section>` +
+    `<section class="diag-panel"><h3>Rapor yapısı</h3><table class="diag-kv"><tbody>${reportRows}</tbody></table></section>` +
+    `</div>` +
+    `<p class="diag-privacy">${esc(m.privacy)}</p>` +
+    `</div>`
+  );
+}
+
+function renderDiagnosticsPage() {
+  const host = $('#diagnosticsPageBody');
+  if (!host) return;
+  host.innerHTML = diagnosticHtml(diagnosticModel(currentCase()));
+}
+
+function downloadDiagnostic(kind) {
+  const model = diagnosticModel(currentCase());
+  const text = kind === 'json' ? diagnosticJson(model) : diagnosticMarkdown(model);
+  const type = kind === 'json' ? 'application/json;charset=utf-8' : 'text/markdown;charset=utf-8';
+  downloadBlob(new Blob([text], { type }), diagnosticFileName(kind));
+  showToast(kind === 'json' ? 'Denetim JSON indirildi.' : 'Denetim Markdown indirildi.');
+}
+
 function temelRaporModelFor(c) {
   const spec = REPORT_TYPES[(c && c.reportType) || 'hukuk'] || REPORT_TYPES.hukuk;
   return buildTemelRapor(c, { roles: spec.roles });
@@ -50506,6 +50893,26 @@ $('#reportSideTabs')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-rside-tab]');
   if (b) applyReportSideTab(b.dataset.rsideTab);
 });
+// v2.965 — Denetim sayfası: kopyala / indir / yenile.
+$('#view-diagnostics')?.addEventListener('click', (e) => {
+  if (e.target.closest('[data-diag-refresh]')) {
+    renderDiagnosticsPage();
+    showToast('Denetim raporu yenilendi.');
+    return;
+  }
+  if (e.target.closest('[data-diag-copy]')) {
+    copyPlainText(diagnosticMarkdown(diagnosticModel(currentCase())), {
+      masked: true,
+      toast: 'Denetim raporu panoya kopyalandı.'
+    });
+    return;
+  }
+  if (e.target.closest('[data-diag-md]')) {
+    downloadDiagnostic('md');
+    return;
+  }
+  if (e.target.closest('[data-diag-json]')) downloadDiagnostic('json');
+});
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) ve özet atölyesi.
 $('#atolyeMode')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-atolye-mode]');
@@ -53615,6 +54022,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.965': {
+    title: 'Denetim ve tanı raporu',
+    body:
+      'Sol menüye “Denetim” sayfası eklendi. Açık dosyanın verisinden otomatik, salt okunur tanı raporu üretir. Raporda mahkeme, dosya no, kişi adı, dosya adı, deşifre metni, soru metni, sonuç ve sınırlılık metni yoktur; yalnız sayılar, kodlar ve ayar adları vardır. Bulgular engelleyen/uzman/öneri olarak gruplanır; veri özeti, kontrol durumu ve rapor yapısı gösterilir. “Panoya kopyala”, “Markdown indir” ve “JSON indir” ile .akis dosyasını paylaşmadan denetim raporunu geliştiriciye gönderebilirsiniz. Sayfa veri yazmaz; rapor metnini ve ayarları değiştirmez.'
+  },
   '2.964': {
     title: 'Sınırlılık ve sonuç tekrarı azaltıldı',
     body:

@@ -3425,3 +3425,56 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
   line-height: 1.45;
   margin: 6px 0;
 }
+
+/* v2.965 — DENETİM VE TANI RAPORU.
+   Kişisel veri içermeyen, kopyalanabilir/indirilebilir tanı sayfası.
+   Kırpma yok: tablo ve metinler sarar; dar ekranda tek sütuna iner. */
+#view-diagnostics .diag-wrap { display: grid; gap: 12px; min-width: 0; }
+#view-diagnostics .diag-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#view-diagnostics .diag-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 10px;
+}
+#view-diagnostics .diag-card {
+  border: 1px solid var(--line, #c9d2dc);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  padding: 10px 12px;
+  min-width: 0;
+}
+#view-diagnostics .diag-card span { display: block; font-size: 11px; letter-spacing: .5px; text-transform: uppercase; opacity: .7; }
+#view-diagnostics .diag-card b { display: block; font-size: 20px; line-height: 1.25; margin: 3px 0; overflow-wrap: anywhere; }
+#view-diagnostics .diag-card small { display: block; font-size: 12px; opacity: .75; overflow-wrap: anywhere; }
+#view-diagnostics .diag-panel {
+  border: 1px solid var(--line, #c9d2dc);
+  border-radius: 10px;
+  background: var(--surface, #fff);
+  padding: 12px 14px;
+  min-width: 0;
+}
+#view-diagnostics .diag-panel h3 { margin: 0 0 8px; font-size: 14px; }
+#view-diagnostics .diag-panel h4 { margin: 12px 0 6px; font-size: 12px; }
+#view-diagnostics .diag-two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; min-width: 0; }
+#view-diagnostics .diag-table-wrap { width: 100%; overflow-x: auto; }
+#view-diagnostics .diag-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+#view-diagnostics .diag-table th,
+#view-diagnostics .diag-table td { border-bottom: 1px solid var(--line, #d7dde5); padding: 6px 7px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+#view-diagnostics .diag-table th { font-weight: 700; }
+#view-diagnostics .diag-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+#view-diagnostics .diag-kv { width: 100%; border-collapse: collapse; font-size: 13px; }
+#view-diagnostics .diag-kv th,
+#view-diagnostics .diag-kv td { border-bottom: 1px solid var(--line, #d7dde5); padding: 5px 7px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+#view-diagnostics .diag-kv th { width: 48%; font-weight: 600; }
+#view-diagnostics .diag-sev { display: inline-block; border-radius: 999px; padding: 1px 8px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+#view-diagnostics .diag-sev-blocking { background: #fee2e2; color: #991b1b; }
+#view-diagnostics .diag-sev-expert { background: #fef3c7; color: #92400e; }
+#view-diagnostics .diag-sev-advisory { background: #e0f2fe; color: #075985; }
+#view-diagnostics .diag-empty { text-align: center; opacity: .7; padding: 14px; }
+#view-diagnostics .diag-privacy { font-size: 12px; line-height: 1.5; opacity: .8; margin: 0; }
+@media (max-width: 720px) {
+  #view-diagnostics .diag-two { grid-template-columns: 1fr; }
+  #view-diagnostics .diag-panel { padding: 10px 11px; }
+  #view-diagnostics .diag-table { font-size: 12px; }
+  #view-diagnostics .diag-kv { font-size: 12px; }
+}

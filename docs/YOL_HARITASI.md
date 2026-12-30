@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.964.**
+yazılır. **Güncel sürüm: v2.965.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.965 Denetim ve tanı raporu** (2026-12-30):
+> Sol menüye “Denetim” sayfası eklendi. Açık dosyadan kişisel veri içermeyen tanı raporu üretir; bulgular, veri özeti, rapor yapısı ve kontrol durumu gösterilir; panoya kopyalanır, Markdown/JSON indirilir. Salt okunur; `.akis` paylaşmadan geliştiriciye gönderilebilir.
 
 > **v2.964 Sınırlılık ve sonuç tekrarı azaltıldı** (2026-12-30):
 > Sınırlılık açıklaması ölçülen sayıları tekrar ediyorsa editör uyarır. Sonuç taslağı ölçümleri sayıyla tekrarlamaz; Sınırlılıklar bölümüne atıf yapar. 533/756 ve 20/24 kesişimi, benzersiz bölüm sayımı, “toplam süre üzerinden” kapsam ve “deşifreye alınan bölümler” dili eklendi. Salt okunur `tools/sinirlilik-denetimi.mjs`.

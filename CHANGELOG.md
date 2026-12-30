@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.964.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.965.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.965 — Denetim ve tanı raporu
+
+### KULLANICI NE GÖRECEK
+- Sol menüde **Denetim** sayfası. Açık dosyanın verisinden otomatik tanı
+  raporu üretir; ayrı “Oluştur” adımı yoktur.
+- **Kişisel veri içermez:** mahkeme, dosya no, kişi adı, dosya adı, deşifre
+  metni, soru metni, sonuç ve sınırlılık metni rapora girmez. Yalnız sayılar,
+  kodlar ve ayar adları vardır.
+- **Bulgular** engelleyen / uzman / öneri olarak gruplanır; veri özeti, kontrol
+  durumu ve rapor yapısı ayrı tablolarda gösterilir.
+- **Panoya kopyala**, **Markdown indir**, **JSON indir**, **Yenile**.
+  Kullanıcı `.akis` dosyasını paylaşmadan denetim raporunu geliştiriciye
+  gönderebilir.
+- Salt okunur: dosya verisini, rapor metnini veya ayarları değiştirmez.
+
+### SINIR
+- Tanı, uygulamanın kendi denetim listelerini ve sayımlarını kullanır; hukuki
+  değerlendirme değildir.
+- Rapor kişisel veri içermediği için mahkemeye delil olarak sunulmaz; geliştirme
+  ve hata ayıklama içindir.
 
 ## v2.964 — Sınırlılık ve sonuç tekrarı azaltıldı
 
