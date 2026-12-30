@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.967.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.968.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.968 — Sınırlılık taslağı artık sayıları tekrarlamıyor
+
+### KULLANICI NE GÖRECEK
+- **“Ayrıntılı taslak”** ve **“Kısa taslak”**, Sınırlılık açıklaması alanına artık
+  ölçülen sayıları kopyalamaz. Taslak, sınırlılık türlerini sade dille anar ve
+  sayısal döküm için “Ölçülen sınırlılıklar” listesine atıf yapar.
+- Sınırlılık alanında **ipucu** var: “Ölçülen sınırlılıklar aşağıda otomatik
+  basılır; buraya aynı sayıları yazmayın.”
+- Sarı “Sınırlılık açıklaması, ölçülen sınırlılık sayılarını içeriyor” uyarısı
+  yalnız gerçek tekrar varsa çıkar. Eski metin silinmez; “Varsayılana dön” ile
+  temizlenir.
+- **Türkçe ek düzeltmesi:** “36'i” yerine “36 tanesi”, “720'i” yerine “720
+  tanesi” gibi doğal ifadeler kullanılır.
+
+### SINIR
+- Ölçülen maddeler yalnız “Ölçülen sınırlılıklar” altında basılır; açıklama
+  alanı isteğe bağlı yorum içindir.
+- Eski dosyalardaki metin kendiliğinden değişmez; uyarı görünür, karar
+  bilirkişinindir.
 
 ## v2.967 — Soru yok metni bilirkişi tarafından düzenlenebilir
 

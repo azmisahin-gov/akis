@@ -10567,8 +10567,8 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('anlaşılmadı/metinsiz kesişimi', f.inaudibleSilenceBoth, 1);
   const lim = T.limitsMeasuredLines(c).join(' ');
   eq('20/24 ilişkisi: tamamı içinde', /Bu bölümlerin tamamı, aşağıdaki anlaşılabilir konuşma tespit edilemeyen bölümlerin de içindedir/.test(lim), true);
-  eq('533/756 ilişkisi: kesişim', /Bu bölümlerin 1'i, aşağıdaki eşzamanlı konuşma gözlem işareti taşıyan bölümlerle kesişir; 2 bölüm yalnız zaman çakışması taşır/.test(lim), true);
-  eq('756/533 ilişkisi: yalnız gözlem', /Bu bölümlerin 1'i yalnız gözlem işareti taşır; 1 bölüm zaman çakışmasıyla ortaktır/.test(lim), true);
+  eq('533/756 ilişkisi: kesişim', /Bu bölümlerden 1 tanesi, aşağıdaki eşzamanlı konuşma gözlem işareti taşıyan bölümlerle kesişir; 2 bölüm yalnız zaman çakışması taşır/.test(lim), true);
+  eq('756/533 ilişkisi: yalnız gözlem', /Bu bölümlerden 1 tanesi yalnız gözlem işareti taşır; 1 bölüm zaman çakışmasıyla ortaktır/.test(lim), true);
   const con = T.conclusionDraftText(c);
   eq('sonuçta zaman çakışması sayısı yok', /\d+ bölümde iki farklı konuşmacı/.test(con), false);
   eq('sonuçta gözlem sayısı yok', /\d+ bölümde eşzamanlı konuşma gözlem/.test(con), false);
@@ -12123,11 +12123,9 @@ console.log('\n[233] Sade dil açıklaması (v2.551)');
 
   const c2 = mk(['approved', 'inaudible']);
   const lim2 = T.limitationsDraftText(c2);
-  eq(
-    'anlaşılamadı sade cümle',
-    /anlaşılamamıştır\. Bu bölümlerde duyulmayan sözler tahminle tamamlanmamış/.test(lim2),
-    true
-  );
+  eq('anlaşılamadı sınırlılık türü', /anlaşılamayan bölümler/.test(lim2), true);
+  eq('sınırlılık taslağı ölçülen listeye atıf', /Ölçülen sınırlılıklar/.test(lim2), true);
+  eq('sınırlılık taslağı sayı içermez', /\b\d{2,4}\b/.test(lim2), false);
   eq('sade dil notu yok (v2.633)', /Sade dille/.test(lim2), false);
 
   const c3 = mk(['approved', 'approved']);
@@ -13151,8 +13149,14 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   eq('kısa yöntem tamamı dinlendi demez', /Deşifreye alınan bölümlerin tamamı dinlenerek kontrol edilmiştir/.test(mb), false);
   eq('kısa yöntem ayrıntılıdan kısa', mb.length < T.methodDraftText(c).length, true);
   const lb = T.limitationsBriefText(c);
-  eq('kısa sınırlılık kırpılma', /1 kayıtta kırpılma/.test(lb), true);
-  eq('kısa sınırlılık cümlesi', /^İnceleme sırasında şu durumlar sonucu etkileyebilir:/.test(lb), true);
+  eq('kısa sınırlılık kırpılma', /ses bozulması/.test(lb), true);
+  eq('kısa sınırlılık cümlesi', /^İnceleme sırasında .* bakımından sınırlılıklar tespit edilmiştir\./.test(lb), true);
+  eq('kısa sınırlılık sayı içermez', /\b\d{2,4}\b/.test(lb), false);
+  eq(
+    'sınırlılık alanı ipucu',
+    /Ölçülen sınırlılıklar aşağıda otomatik basılır/.test(T.reportSectionFieldsHtml(T.emptyCaseForTest({ id: 'lh' }), 'limits')),
+    true
+  );
   eq(
     'kısa sınırlılık ölçüm yoksa uydurmaz',
     T.limitationsBriefText(T.emptyCaseForTest({ id: 'brief667e' })),

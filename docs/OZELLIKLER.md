@@ -1,10 +1,17 @@
-# Özellikler (v2.967 — mevcut durum)
+# Özellikler (v2.968 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Sınırlılık taslağı sayıları tekrarlamaz (v2.968)
+- “Ayrıntılı taslak” ve “Kısa taslak” ölçülen sayıları kopyalamaz; sınırlılık
+  türlerini sade dille anar ve “Ölçülen sınırlılıklar” listesine atıf yapar.
+- Sınırlılık alanında “buraya aynı sayıları yazmayın” ipucu vardır.
+- Sarı tekrar uyarısı yalnız gerçek tekrar varsa çıkar; metin otomatik silinmez.
+- “36'i” → “36 tanesi” gibi Türkçe ek düzeltmeleri.
 
 ## Soru yok metni düzenlenebilir (v2.967)
 - Sorular bölümünde **“Soru yoksa yazılacak metin”** alanı.

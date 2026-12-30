@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.967';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.967';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.967';
-import { openInUdfEditor } from './udf-editor.js?v=2.967';
-import { HELP_HTML } from './help-content.js?v=2.967';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.967';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.967';
-import { createStorage } from './storage/index.js?v=2.967';
-import { createPlatform } from './platform/index.js?v=2.967';
-import { iconSvg } from './icons.js?v=2.967';
+} from './schema.js?v=2.968';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.968';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.968';
+import { openInUdfEditor } from './udf-editor.js?v=2.968';
+import { HELP_HTML } from './help-content.js?v=2.968';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.968';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.968';
+import { createStorage } from './storage/index.js?v=2.968';
+import { createPlatform } from './platform/index.js?v=2.968';
+import { iconSvg } from './icons.js?v=2.968';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.967';
+} from './local-assistant.js?v=2.968';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.967';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.967';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.967';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.967';
+} from './assistant-tasks.js?v=2.968';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.968';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.968';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.968';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.967';
+const APP_VERSION = '2.968';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -32941,6 +32941,9 @@ function reportSectionFieldsHtml(c, key) {
         (f.field === 'methodText'
           ? '<p class="rtech-hint">Kullandığınız dış araçları (ad + sürüm) buraya yazın. Uygulama adı/sürümü rapora yazılmaz. Resmî yazışma diline uygun, edilgen ve tarafsız cümleler kullanın (ör. “incelenmiştir”, “tespit edilmiştir”).</p>'
           : '') +
+        (f.field === 'limitationsText'
+          ? '<p class="rtech-hint">Ölçülen sınırlılıklar aşağıda otomatik basılır; buraya aynı sayıları yazmayın. Alanı boş bırakırsanız yalnız ölçülen liste yazılır.</p>'
+          : '') +
         draftBtn +
         assistBtn +
         reset +
@@ -36611,7 +36614,7 @@ function limitsMeasuredLines(c) {
       if (f.inaudibleSilenceBoth === r.inaudible)
         line += ' Bu bölümlerin tamamı, aşağıdaki anlaşılabilir konuşma tespit edilemeyen bölümlerin de içindedir.';
       else if (f.inaudibleSilenceBoth > 0)
-        line += ` Bu bölümlerin ${f.inaudibleSilenceBoth}'i, aşağıdaki anlaşılabilir konuşma tespit edilemeyen bölümlerle kesişir.`;
+        line += ` Bu bölümlerden ${f.inaudibleSilenceBoth} tanesi, aşağıdaki anlaşılabilir konuşma tespit edilemeyen bölümlerle kesişir.`;
       else line += ' Bu ölçüm, aşağıdaki anlaşılabilir konuşma tespit edilemeyen bölümlerden ayrıdır.';
     }
     lines.push(line);
@@ -36663,7 +36666,7 @@ function limitsMeasuredLines(c) {
       if (f.simultaneousOverlapBoth === tk.simultaneous)
         line += ' Bu bölümlerin tamamı, aşağıdaki eşzamanlı konuşma gözlem işareti taşıyan bölümlerin de içindedir.';
       else if (f.simultaneousOverlapBoth > 0)
-        line += ` Bu bölümlerin ${f.simultaneousOverlapBoth}'i, aşağıdaki eşzamanlı konuşma gözlem işareti taşıyan bölümlerle kesişir; ${tk.simultaneous - f.simultaneousOverlapBoth} bölüm yalnız zaman çakışması taşır.`;
+        line += ` Bu bölümlerden ${f.simultaneousOverlapBoth} tanesi, aşağıdaki eşzamanlı konuşma gözlem işareti taşıyan bölümlerle kesişir; ${tk.simultaneous - f.simultaneousOverlapBoth} bölüm yalnız zaman çakışması taşır.`;
       else line += ' Bu ölçüm, aşağıdaki eşzamanlı konuşma gözlem işaretli bölümlerden ayrıdır.';
     }
     lines.push(line);
@@ -36674,7 +36677,7 @@ function limitsMeasuredLines(c) {
       const onlyObs = f.overlapObs - f.simultaneousOverlapBoth;
       line +=
         onlyObs > 0
-          ? ` Bu bölümlerin ${onlyObs}'i yalnız gözlem işareti taşır; ${f.simultaneousOverlapBoth} bölüm zaman çakışmasıyla ortaktır.`
+          ? ` Bu bölümlerden ${onlyObs} tanesi yalnız gözlem işareti taşır; ${f.simultaneousOverlapBoth} bölüm zaman çakışmasıyla ortaktır.`
           : ' Bu bölümlerin tamamı zaman çakışmasıyla ortaktır.';
     }
     lines.push(line);
@@ -36740,8 +36743,29 @@ function methodDraftText(c) {
   return methodDetailedParagraphs(c).join('\n\n');
 }
 // SINIRLILIK TASLAĞI: yalnız ölçülen, işi zorlaştıran kalemler; sade dil.
+function limitationKinds(f) {
+  const out = [];
+  if (!f) return out;
+  if (f.review && f.review.inaudible) out.push('anlaşılamayan bölümler');
+  if (f.review && f.review.ambiguousChosen + f.review.ambiguousUnchosen)
+    out.push('birden fazla okuma olasılığı bulunan bölümler');
+  if (f.clipped) out.push('ses bozulması');
+  if (f.silenceSegments) out.push('anlaşılabilir konuşma tespit edilemeyen bölümler');
+  if (f.voiceOutliers) out.push('konuşmacı seslerindeki farklılıklar');
+  if (f.gaps) out.push('bölümlendirme dışında kalan aralıklar');
+  if ((f.timeKinds && f.timeKinds.simultaneous) || f.overlapObs) out.push('eşzamanlı konuşmalar');
+  if (f.embeddedCount) out.push('dosyaya gömülü bilgi');
+  return out;
+}
 function limitationsDraftText(c) {
-  return limitsMeasuredLines(c).join(' ');
+  const kinds = limitationKinds(narrativeFacts(c));
+  if (!kinds.length) return '';
+  return (
+    `İnceleme sırasında ${kinds.join(', ')} bakımından sınırlılıklar tespit edilmiştir. ` +
+    'Bu sınırlılıkların sayısal dökümü ve teknik açıklaması “Ölçülen sınırlılıklar” başlığı altında yer alır. ' +
+    'Duyulmayan veya kesin olarak belirlenemeyen içerik tahminle tamamlanmamıştır. ' +
+    'Bu sınırlılıklar, deşifre metninin değerlendirilmesinde göz önünde bulundurulmalıdır.'
+  );
 }
 // GEREKÇELİ SONUÇ TASLAĞI: ölçülen sayılar; hukuki kanaat YOK.
 function conclusionDraftText(c) {
@@ -36780,16 +36804,7 @@ function conclusionDraftText(c) {
       `Aynı dijital özet değerini (SHA-256) taşıyan ${dupCopies} ek kopya dosya tespit edilmiş; bunlar birincil kayıtlarıyla birlikte değerlendirilmiş ve aynı içerik iki kez sayılmamıştır.`
     );
   // v2.964 — SINIRLILIK SAYILARI SONUÇTA TEKRARLANMAZ; yalnız türleri anılır.
-  const limitKinds = [];
-  if (f.review.inaudible) limitKinds.push('anlaşılamayan bölümler');
-  if (f.review.ambiguousChosen + f.review.ambiguousUnchosen)
-    limitKinds.push('birden fazla okuma olasılığı bulunan bölümler');
-  if (f.clipped) limitKinds.push('ses bozulması');
-  if (f.silenceSegments) limitKinds.push('anlaşılabilir konuşma tespit edilemeyen bölümler');
-  if (f.voiceOutliers) limitKinds.push('konuşmacı seslerindeki farklılıklar');
-  if (f.gaps) limitKinds.push('bölümlendirme dışında kalan aralıklar');
-  if ((f.timeKinds && f.timeKinds.simultaneous) || f.overlapObs) limitKinds.push('eşzamanlı konuşmalar');
-  if (f.embeddedCount) limitKinds.push('dosyaya gömülü bilgi');
+  const limitKinds = limitationKinds(f);
   if (limitKinds.length)
     bits.push(
       `İnceleme sırasında ${limitKinds.join(', ')} bakımından sınırlılıklar tespit edilmiştir. Bu hususlara ilişkin sayısal veriler ve teknik açıklamalar “Anlaşılabilirlik ve Teknik Sınırlılıklar” bölümünde ayrıntılı olarak belirtilmiştir.`
@@ -36826,29 +36841,9 @@ function methodBriefText(c) {
   return bits.join(' ');
 }
 function limitationsBriefText(c) {
-  const f = narrativeFacts(c);
-  const r = f.review || {};
-  const tk = f.timeKinds || {};
-  const bits = [];
-  if (r.inaudible) bits.push(`${r.inaudible} bölüm anlaşılamadı`);
-  if (r.ambiguousChosen) bits.push(`${r.ambiguousChosen} bölümde iki okuma mümkün`);
-  if (r.ambiguousUnchosen) bits.push(`${r.ambiguousUnchosen} bölümde iki okuma mümkün (seçim yok)`);
-  if (f.clipped) bits.push(`${f.clipped} kayıtta kırpılma`);
-  if (f.silenceSegments) bits.push(`${f.silenceSegments} bölümde konuşma yok`);
-  if (f.overlapObs) bits.push(`${f.overlapObs} bölümde eşzamanlı konuşma gözlemi`);
-  if (tk.simultaneous) bits.push(`${tk.simultaneous} bölümde bilinçli eşzamanlı konuşma`);
-  if (f.voiceOutliers) bits.push(`${f.voiceOutliers} bölümde ses tutarlılığı şüphesi`);
-  const emptyFiles = ((c && c.materials) || []).filter((m) => matSize(m) === 0).length;
-  if (emptyFiles) bits.push(`${emptyFiles} kayıt 0 bayt`);
-  if (f.coverageKnown && f.gaps)
-    bits.push(
-      f.gapsReviewed
-        ? `sesin %${f.coveragePct} kadarı bölümlendi; kalan aralıklar dinlendi, konuşma bulunmadı`
-        : `sesin %${f.coveragePct} kadarı bölümlendi; ${f.gaps} aralık bölümlenmedi`
-    );
-  if (f.embeddedCount) bits.push(`${f.embeddedCount} kayıtta dosyaya gömülü bilgi`);
-  if (!bits.length) return REPORT_TEXT.noLimitations;
-  return `İnceleme sırasında şu durumlar sonucu etkileyebilir: ${bits.join('; ')}.`;
+  const kinds = limitationKinds(narrativeFacts(c));
+  if (!kinds.length) return REPORT_TEXT.noLimitations;
+  return `İnceleme sırasında ${kinds.join(', ')} bakımından sınırlılıklar tespit edilmiştir.`;
 }
 function conclusionBriefText(c) {
   const f = narrativeFacts(c);
@@ -54104,6 +54099,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.968': {
+    title: 'Sınırlılık taslağı artık sayıları tekrarlamıyor',
+    body:
+      '“Ayrıntılı taslak” ve “Kısa taslak”, Sınırlılık açıklaması alanına artık ölçülen sayıları kopyalamaz. Taslak, sınırlılık türlerini sade dille anar ve sayısal döküm için “Ölçülen sınırlılıklar” listesine atıf yapar. Sınırlılık alanında “Ölçülen sınırlılıklar aşağıda otomatik basılır; buraya aynı sayıları yazmayın.” ipucu vardır. Sarı tekrar uyarısı yalnız gerçek tekrar varsa çıkar; eski metin kendiliğinden silinmez, “Varsayılana dön” ile temizlenir. “36\'i” yerine “36 tanesi” gibi Türkçe ek düzeltmeleri yapıldı.'
+  },
   '2.967': {
     title: 'Soru yok metni bilirkişi tarafından düzenlenebilir',
     body:
