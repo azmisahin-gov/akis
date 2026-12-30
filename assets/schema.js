@@ -2505,6 +2505,9 @@ export const REPORT_SECTION_PARTS = {
   ],
   limits: [
     { key: 'intro', label: 'Giriş' },
+    // v2.969 — Otomatik perde ölçümü sınırlılık değil, teknik nottur.
+    // Bilirkişi dinleyerek etiketlediği için varsayılan KAPALI.
+    { key: 'voiceNote', label: 'Ses tutarlılığı ölçüm notu', defaultOff: true },
     // v2.962 — SIRA: önce ÖLÇÜLEN somut sınırlılıklar (olgu), sonra uzmanın
     // açıklaması. Önce ters sıradaydı; okuyucu soyut metni görüp somut maddeye
     // sonra geliyordu.

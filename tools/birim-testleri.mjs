@@ -10498,7 +10498,15 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
     /1 bölümde anlaşılabilir bir konuşma tespit edilememiştir.*en yüksek sessizlik oranı %40/.test(limText),
     true
   );
-  eq('sınırlılık konuşmacı', /1 bölümde konuşmacının sesi diğer bölümlerden farklı/.test(limText), true);
+  eq('sınırlılık konuşmacı varsayılan kapalı', /konuşmacının sesi diğer bölümlerden farklı/.test(limText), false);
+  const cVoice = { ...c, report: { ...(c.report || {}), parts: { limits: { voiceNote: true } } } };
+  eq(
+    'ses tutarlılığı teknik notu açılınca',
+    /Teknik ölçüm notu: Otomatik perde ölçümü 1 bölümde atanan konuşmacı profilinden sapma göstermiştir/.test(
+      T.limitsMeasuredLines(cVoice).join(' ')
+    ),
+    true
+  );
   eq('sınırlılık gömülü', /gömülü bilgi var; bu bilgi dosya etiketidir/.test(limText), true);
   const cNoClip = { ...c, materials: [{ ...c.materials[0], levels: { ok: true, schema: 3, clippedSamples: 0 } }] };
   eq('kırpılmasız seviye satırı yok', /ses düzeyi|kırpılma/.test(T.limitsMeasuredLines(cNoClip).join(' ')), false);
@@ -10566,7 +10574,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('metinsiz final', f.silenceSegments, 3);
   eq('anlaşılmadı/metinsiz kesişimi', f.inaudibleSilenceBoth, 1);
   const lim = T.limitsMeasuredLines(c).join(' ');
-  eq('20/24 ilişkisi: tamamı içinde', /Bu bölümlerin tamamı, aşağıdaki anlaşılabilir konuşma tespit edilemeyen bölümlerin de içindedir/.test(lim), true);
+  eq('20/24 ilişkisi: alt küme', /Bu 3 bölümden 1 tanesi yukarıdaki sözleri anlaşılamayan bölümlerle aynıdır; 2 tanesinde ise konuşma duyulmamış veya anlamlı bir metin oluşmamıştır/.test(lim), true);
   eq('533/756 ilişkisi: kesişim', /Bu bölümlerden 1 tanesi, aşağıdaki eşzamanlı konuşma gözlem işareti taşıyan bölümlerle kesişir; 2 bölüm yalnız zaman çakışması taşır/.test(lim), true);
   eq('756/533 ilişkisi: yalnız gözlem', /Bu bölümlerden 1 tanesi yalnız gözlem işareti taşır; 1 bölüm zaman çakışmasıyla ortaktır/.test(lim), true);
   const con = T.conclusionDraftText(c);
@@ -12442,7 +12450,7 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
     ['identity', 20],
     ['questions', 1],
     ['answers', 2],
-    ['limits', 5],
+    ['limits', 6],
     ['tech', 3],
     ['readingText', 10],
     ['handoverRecord', 4]

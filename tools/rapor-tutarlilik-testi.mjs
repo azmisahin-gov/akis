@@ -2760,13 +2760,13 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   // konuşmasız yap (etiket metni anlamlı söz sayılmaz).
   m.segments[0].text = '[sessizlik]';
   m.segments[0].silence = { ok: true, schema: 2, ratio: 0.3 };
-  base.report = {};
+  base.report = { parts: { limits: { voiceNote: true } } };
   const c = S.normalizeCase(base);
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   // 1) Ölçülen sınırlılıklar otomatik basılır (ölçüm varsa).
   checkShared('sınırlılık: kırpılma', 'kayıt sırasında olması gerekenden yüksek olduğu için bozulmuştur (kırpılma)', H, U, D);
   checkShared('sınırlılık: sessizlik', 'anlaşılabilir bir konuşma tespit edilememiştir', H, U, D);
-  checkShared('sınırlılık: konuşmacı farkı', 'konuşmacının sesi diğer bölümlerden farklı', H, U, D);
+  checkShared('sınırlılık: konuşmacı farkı', 'Teknik ölçüm notu: Otomatik perde ölçümü 1 bölümde atanan konuşmacı profilinden sapma göstermiştir', H, U, D);
   checkShared('sınırlılık: gömülü metadata etiket', 'gömülü bilgi var; bu bilgi dosya etiketidir', H, U, D);
   checkShared('sınırlılık başlığı', REPORT_TEXT.limitsMeasuredPrefix, H, U, D);
   // 2) Yöntem ÜÇ paragraf (varsayılan); üç çıktıda aynı.
@@ -3790,7 +3790,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
     materials: [{ ...withMaterial().materials[0], segments: [{ start: '00:00:00', end: '00:00:05', speaker: 'K', text: 'a', review: 'inaudible' }] }]
   });
   const HM = htmlText(meas), UM = await udfText(meas), DM = await docxText(meas);
-  checkShared('sınırlılık ölçülen satır', '1 bölümde söylenenler anlaşılamamıştır. Bu bölümlerde duyulmayan sözler tahminle tamamlanmamış', HM, UM, DM);
+  checkShared('sınırlılık ölçülen satır', '1 bölümde konuşma duyulmuş, ancak söylenenler anlaşılamamıştır. Bu bölümlerde duyulmayan sözler tahminle tamamlanmamış', HM, UM, DM);
 
   const emb = S.normalizeCase({
     ...withMaterial(),

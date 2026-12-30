@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.968';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.968';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.968';
-import { openInUdfEditor } from './udf-editor.js?v=2.968';
-import { HELP_HTML } from './help-content.js?v=2.968';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.968';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.968';
-import { createStorage } from './storage/index.js?v=2.968';
-import { createPlatform } from './platform/index.js?v=2.968';
-import { iconSvg } from './icons.js?v=2.968';
+} from './schema.js?v=2.969';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.969';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.969';
+import { openInUdfEditor } from './udf-editor.js?v=2.969';
+import { HELP_HTML } from './help-content.js?v=2.969';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.969';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.969';
+import { createStorage } from './storage/index.js?v=2.969';
+import { createPlatform } from './platform/index.js?v=2.969';
+import { iconSvg } from './icons.js?v=2.969';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.968';
+} from './local-assistant.js?v=2.969';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.968';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.968';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.968';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.968';
+} from './assistant-tasks.js?v=2.969';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.969';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.969';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.969';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.968';
+const APP_VERSION = '2.969';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -36609,15 +36609,9 @@ function limitsMeasuredLines(c) {
   // Yalnız İŞİ ZORLAŞTIRAN durum yazılır. "Ses düzeyi ölçüldü" gibi nötr
   // ölçüm satırları 56.12 raporunda sınırlılık değildir; ölçüm bölümünde kalır.
   if (r.inaudible) {
-    let line = `${r.inaudible} bölümde söylenenler anlaşılamamıştır. Bu bölümlerde duyulmayan sözler tahminle tamamlanmamış, metin boş bırakılmıştır.`;
-    if (f.silenceSegments) {
-      if (f.inaudibleSilenceBoth === r.inaudible)
-        line += ' Bu bölümlerin tamamı, aşağıdaki anlaşılabilir konuşma tespit edilemeyen bölümlerin de içindedir.';
-      else if (f.inaudibleSilenceBoth > 0)
-        line += ` Bu bölümlerden ${f.inaudibleSilenceBoth} tanesi, aşağıdaki anlaşılabilir konuşma tespit edilemeyen bölümlerle kesişir.`;
-      else line += ' Bu ölçüm, aşağıdaki anlaşılabilir konuşma tespit edilemeyen bölümlerden ayrıdır.';
-    }
-    lines.push(line);
+    lines.push(
+      `${r.inaudible} bölümde konuşma duyulmuş, ancak söylenenler anlaşılamamıştır. Bu bölümlerde duyulmayan sözler tahminle tamamlanmamış, metin boş bırakılmıştır.`
+    );
   }
   if (r.ambiguousChosen)
     lines.push(
@@ -36631,14 +36625,21 @@ function limitsMeasuredLines(c) {
     lines.push(
       `${f.clipped} kayıtta ses, kayıt sırasında olması gerekenden yüksek olduğu için bozulmuştur (kırpılma). Bu kayıtlarda bazı hece veya sözlerin eksik duyulması mümkündür; duyulmayan içerik tahminle tamamlanmamıştır.`
     );
-  if (f.silenceSegments)
+  if (f.silenceSegments) {
+    let line = `${f.silenceSegments} bölümde anlaşılabilir bir konuşma tespit edilememiştir; bu bölümlerde deşifre metni oluşmamıştır.`;
+    if (r.inaudible) {
+      if (f.inaudibleSilenceBoth === r.inaudible)
+        line += ` Bu ${f.silenceSegments} bölümden ${r.inaudible} tanesi yukarıdaki sözleri anlaşılamayan bölümlerle aynıdır; ${f.silenceSegments - r.inaudible} tanesinde ise konuşma duyulmamış veya anlamlı bir metin oluşmamıştır.`;
+      else if (f.inaudibleSilenceBoth > 0)
+        line += ` Bu ${f.silenceSegments} bölümden ${f.inaudibleSilenceBoth} tanesi yukarıdaki sözleri anlaşılamayan bölümlerle kesişir.`;
+      else line += ' Bu ölçüm, yukarıdaki sözleri anlaşılamayan bölümlerden ayrıdır.';
+    }
+    if (f.maxSilencePct) line += ` (Bu bölümlerde ölçülen en yüksek sessizlik oranı %${f.maxSilencePct}.)`;
+    lines.push(line);
+  }
+  if (f.voiceOutliers && reportPartOn(c, 'limits', 'voiceNote'))
     lines.push(
-      `${f.silenceSegments} bölümde anlaşılabilir bir konuşma tespit edilememiştir; bu bölümlerde deşifre metni oluşmamıştır.` +
-        (f.maxSilencePct ? ` (Bu bölümlerde ölçülen en yüksek sessizlik oranı %${f.maxSilencePct}.)` : '')
-    );
-  if (f.voiceOutliers)
-    lines.push(
-      `${f.voiceOutliers} bölümde konuşmacının sesi diğer bölümlerden farklıdır; bu bölümlerin kime ait olduğu doğrulanmamıştır.`
+      `Teknik ölçüm notu: Otomatik perde ölçümü ${f.voiceOutliers} bölümde atanan konuşmacı profilinden sapma göstermiştir. Bu ölçüm kimlik tespiti değildir; konuşmacı etiketleri bilirkişi tarafından dinlenerek verilmiştir.`
     );
   if (f.embeddedCount) {
     const included = !!(c && c.report && c.report.includeEmbedded);
@@ -36751,7 +36752,6 @@ function limitationKinds(f) {
     out.push('birden fazla okuma olasılığı bulunan bölümler');
   if (f.clipped) out.push('ses bozulması');
   if (f.silenceSegments) out.push('anlaşılabilir konuşma tespit edilemeyen bölümler');
-  if (f.voiceOutliers) out.push('konuşmacı seslerindeki farklılıklar');
   if (f.gaps) out.push('bölümlendirme dışında kalan aralıklar');
   if ((f.timeKinds && f.timeKinds.simultaneous) || f.overlapObs) out.push('eşzamanlı konuşmalar');
   if (f.embeddedCount) out.push('dosyaya gömülü bilgi');
@@ -36785,7 +36785,7 @@ function conclusionDraftText(c) {
   } else {
     bits.push(`İnceleme kapsamında ${f.materialCount} ses kaydı ve ${total} bölüm bulunmaktadır.`);
   }
-  if (f.durationKnown && f.totalSec > 0) bits.push(`Kayıtların toplam süresi ${fmtDurationLong(f.totalSec)}'dir.`);
+  if (f.durationKnown && f.totalSec > 0) bits.push(`Kayıtların toplam süresi ${fmtDurationLong(f.totalSec)}dir.`);
   if (f.totalSize > 0) bits.push(`Toplam dosya boyutu ${fmtSize(f.totalSize)}'dir.`);
   if (reviewed >= total) {
     bits.push(
@@ -54099,6 +54099,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.969': {
+    title: '17/25 ayrımı ve ses tutarlılığı notu',
+    body:
+      'Sınırlılıklarda “17 bölümde konuşma duyulmuş, ancak söylenenler anlaşılamamıştır” ile “25 bölümde anlaşılabilir bir konuşma tespit edilememiştir” ayrımı netleştirildi. 25 bölümün 17’si sözleri anlaşılamayan bölümlerle aynıdır; 8’inde konuşma duyulmamış veya anlamlı bir metin oluşmamıştır. Otomatik ses tutarlılığı ölçümü artık varsayılan olarak sınırlılık listesine girmez; bilirkişinin dinleyerek yaptığı konuşmacı etiketlemesinin yerine geçmez. İstenirse Sınırlılıklar → Bölüm ayarları → “Ses tutarlılığı ölçüm notu” açılarak teknik not eklenir. “1 saat 46 dakika 36 saniye\'dir” yazımı “36 saniyedir” olarak düzeltildi.'
+  },
   '2.968': {
     title: 'Sınırlılık taslağı artık sayıları tekrarlamıyor',
     body:

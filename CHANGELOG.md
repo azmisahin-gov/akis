@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.968.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.969.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,29 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.969 — 17/25 ayrımı ve ses tutarlılığı notu
+
+### KULLANICI NE GÖRECEK
+- **“17 bölümde konuşma duyulmuş, ancak söylenenler anlaşılamamıştır”** ile
+  **“25 bölümde anlaşılabilir bir konuşma tespit edilememiştir”** ayrımı
+  netleştirildi.
+- 25 bölümün 17’si “sözleri anlaşılamayan” bölümlerle aynıdır; 8’inde konuşma
+  duyulmamış veya anlamlı bir metin oluşmamıştır. Bu ilişki raporda açıkça
+  yazılır.
+- **Ses tutarlılığı ölçümü** artık varsayılan olarak sınırlılık listesine
+  girmez. Otomatik perde ölçümü, bilirkişinin dinleyerek yaptığı konuşmacı
+  etiketlemesinin yerine geçmez.
+- İstenirse **Sınırlılıklar → Bölüm ayarları → “Ses tutarlılığı ölçüm notu”**
+  açılarak teknik not eklenir: “Otomatik perde ölçümü … atanan konuşmacı
+  profilinden sapma göstermiştir; bu ölçüm kimlik tespiti değildir.”
+- **“1 saat 46 dakika 36 saniye'dir” → “36 saniyedir”** yazımı düzeltildi.
+
+### SINIR
+- Ses tutarlılığı ölçümü bir **uyarıdır**, kimlik tespiti değildir. Bilirkişi
+  etiketlemesi esastır.
+- Ölçüm notu kapalıyken 567 gibi sayılar ana raporun sınırlılık listesinde
+  görünmez; Denetim sayfasında uzman uyarısı olarak kalır.
 
 ## v2.968 — Sınırlılık taslağı artık sayıları tekrarlamıyor
 

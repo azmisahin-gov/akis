@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.968.**
+yazılır. **Güncel sürüm: v2.969.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.969 17/25 ayrımı ve ses tutarlılığı notu** (2026-12-30):
+> “17 bölümde konuşma duyulmuş, sözler anlaşılamamış” ile “25 bölümde anlaşılabilir konuşma yok” ayrımı netleşti; 25’in 17’si alt küme, 8’i diğer. Otomatik ses tutarlılığı ölçümü varsayılan olarak sınırlılık listesine girmez; istenirse “Ses tutarlılığı ölçüm notu” parçasıyla teknik not eklenir. “36 saniyedir” yazımı düzeltildi.
 
 > **v2.968 Sınırlılık taslağı sayıları tekrarlamıyor** (2026-12-30):
 > “Ayrıntılı/Kısa taslak” ölçülen sayıları açıklama alanına kopyalamaz; türleri anar ve “Ölçülen sınırlılıklar” listesine atıf yapar. Alanda ipucu var. “36'i” → “36 tanesi” gibi Türkçe ek düzeltmesi.

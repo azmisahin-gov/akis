@@ -1,10 +1,19 @@
-# Özellikler (v2.968 — mevcut durum)
+# Özellikler (v2.969 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## 17/25 ayrımı ve ses tutarlılığı notu (v2.969)
+- “17 bölümde konuşma duyulmuş, sözler anlaşılamamış” ile “25 bölümde
+  anlaşılabilir konuşma tespit edilememiş” ayrımı açık yazılır; 17’si 25’in
+  içindedir, 8’i diğer gruptadır.
+- Otomatik ses tutarlılığı ölçümü varsayılan olarak sınırlılık listesine
+  girmez. İstenirse “Ses tutarlılığı ölçüm notu” parçası açılarak teknik not
+  eklenir; kimlik tespiti olmadığı yazılır.
+- “36 saniye'dir” → “36 saniyedir”.
 
 ## Sınırlılık taslağı sayıları tekrarlamaz (v2.968)
 - “Ayrıntılı taslak” ve “Kısa taslak” ölçülen sayıları kopyalamaz; sınırlılık
