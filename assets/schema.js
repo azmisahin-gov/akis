@@ -3030,6 +3030,8 @@ export function emptyCase(over = {}) {
       readingShowLabel: true,
       readingPartsSchema: 2,
       methodText: '',
+      // v2.967 — Soru yoksa yazılacak metin bilirkişi tarafından düzenlenebilir.
+      questionsNote: '',
       limitationsText: '',
       conclusionText: '',
       findingsIntroText: '',
@@ -4696,6 +4698,7 @@ export function normalizeCase(src = {}) {
       readingShowCode: report.readingShowCode !== false,
       readingShowLabel: report.readingShowLabel !== false,
       methodText: str(report.methodText ?? c.methodText),
+      questionsNote: str(report.questionsNote ?? c.questionsNote),
       findingsIntroText: str(report.findingsIntroText ?? c.findingsIntroText),
       // Boş iç içe alan düz alandan (eski/göç) doldurulur: `??` boş dizeyi
       // geçirmediği için `||` kullanılır.
@@ -5548,7 +5551,7 @@ export function mergeCases(mine, theirs) {
     ['parties', ['plaintiff', 'plaintiffCounsel', 'defendant', 'defendantCounsel']],
     ['expert', ['name', 'title', 'registryNo', 'field']],
     ['assignment', ['date', 'dueDate', 'durationDays', 'scope', 'body']],
-    ['report', ['date', 'no', 'methodText', 'summaryIntroText', 'limitationsText', 'conclusionText', 'impartiality', 'qcBy', 'qcScope', 'qcDate']],
+    ['report', ['date', 'no', 'methodText', 'questionsNote', 'summaryIntroText', 'limitationsText', 'conclusionText', 'impartiality', 'qcBy', 'qcScope', 'qcDate']],
     ['uyapReceipt', ['at', 'docType', 'portalNo', 'fileName', 'note']],
     ['signedUdf', ['name', 'sha256', 'at', 'note']],
     ['deliveryRecord', ['lastZipAt', 'lastZipName']]
@@ -5941,7 +5944,7 @@ export function compareCases(mine, theirs) {
   };
   for (const k of ['court', 'fileNo', 'subject', 'examinationSubject', 'caseDate', 'inspectionDate', 'reportType', 'status']) cmpField(null, k, k);
   for (const [g, keys] of [
-    ['report', ['no', 'methodText', 'summaryIntroText', 'limitationsText', 'conclusionText', 'impartiality', 'qcBy', 'qcScope', 'qcDate']],
+    ['report', ['no', 'methodText', 'questionsNote', 'summaryIntroText', 'limitationsText', 'conclusionText', 'impartiality', 'qcBy', 'qcScope', 'qcDate']],
     ['uyapReceipt', ['at', 'docType', 'portalNo', 'fileName', 'note']],
     ['signedUdf', ['name', 'sha256', 'at', 'note']],
     ['assignment', ['scope', 'body']]

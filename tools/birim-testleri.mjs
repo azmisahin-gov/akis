@@ -232,7 +232,7 @@ const EXPOSE = [
   'materialSummaryLines', 'capacityText', 'digitalMediumRows', 'inventorySummaryModel', 'diskTypeText', 'MEDIUM_SOURCE_LABEL', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'duplicateNoticeModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartLabel', 'recordChildDefs', 'reportRecordHidden', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
-  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodDefaultParagraphs', 'methodDetailedParagraphs', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'textOverlapWarningHtml', 'measuredLimitNumbers', 'diagnosticModel', 'diagnosticMarkdown', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
+  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodDefaultParagraphs', 'methodDetailedParagraphs', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'textOverlapWarningHtml', 'measuredLimitNumbers', 'diagnosticModel', 'diagnosticMarkdown', 'reportSectionFieldsHtml', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'recordNameNote', 'withRecordNameNote', 'aliasPitchText', 'neutralDocumentTitle',
   'physicalItemStateText', 'physicalStatusChip', 'niceDate', 'niceDateTime', 'matchPhysicalDocEntries',
@@ -1166,9 +1166,11 @@ const cHukuk = { reportType: 'hukuk' }, cSav = { reportType: 'savcilik' }, cIcra
 // v2.439: soru yoksa TEK açık cümle; merci türüne göre söylenir.
 eq('hukuk soru yok cümlesi', T.questionsFallbackText(cHukuk), T.REPORT_TEXT.noQuestionsText);
 eq('ceza soru yok cümlesi', T.questionsFallbackText({ reportType: 'ceza' }), T.REPORT_TEXT.noQuestionsText);
-eq('savcılık soru yok cümlesi', T.questionsFallbackText(cSav), 'Cumhuriyet Başsavcılığınca bilirkişiye soru yöneltilmemiştir.');
-eq('icra soru yok cümlesi', T.questionsFallbackText(cIcra), 'İcra Müdürlüğünce bilirkişiye soru yöneltilmemiştir.');
-eq('kurum soru yok cümlesi', T.questionsFallbackText(cKurum), 'Kurumca bilirkişiye soru yöneltilmemiştir.');
+eq('savcılık soru yok cümlesi', T.questionsFallbackText(cSav), 'Cumhuriyet Başsavcılığınca tarafıma soru yöneltilmemiştir.');
+eq('özel soru yok metni', T.questionsFallbackText({ ...cSav, questionsNote: 'Özel soru yok metni.' }), 'Özel soru yok metni.');
+eq('soru yok alanı düzenlenebilir', /data-rse-field="questionsNote"/.test(T.reportSectionFieldsHtml(T.emptyCaseForTest({ id: 'qn' }), 'questions')), true);
+eq('icra soru yok cümlesi', T.questionsFallbackText(cIcra), 'İcra Müdürlüğünce tarafıma soru yöneltilmemiştir.');
+eq('kurum soru yok cümlesi', T.questionsFallbackText(cKurum), 'Kurumca tarafıma soru yöneltilmemiştir.');
 eq('savcılıkta "mahkemece" GEÇMEZ', /mahkemece/i.test(T.questionsFallbackText(cSav)), false);
 eq('kurumda "görevlendirme yazısı" GEÇMEZ', /görevlendirme/i.test(T.questionsFallbackText(cKurum)), false);
 // v2.948 — Soru sorulmasa da incelemenin neye göre yapıldığı yazılır.
@@ -1176,7 +1178,7 @@ const cScope = { reportType: 'hukuk', examinationSubject: 'Bellek incelemesi' };
 eq(
   'kapsam varsa ikinci cümle',
   T.questionsFallbackText(cScope),
-  'Mahkemece bilirkişiye soru yöneltilmemiştir. İnceleme, görevlendirme yazısında belirtilen konu ve kapsam esas alınarak yapılmıştır.'
+  'Mahkemece tarafıma soru yöneltilmemiştir. İnceleme, görevlendirme yazısında belirtilen konu ve kapsam esas alınarak yapılmıştır.'
 );
 eq(
   'kapsam yoksa tek cümle',
@@ -1186,11 +1188,11 @@ eq(
 eq(
   'kurumda talep yazısı denir',
   T.questionsFallbackText({ reportType: 'kurum', assignmentScope: 'Kapsam' }),
-  'Kurumca bilirkişiye soru yöneltilmemiştir. İnceleme, talep yazısında belirtilen konu ve kapsam esas alınarak yapılmıştır.'
+  'Kurumca tarafıma soru yöneltilmemiştir. İnceleme, talep yazısında belirtilen konu ve kapsam esas alınarak yapılmıştır.'
 );
 eq(
   'savcılıkta ikinci cümle merci adını korur',
-  T.questionsFallbackText({ reportType: 'savcilik', examinationSubject: 'X' }).startsWith('Cumhuriyet Başsavcılığınca bilirkişiye soru yöneltilmemiştir.'),
+  T.questionsFallbackText({ reportType: 'savcilik', examinationSubject: 'X' }).startsWith('Cumhuriyet Başsavcılığınca tarafıma soru yöneltilmemiştir.'),
   true
 );
 
@@ -10409,7 +10411,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('dBFS açıklanır', /dBFS/.test(R.levelIntro), true);
   eq('SNR açıklanır', /sinyal\/gürültü oranı/.test(R.levelIntro), true);
   // 6) Soru yoksa TEK açık cümle.
-  eq('soru yok cümlesi', R.noQuestionsText, 'Mahkemece bilirkişiye soru yöneltilmemiştir.');
+  eq('soru yok cümlesi', R.noQuestionsText, 'Mahkemece tarafıma soru yöneltilmemiştir.');
   eq('soru fallback aynı', T.questionsFallbackText({ reportType: 'ceza' }), R.noQuestionsText);
   // 7) Görevlendirme üç parça; boş alan uydurma cümle üretmez.
   const c = T.emptyCaseForTest({ id: 'd403' });

@@ -1,10 +1,19 @@
-# Özellikler (v2.966 — mevcut durum)
+# Özellikler (v2.967 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Soru yok metni düzenlenebilir (v2.967)
+- Sorular bölümünde **“Soru yoksa yazılacak metin”** alanı.
+- Varsayılan: “Mahkemece tarafıma soru yöneltilmemiştir.”; savcılık/icra/kurum
+  türüne göre makam adı değişir.
+- Konu/kapsam varsa “İnceleme, … konu ve kapsam esas alınarak yapılmıştır.”
+  cümlesi eklenir.
+- Bilirkişi metni düzenleyebilir; boş bırakırsa varsayılan yazılır. Üç çıktı
+  aynı metni üretir.
 
 ## Denetim raporu düzeltmeleri (v2.966)
 - Denetim özeti **bulgu listesinden** hesaplanır; özet ile tablo çelişmez.

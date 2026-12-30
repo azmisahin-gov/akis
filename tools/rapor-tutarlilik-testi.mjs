@@ -3146,11 +3146,11 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const S = __schemaMod;
   const kurum = S.normalizeCase({ ...baseCase({ reportType: 'kurum', court: 'Örnek Kurum' }), questions: [] });
   const HK = htmlText(kurum), UK = await udfText(kurum), DK = await docxText(kurum);
-  checkShared('kurum soru yok cümlesi', 'Kurumca bilirkişiye soru yöneltilmemiştir.', HK, UK, DK);
+  checkShared('kurum soru yok cümlesi', 'Kurumca tarafıma soru yöneltilmemiştir.', HK, UK, DK);
   check('kurumda görevlendirme yazısı yok', !(HK + UK + DK).includes('Görevlendirme yazısında bilirkişiye soru'), '');
 
   const sav = S.normalizeCase({ ...baseCase({ reportType: 'savcilik', court: 'Ankara Cumhuriyet Başsavcılığı' }), questions: [] });
-  checkShared('savcılık soru yok cümlesi', 'Cumhuriyet Başsavcılığınca bilirkişiye soru yöneltilmemiştir.', htmlText(sav), await udfText(sav), await docxText(sav));
+  checkShared('savcılık soru yok cümlesi', 'Cumhuriyet Başsavcılığınca tarafıma soru yöneltilmemiştir.', htmlText(sav), await udfText(sav), await docxText(sav));
 
   const withQ = S.normalizeCase({
     ...baseCase(),

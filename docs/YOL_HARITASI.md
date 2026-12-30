@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.966.**
+yazılır. **Güncel sürüm: v2.967.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.967 Soru yok metni düzenlenebilir** (2026-12-30):
+> Sorular bölümüne “Soru yoksa yazılacak metin” alanı eklendi. Varsayılan “Mahkemece tarafıma soru yöneltilmemiştir.”; merci türüne göre değişir; bilirkişi kendi metnini yazabilir. Üç çıktı aynı.
 
 > **v2.966 Denetim raporu düzeltmeleri** (2026-12-30):
 > Denetim özeti bulgu listesinden hesaplanır; saat/dakika parçaları ortak sayı sayılmaz; metinsiz final toplamı eklendi; zorunlu parça/sütun kapalıysa ayrı bulgu çıkar; her bulgunun yanında “Git” düğmesi ilgili yere götürür. Salt okunur.

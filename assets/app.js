@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.966';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.966';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.966';
-import { openInUdfEditor } from './udf-editor.js?v=2.966';
-import { HELP_HTML } from './help-content.js?v=2.966';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.966';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.966';
-import { createStorage } from './storage/index.js?v=2.966';
-import { createPlatform } from './platform/index.js?v=2.966';
-import { iconSvg } from './icons.js?v=2.966';
+} from './schema.js?v=2.967';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.967';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.967';
+import { openInUdfEditor } from './udf-editor.js?v=2.967';
+import { HELP_HTML } from './help-content.js?v=2.967';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.967';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.967';
+import { createStorage } from './storage/index.js?v=2.967';
+import { createPlatform } from './platform/index.js?v=2.967';
+import { iconSvg } from './icons.js?v=2.967';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.966';
+} from './local-assistant.js?v=2.967';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.966';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.966';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.966';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.966';
+} from './assistant-tasks.js?v=2.967';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.967';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.967';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.967';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.966';
+const APP_VERSION = '2.967';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -428,7 +428,7 @@ const REPORT_TEXT = {
   identityMissingNote: 'Künyede zorunlu alan eksik:',
   // v2.431 — kimlik ayrı bölümdür; kapatılırsa rapor kimliksiz kalır.
   kunyeClosedWarning: 'Künye bölümü kapalı: rapor mahkeme/dosya no taşımaz.',
-  noQuestionsText: 'Mahkemece bilirkişiye soru yöneltilmemiştir.',
+  noQuestionsText: 'Mahkemece tarafıma soru yöneltilmemiştir.',
   // v2.555 — soru yokken cevaplar bölümü AÇIKÇA açılırsa dürüst not (sessiz gizleme yok).
   answersEmptyNote: 'Cevaplanacak soru bulunmadığından bu bölüm boştur.',
   defaultQuestion: 'Soru metni girilmemiştir.',
@@ -3074,6 +3074,7 @@ const CASE_MIRROR = [
   ['reportDate', 'report', 'date'],
   ['reportNo', 'report', 'no'],
   ['methodText', 'report', 'methodText'],
+  ['questionsNote', 'report', 'questionsNote'],
   ['limitationsText', 'report', 'limitationsText'],
   ['conclusionText', 'report', 'conclusionText'],
   ['findingsIntroText', 'report', 'findingsIntroText']
@@ -30747,8 +30748,10 @@ function questionsFallbackText(c) {
   // v2.948 — Tek cümle yetmiyordu: "soru yöneltilmedi" der ama incelemenin neye
   // göre yapıldığını söylemez. Konu/kapsam gerçekten girildiyse ikinci cümle
   // eklenir; girilmediyse uydurma cümle yazılmaz.
+  const custom = String((c && c.questionsNote) || '').trim();
+  if (custom) return custom;
   const spec = reportTypeSpec(c && c.reportType);
-  const base = `${(spec && spec.questionSource) || 'Mahkemece'} bilirkişiye soru yöneltilmemiştir.`;
+  const base = `${(spec && spec.questionSource) || 'Mahkemece'} tarafıma soru yöneltilmemiştir.`;
   const hasScope = !!(examinationSubjectText(c) || String((c && c.assignmentScope) || '').trim());
   const basis = (spec && spec.scopeBasis) || 'görevlendirme yazısında';
   return hasScope ? `${base} İnceleme, ${basis} belirtilen konu ve kapsam esas alınarak yapılmıştır.` : base;
@@ -32462,6 +32465,7 @@ let recordPartSel = '';
 let reportProfileSel = '';
 const REPORT_NARRATIVE_FIELDS = {
   method: [{ field: 'methodText', label: 'İnceleme yöntemi', rows: 8 }],
+  questions: [{ field: 'questionsNote', label: 'Soru yoksa yazılacak metin', rows: 4 }],
   limits: [{ field: 'limitationsText', label: 'Teknik sınırlılıklar', rows: 6 }],
   conclusion: [{ field: 'conclusionText', label: 'Sonuç ve kanaat (bilirkişi yazar)', rows: 6 }],
   // v2.764 — Bulgular girişi sabit metin değil; uzman düzenleyebilir.
@@ -32889,7 +32893,11 @@ function reportSectionFieldsHtml(c, key) {
       // VARSAYILAN METİN (v2.342): alan boşsa etkin varsayılan GÖSTERİLİR.
       // Rozet, metnin dosyaya yazılmadığını söyler (yanlış izlenim yok).
       const stored = String(c[f.field] || '');
-      const val = stored.trim() ? stored : defaultTextForField(f.field);
+      const val = stored.trim()
+        ? stored
+        : f.field === 'questionsNote'
+          ? questionsFallbackText(c)
+          : defaultTextForField(f.field);
       const overlapWarn = textOverlapWarningHtml(c, f.field);
       const badge = stored.trim()
         ? ''
@@ -54096,6 +54104,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.967': {
+    title: 'Soru yok metni bilirkişi tarafından düzenlenebilir',
+    body:
+      'Sorular bölümünde “Soru yoksa yazılacak metin” alanı var. Dosyada soru yoksa rapora bu metin yazılır. Varsayılan artık “Mahkemece tarafıma soru yöneltilmemiştir.”; “bilirkişiye” yerine “tarafıma” kullanılır. Savcılıkta “Cumhuriyet Başsavcılığınca”, icrada “İcra Müdürlüğünce”, kurumda “Kurumca” olur. Konu/kapsam girildiyse “İnceleme, görevlendirme yazısında belirtilen konu ve kapsam esas alınarak yapılmıştır.” cümlesi eklenir. Bilirkişi metni kendi gerekçesine göre düzenleyebilir; alan boş bırakılırsa varsayılan yazılır. HTML/PDF, DOCX ve UDF aynı metni üretir.'
+  },
   '2.966': {
     title: 'Denetim raporu düzeltmeleri ve “Git” düğmesi',
     body:

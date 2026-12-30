@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.966.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.967.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,26 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.967 — Soru yok metni bilirkişi tarafından düzenlenebilir
+
+### KULLANICI NE GÖRECEK
+- **Sorular** bölümünde **“Soru yoksa yazılacak metin”** alanı var. Dosyada
+  soru yoksa rapora bu metin yazılır.
+- Varsayılan metin artık **“Mahkemece tarafıma soru yöneltilmemiştir.”**
+  biçiminde. “bilirkişiye” yerine **“tarafıma”** kullanılır; merci türüne göre
+  “Cumhuriyet Başsavcılığınca”, “İcra Müdürlüğünce”, “Kurumca” olur.
+- Konu/kapsam girildiyse ikinci cümle eklenir: “İnceleme, görevlendirme
+  yazısında belirtilen konu ve kapsam esas alınarak yapılmıştır.”
+- Bilirkişi bu metni kendi gerekçesine göre **düzenleyebilir**. Alan boş
+  bırakılırsa varsayılan metin yazılır; doldurulursa dosyaya kaydedilir.
+- HTML/PDF, DOCX ve UDF aynı metni üretir.
+
+### SINIR
+- Özel metin dosyaya yazılır; “Varsayılana dön” ile boşaltılınca varsayılan
+  metin geri gelir.
+- Metin hukuki değerlendirme üretmez; yalnız “soru yöneltilmedi” beyanını
+  bilirkişinin kendi diliyle yazmasını sağlar.
 
 ## v2.966 — Denetim raporu düzeltmeleri ve “Git” düğmesi
 
