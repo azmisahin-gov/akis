@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.970';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.970';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.970';
-import { openInUdfEditor } from './udf-editor.js?v=2.970';
-import { HELP_HTML } from './help-content.js?v=2.970';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.970';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.970';
-import { createStorage } from './storage/index.js?v=2.970';
-import { createPlatform } from './platform/index.js?v=2.970';
-import { iconSvg } from './icons.js?v=2.970';
+} from './schema.js?v=2.971';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.971';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.971';
+import { openInUdfEditor } from './udf-editor.js?v=2.971';
+import { HELP_HTML } from './help-content.js?v=2.971';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.971';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.971';
+import { createStorage } from './storage/index.js?v=2.971';
+import { createPlatform } from './platform/index.js?v=2.971';
+import { iconSvg } from './icons.js?v=2.971';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.970';
+} from './local-assistant.js?v=2.971';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.970';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.970';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.970';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.970';
+} from './assistant-tasks.js?v=2.971';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.971';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.971';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.971';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.970';
+const APP_VERSION = '2.971';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -31275,7 +31275,7 @@ function reportReadiness(c) {
     'Varsayılan yöntem metni kullanılıyor',
     methodPlaceholder ? 1 : 0,
     'report',
-    'Yöntem metnini kendi incelemenize göre doğrulayın veya düzenleyin; varsayılan metin beyan içerir.',
+    'Yöntem alanı boş; rapora varsayılan metin yazılıyor. Kendi incelemenize göre doğrulayın veya düzenleyicide “Ayrıntılı taslak” ile metni alana yazın (dosyaya kaydolur).',
     '',
     'method'
   );
@@ -46181,7 +46181,14 @@ function diagnosticModel(c) {
     });
   }
   const partOff = (parent, key) => hasCase && !reportPartOn(c, parent, key);
-  if (partOff('identity', 'merci'))
+  // v2.971 — KAPAK-MERCI: merci kapakta açık ve doluysa rapor merci taşır;
+  // "Künyede merci kapalı" uyarısı yanlış pozitif olur, çıkarılmaz.
+  const coverShowsCourt =
+    hasCase &&
+    reportSectionOn(c, 'cover') &&
+    reportPartOn(c, 'cover', 'court') &&
+    !!String((c && c.court) || '').trim();
+  if (partOff('identity', 'merci') && !coverShowsCourt)
     findings.push({
       severity: 'blocking',
       code: 'identityMerciOff',
@@ -46190,6 +46197,20 @@ function diagnosticModel(c) {
       target: 'case',
       action: 'court'
     });
+  // v2.971 — KIRPILMA: kırpılma tespit edilen kaydın takma adı (KAYIT-01…)
+  // Denetim'de görünür; önce yalnız sayı vardı, hangi kayıt olduğu yazmıyordu.
+  const clippedMats = materials.filter(
+    (m) => m && m.levels && m.levels.ok && m.levels.schema === LEVELS_SCHEMA && Number(m.levels.clippedSamples) > 0
+  );
+  if (clippedMats.length) {
+    findings.push({
+      severity: 'advisory',
+      code: 'clippedRecords',
+      label: `Kırpılma tespit edilen kayıt: ${clippedMats.map((m) => reportRecordName(c, m)).join(', ')}`,
+      count: clippedMats.length,
+      target: 'audio'
+    });
+  }
   if (partOff('signature', 'signatureLabel'))
     findings.push({
       severity: 'blocking',
@@ -54113,6 +54134,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.971': {
+    title: 'Denetim: kapak-merci, kırpılma kaydı ve yöntem rozeti',
+    body:
+      'Kapakta mahkeme/merci açık ve doluysa Denetim artık “Künyede görevlendiren merci kapalı” uyarısını göstermez; merci raporda vardır (yanlış pozitif giderildi). Kırpılma tespit edilen kayıtlar Denetim’de takma adıyla yazılır (ör. “Kırpılma tespit edilen kayıt: KAYIT-01”); önce yalnız sayı vardı, hangi kayıt olduğu görünmüyordu. Yöntem alanı boşsa düzenleyicide “VARSAYILAN METİN” rozeti görünür; Kontrol satırı “Ayrıntılı taslak” ile metni alana yazmayı söyler. Veri ve üç çıktı değişmez.'
+  },
   '2.970': {
     title: 'Metinsiz bölüm artık bulunabiliyor (17/25)',
     body:

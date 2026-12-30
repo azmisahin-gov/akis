@@ -1,10 +1,19 @@
-# Özellikler (v2.970 — mevcut durum)
+# Özellikler (v2.971 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Denetim düzeltmeleri — kapak-merci, kırpılma kaydı, yöntem rozeti (v2.971)
+- **Kapak-merci:** Kapakta “Mahkeme / merci adı” açık ve doluysa Denetim
+  “Künyede görevlendiren merci kapalı” uyarısını göstermez (merci raporda var).
+- **Kırpılma kaydı:** Denetim, kırpılma tespit edilen kaydı takma adıyla yazar
+  (“Kırpılma tespit edilen kayıt: KAYIT-01”); önce yalnız sayı vardı.
+- **Yöntem rozeti:** Yöntem alanı boşsa düzenleyicide “VARSAYILAN METİN” rozeti
+  görünür; Kontrol satırı “Ayrıntılı taslak” ile metni alana yazmayı söyler.
+- Veri ve üç çıktı değişmez.
 
 ## Metinsiz bölüm tutarlılığı — 17/25 kökü (v2.970)
 - “25 bölümde anlaşılabilir konuşma yok” sayısına girip “anlaşılmadı” işaretli

@@ -10695,6 +10695,30 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('denetim konuşmacı atfı bulgusu', mreq.findings.some((f) => f.code === 'speakerAttributionOff'), true);
   eq('denetim köken arşiv bulgusu', mreq.findings.some((f) => f.code === 'originArchived'), true);
   eq('denetim teslim arşiv bulgusu', mreq.findings.some((f) => f.code === 'handoverArchived'), true);
+
+  // v2.971 — KAPAK-MERCI: kapakta merci açık ve dolu ise "Künyede merci kapalı"
+  // uyarısı YANLIŞ POZİTİF olur; merci raporda vardır.
+  const cCover = T.emptyCaseForTest({ id: 'diagcover' });
+  cCover.court = 'Antalya 1. Asliye Hukuk Mahkemesi';
+  cCover.report.parts = { identity: { merci: false }, cover: { court: true } };
+  cCover.report.sections = { cover: true };
+  cCover.materials = [T.emptyMaterialForTest({ id: 'cm', fileName: 'a.wav' })];
+  const mcover = T.diagnosticModel(cCover);
+  eq('kapakta merci varsa künye uyarısı yok', mcover.findings.some((f) => f.code === 'identityMerciOff'), false);
+  // Kapak mercii kapalıysa uyarı yine çıkar (merci raporda yok).
+  cCover.report.parts = { identity: { merci: false }, cover: { court: false } };
+  const mcover2 = T.diagnosticModel(cCover);
+  eq('kapak mercii kapalıysa künye uyarısı var', mcover2.findings.some((f) => f.code === 'identityMerciOff'), true);
+
+  // v2.971 — KIRPILMA: Denetim kırpılma olan kaydın takma adını (KAYIT-01) yazar.
+  const cClip = T.emptyCaseForTest({ id: 'diagclip' });
+  const mclip = T.emptyMaterialForTest({ id: 'cl1', fileName: 'a.wav', durationSec: 10 });
+  mclip.levels = { ok: true, schema: T.LEVELS_SCHEMA, clippedSamples: 5, clippedRatio: 0.01 };
+  cClip.materials = [mclip];
+  const mclipmodel = T.diagnosticModel(cClip);
+  const clipFinding = mclipmodel.findings.find((f) => f.code === 'clippedRecords');
+  eq('kırpılma bulgusu var', !!clipFinding, true);
+  eq('kırpılma bulgusu kayıt adı taşır', clipFinding && /KAYIT-01/.test(clipFinding.label), true);
 }
 
 // [199] v2.405 — Teslim: UYAP alındısı, imzalı UDF, belge seti, .akis manifesti.

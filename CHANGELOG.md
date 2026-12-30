@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.970.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.971.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.971 — Denetim düzeltmeleri (kapak-merci, kırpılma kaydı, yöntem rozeti)
+
+### KULLANICI NE GÖRECEK
+- **Kapakta merci varsa uyarı çıkmaz.** Kapak bölümünde “Mahkeme / merci adı”
+  açık ve dolu ise Denetim artık **“Künyede görevlendiren merci kapalı”**
+  uyarısını göstermez; merci raporda vardır. (Uyarı yalnız merci hiçbir yerde
+  yoksa çıkar.)
+- **Kırpılma hangi kayıtta?** Denetim, kırpılma tespit edilen kaydı takma
+  adıyla yazar: “Kırpılma tespit edilen kayıt: KAYIT-01”. Önce yalnız sayı
+  vardı; hangi kayıt olduğu görünmüyordu.
+- **Yöntem rozeti.** Yöntem alanı boşsa düzenleyicide “VARSAYILAN METİN” rozeti
+  görünür; Rapor → Kontrol satırı artık “Ayrıntılı taslak” ile metni alana
+  yazmayı söyler (dosyaya kaydolur). Ekstra yöntem metni yazmanız gerekmez.
+- Veri ve üç çıktı (HTML/DOCX/UDF) değişmez; bu sürüm yalnız Denetim ve
+  yönlendirme metinlerini düzeltir.
+
+### TEKNİK
+- `diagnosticModel`: `identityMerciOff` bulgusu yalnız merci hiçbir yerde yoksa
+  çıkar (`cover` bölümü + `cover.court` parçası açık ve `court` dolu ise
+  bastırılır).
+- `diagnosticModel`: yeni `clippedRecords` bulgusu kırpılma olan kayıtların
+  `reportRecordName` takma adlarını etiketinde taşır (`advisory`).
+- `reportReadiness`: `method` açıklaması “Ayrıntılı taslak” eylemini anar.
+- Birim testleri: kapak-merci bastırma (açık/kapalı iki durum) ve kırpılma
+  kaydı adı (`KAYIT-01`) kontrolleri eklendi.
 
 ## v2.970 — Metinsiz bölüm tutarlılığı (17/25 kökü)
 

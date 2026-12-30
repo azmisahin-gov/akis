@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.970.**
+yazılır. **Güncel sürüm: v2.971.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.971 Denetim düzeltmeleri (kapak-merci, kırpılma kaydı, yöntem rozeti)** (2026-12-30):
+> Kapakta mahkeme/merci açık ve doluysa “Künyede görevlendiren merci kapalı” uyarısı artık çıkmaz (yanlış pozitif giderildi). Kırpılma tespit edilen kayıt Denetim’de takma adıyla yazılır (“Kırpılma tespit edilen kayıt: KAYIT-01”). Yöntem alanı boşsa düzenleyicide “VARSAYILAN METİN” rozeti görünür; Kontrol satırı “Ayrıntılı taslak” ile metni alana yazmayı söyler. Veri ve üç çıktı değişmez.
 
 > **v2.970 Metinsiz bölüm tutarlılığı (17/25 kökü)** (2026-12-30):
 > “25 bölümde anlaşılabilir konuşma yok” sayısına girip “anlaşılmadı” işaretli olmayan bölümler (onaylı ama metni boş ya da yalnız `[anlaşılmıyor]` etiketli) önceden hiçbir listede görünmüyordu. Artık Rapor → Kontrol’de “Onaylı ama metinsiz bölüm (anlamlı söz yok)” satırı çıkar; “git ›” yalnız o bölümleri listeler. “Anlaşılmadı” satırı 17’yi, bu satır kalan 8’i gösterir; toplam 25. Sınırlılık cümlesi sadeleşti ve “kararı gözden geçirilmelidir” eylemini yazar. Tek kural `hasMeaningfulTranscript`; veri ve üç çıktı değişmez.
