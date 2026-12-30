@@ -146,6 +146,7 @@ Her güncellemede dört yer birlikte: `APP_VERSION`, `CHANGELOG.md` yeni `## vX.
 | Web UI sağlamlaştırma planı (Tauri ertelendi) | `docs/SAYFA_DUZENI_PLANI.md` |
 | UI denetimi / bulgular | `docs/UI_DENETIMI.md` |
 | Rapor bölümleri analizi, öncelik ve kararlar | `docs/RAPOR_BOLUM_ANALIZI.md` |
+| Rapor asgari yapı analizi (56.12; bölüm/parça/piramit/ayar) | `docs/RAPOR_ASGARI_YAPI_ANALIZI.md` |
 | Rapor ekranı değerlendirmesi ve sadeleştirme planı (v2.618+) | `docs/RAPOR_EKRANI_DEGERLENDIRME.md` |
 | **Özet atölyesi değerlendirmesi (rapora terfi, kişi politikası, hukuki çerçeve)** | `docs/OZET_ATOLYESI_DEGERLENDIRME.md` |
 | **Agent 2 devir kaydı** | `docs/AGENT_2_DEVIR.md` — yetenek/sınır, OpenHands uyumluluğu ve v2.546 başlangıç noktası |
