@@ -1,10 +1,19 @@
-# Özellikler (v2.971 — mevcut durum)
+# Özellikler (v2.972 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Sınırlılıklar düzeni — ses notu ayrı, sıra düzenlenebilir (v2.972)
+- Ses tutarlılığı ölçüm notu “Ölçülen sınırlılıklar” listesine karışmaz; ayrı
+  parça olarak ölçülen ve açıklamadan sonra yazılır (varsayılan kapalı).
+- Sınırlılıklar parçaları tanımlı sırayı ve kullanıcı ↑/↓ sırasını izler:
+  giriş → ölçülen → açıklama → ses notu → kapsam paragrafları → “Ek rapor ve
+  itiraz” (en altta). Önce sabit sıra vardı; kapsam/ek rapor yanlış yerde
+  çıkabiliyordu.
+- Veri ve üç çıktı aynı metni üretir.
 
 ## Denetim düzeltmeleri — kapak-merci, kırpılma kaydı, yöntem rozeti (v2.971)
 - **Kapak-merci:** Kapakta “Mahkeme / merci adı” açık ve doluysa Denetim

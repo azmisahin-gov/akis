@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.971.**
+yazılır. **Güncel sürüm: v2.972.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.972 Sınırlılıklar düzeni (ses notu ayrı, sıra düzenlenebilir)** (2026-12-30):
+> Ses tutarlılığı ölçüm notu “Ölçülen sınırlılıklar” listesine karışmaz; ayrı parça olarak ölçülen/açıklamadan sonra yazılır (varsayılan kapalı). Parça sırası artık tanımlı sırayı ve kullanıcı ↑/↓ sırasını izler: giriş → ölçülen → açıklama → ses notu → kapsam paragrafları → “Ek rapor ve itiraz” (en altta). Önce sabit sıra vardı. Veri ve üç çıktı aynı.
 
 > **v2.971 Denetim düzeltmeleri (kapak-merci, kırpılma kaydı, yöntem rozeti)** (2026-12-30):
 > Kapakta mahkeme/merci açık ve doluysa “Künyede görevlendiren merci kapalı” uyarısı artık çıkmaz (yanlış pozitif giderildi). Kırpılma tespit edilen kayıt Denetim’de takma adıyla yazılır (“Kırpılma tespit edilen kayıt: KAYIT-01”). Yöntem alanı boşsa düzenleyicide “VARSAYILAN METİN” rozeti görünür; Kontrol satırı “Ayrıntılı taslak” ile metni alana yazmayı söyler. Veri ve üç çıktı değişmez.

@@ -2505,14 +2505,16 @@ export const REPORT_SECTION_PARTS = {
   ],
   limits: [
     { key: 'intro', label: 'Giriş' },
-    // v2.969 — Otomatik perde ölçümü sınırlılık değil, teknik nottur.
-    // Bilirkişi dinleyerek etiketlediği için varsayılan KAPALI.
-    { key: 'voiceNote', label: 'Ses tutarlılığı ölçüm notu', defaultOff: true },
     // v2.962 — SIRA: önce ÖLÇÜLEN somut sınırlılıklar (olgu), sonra uzmanın
     // açıklaması. Önce ters sıradaydı; okuyucu soyut metni görüp somut maddeye
     // sonra geliyordu.
     { key: 'measured', label: 'Ölçülen sınırlılıklar' },
     { key: 'text', label: 'Sınırlılık açıklaması' },
+    // v2.972 — Otomatik perde ölçümü sınırlılık DEĞİL, teknik nottur; ölçülen
+    // listesine karışmaz, ayrı parça olarak ölçülen/açıklamadan SONRA yazılır.
+    // Bilirkişi dinleyerek etiketlediği için varsayılan KAPALI. Parça sırası
+    // kullanıcı ↑/↓ ile değiştirilebilir (`after: 'text'` eski dosyalar için).
+    { key: 'voiceNote', label: 'Ses tutarlılığı ölçüm notu', defaultOff: true, after: 'text' },
     // v2.633/v2.634 — 56.12 kapsam paragrafı atama/kapsam bölümünde var;
     // burada varsayılan KAPALI (tekrar yok). ANAHTAR `scopeNote`: eski
     // dosyalarda `scope:true` kayıtlı olsa bile yeni anahtar KAPALI başlar

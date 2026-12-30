@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.971.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.972.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.972 — Sınırlılıklar düzeni (ses notu ayrı, sıra düzenlenebilir)
+
+### KULLANICI NE GÖRECEK
+- **Ses tutarlılığı ölçüm notu** artık “Ölçülen sınırlılıklar” listesine
+  karışmaz; ayrı bir parça olarak, ölçülen maddeler ve açıklamadan sonra
+  yazılır (varsayılan kapalı).
+- **Parça sırası çalışıyor:** Sınırlılıklar bölümü artık tanımlı sırayı ve
+  sizin ↑/↓ sıranızı izler: giriş → ölçülen sınırlılıklar → açıklama → ses
+  notu → kapsam paragrafları → **“Ek rapor ve itiraz” en altta**. Önce sabit
+  sırayla basılıyordu; kapsam paragrafı ve ek rapor yanlış yerde çıkabiliyordu.
+- “Ek rapor ve itiraz” metni gözden geçirildi; en altta ayrı parça başlığıyla
+  yazılır.
+- Veri ve üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
+
+### TEKNİK
+- `limitsMeasuredLines`: ses tutarlılığı notu çıkarıldı (artık ölçülen madde
+  değil).
+- `limitsRenderGroups`: `voiceNote` ayrı grup olarak eklendi; gruplar
+  `orderReportParts(c,'limits',…)` ile kullanıcı sırasına göre dizilir.
+- `REPORT_SECTION_PARTS.limits`: `voiceNote` ölçülen/açıklamadan sonraya alındı
+  (`after:'text'` göçü); `procedureNote` en sonda.
+- Birim testleri: ses notunun ölçülen listede olmadığı, ayrı parça olarak
+  yazıldığı ve tanımlı sıranın (ölçülen → açıklama → ses notu → ek rapor)
+  doğru olduğu kontrol edilir.
 
 ## v2.971 — Denetim düzeltmeleri (kapak-merci, kırpılma kaydı, yöntem rozeti)
 

@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.971';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.971';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.971';
-import { openInUdfEditor } from './udf-editor.js?v=2.971';
-import { HELP_HTML } from './help-content.js?v=2.971';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.971';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.971';
-import { createStorage } from './storage/index.js?v=2.971';
-import { createPlatform } from './platform/index.js?v=2.971';
-import { iconSvg } from './icons.js?v=2.971';
+} from './schema.js?v=2.972';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.972';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.972';
+import { openInUdfEditor } from './udf-editor.js?v=2.972';
+import { HELP_HTML } from './help-content.js?v=2.972';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.972';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.972';
+import { createStorage } from './storage/index.js?v=2.972';
+import { createPlatform } from './platform/index.js?v=2.972';
+import { iconSvg } from './icons.js?v=2.972';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.971';
+} from './local-assistant.js?v=2.972';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.971';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.971';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.971';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.971';
+} from './assistant-tasks.js?v=2.972';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.972';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.972';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.972';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.971';
+const APP_VERSION = '2.972';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -36651,10 +36651,9 @@ function limitsMeasuredLines(c) {
     if (f.maxSilencePct) line += ` (Bu bölümlerde ölçülen en yüksek sessizlik oranı %${f.maxSilencePct}.)`;
     lines.push(line);
   }
-  if (f.voiceOutliers && reportPartOn(c, 'limits', 'voiceNote'))
-    lines.push(
-      `Teknik ölçüm notu: Otomatik perde ölçümü ${f.voiceOutliers} bölümde atanan konuşmacı profilinden sapma göstermiştir. Bu ölçüm kimlik tespiti değildir; konuşmacı etiketleri bilirkişi tarafından dinlenerek verilmiştir.`
-    );
+  // v2.972 — Ses tutarlılığı ölçüm notu artık ÖLÇÜLEN SINIRLILIKLAR listesine
+  // karışmaz; ayrı bir parça olarak (voiceNoteParagraphs) yazılır. Önce burada
+  // bir madde gibi ekleniyordu ve listeyi kirletiyordu.
   if (f.embeddedCount) {
     const included = !!(c && c.report && c.report.includeEmbedded);
     lines.push(
@@ -36725,8 +36724,22 @@ function limitsRenderGroups(c) {
   push('scopeNote', scopeParagraphs(c));
   push('text', limitsParagraphs(c));
   push('measured', [], { items: limitsMeasuredLines(c) });
+  // v2.972 — Ses tutarlılığı ölçüm notu AYRI parça (ölçülen listesinin içinde
+  // değil). Parça sırası kullanıcı ↑/↓ ile değiştirilebilir.
+  push('voiceNote', voiceNoteParagraphs(c));
   push('procedureNote', [REPORT_TEXT.procedureNote]);
-  return out;
+  // v2.972 — Parçalar kullanıcı sırasına göre dizilir (↑/↓ ekrana ve üç çıktıya
+  // yansır). Önce sabit sırayla basılıyordu; "Ek rapor ve itiraz" ve "Kapsam
+  // paragrafları" tanımlı sıraya uymuyordu.
+  return orderReportParts(c, 'limits', out);
+}
+// Ses tutarlılığı ölçüm notu: yalnız ölçüm yapıldıysa ve parça açıksa.
+function voiceNoteParagraphs(c) {
+  const f = narrativeFacts(c);
+  if (!f.voiceOutliers) return [];
+  return [
+    `Teknik ölçüm notu: Otomatik perde ölçümü ${f.voiceOutliers} bölümde atanan konuşmacı profilinden sapma göstermiştir. Bu ölçüm kimlik tespiti değildir; konuşmacı etiketleri bilirkişi tarafından dinlenerek verilmiştir.`
+  ];
 }
 function limitsParagraphs(c) {
   const userText = String((c && c.limitationsText) || '').trim();
@@ -54134,6 +54147,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.972': {
+    title: 'Sınırlılıklar: ses notu ayrı, sıra düzenlenebilir',
+    body:
+      'Ses tutarlılığı ölçüm notu artık “Ölçülen sınırlılıklar” listesine karışmaz; ayrı bir parça olarak, ölçülen maddelerden ve açıklamadan sonra yazılır (varsayılan kapalı). Sınırlılıklar bölümünün parçaları artık tanımlı sırayı ve sizin ↑/↓ sıranızı izler: giriş → ölçülen sınırlılıklar → açıklama → ses notu → kapsam paragrafları → “Ek rapor ve itiraz” (en altta). Önce sabit bir sırayla basılıyordu; kapsam paragrafı ve ek rapor yanlış yerde çıkabiliyordu. Veri ve üç çıktı aynı metni üretir.'
+  },
   '2.971': {
     title: 'Denetim: kapak-merci, kırpılma kaydı ve yöntem rozeti',
     body:

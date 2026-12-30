@@ -232,7 +232,7 @@ const EXPOSE = [
   'materialSummaryLines', 'capacityText', 'digitalMediumRows', 'inventorySummaryModel', 'diskTypeText', 'MEDIUM_SOURCE_LABEL', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'duplicateNoticeModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartLabel', 'recordChildDefs', 'reportRecordHidden', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
-  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodDefaultParagraphs', 'methodDetailedParagraphs', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'textOverlapWarningHtml', 'measuredLimitNumbers', 'diagnosticModel', 'diagnosticMarkdown', 'reportSectionFieldsHtml', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
+  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodDefaultParagraphs', 'methodDetailedParagraphs', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'limitsRenderGroups', 'textOverlapWarningHtml', 'measuredLimitNumbers', 'diagnosticModel', 'diagnosticMarkdown', 'reportSectionFieldsHtml', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'recordNameNote', 'withRecordNameNote', 'aliasPitchText', 'neutralDocumentTitle',
   'physicalItemStateText', 'physicalStatusChip', 'niceDate', 'niceDateTime', 'matchPhysicalDocEntries',
@@ -10500,13 +10500,24 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   );
   eq('sınırlılık konuşmacı varsayılan kapalı', /konuşmacının sesi diğer bölümlerden farklı/.test(limText), false);
   const cVoice = { ...c, report: { ...(c.report || {}), parts: { limits: { voiceNote: true } } } };
+  // v2.972 — Ses tutarlılığı notu ÖLÇÜLEN SINIRLILIKLAR listesine KARIŞMAZ;
+  // ayrı bir parça olarak (parça sırasına göre) yazılır.
+  eq('ses notu ölçülen listede YOK', /Teknik ölçüm notu/.test(T.limitsMeasuredLines(cVoice).join(' ')), false);
+  const vGroup = T.limitsRenderGroups(cVoice).find((g) => g.key === 'voiceNote');
   eq(
-    'ses tutarlılığı teknik notu açılınca',
-    /Teknik ölçüm notu: Otomatik perde ölçümü 1 bölümde atanan konuşmacı profilinden sapma göstermiştir/.test(
-      T.limitsMeasuredLines(cVoice).join(' ')
-    ),
+    'ses notu ayrı parça olarak yazılır',
+    !!vGroup && /Otomatik perde ölçümü 1 bölümde atanan konuşmacı profilinden sapma göstermiştir/.test((vGroup.paras || []).join(' ')),
     true
   );
+  const gvKeys = T.limitsRenderGroups(cVoice).map((g) => g.key);
+  eq('ses notu ölçülen sonrası ayrı parça', gvKeys.indexOf('voiceNote') > gvKeys.indexOf('measured'), true);
+  eq('ek rapor ve itiraz en sonda', gvKeys[gvKeys.length - 1] === 'procedureNote', true);
+  const gKeys = T.limitsRenderGroups(c).map((g) => g.key);
+  // 'text' grubu boş metinde çıkmaz; sırayı TANIM üzerinden doğrula.
+  const lOrder = T.reportPartOrderOf(c, 'limits');
+  eq('sınırlılık: ölçülen açıklamadan önce', lOrder.indexOf('measured') < lOrder.indexOf('text'), true);
+  eq('sınırlılık: ses notu ölçülen sonrası (tanım)', lOrder.indexOf('voiceNote') > lOrder.indexOf('measured'), true);
+  eq('sınırlılık: ek rapor ve itiraz tanımda sonda', lOrder[lOrder.length - 1] === 'procedureNote', true);
   eq('sınırlılık gömülü', /gömülü bilgi var; bu bilgi dosya etiketidir/.test(limText), true);
   const cNoClip = { ...c, materials: [{ ...c.materials[0], levels: { ok: true, schema: 3, clippedSamples: 0 } }] };
   eq('kırpılmasız seviye satırı yok', /ses düzeyi|kırpılma/.test(T.limitsMeasuredLines(cNoClip).join(' ')), false);
