@@ -2706,6 +2706,7 @@ async function run() {
     const diagText = await txt('#diagnosticsPageBody');
     check('denetim raporu üretilir', /Bulgular/.test(diagText) && /Rapor yapısı/.test(diagText));
     check('denetim eylemleri var', await ev("!!document.querySelector('[data-diag-copy]') && !!document.querySelector('[data-diag-md]') && !!document.querySelector('[data-diag-json]')"));
+    check('denetim git düğmesi var', await ev("!!document.querySelector('[data-diag-goto]')"));
     check('denetim kişisel veri uyarısı', /kişisel veri/i.test(await txt('#view-diagnostics')));
     check(
       'denetim mahkeme/dosya no sızdırmaz',

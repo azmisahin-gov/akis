@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.965';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.965';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.965';
-import { openInUdfEditor } from './udf-editor.js?v=2.965';
-import { HELP_HTML } from './help-content.js?v=2.965';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.965';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.965';
-import { createStorage } from './storage/index.js?v=2.965';
-import { createPlatform } from './platform/index.js?v=2.965';
-import { iconSvg } from './icons.js?v=2.965';
+} from './schema.js?v=2.966';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.966';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.966';
+import { openInUdfEditor } from './udf-editor.js?v=2.966';
+import { HELP_HTML } from './help-content.js?v=2.966';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.966';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.966';
+import { createStorage } from './storage/index.js?v=2.966';
+import { createPlatform } from './platform/index.js?v=2.966';
+import { iconSvg } from './icons.js?v=2.966';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.965';
+} from './local-assistant.js?v=2.966';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.965';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.965';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.965';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.965';
+} from './assistant-tasks.js?v=2.966';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.966';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.966';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.966';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.965';
+const APP_VERSION = '2.966';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -31438,7 +31438,7 @@ function readinessRoute(target, action) {
       };
     if (a === 'uyapReceipt') return { view: 'report', deliveryDialog: true };
     if (a === 'identity') return { view: 'case', focus: '#court' };
-    if (a === 'method' || a === 'conclusion' || a === 'limits') return { view: 'report', editSection: a };
+    if (a === 'method' || a === 'conclusion' || a === 'limits' || a === 'signature') return { view: 'report', editSection: a };
     if (a === 'sections') return { view: 'report' };
     return { view: 'report', reportSettings: true, sideTab: 'check' };
   }
@@ -32856,10 +32856,13 @@ function reportPartsEditorHtml(c, key) {
     `</div>`
   );
 }
+function stripTimecodes(s) {
+  return String(s == null ? '' : s).replace(/\b\d{1,3}:\d{2}(?::\d{2})?(?:[.,]\d{1,3})?\b/g, ' ');
+}
 function measuredLimitNumbers(c) {
   const nums = new Set();
   for (const line of limitsMeasuredLines(c)) {
-    for (const m of String(line).matchAll(/\b\d{2,4}\b/g)) nums.add(m[0]);
+    for (const m of stripTimecodes(line).matchAll(/\b\d{2,4}\b/g)) nums.add(m[0]);
   }
   return nums;
 }
@@ -32869,7 +32872,8 @@ function textOverlapWarningHtml(c, field) {
   if (!text.trim()) return '';
   const nums = measuredLimitNumbers(c);
   if (!nums.size) return '';
-  const hits = [...nums].filter((n) => new RegExp(`(^|\\D)${n}(\\D|$)`).test(text));
+  const scan = stripTimecodes(text);
+  const hits = [...nums].filter((n) => new RegExp(`(^|\\D)${n}(\\D|$)`).test(scan));
   if (hits.length < 2) return '';
   const label = field === 'conclusionText' ? 'Sonuç metni' : 'Sınırlılık açıklaması';
   return (
@@ -46120,7 +46124,6 @@ function diagnosticModel(c) {
   const hasCase = !!c;
   const f = hasCase ? narrativeFacts(c) : null;
   const readiness = hasCase ? reportReadiness(c) : { items: [] };
-  const summary = hasCase ? readinessSummary(readiness) : { blocking: 0, expert: 0, advisory: 0, total: 0 };
   const validation = hasCase ? validateCase(c) : { ok: true, errors: [], warnings: [] };
   const materials = hasCase ? (c.materials || []).filter((m) => m && !m.duplicateOf) : [];
   const questions = hasCase ? c.questions || [] : [];
@@ -46144,8 +46147,8 @@ function diagnosticModel(c) {
   }
   const experimental = hasCase ? buildTemelRapor(c, { roles: reportTypeSpec(c.reportType).roles }) : null;
   const measured = hasCase ? measuredLimitNumbers(c) : new Set();
-  const limText = String((c && c.limitationsText) || '');
-  const conText = String((c && c.conclusionText) || '');
+  const limText = stripTimecodes(String((c && c.limitationsText) || ''));
+  const conText = stripTimecodes(String((c && c.conclusionText) || ''));
   const sharedNumbers = [...measured].filter(
     (n) => new RegExp(`(^|\\D)${n}(\\D|$)`).test(limText) && new RegExp(`(^|\\D)${n}(\\D|$)`).test(conText)
   );
@@ -46156,9 +46159,63 @@ function diagnosticModel(c) {
       code: it.key,
       label: it.label,
       count: it.count,
-      target: it.target || ''
+      target: it.target || '',
+      action: it.action || ''
     });
   }
+  const partOff = (parent, key) => hasCase && !reportPartOn(c, parent, key);
+  if (partOff('identity', 'merci'))
+    findings.push({
+      severity: 'blocking',
+      code: 'identityMerciOff',
+      label: 'Künyede görevlendiren merci kapalı',
+      count: 1,
+      target: 'case',
+      action: 'court'
+    });
+  if (partOff('signature', 'signatureLabel'))
+    findings.push({
+      severity: 'blocking',
+      code: 'signatureLabelOff',
+      label: 'İmza satırı kapalı',
+      count: 1,
+      target: 'report',
+      action: 'signature'
+    });
+  const speakerColsOff = hasCase
+    ? ['speakerCode', 'speakerLabel', 'personCode'].filter((k) => !reportColumnOn(c, 'segments', k))
+    : [];
+  if (speakerColsOff.length && hasCase && reportSectionArchived(c, 'speakers'))
+    findings.push({
+      severity: 'expert',
+      code: 'speakerAttributionOff',
+      label: 'Konuşmacı sütunları kapalı ve Konuşmacılar arşivde',
+      count: speakerColsOff.length,
+      target: 'report'
+    });
+  if (hasCase && reportSectionArchived(c, 'origin'))
+    findings.push({ severity: 'expert', code: 'originArchived', label: 'Kayıt kökeni arşivde', count: 1, target: 'report' });
+  const physicalCount =
+    hasCase && c.physicalFile && Array.isArray(c.physicalFile.items) ? c.physicalFile.items.length : 0;
+  if (hasCase && physicalCount > 0 && reportSectionArchived(c, 'handoverRecord'))
+    findings.push({
+      severity: 'expert',
+      code: 'handoverArchived',
+      label: 'Fizikî materyal var; teslim/iade tutanağı arşivde',
+      count: physicalCount,
+      target: 'report'
+    });
+  if (hasCase && reportSectionArchived(c, 'integrity'))
+    findings.push({ severity: 'advisory', code: 'integrityArchived', label: 'Bütünlük bölümü arşivde', count: 1, target: 'report' });
+  const unknownTags = hasCase ? caseUnknownBracketTags(c) : [];
+  if (hasCase && reportSectionArchived(c, 'notationKey') && unknownTags.length)
+    findings.push({
+      severity: 'expert',
+      code: 'notationKeyArchived',
+      label: 'Gösterim işareti kullanılmış; anahtar arşivde',
+      count: unknownTags.length,
+      target: 'report'
+    });
   if (validation.errors.length)
     findings.push({ severity: 'blocking', code: 'validationErrors', label: 'Veri doğrulama hatası', count: validation.errors.length, target: 'case' });
   if (validation.warnings.length)
@@ -46193,17 +46250,24 @@ function diagnosticModel(c) {
   if (columnsOff.length) findings.push({ severity: 'advisory', code: 'columnsOff', label: 'Kapalı tablo sütunu', count: columnsOff.length, target: 'report' });
   const rank = { blocking: 0, expert: 1, advisory: 2 };
   findings.sort((a, b) => (rank[a.severity] ?? 9) - (rank[b.severity] ?? 9) || String(a.label).localeCompare(String(b.label), 'tr'));
+  const summary = {
+    blocking: findings.filter((f) => f.severity === 'blocking').length,
+    expert: findings.filter((f) => f.severity === 'expert').length,
+    advisory: findings.filter((f) => f.severity === 'advisory').length,
+    total: findings.length
+  };
 
   const fmt = hasCase ? reportFormat(c) : null;
   const data = {
     materialCount: f ? f.materialCount : 0,
     segmentCount: f ? f.segmentCount : 0,
+    silenceSegments: f ? f.silenceSegments : 0,
     durationSec: f ? f.totalSec : 0,
     sizeBytes: f ? f.totalSize : 0,
     review: f ? { ...f.review } : {},
     questions: questions.length,
     unanswered,
-    physicalItems: hasCase && c.physicalFile && Array.isArray(c.physicalFile.items) ? c.physicalFile.items.length : 0,
+    physicalItems: physicalCount,
     disks: hasCase && Array.isArray(c.disks) ? c.disks.length : 0,
     visuals: hasCase && Array.isArray(c.visuals) ? c.visuals.length : 0,
     gaps: f ? f.gaps : 0,
@@ -46293,6 +46357,7 @@ function diagnosticMarkdown(model) {
       ['Rapor türü', m.case.reportType],
       ['Kayıt', m.data.materialCount],
       ['Bölüm', m.data.segmentCount],
+      ['Metinsiz final bölüm', m.data.silenceSegments],
       ['Süre', fmtDurationLong(m.data.durationSec)],
       ['Boyut', fmtSize(m.data.sizeBytes)],
       ['Soru / cevapsız', `${m.data.questions} / ${m.data.unanswered}`],
@@ -46368,7 +46433,8 @@ function diagnosticHtml(model) {
         .map(
           (f) =>
             `<tr><td><span class="diag-sev diag-sev-${esc(f.severity)}">${esc(diagSev(f.severity))}</span></td>` +
-            `<td>${esc(f.label)}</td><td class="diag-num">${f.count}</td><td>${esc(diagTarget(f.target))}</td></tr>`
+            `<td>${esc(f.label)}${f.target ? ` <button type="button" class="mini-button diag-go" data-diag-goto="${esc(f.target)}" data-diag-action="${esc(f.action || '')}" title="İlgili yere git">Git</button>` : ''}</td>` +
+            `<td class="diag-num">${f.count}</td><td>${esc(diagTarget(f.target))}</td></tr>`
         )
         .join('')
     : '<tr><td colspan="4" class="diag-empty">Bulgu yok.</td></tr>';
@@ -46376,6 +46442,7 @@ function diagnosticHtml(model) {
   const dataRows = [
     ['Kayıt', m.data.materialCount],
     ['Bölüm', m.data.segmentCount],
+    ['Metinsiz final bölüm', m.data.silenceSegments],
     ['Süre', fmtDurationLong(m.data.durationSec)],
     ['Boyut', fmtSize(m.data.sizeBytes)],
     ['Soru / cevapsız', `${m.data.questions} / ${m.data.unanswered}`],
@@ -50895,6 +50962,13 @@ $('#reportSideTabs')?.addEventListener('click', (e) => {
 });
 // v2.965 — Denetim sayfası: kopyala / indir / yenile.
 $('#view-diagnostics')?.addEventListener('click', (e) => {
+  const go = e.target.closest('[data-diag-goto]');
+  if (go) {
+    const route = readinessRoute(go.dataset.diagGoto, go.dataset.diagAction || '');
+    applyReadinessRoute(route, '');
+    showToast('İlgili yere gidildi.');
+    return;
+  }
   if (e.target.closest('[data-diag-refresh]')) {
     renderDiagnosticsPage();
     showToast('Denetim raporu yenilendi.');
@@ -54022,6 +54096,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.966': {
+    title: 'Denetim raporu düzeltmeleri ve “Git” düğmesi',
+    body:
+      'Denetim raporundaki özet artık bulgu listesiyle aynı; engelleyen/uzman/öneri sayıları findings listesinden hesaplanır. 09:54 gibi sürelerdeki saat/dakika parçaları ortak sayı uyarısına girmez. Denetim raporuna “Metinsiz final bölüm” toplamı eklendi; 20 anlaşılmadı / 24 metinsiz / 15 kesişim gibi ayrım görünür. Künyede merci, imza satırı, konuşmacı sütunları, köken/teslim arşivi ve gösterim anahtarı için ayrı bulgu çıkar. Her bulgunun yanındaki “Git” düğmesi ilgili dosya/inceleme/rapor alanına götürür. Denetim sayfası salt okunur; veri ve rapor metni değişmez.'
+  },
   '2.965': {
     title: 'Denetim ve tanı raporu',
     body:

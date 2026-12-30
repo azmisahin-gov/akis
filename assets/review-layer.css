@@ -3478,3 +3478,11 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
   #view-diagnostics .diag-table { font-size: 12px; }
   #view-diagnostics .diag-kv { font-size: 12px; }
 }
+
+/* v2.966 — Denetim bulgularındaki “Git” düğmesi: satırı şişirmeden eylem. */
+#view-diagnostics .diag-go {
+  margin-left: 6px;
+  padding: 2px 7px;
+  font-size: 12px;
+  vertical-align: baseline;
+}

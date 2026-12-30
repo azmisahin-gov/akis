@@ -9,7 +9,7 @@
 // yöntem/dayanak, gerekçeli sonuç, rapor tarihi, bilirkişi kimliği ve imza).
 // Eksik alan UYDURULMAZ; "EKSİK" olarak işaretlenir ve bilirkişiye bırakılır.
 
-import { REVIEW_LABEL, PHYSICAL_ITEM_LABEL, STATUS_LABEL, dateOnlyFromAny } from './schema.js?v=2.965';
+import { REVIEW_LABEL, PHYSICAL_ITEM_LABEL, STATUS_LABEL, dateOnlyFromAny } from './schema.js?v=2.966';
 
 const DEFAULT_ROLES = {
   plaintiff: 'DAVACI',

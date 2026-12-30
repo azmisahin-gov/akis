@@ -1,10 +1,18 @@
-# Özellikler (v2.965 — mevcut durum)
+# Özellikler (v2.966 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Denetim raporu düzeltmeleri (v2.966)
+- Denetim özeti **bulgu listesinden** hesaplanır; özet ile tablo çelişmez.
+- `09:54` gibi sürelerdeki saat/dakika parçaları ortak sayı uyarısına girmez.
+- **Metinsiz final bölüm** toplamı ayrı satırda gösterilir.
+- Künyede merci, imza satırı, konuşmacı sütunları, köken/teslim arşivi ve
+  gösterim anahtarı için ayrı bulgu üretilir.
+- Her bulgunun yanında **Git** düğmesi ilgili alana götürür.
 
 ## Denetim ve tanı raporu (v2.965)
 - Sol menüde **Denetim** sayfası; açık dosyadan otomatik, salt okunur tanı.

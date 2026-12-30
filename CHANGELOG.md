@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.965.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.966.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.966 — Denetim raporu düzeltmeleri ve “Git” düğmesi
+
+### KULLANICI NE GÖRECEK
+- Denetim raporundaki **özet artık bulgu listesiyle aynı**: engelleyen / uzman /
+  öneri sayıları `findings` listesinden hesaplanır. Önceki sürümde özet 4/4,
+  liste 5/13 gibi çelişebiliyordu.
+- **Saat/dakika parçaları ortak sayı sanılmaz.** `09:54` gibi sürelerdeki `09`
+  ve `54`, “sınırlılık/sonuç tekrarı” uyarısına girmez.
+- Denetim raporuna **“Metinsiz final bölüm”** toplamı eklendi; 20 anlaşılmadı /
+  24 metinsiz / 15 kesişim gibi ayrım görünür.
+- **Zorunlu parça/sütun kapalıysa ayrı bulgu** çıkar: künyede merci, imza
+  satırı, konuşmacı sütunları + Konuşmacılar arşivi, fizikî materyal varken
+  köken/teslim arşivi, gösterim işareti varken anahtar arşivi.
+- Her bulgunun yanında **“Git”** düğmesi: ilgili dosya/inceleme/rapor alanına
+  götürür. Düzeltme yeri aranmaz.
+- Denetim sayfası salt okunur kalır; veri ve rapor metni değişmez.
+
+### SINIR
+- “Git” düğmesi yalnız ilgili yere götürür; ayarı kendiliğinden değiştirmez.
+- Özet ve bulgular aynı kaynaktan gelse de denetim, hukuki değerlendirme değildir.
 
 ## v2.965 — Denetim ve tanı raporu
 

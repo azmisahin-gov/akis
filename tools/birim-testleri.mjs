@@ -10630,6 +10630,9 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('denetim kayıt sayısı', model.data.materialCount, 1);
   eq('denetim bölüm sayısı', model.data.segmentCount, 1);
   eq('denetim bekleyen bulgusu', model.findings.some((f) => f.code === 'pending' && f.count === 1), true);
+  eq('denetim özeti bulgularla aynı', model.summary.total, model.findings.length);
+  eq('denetim uzman sayısı bulgularla aynı', model.summary.expert, model.findings.filter((f) => f.severity === 'expert').length);
+  eq('denetim metinsiz final alanı', model.data.silenceSegments, 0);
   eq('denetim markdown başlığı', md.includes('# AKİS Denetim Raporu'), true);
   eq('denetim gizlilik notu', /kişi adı/.test(md), true);
   const empty = T.diagnosticModel(null);
@@ -10648,11 +10651,27 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
     })
   );
   c20.materials = [m20];
-  c20.limitationsText = '20 bölümde anlaşılamadı; 24 bölümde konuşma yok.';
-  c20.conclusionText = '20 bölümde anlaşılamadı; 24 bölümde konuşma yok.';
+  c20.limitationsText = '20 bölümde anlaşılamadı; 24 bölümde konuşma yok; süre 09:54.';
+  c20.conclusionText = '20 bölümde anlaşılamadı; 24 bölümde konuşma yok; süre 09:54.';
   const m20model = T.diagnosticModel(c20);
   eq('denetim ortak sayıları', m20model.report.sharedNumbers.includes('20') && m20model.report.sharedNumbers.includes('24'), true);
+  eq('denetim saat parçası ortak sayı değil', !m20model.report.sharedNumbers.includes('09') && !m20model.report.sharedNumbers.includes('54'), true);
+  eq('denetim metinsiz final toplamı', m20model.data.silenceSegments, 24);
   eq('denetim tekrar bulgusu', m20model.findings.some((f) => f.code === 'limitsConclusionRepeat'), true);
+
+  const cReq = T.emptyCaseForTest({ id: 'diagreq' });
+  cReq.report.parts = { identity: { merci: false }, signature: { signatureLabel: false } };
+  cReq.report.archived = { speakers: true, origin: true, handoverRecord: true };
+  cReq.report.sections = { speakers: false, origin: false, handoverRecord: false };
+  cReq.report.columns = { segments: { speakerCode: false, speakerLabel: false, personCode: false } };
+  cReq.physicalFile.items = [{ id: 'pf1', type: 'usb' }];
+  cReq.materials = [T.emptyMaterialForTest({ id: 'rm', fileName: 'a.wav' })];
+  const mreq = T.diagnosticModel(cReq);
+  eq('denetim merci kapalı bulgusu', mreq.findings.some((f) => f.code === 'identityMerciOff'), true);
+  eq('denetim imza satırı bulgusu', mreq.findings.some((f) => f.code === 'signatureLabelOff'), true);
+  eq('denetim konuşmacı atfı bulgusu', mreq.findings.some((f) => f.code === 'speakerAttributionOff'), true);
+  eq('denetim köken arşiv bulgusu', mreq.findings.some((f) => f.code === 'originArchived'), true);
+  eq('denetim teslim arşiv bulgusu', mreq.findings.some((f) => f.code === 'handoverArchived'), true);
 }
 
 // [199] v2.405 — Teslim: UYAP alındısı, imzalı UDF, belge seti, .akis manifesti.
