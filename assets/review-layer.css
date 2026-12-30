@@ -3412,3 +3412,16 @@ body.auto-follow #view-audio .seg-item.is-live.is-active {
   }
   .temel-rapor-toolbar { align-items: flex-start; }
 }
+
+/* v2.964 — Rapor düzenleyicisi: serbest metin ölçülen sınırlılık sayılarını
+   tekrar ediyorsa görünür uyarı. Metni değiştirmez; karar bilirkişinindir. */
+.rtech-warn {
+  border: 1px solid var(--gold, #b45309);
+  background: var(--gold-soft, #fffbeb);
+  color: inherit;
+  padding: 6px 8px;
+  border-radius: 6px;
+  font-size: 12px;
+  line-height: 1.45;
+  margin: 6px 0;
+}

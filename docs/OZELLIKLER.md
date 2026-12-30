@@ -1,10 +1,24 @@
-# Özellikler (v2.963 — mevcut durum)
+# Özellikler (v2.964 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Sınırlılık ve sonuç tutarlılığı (v2.964)
+
+- **Sınırlılık açıklaması** ölçülen sınırlılık sayılarını tekrar ediyorsa
+  rapor düzenleyicisinde uyarı çıkar; metin otomatik silinmez.
+- **Gerekçeli sonuç** ölçümleri sayıyla tekrarlamaz; türleri anar ve ayrıntı
+  için “Anlaşılabilirlik ve Teknik Sınırlılıklar” bölümüne atıf yapar.
+- **Zaman çakışması** benzersiz bölüm sayısıdır; eşzamanlı gözlem işaretiyle
+  kesişim ve yalnız kalan bölüm sayısı yazılır. 20/24 için de kesişim veya alt
+  küme durumu açıklanır.
+- **Kapsam** “toplam süre üzerinden” ifadesiyle verilir.
+- **“Deşifreye alınan bölümlerin tamamı”** dili kullanılır.
+- **Salt okunur denetim:** `tools/sinirlilik-denetimi.mjs` bir `.akis` veya
+  `case.json` dosyasındaki sayımları, kesişimleri ve metin tekrarını gösterir.
 
 ## Atölye: Temel Bilirkişi Raporu (Deneysel) (v2.963)
 

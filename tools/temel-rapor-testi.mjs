@@ -196,6 +196,14 @@ check('fizikî materyaller ve SHA-256 görünür', () => {
   assert.ok(html.includes('abc123'));
 });
 
+check('sınırlılık ve sonuç aynı sayıları uyarır', () => {
+  const c = richCase();
+  c.report.limitationsText = '20 bölümde söylenenler anlaşılamamıştır; 24 bölümde konuşma yoktur.';
+  c.report.conclusionText = '20 bölümde anlaşılamayan bölüm vardır; 24 bölümde konuşma yoktur.';
+  const m = buildTemelRapor(c);
+  assert.ok(m.warnings.some((w) => /20/.test(w) && /24/.test(w)));
+});
+
 check('yazdırma belgesi A4 ve güvenli', () => {
   const doc = temelRaporPrintHtml(buildTemelRapor(richCase()));
   assert.ok(doc.startsWith('<!doctype html>'));

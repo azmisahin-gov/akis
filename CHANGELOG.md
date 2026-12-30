@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.963.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.964.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,37 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.964 — Sınırlılık ve sonuç tekrarı azaltıldı
+
+### KULLANICI NE GÖRECEK
+- **Sınırlılık açıklaması** ile **Ölçülen sınırlılıklar** aynı sayıları
+  içeriyorsa rapor düzenleyicisinde görünür uyarı çıkar. Metin kendiliğinden
+  silinmez; tekrarı kaldırma kararı bilirkişinindir.
+- **Gerekçeli sonuç** artık anlaşılmadı, belirsiz okuma, kırpılma, sessizlik,
+  ses farklılığı, kapsam, eşzamanlı konuşma gibi ölçümleri **sayıyla
+  tekrarlamaz**. Sonuç, bu türlerin bulunduğunu söyler ve ayrıntı için
+  “Anlaşılabilirlik ve Teknik Sınırlılıklar” bölümüne atıf yapar.
+- **533 / 756 ilişkisi açıklanır:** zaman çakışması artık **benzersiz bölüm**
+  sayısıdır; eşzamanlı gözlem işaretiyle kesişimi ve yalnız kalan bölüm sayısı
+  yazılır. Aynı bölüm birden çok zaman sorununda geçse de bir kez sayılır.
+- **20 / 24 ilişkisi açıklanır:** anlaşılmadı bölümleri ile anlaşılabilir
+  konuşma tespit edilemeyen bölümlerin kesişimi veya alt küme durumu yazılır.
+- **Kapsam yüzdesi** “toplam süre üzerinden” ifadesiyle verilir; 800 aralık ve
+  09:54 toplamıyla birlikte okunur.
+- **“Bölümlerin tamamı dinlendi”** yerine **“Deşifreye alınan bölümlerin
+  tamamı dinlendi”** yazılır; sesin her saniyesinin deşifre edildiği izlenimi
+  verilmez.
+- **Deneysel raporda** sınırlılık ve sonuç metinleri aynı ölçüm sayılarını
+  içeriyorsa kontrol kutusunda uyarı görünür.
+- **Yeni salt okunur denetim aracı:** `node tools/sinirlilik-denetimi.mjs
+  "dosya.akis"`; sayımları, kesişimleri, kapsamı ve metin tekrarını gösterir.
+  Dosyayı değiştirmez, ağa çıkmaz.
+
+### SINIR
+- Uyarılar metni otomatik değiştirmez; bilirkişi karar verir.
+- Ana raporun HTML/DOCX/UDF çıktıları aynı metni üretmeye devam eder.
+- Ölçüm yoksa satır yoktur; uydurma değer yazılmaz.
 
 ## v2.963 — Atölye: Temel Bilirkişi Raporu (Deneysel)
 

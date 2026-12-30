@@ -232,7 +232,7 @@ const EXPOSE = [
   'materialSummaryLines', 'capacityText', 'digitalMediumRows', 'inventorySummaryModel', 'diskTypeText', 'MEDIUM_SOURCE_LABEL', 'unanalyzedRows', 'materialStatusLabel', 'duplicateReportModel', 'duplicateNoticeModel', 'lettersHubHtml', 'linkDuplicateMaterial', 'duplicateFileNameList', 'unlinkDuplicateChildren', 'duplicateCleanupPlan', 'applyDuplicateCleanup', 'primaryMaterialFor', 'complianceModel', 'complianceReady', 'complianceCase', 'complianceMissing', 'caseInventoryTreeLines', 'inventoryDisplayName', 'inventoryTreeLines', 'physicalOpeningRows', 'physicalTutanakName', 'physicalTutanakTitle', 'MATERIAL_TREE_MAX_LINES',
   'linkPhysicalItemToDisk', 'materialSourceInfo', 'sourceSummaryHtml',
   'assignmentSectionParts', 'assignmentRenderParts', 'reportPartOn', 'reportPartDefs', 'reportPartLabel', 'recordChildDefs', 'reportRecordHidden', 'reportPartSubNo', 'reportPartOrderOf', 'reportSectionTableKeys', 'reportSectionColumnsPanel', 'reportPartsEditorHtml', 'assignmentLeadText',
-  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodDefaultParagraphs', 'methodDetailedParagraphs', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
+  'narrativeFacts', 'narrativeParagraphs', 'narrativeDraftPlan', 'independentReviewModel', 'independentReviewHtml', 'methodDraftText', 'methodDefaultParagraphs', 'methodDetailedParagraphs', 'methodPartsOrdered', 'limitationsDraftText', 'conclusionDraftText', 'limitsMeasuredLines', 'textOverlapWarningHtml', 'measuredLimitNumbers', 'NARRATIVE_DRAFTS', 'methodBriefText', 'limitationsBriefText', 'conclusionBriefText', 'NARRATIVE_BRIEF_DRAFTS',
   'deliveryStateSymbol', 'deliveryChecklistRows', 'deliveryDocuments', 'packageManifestFor', 'manifestSumLine',
   'reportRecordAliases', 'reportRecordName', 'reportRecordNameByText', 'recordNameNote', 'withRecordNameNote', 'aliasPitchText', 'neutralDocumentTitle',
   'physicalItemStateText', 'physicalStatusChip', 'niceDate', 'niceDateTime', 'matchPhysicalDocEntries',
@@ -3013,7 +3013,7 @@ console.log('\n== [43] Belirsiz okuma (iki okuma mümkün)');
   eq(
     'rapor: seçimli belirsiz okuma tamam sayar',
     T.reviewStatusSentences({ segmentCount: 1, review: { approved: 0, inaudible: 0, ambiguousChosen: 1 } })[0],
-    'Bölümlerin tamamı dinlenerek incelenmiştir.'
+    'Deşifreye alınan bölümlerin tamamı dinlenerek incelenmiştir.'
   );
   eq('isHumanApproved(ambiguous) FALSE', T.isHumanApprovedReview(T.segReview({ review: 'ambiguous' })), false);
   eq('pendingBreakdown ambiguous sayar', T.pendingBreakdown([{ review: 'ambiguous' }]).ambiguous, 1);
@@ -4937,7 +4937,7 @@ console.log('\n== [78] Delil paketi: şema, hash, rapor satırı (v2.208)');
       { id: 's2', start: '00:00:01', end: '00:00:02', text: 'b', review: 'inaudible' }
     ] }] });
     eq('onay özeti toplam', /İnceleme durumu \(2 bölüm\)/.test(rs), true);
-    eq('onay özeti onaylı', /Bölümlerin tamamı dinlenerek incelenmiştir/.test(rs), true);
+    eq('onay özeti onaylı', /Deşifreye alınan bölümlerin tamamı dinlenerek incelenmiştir/.test(rs), true);
     eq('onay özeti anlaşılmadı', /1 bölüm anlaşılmadı olarak işaretlenmiştir/.test(rs), true);
 
     // --- v2.213: envanter tablosu 7 ayrı sütun --------------------------
@@ -10504,7 +10504,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('gömülü hariç sınırlılık', /rapora dahil edilmedi/.test(T.limitsMeasuredLines(cOffEmb).join(' ')), true);
   const cZero = { ...c, materials: [{ ...c.materials[0], size: 1000 }, { ...c.materials[0], id: 'mz', size: 0, duration: 0, segments: [] }] };
   eq('0 bayt sınırlılık', /1 kayıt 0 bayt olduğu için/.test(T.limitsMeasuredLines(cZero).join(' ')), true);
-  eq('sınırlılık kapsam (kontrol edilmedi)', /Sesin %\d+ kadarı bölümlere ayrılmıştır\. 1 aralık \(toplam .*\) bölümlenmemiştir; bu aralıkların konuşma içerip içermediği tespit edilmemiştir/.test(limText), true);
+  eq('sınırlılık kapsam (kontrol edilmedi)', /Sesin, toplam süre üzerinden, %\d+ kadarı bölümlere ayrılmıştır\. 1 aralık \(toplam .*\) bölümlenmemiştir; bu aralıkların konuşma içerip içermediği tespit edilmemiştir/.test(limText), true);
   // v2.718 — Boşluklar dinlendiyse rapor "konuşma bulunmadı" der; otomatik değil.
   {
     const m0 = c.materials[0];
@@ -10528,7 +10528,8 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('sonuç tamamlanmamışta "değerlendirilmiştir" yok', /8 bölüm değerlendirilmiştir/.test(con), false);
   eq('sonuç onay dağılımı (kısmi) yazılmaz', /2 bölüm dinlenerek incelenmiştir/.test(con), false);
   eq('sonuçta teknik ölçüm tekrarı yok', /ses düzeyi|tepe kırpılma|sessizlik oranı|ses tutarlılığı|Ölçümler:/.test(con), false);
-  eq('sonuç kapsam', /Sesin %\d+ kadarı bölümlenmiştir/.test(con), true);
+  eq('sonuç kapsam sayısı tekrarlanmaz', /Sesin %\d+|bölümlenmemiştir/.test(con), false);
+  eq('sonuç sınırlılık bölümüne atıf yapar', /Anlaşılabilirlik ve Teknik Sınırlılıklar/.test(con), true);
   eq('sonuç kanaat içermez', /kanaat|suç|sorumluluk/i.test(con), false);
   // 4) Yöntem: üç paragraf.
   eq('yöntem yedi paragraf', T.narrativeParagraphs(T.methodDraftText()).length, 7);
@@ -10540,6 +10541,56 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // 6) Taslak alanları açık eylemle; dört alan.
   eq('taslak alanları', Object.keys(T.NARRATIVE_DRAFTS).sort().join(','), 'conclusionText,limitationsText,methodText');
 }
+// [198b] v2.964 — Sınırlılık sayımı: benzersiz bölüm ve kesişim.
+{
+  console.log('\n[198b] Sınırlılık sayımı ve kesişim (v2.964)');
+  const mk = (id, start, end, speaker, review, text, obs = {}) =>
+    T.emptySegmentForTest({ id, start, end, speaker, speakerId: speaker, review, text, obs });
+  const m = T.emptyMaterialForTest({ id: 'm964', fileName: 'a.wav', durationSec: 30 });
+  m.segments = [
+    mk('a', '00:00:00.000', '00:00:10.000', 'S1', 'inaudible', ''),
+    mk('b', '00:00:05.000', '00:00:08.000', 'S2', 'approved', ''),
+    mk('c', '00:00:06.000', '00:00:09.000', 'S3', 'approved', 'konuşma', { overlap: true }),
+    mk('d', '00:00:12.000', '00:00:15.000', 'S1', 'approved', '', { overlap: true })
+  ];
+  const c = T.emptyCaseForTest({ id: 'c964' });
+  c.materials = [m];
+  const f = T.narrativeFacts(c);
+  eq('zaman çakışması benzersiz bölüm', f.timeKinds.simultaneous, 3);
+  eq('zaman çakışması küme', f.simultaneousSet.size, 3);
+  eq('eşzamanlı gözlem bölüm', f.overlapObs, 2);
+  eq('zaman/gözlem kesişimi', f.simultaneousOverlapBoth, 1);
+  eq('anlaşılmadı', f.review.inaudible, 1);
+  eq('metinsiz final', f.silenceSegments, 3);
+  eq('anlaşılmadı/metinsiz kesişimi', f.inaudibleSilenceBoth, 1);
+  const lim = T.limitsMeasuredLines(c).join(' ');
+  eq('20/24 ilişkisi: tamamı içinde', /Bu bölümlerin tamamı, aşağıdaki anlaşılabilir konuşma tespit edilemeyen bölümlerin de içindedir/.test(lim), true);
+  eq('533/756 ilişkisi: kesişim', /Bu bölümlerin 1'i, aşağıdaki eşzamanlı konuşma gözlem işareti taşıyan bölümlerle kesişir; 2 bölüm yalnız zaman çakışması taşır/.test(lim), true);
+  eq('756/533 ilişkisi: yalnız gözlem', /Bu bölümlerin 1'i yalnız gözlem işareti taşır; 1 bölüm zaman çakışmasıyla ortaktır/.test(lim), true);
+  const con = T.conclusionDraftText(c);
+  eq('sonuçta zaman çakışması sayısı yok', /\d+ bölümde iki farklı konuşmacı/.test(con), false);
+  eq('sonuçta gözlem sayısı yok', /\d+ bölümde eşzamanlı konuşma gözlem/.test(con), false);
+  eq('sonuç sınırlılık türlerini anar', /eşzamanlı konuşmalar/.test(con), true);
+  eq('sonuç deşifreye alınan bölümleri anar', /Deşifreye alınan bölümlerin tamamı/.test(con), true);
+
+  // Editör uyarısı: serbest metin ölçülen sayıları tekrar ediyorsa görünür.
+  const c20 = T.emptyCaseForTest({ id: 'c20' });
+  const m20 = T.emptyMaterialForTest({ id: 'm20', fileName: 'a.wav', durationSec: 24 });
+  m20.segments = Array.from({ length: 24 }, (_, i) =>
+    T.emptySegmentForTest({
+      id: `s${i}`,
+      start: `00:00:${String(i).padStart(2, '0')}.000`,
+      end: `00:00:${String(i + 1).padStart(2, '0')}.000`,
+      review: i < 20 ? 'inaudible' : 'approved',
+      text: ''
+    })
+  );
+  c20.materials = [m20];
+  c20.limitationsText = '20 bölümde söylenenler anlaşılamamıştır. 24 bölümde konuşma yoktur.';
+  const warn = T.textOverlapWarningHtml(c20, 'limitationsText');
+  eq('editör tekrar uyarısı sayıları gösterir', /20, 24/.test(warn), true);
+}
+
 // [199] v2.405 — Teslim: UYAP alındısı, imzalı UDF, belge seti, .akis manifesti.
 {
   console.log('\n[199] Teslim ve bütünlük (v2.405)');
@@ -10835,9 +10886,9 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
     return c;
   };
   const all = T.reviewSummaryText(make(['approved', 'approved', 'approved']));
-  eq('tamamı onaylı özet', all, 'İnceleme durumu (3 bölüm): Bölümlerin tamamı dinlenerek incelenmiştir.');
+  eq('tamamı onaylı özet', all, 'İnceleme durumu (3 bölüm): Deşifreye alınan bölümlerin tamamı dinlenerek incelenmiştir.');
   const mixed = T.reviewSummaryText(make(['approved', 'approved', 'inaudible']));
-  eq('karma özet tamamı dinlendi', /Bölümlerin tamamı dinlenerek incelenmiştir/.test(mixed), true);
+  eq('karma özet tamamı dinlendi', /Deşifreye alınan bölümlerin tamamı dinlenerek incelenmiştir/.test(mixed), true);
   eq('karma özet anlaşılmadı', /1 bölüm anlaşılmadı olarak işaretlenmiştir/.test(mixed), true);
   eq('karma özette sıfır yok', /\b0\b/.test(mixed), false);
   const machine = T.reviewSummaryText(make(['approved', 'approved', 'machine']));
@@ -10847,14 +10898,14 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('bekleyen özette sıfır yok', /\b0\b/.test(pend), false);
 
   const conAll = T.conclusionDraftText(make(['approved', 'approved', 'approved']));
-  eq('sonuç tamamı incelendi', /Bölümlerin tamamı dinlenerek incelenmiştir/.test(conAll), true);
+  eq('sonuç tamamı incelendi', /Deşifreye alınan bölümlerin tamamı dinlenmiş ve sesle karşılaştırılmış/.test(conAll), true);
   eq('sonuçta "0 tanesi" yok', /0 tanesi/.test(conAll), false);
   eq('sonuç tam kapsam doğal', /Sesin tamamı bölümlere ayrılmıştır/.test(conAll), true);
   eq('sonuçta yüzde 100 ifadesi yok', /%100/.test(conAll), false);
   eq('sonuç kapanışı', /Bu tespitler; kayıtların dinlenmesi/.test(conAll), true);
   eq('ölçüm yoksa Ölçümler başlığı yok', /Ölçümler:/.test(conAll), false);
   const conMixed = T.conclusionDraftText(make(['approved', 'approved', 'inaudible']));
-  eq('sonuç anlaşılmadı', /1 bölüm anlaşılmadı olarak işaretlenmiştir/.test(conMixed), true);
+  eq('sonuç anlaşılmadı', /anlaşılamayan bölümler/.test(conMixed), true);
   eq('sonuçta sıfır yok', /\b0\b/.test(conMixed), false);
   const lim = T.limitsMeasuredLines(make(['approved', 'approved', 'machine'])).join(' ');
   eq('sınırlılıkta makine taslağı yok', /otomatik çözümleme taslağıdır/.test(lim), false);
@@ -13012,7 +13063,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
   const mb = T.methodBriefText(c);
   eq('kısa yöntem bölüm sayısı', /3 bölüm/.test(mb), true);
   eq('kısa yöntem bekleyeni söylemez', /henüz dinlenmemiştir|inceleme beklemektedir/.test(mb), false);
-  eq('kısa yöntem tamamı dinlendi demez', /Bölümlerin tamamı dinlenerek kontrol edilmiştir/.test(mb), false);
+  eq('kısa yöntem tamamı dinlendi demez', /Deşifreye alınan bölümlerin tamamı dinlenerek kontrol edilmiştir/.test(mb), false);
   eq('kısa yöntem ayrıntılıdan kısa', mb.length < T.methodDraftText(c).length, true);
   const lb = T.limitationsBriefText(c);
   eq('kısa sınırlılık kırpılma', /1 kayıtta kırpılma/.test(lb), true);
@@ -14357,7 +14408,7 @@ console.log('\n[268] Kısa taslak: en az bilgiyle özet (v2.667)');
     ]
   });
   eq('kayıt özeti bölüm sayısı', /Bu kayıtta 3 bölüm bulunmaktadır/.test(rs), true);
-  eq('kayıt özeti tamamı dinlendi', /Bölümlerin tamamı dinlenerek incelenmiştir/.test(rs), true);
+  eq('kayıt özeti tamamı dinlendi', /Deşifreye alınan bölümlerin tamamı dinlenerek incelenmiştir/.test(rs), true);
   eq('kayıt özeti anlaşılmadı', /1 bölüm anlaşılmadı/.test(rs), true);
   eq('kayıt özeti belirsiz seçilmiş', /1 bölümde iki farklı okuma mümkündür; seçilen okuma metne yazılmıştır/.test(rs), true);
   eq('kayıt özeti son kontrol yok', /Son kontrol:/.test(rs), false);

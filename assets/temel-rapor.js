@@ -9,7 +9,7 @@
 // yöntem/dayanak, gerekçeli sonuç, rapor tarihi, bilirkişi kimliği ve imza).
 // Eksik alan UYDURULMAZ; "EKSİK" olarak işaretlenir ve bilirkişiye bırakılır.
 
-import { REVIEW_LABEL, PHYSICAL_ITEM_LABEL, STATUS_LABEL, dateOnlyFromAny } from './schema.js?v=2.963';
+import { REVIEW_LABEL, PHYSICAL_ITEM_LABEL, STATUS_LABEL, dateOnlyFromAny } from './schema.js?v=2.964';
 
 const DEFAULT_ROLES = {
   plaintiff: 'DAVACI',
@@ -233,6 +233,16 @@ export function buildTemelRapor(c, opts = {}) {
   }
 
   const warnings = [];
+  // v2.964 — Aynı ölçüm sayıları hem sınırlılık hem sonuç metninde varsa
+  // görünür uyarı. Metin değiştirilmez; karar bilirkişinindir.
+  const numSet = (t) => new Set([...String(t || '').matchAll(/\b\d{2,4}\b/g)].map((m) => m[0]));
+  const lNums = numSet(limitations);
+  const cNums = numSet(conclusion);
+  const sharedNums = [...lNums].filter((n) => cNums.has(n));
+  if (sharedNums.length >= 2)
+    warnings.push(
+      `Sınırlılık ve sonuç metinleri aynı ölçüm sayılarını içeriyor (${sharedNums.join(', ')}); tekrarı kaldırın.`
+    );
   if (!questions.length) warnings.push('Dosyada görevlendirme sorusu kaydı yok.');
   if (!scope) warnings.push('Kapsam ve sınırlar alanı boş; bilirkişi değerlendirmeli.');
   if (!limitations) warnings.push('Sınırlılık açıklaması boş; varsa incelemenin sınırları yazılmalı.');

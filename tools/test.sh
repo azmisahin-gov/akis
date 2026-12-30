@@ -42,6 +42,10 @@ echo "### Tasarım tutarlılık testi ###"
 node tools/tasarim-testi.mjs || fail=1
 
 echo
+echo "### Sınırlılık denetimi (salt okunur) ###"
+node tools/sinirlilik-denetimi.mjs sample_data/demo/AKIS_Demo_Kurgusal.akis >/dev/null || fail=1
+
+echo
 echo "### Temel bilirkişi raporu (deneysel) testi ###"
 node tools/temel-rapor-testi.mjs || fail=1
 

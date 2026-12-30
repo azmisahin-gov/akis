@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.963.**
+yazılır. **Güncel sürüm: v2.964.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.964 Sınırlılık ve sonuç tekrarı azaltıldı** (2026-12-30):
+> Sınırlılık açıklaması ölçülen sayıları tekrar ediyorsa editör uyarır. Sonuç taslağı ölçümleri sayıyla tekrarlamaz; Sınırlılıklar bölümüne atıf yapar. 533/756 ve 20/24 kesişimi, benzersiz bölüm sayımı, “toplam süre üzerinden” kapsam ve “deşifreye alınan bölümler” dili eklendi. Salt okunur `tools/sinirlilik-denetimi.mjs`.
 
 > **v2.963 Atölye: Temel Bilirkişi Raporu (Deneysel)** (2026-12-30):
 > Atölye iki modlu. “Temel Bilirkişi Raporu (Deneysel)” açık dosyanın verisinden otomatik hazırlanır; Yönetmelik asgari unsurlarını esas alır, eksikleri EKSİK rozetiyle gösterir, deşifre/zamanı korur, ayrı A4 yazdırma penceresi açar. Ana raporun görünürlük ayarlarından ve çıktılarından bağımsızdır.
