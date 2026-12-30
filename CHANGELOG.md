@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.972.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.973.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,31 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.973 — Kırpılma konumu alanı ve yumuşak dil
+
+### KULLANICI NE GÖRECEK
+- **Kırpılma konumu alanı:** Sınırlılık bölümü düzenleyicisine isteğe bağlı
+  **“Kırpılma konumu”** alanı eklendi. Bilirkişi “KAYIT-01 · 00:12:34 civarı
+  tepe kırpılması” gibi konumu yazabilir.
+- **Aç/kapa:** Bu not yalnız Sınırlılıklar → Bölüm ayarları → “Kırpılma konumu”
+  açıkken rapora girer. Kapalıyken rapor yalnız **yumuşak ölçüm cümlesini**
+  yazar; konum iddiası eklenmez.
+- **Yumuşak dil:** “Ses, kayıt sırasında olması gerekenden yüksek olduğu için
+  bozulmuştur” gibi nedensel/kesin cümle yerine “ses sinyalinde kırpılma (tepe
+  taşması) tespit edilmiştir; … kısa süreli bozulma olabileceğini gösterir”
+  yazılır. 56.12’yi tek başına bağlamaz.
+- Veri ve üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
+
+### TEKNİK
+- Yeni kullanıcı alanı `clippingNote` (düz ↔ iç içe `report.clippingNote`
+  `CASE_MIRROR`), `isEmptyCase` ve normalize güncellendi.
+- `REPORT_NARRATIVE_FIELDS.limits`: “Kırpılma konumu (isteğe bağlı)” metin alanı.
+- `REPORT_SECTION_PARTS.limits`: `clipLocation` parçası (varsayılan kapalı,
+  `after:'voiceNote'`); `limitsRenderGroups` `clipLocationParagraphs` ile basar.
+- `limitsMeasuredLines`: kırpılma cümlesi yumuşatıldı (nedensel iddia kaldı).
+- Varsayılanı olmayan alanlarda “VARSAYILAN METİN” rozeti artık çıkmaz.
+- Birim + rapor tutarlılık testleri yeni metne ve parçaya göre güncellendi.
 
 ## v2.972 — Sınırlılıklar düzeni (ses notu ayrı, sıra düzenlenebilir)
 

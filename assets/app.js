@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.972';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.972';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.972';
-import { openInUdfEditor } from './udf-editor.js?v=2.972';
-import { HELP_HTML } from './help-content.js?v=2.972';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.972';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.972';
-import { createStorage } from './storage/index.js?v=2.972';
-import { createPlatform } from './platform/index.js?v=2.972';
-import { iconSvg } from './icons.js?v=2.972';
+} from './schema.js?v=2.973';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.973';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.973';
+import { openInUdfEditor } from './udf-editor.js?v=2.973';
+import { HELP_HTML } from './help-content.js?v=2.973';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.973';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.973';
+import { createStorage } from './storage/index.js?v=2.973';
+import { createPlatform } from './platform/index.js?v=2.973';
+import { iconSvg } from './icons.js?v=2.973';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.972';
+} from './local-assistant.js?v=2.973';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.972';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.972';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.972';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.972';
+} from './assistant-tasks.js?v=2.973';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.973';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.973';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.973';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.972';
+const APP_VERSION = '2.973';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -3076,6 +3076,7 @@ const CASE_MIRROR = [
   ['methodText', 'report', 'methodText'],
   ['questionsNote', 'report', 'questionsNote'],
   ['limitationsText', 'report', 'limitationsText'],
+  ['clippingNote', 'report', 'clippingNote'],
   ['conclusionText', 'report', 'conclusionText'],
   ['findingsIntroText', 'report', 'findingsIntroText']
 ];
@@ -32471,7 +32472,12 @@ let reportProfileSel = '';
 const REPORT_NARRATIVE_FIELDS = {
   method: [{ field: 'methodText', label: 'İnceleme yöntemi', rows: 8 }],
   questions: [{ field: 'questionsNote', label: 'Soru yoksa yazılacak metin', rows: 4 }],
-  limits: [{ field: 'limitationsText', label: 'Teknik sınırlılıklar', rows: 6 }],
+  limits: [
+    { field: 'limitationsText', label: 'Teknik sınırlılıklar', rows: 6 },
+    // v2.973 — Kırpılma konumu: isteğe bağlı; aç/kapa parçası Sınırlılıklar →
+    // Bölüm ayarları → "Kırpılma konumu" ile yönetilir.
+    { field: 'clippingNote', label: 'Kırpılma konumu (isteğe bağlı)', rows: 3 }
+  ],
   conclusion: [{ field: 'conclusionText', label: 'Sonuç ve kanaat (bilirkişi yazar)', rows: 6 }],
   // v2.764 — Bulgular girişi sabit metin değil; uzman düzenleyebilir.
   findings: [{ field: 'findingsIntroText', label: 'Bulgular giriş metni', rows: 5 }]
@@ -32898,15 +32904,16 @@ function reportSectionFieldsHtml(c, key) {
       // VARSAYILAN METİN (v2.342): alan boşsa etkin varsayılan GÖSTERİLİR.
       // Rozet, metnin dosyaya yazılmadığını söyler (yanlış izlenim yok).
       const stored = String(c[f.field] || '');
-      const val = stored.trim()
-        ? stored
-        : f.field === 'questionsNote'
-          ? questionsFallbackText(c)
-          : defaultTextForField(f.field);
+      const defVal = f.field === 'questionsNote' ? questionsFallbackText(c) : defaultTextForField(f.field);
+      const val = stored.trim() ? stored : defVal;
       const overlapWarn = textOverlapWarningHtml(c, f.field);
-      const badge = stored.trim()
-        ? ''
-        : ' <span class="rse-badge" title="Bu metin varsayılandan geliyor; alana yazmaya başladığınızda dosyaya kaydedilir.">VARSAYILAN METİN</span>';
+      // v2.973 — Rozet yalnız GERÇEKTEN bir varsayılan metin varsa çıkar.
+      // Kırpılma konumu gibi varsayılanı olmayan alanlarda "VARSAYILAN METİN"
+      // yanıltıcı olurdu.
+      const badge =
+        !stored.trim() && String(defVal || '').trim()
+          ? ' <span class="rse-badge" title="Bu metin varsayılandan geliyor; alana yazmaya başladığınızda dosyaya kaydedilir.">VARSAYILAN METİN</span>'
+          : '';
       // TASLAK (v2.404): ölçülen verilerden metin üretir. Yalnız AÇIK
       // tıklamayla; alanda metin varsa onay ister.
       const draftBtn = NARRATIVE_DRAFTS[f.field]
@@ -36628,7 +36635,10 @@ function limitsMeasuredLines(c) {
     );
   if (f.clipped)
     lines.push(
-      `${f.clipped} kayıtta ses, kayıt sırasında olması gerekenden yüksek olduğu için bozulmuştur (kırpılma). Bu kayıtlarda bazı hece veya sözlerin eksik duyulması mümkündür; duyulmayan içerik tahminle tamamlanmamıştır.`
+      // v2.973 — YUMUŞAK DİL: "kayıt sırasında bozulmuştur" nedensel iddiası
+      // fazla güçlüydü; yalnız ölçülen durum yazılır, konum istenirse
+      // "Kırpılma konumu" parçasıyla ayrıca belirtilir.
+      `${f.clipped} kayıtta ses sinyalinde kırpılma (tepe taşması) tespit edilmiştir; bu, sesin en yüksek noktalarında kısa süreli bozulma olabileceğini gösterir. Duyulmayan içerik tahminle tamamlanmamıştır.`
     );
   if (f.silenceSegments) {
     // v2.970 — 17/25 AYRIMI SADELEŞTİRİLDİ. Eski cümle "konuşma duyulmamış veya
@@ -36727,6 +36737,10 @@ function limitsRenderGroups(c) {
   // v2.972 — Ses tutarlılığı ölçüm notu AYRI parça (ölçülen listesinin içinde
   // değil). Parça sırası kullanıcı ↑/↓ ile değiştirilebilir.
   push('voiceNote', voiceNoteParagraphs(c));
+  // v2.973 — Kırpılma konumu: kullanıcı "şu kayıtta şu aralıkta kırpılma var"
+  // yazdıysa ve parça açıksa yazılır. Kapalıysa yalnız yumuşak ölçüm cümlesi
+  // (limitsMeasuredLines) kalır.
+  push('clipLocation', clipLocationParagraphs(c));
   push('procedureNote', [REPORT_TEXT.procedureNote]);
   // v2.972 — Parçalar kullanıcı sırasına göre dizilir (↑/↓ ekrana ve üç çıktıya
   // yansır). Önce sabit sırayla basılıyordu; "Ek rapor ve itiraz" ve "Kapsam
@@ -36740,6 +36754,12 @@ function voiceNoteParagraphs(c) {
   return [
     `Teknik ölçüm notu: Otomatik perde ölçümü ${f.voiceOutliers} bölümde atanan konuşmacı profilinden sapma göstermiştir. Bu ölçüm kimlik tespiti değildir; konuşmacı etiketleri bilirkişi tarafından dinlenerek verilmiştir.`
   ];
+}
+// Kırpılma konumu: kullanıcının yazdığı konum notu (varsa). Ölçüm yoksa da
+// yazılmışsa gösterilir; boşsa parça çıkmaz.
+function clipLocationParagraphs(c) {
+  const t = String((c && (c.clippingNote || (c.report && c.report.clippingNote))) || '').trim();
+  return narrativeParagraphs(t);
 }
 function limitsParagraphs(c) {
   const userText = String((c && c.limitationsText) || '').trim();
@@ -42365,6 +42385,8 @@ function isEmptyCase(c) {
     c.expert?.registryNo,
     c.report?.conclusionText,
     c.report?.limitationsText,
+    // v2.973 — kırpılma konumu notu da kullanıcı verisidir.
+    c.report?.clippingNote,
     // v2.821 — kullanıcı tanımlı zaman çizelgesi açıklaması dosya verisidir.
     c.report?.timelineNote,
     // v2.401: ELLE yazılan rapor no kullanıcı verisidir; otomatik türetilen
@@ -54147,6 +54169,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.973': {
+    title: 'Kırpılma konumu alanı ve yumuşak dil',
+    body:
+      'Sınırlılıklara isteğe bağlı “Kırpılma konumu” alanı eklendi: bilirkişi “KAYIT-01 · 00:12:34 civarı tepe kırpılması” gibi konumu yazabilir. Bu not Sınırlılıklar → Bölüm ayarları → “Kırpılma konumu” açılınca rapora girer; kapalıyken yalnız yumuşak ölçüm cümlesi kalır. Kırpılma cümlesi yumuşatıldı: “kayıt sırasında bozulmuştur” gibi nedensel iddia yerine “ses sinyalinde kırpılma (tepe taşması) tespit edilmiştir” yazılır. Veri ve üç çıktı aynı metni üretir.'
+  },
   '2.972': {
     title: 'Sınırlılıklar: ses notu ayrı, sıra düzenlenebilir',
     body:

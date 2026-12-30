@@ -10489,10 +10489,11 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const lim = T.limitsMeasuredLines(c);
   const limText = lim.join(' ');
   eq(
-    'sınırlılık kırpılma',
-    /1 kayıtta ses, kayıt sırasında olması gerekenden yüksek olduğu için bozulmuştur \(kırpılma\)/.test(limText),
+    'sınırlılık kırpılma (yumuşak dil)',
+    /1 kayıtta ses sinyalinde kırpılma \(tepe taşması\) tespit edilmiştir/.test(limText),
     true
   );
+  eq('kırpılma nedensel iddia yok', /kayıt sırasında .*bozulmuştur/.test(limText), false);
   eq(
     'sınırlılık sessizlik',
     /1 bölümde anlaşılabilir bir konuşma tespit edilememiştir.*en yüksek sessizlik oranı %40/.test(limText),
@@ -10518,6 +10519,17 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('sınırlılık: ölçülen açıklamadan önce', lOrder.indexOf('measured') < lOrder.indexOf('text'), true);
   eq('sınırlılık: ses notu ölçülen sonrası (tanım)', lOrder.indexOf('voiceNote') > lOrder.indexOf('measured'), true);
   eq('sınırlılık: ek rapor ve itiraz tanımda sonda', lOrder[lOrder.length - 1] === 'procedureNote', true);
+  // v2.973 — KIRPILMA KONUMU: aç/kapa parça; dolu ise konumu yazar, kapalıysa
+  // yalnız yumuşak ölçüm cümlesi kalır.
+  const cClipLoc = {
+    ...c,
+    report: { ...(c.report || {}), clippingNote: 'KAYIT-01 · 00:12:34 civarı tepe kırpılması', parts: { limits: { clipLocation: true } } }
+  };
+  const clipG = T.limitsRenderGroups(cClipLoc).find((g) => g.key === 'clipLocation');
+  eq('kırpılma konumu parçası dolu', !!clipG && /KAYIT-01/.test((clipG.paras || []).join(' ')), true);
+  const clipOff = { ...c, report: { ...(c.report || {}), clippingNote: 'KAYIT-01 · 00:12:34', parts: { limits: { clipLocation: false } } } };
+  eq('kırpılma konumu kapalıyken yok', T.limitsRenderGroups(clipOff).some((g) => g.key === 'clipLocation'), false);
+  eq('kırpılma konumu dosya verisidir', T.isEmptyCase({ ...T.emptyCaseForTest({ id: 'eclip' }), report: { clippingNote: 'x' } }), false);
   eq('sınırlılık gömülü', /gömülü bilgi var; bu bilgi dosya etiketidir/.test(limText), true);
   const cNoClip = { ...c, materials: [{ ...c.materials[0], levels: { ok: true, schema: 3, clippedSamples: 0 } }] };
   eq('kırpılmasız seviye satırı yok', /ses düzeyi|kırpılma/.test(T.limitsMeasuredLines(cNoClip).join(' ')), false);
@@ -12498,7 +12510,7 @@ console.log('\n[246] Kalan bölüm parçaları (v2.565)');
     ['identity', 20],
     ['questions', 1],
     ['answers', 2],
-    ['limits', 6],
+    ['limits', 7],
     ['tech', 3],
     ['readingText', 10],
     ['handoverRecord', 4]

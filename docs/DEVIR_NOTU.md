@@ -1,4 +1,6 @@
-# Devir Notu — İnceleme / Deşifre (v2.972 sonrası)
+# Devir Notu — İnceleme / Deşifre (v2.973 sonrası)
+
+> **OTURUM KAPANIŞI (2026-12-30):** Sürüm **v2.973** canlı. **v2.973 Kırpılma konumu alanı ve yumuşak dil:** Sınırlılıklara isteğe bağlı “Kırpılma konumu” alanı (`clippingNote`); not yalnız “Kırpılma konumu” parçası (varsayılan kapalı) açıkken rapora girer, kapalıyken yalnız yumuşak ölçüm cümlesi kalır. Kırpılma cümlesi yumuşatıldı (“kayıt sırasında bozulmuştur” → “ses sinyalinde kırpılma (tepe taşması) tespit edilmiştir”). Varsayılanı olmayan alanlarda “VARSAYILAN METİN” rozeti çıkmaz. Test: **6055 birim + 648 şema**; akış **601/601**; UI/app **0**. Onaylı dört sürüm (v2.970–v2.973) tamamlandı.
 
 > **OTURUM KAPANIŞI (2026-12-30):** Sürüm **v2.972** canlı. **v2.972 Sınırlılıklar düzeni:** Ses tutarlılığı ölçüm notu “Ölçülen sınırlılıklar” listesine karışmaz; ayrı parça olarak ölçülen/açıklamadan sonra yazılır (varsayılan kapalı). Parça sırası artık tanımlı sırayı ve kullanıcı ↑/↓ sırasını izler: giriş → ölçülen → açıklama → ses notu → kapsam → “Ek rapor ve itiraz” (en altta); önce sabit sıra vardı. Test: **6051 birim + 648 şema**; akış **601/601**; UI/app **0**. Sıradaki: **v2.973 Kırpılma konumu alanı** (aç/kapa + yumuşak dil).
 

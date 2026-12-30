@@ -2764,7 +2764,7 @@ console.log('\n[Senaryo 64] kurumsal tasarım: üst/alt bilgi + künye + tema (v
   const c = S.normalizeCase(base);
   const H = htmlText(c), U = await udfText(c), D = await docxText(c);
   // 1) Ölçülen sınırlılıklar otomatik basılır (ölçüm varsa).
-  checkShared('sınırlılık: kırpılma', 'kayıt sırasında olması gerekenden yüksek olduğu için bozulmuştur (kırpılma)', H, U, D);
+  checkShared('sınırlılık: kırpılma', 'ses sinyalinde kırpılma (tepe taşması) tespit edilmiştir', H, U, D);
   checkShared('sınırlılık: sessizlik', 'anlaşılabilir bir konuşma tespit edilememiştir', H, U, D);
   checkShared('sınırlılık: konuşmacı farkı', 'Teknik ölçüm notu: Otomatik perde ölçümü 1 bölümde atanan konuşmacı profilinden sapma göstermiştir', H, U, D);
   checkShared('sınırlılık: gömülü metadata etiket', 'gömülü bilgi var; bu bilgi dosya etiketidir', H, U, D);

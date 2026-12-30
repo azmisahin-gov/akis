@@ -1,10 +1,19 @@
-# Özellikler (v2.972 — mevcut durum)
+# Özellikler (v2.973 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kırpılma konumu alanı ve yumuşak dil (v2.973)
+- Sınırlılıklara isteğe bağlı “Kırpılma konumu” alanı: bilirkişi “KAYIT-01 ·
+  00:12:34 civarı tepe kırpılması” gibi konumu yazar.
+- Not yalnız Sınırlılıklar → Bölüm ayarları → “Kırpılma konumu” açıkken rapora
+  girer; kapalıyken yalnız yumuşak ölçüm cümlesi kalır.
+- Kırpılma cümlesi yumuşatıldı: nedensel “kayıt sırasında bozulmuştur” yerine
+  “ses sinyalinde kırpılma (tepe taşması) tespit edilmiştir”. Veri ve üç çıktı
+  aynı.
 
 ## Sınırlılıklar düzeni — ses notu ayrı, sıra düzenlenebilir (v2.972)
 - Ses tutarlılığı ölçüm notu “Ölçülen sınırlılıklar” listesine karışmaz; ayrı

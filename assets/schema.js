@@ -2515,6 +2515,10 @@ export const REPORT_SECTION_PARTS = {
     // Bilirkişi dinleyerek etiketlediği için varsayılan KAPALI. Parça sırası
     // kullanıcı ↑/↓ ile değiştirilebilir (`after: 'text'` eski dosyalar için).
     { key: 'voiceNote', label: 'Ses tutarlılığı ölçüm notu', defaultOff: true, after: 'text' },
+    // v2.973 — Kırpılma konumu: bilirkişi "şu kayıtta şu aralıkta kırpılma"
+    // yazar. Varsayılan KAPALI; açılınca yalnız yazılmışsa görünür. Kapalıyken
+    // yalnız yumuşak ölçüm cümlesi kalır.
+    { key: 'clipLocation', label: 'Kırpılma konumu', defaultOff: true, after: 'voiceNote' },
     // v2.633/v2.634 — 56.12 kapsam paragrafı atama/kapsam bölümünde var;
     // burada varsayılan KAPALI (tekrar yok). ANAHTAR `scopeNote`: eski
     // dosyalarda `scope:true` kayıtlı olsa bile yeni anahtar KAPALI başlar
@@ -3038,6 +3042,9 @@ export function emptyCase(over = {}) {
       // v2.967 — Soru yoksa yazılacak metin bilirkişi tarafından düzenlenebilir.
       questionsNote: '',
       limitationsText: '',
+      // v2.973 — Kırpılma konumu: bilirkişinin yazdığı "şu kayıtta şu aralıkta
+      // kırpılma" notu. Boşsa yalnız yumuşak ölçüm cümlesi kalır.
+      clippingNote: '',
       conclusionText: '',
       findingsIntroText: '',
       // RAPOR ÖZETİ GİRİŞİ (v2.359): dosyaya özel; boşsa etkin varsayılan
@@ -4709,6 +4716,7 @@ export function normalizeCase(src = {}) {
       // geçirmediği için `||` kullanılır.
       summaryIntroText: str(report.summaryIntroText || c.summaryIntroText),
       limitationsText: str(report.limitationsText ?? c.limitationsText),
+      clippingNote: str(report.clippingNote ?? c.clippingNote),
       conclusionText: str(report.conclusionText ?? c.conclusionText),
       // Bölüm görünürlüğü (v2.219): eksik anahtar varsayılanla tamamlanır.
       // v2.290: eski kayıtta EKLER listesi (s7) açıksa asıl EKLER bölümüne

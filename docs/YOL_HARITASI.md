@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.972.**
+yazılır. **Güncel sürüm: v2.973.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.973 Kırpılma konumu alanı ve yumuşak dil** (2026-12-30):
+> Sınırlılıklara isteğe bağlı “Kırpılma konumu” alanı eklendi (ör. “KAYIT-01 · 00:12:34 civarı tepe kırpılması”). Not yalnız “Kırpılma konumu” parçası açıkken rapora girer; kapalıyken yalnız yumuşak ölçüm cümlesi kalır. Kırpılma cümlesi yumuşatıldı: “kayıt sırasında bozulmuştur” yerine “ses sinyalinde kırpılma (tepe taşması) tespit edilmiştir”. Veri ve üç çıktı aynı.
 
 > **v2.972 Sınırlılıklar düzeni (ses notu ayrı, sıra düzenlenebilir)** (2026-12-30):
 > Ses tutarlılığı ölçüm notu “Ölçülen sınırlılıklar” listesine karışmaz; ayrı parça olarak ölçülen/açıklamadan sonra yazılır (varsayılan kapalı). Parça sırası artık tanımlı sırayı ve kullanıcı ↑/↓ sırasını izler: giriş → ölçülen → açıklama → ses notu → kapsam paragrafları → “Ek rapor ve itiraz” (en altta). Önce sabit sıra vardı. Veri ve üç çıktı aynı.
