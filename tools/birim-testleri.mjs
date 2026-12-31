@@ -10810,6 +10810,29 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('976: kapsam parça etiketi', scopeDef && scopeDef.label, 'Kapsam');
 }
 
+// [198e] v2.977 — Kırpılma konumu zamanı (hangi kayıt/bölüm/saniye).
+{
+  console.log('\n[198e] Kırpılma konumu zamanı (v2.977)');
+  const sr = 16000;
+  const n = sr * 10;
+  const s = new Float32Array(n);
+  const at = sr * 5;
+  for (let i = 0; i < 4; i++) s[at + i] = 1;
+  const lv = T.analyzeLevels(s, sr);
+  eq('977: kırpılma örneği sayıldı', lv.clippedSamples >= 3, true);
+  eq('977: ilk kırpılma saniyesi', Math.round(lv.clipFirstSec), 5);
+  eq('977: kırpılma bölge sayısı', lv.clipRegionCount, 1);
+  const c = T.emptyCaseForTest({ id: 'c977' });
+  const m = T.emptyMaterialForTest({ id: 'm977', fileName: 'a.wav', durationSec: 10 });
+  m.levels = { ok: true, schema: T.LEVELS_SCHEMA, clippedSamples: 4, clippedRatio: 0.0001, clipFirstSec: 5, clipRegionCount: 1, clipTimesSec: [5] };
+  m.segments = [T.emptySegmentForTest({ id: 'seg', start: '00:00:04.000', end: '00:00:06.000', speaker: 'S1', review: 'approved', text: 'merhaba' })];
+  c.materials = [m];
+  c.report.parts = { limits: { clipLocation: true } };
+  const g = T.limitsRenderGroups(c).find((x) => x.key === 'clipLocation');
+  const txt = ((g && g.paras) || []).join(' ');
+  eq('977: kırpılma zamanı raporda', /00:05/.test(txt) && /bölüm 00:00:04–00:00:06/.test(txt), true);
+}
+
 // [199] v2.405 — Teslim: UYAP alındısı, imzalı UDF, belge seti, .akis manifesti.
 {
   console.log('\n[199] Teslim ve bütünlük (v2.405)');

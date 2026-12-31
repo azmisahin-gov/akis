@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.976.**
+yazılır. **Güncel sürüm: v2.977.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.977 Kırpılma konumu: kayıt, bölüm, saniye** (2026-12-31):
+> Seviye ölçümü kırpılmanın ilk anını (saniye) ve nokta sayısını kaydeder. “Tepe kırpılma” satırı “ilk 00:12:34 civarı (3 nokta)” yazar; “Kırpılma konumu” parçası kayıt + ilk an + varsa bölümü yazar. Eski ölçümde zaman yoktur; Rapor → Kontrol “Kırpılma zamanı ölçülmedi” der, “Tüm ölçümleri yap” ile bir kez yenilenir.
 
 > **v2.976 Sınırlılık bölümü tipografisi tutarlı** (2026-12-31):
 > Sınırlılıklar parçaları aynı yapıda (kalın etiket satırı / h4) ve aynı yazı boyutunda. “Ölçülen sınırlılıklar” maddeleri ekranda büyük, çıktıda küçük+italikti; artık üç çıktıda da gövde boyutunda, normal. Giriş paragrafı da küçük/gri değil. “Kapsam paragrafları” → “Kapsam”. Metin ve üç çıktı aynı.

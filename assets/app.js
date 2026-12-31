@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.976';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.976';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.976';
-import { openInUdfEditor } from './udf-editor.js?v=2.976';
-import { HELP_HTML } from './help-content.js?v=2.976';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.976';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.976';
-import { createStorage } from './storage/index.js?v=2.976';
-import { createPlatform } from './platform/index.js?v=2.976';
-import { iconSvg } from './icons.js?v=2.976';
+} from './schema.js?v=2.977';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.977';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.977';
+import { openInUdfEditor } from './udf-editor.js?v=2.977';
+import { HELP_HTML } from './help-content.js?v=2.977';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.977';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.977';
+import { createStorage } from './storage/index.js?v=2.977';
+import { createPlatform } from './platform/index.js?v=2.977';
+import { iconSvg } from './icons.js?v=2.977';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.976';
+} from './local-assistant.js?v=2.977';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.976';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.976';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.976';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.976';
+} from './assistant-tasks.js?v=2.977';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.977';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.977';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.977';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.976';
+const APP_VERSION = '2.977';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -10163,7 +10163,7 @@ function levelPanelHtml(m) {
   return `<table class="record-table"><tbody>
     <tr><td>Tepe düzeyi</td><td>${fmtDb(lv.peakDb)} dBFS${chNote(lv.peakChannel)}</td></tr>
     <tr><td>RMS düzeyi</td><td>${fmtDb(lv.rmsDb)} dBFS</td></tr>
-    <tr><td>Tepe kırpılma</td><td>%${fmtPct(lv.clippedRatio)} (${lv.clippedSamples} örnek)${chNote(lv.clippedSamples > 0 ? lv.clipChannel : 0)}</td></tr>
+    <tr><td>Tepe kırpılma</td><td>%${fmtPct(lv.clippedRatio)} (${lv.clippedSamples} örnek)${chNote(lv.clippedSamples > 0 ? lv.clipChannel : 0)}${lv.clippedSamples > 0 && Number.isFinite(Number(lv.clipFirstSec)) ? ` · ilk ${timecode(Number(lv.clipFirstSec), 'player')} civarı${Number(lv.clipRegionCount) > 1 ? ` (${lv.clipRegionCount} nokta)` : ''}` : ''}</td></tr>
     <tr><td>Gürültü tabanı</td><td>${floorText(lv.noiseFloor)}</td></tr>
     <tr><td>Sinyal/gürültü oranı</td><td>${snrText(lv.snrDb)}</td></tr>
     ${lv.rolloff ? `<tr><td>Etkin bant genişliği (P95)</td><td>${fmtDb(lv.rolloff.rolloffHz)} Hz · Nyquist ${fmtDb(lv.rolloff.nyquistHz)} Hz · ${fmtDb(lv.analysisRate)} Hz örnekleme</td></tr>` : ''}
@@ -12425,19 +12425,31 @@ function analyzeLevels(samples, sampleRate, opts = {}) {
   if (!n) return { ok: false, reason: 'boş kayıt' };
   const clipThreshold = opts.clipThreshold ?? 0.999;
   const clipRun = Math.max(2, opts.clipRun ?? 3);
+  const sr = sampleRate || 16000;
   let peak = 0,
     sumSq = 0,
     clipped = 0,
-    run = 0;
+    run = 0,
+    runStart = 0,
+    clipFirstSample = -1,
+    clipRegionCount = 0;
+  const clipTimes = [];
   for (let i = 0; i < n; i++) {
     const v = samples[i];
     const a = v < 0 ? -v : v;
     if (a > peak) peak = a;
     sumSq += v * v;
     if (a >= clipThreshold) {
+      if (run === 0) runStart = i;
       run++;
-      if (run === clipRun) clipped += clipRun;
-      else if (run > clipRun) clipped++;
+      if (run === clipRun) {
+        clipped += clipRun;
+        // v2.977 — KIRPILMA KONUMU: bölgenin BAŞLANGIÇ örneği tutulur; saniyeye
+        // çevrilip raporda/panelde "hangi saniyede" yazılır.
+        if (clipFirstSample < 0) clipFirstSample = runStart;
+        clipRegionCount++;
+        if (clipTimes.length < 30) clipTimes.push(runStart);
+      } else if (run > clipRun) clipped++;
     } else run = 0;
   }
   const rms = Math.sqrt(sumSq / n);
@@ -12473,6 +12485,11 @@ function analyzeLevels(samples, sampleRate, opts = {}) {
     rmsDb: db(rms),
     clippedSamples: clipped,
     clippedRatio: clipped / n,
+    // v2.977 — Kırpılma konumu (saniye). İlk kırpılma anı + bölge sayısı + ilk
+    // 30 anın saniyeleri. Eski ölçümlerde bu alanlar yoktur (yeniden ölçülür).
+    clipFirstSec: clipFirstSample >= 0 ? clipFirstSample / sr : null,
+    clipRegionCount,
+    clipTimesSec: clipTimes.map((s) => Math.round((s / sr) * 1000) / 1000),
     noiseFloor,
     noiseFloorDb: db(noiseFloor),
     speechLevel,
@@ -12500,7 +12517,10 @@ function analyzeChannelLevels(channels, sampleRate) {
     peakDb = -Infinity,
     peakChannel = 0;
   let clippedSamples = 0,
-    clipChannel = 0;
+    clipChannel = 0,
+    clipFirstSec = null,
+    clipRegionCount = 0,
+    clipTimesSec = [];
   chs.forEach((data, idx) => {
     const r = analyzeLevels(data.subarray(0, len), sr);
     if (!r.ok) return;
@@ -12512,6 +12532,9 @@ function analyzeChannelLevels(channels, sampleRate) {
     if (r.clippedSamples > clippedSamples) {
       clippedSamples = r.clippedSamples;
       clipChannel = idx + 1;
+      clipFirstSec = r.clipFirstSec;
+      clipRegionCount = r.clipRegionCount;
+      clipTimesSec = r.clipTimesSec;
     }
   });
   // Gürültü tabanı / SNR / RMS: kanalların ortalaması (mono karışım).
@@ -12530,6 +12553,9 @@ function analyzeChannelLevels(channels, sampleRate) {
     clippedSamples,
     clippedRatio: len ? clippedSamples / len : 0,
     clipChannel,
+    clipFirstSec,
+    clipRegionCount,
+    clipTimesSec,
     // Mono karışımdan gelen ölçümler.
     rms: m.rms,
     rmsDb: m.rmsDb,
@@ -30857,7 +30883,8 @@ const READINESS_SEVERITY = {
   expertField: 'expert',
   legalEval: 'expert',
   unknownTags: 'blocking',
-  levelsClipped: 'advisory'
+  levelsClipped: 'advisory',
+  levelsClipTime: 'advisory'
 };
 const READINESS_GROUPS = [
   ['blocking', 'Engelleyen eksikler', 'Rapor eksik veya yanıltıcı olur; önce bunları giderin.'],
@@ -31154,6 +31181,18 @@ function reportReadiness(c) {
       'openLevels'
     );
   }
+  // v2.977 — KIRPILMA ZAMANI: kırpılma var ama zamanı yoksa (eski ölçüm),
+  // seviye ölçümü yenilenince kırpılmanın hangi saniyede olduğu rapora yazılır.
+  const clipNoTime = clippedLevels.filter((m) => !Number.isFinite(Number(m.levels.clipFirstSec))).length;
+  add(
+    'levelsClipTime',
+    'Kırpılma zamanı ölçülmedi',
+    clipNoTime,
+    'audio',
+    'Kırpılma var ama hangi saniyede olduğu yok. Seviye ölçümü → “Tüm ölçümleri yap” ile yenileyin; ilk kırpılma anı ve bölümü rapora yazılır.',
+    '',
+    'levels'
+  );
   // v2.767 — metinde tanımsız `[etiket]` varsa rapor anahtarında karşılığı
   // yoktur; sessizce yazdırmak yerine çıktı kilitlenir.
   const unknownTags = caseUnknownBracketTags(c);
@@ -36797,17 +36836,32 @@ function voiceNoteParagraphs(c) {
     `Teknik ölçüm notu: Otomatik perde ölçümü ${f.voiceOutliers} bölümde atanan konuşmacı profilinden sapma göstermiştir. Bu ölçüm kimlik tespiti değildir; konuşmacı etiketleri bilirkişi tarafından dinlenerek verilmiştir.`
   ];
 }
-// Kırpılma konumu: ölçülen kırpılma varsa kayıt ad(lar)ını OTOMATİK yazar;
-// ayrıca kullanıcının yazdığı konum notu (varsa) eklenir. Boşsa parça çıkmaz.
+// Kırpılma konumu: ölçülen kırpılma varsa kayıt ad(lar)ını, İLK KIRPILMA
+// ANINI (saniye) ve varsa içinde bulunduğu bölümü OTOMATİK yazar; ayrıca
+// kullanıcının yazdığı konum notu eklenir. Boşsa parça çıkmaz.
 function clipLocationParagraphs(c) {
   const out = [];
   const materials = ((c && c.materials) || []).filter((m) => m && !m.duplicateOf);
   const clipped = materials.filter(
     (m) => m.levels && m.levels.ok && m.levels.schema === LEVELS_SCHEMA && Number(m.levels.clippedSamples) > 0
   );
-  if (clipped.length) {
-    const names = clipped.map((m) => reportRecordName(c, m)).join(', ');
-    out.push(`Kırpılmanın ölçüldüğü kayıt${clipped.length > 1 ? 'lar' : ''}: ${names}.`);
+  for (const m of clipped) {
+    const rec = reportRecordName(c, m);
+    const t = Number(m.levels.clipFirstSec);
+    const n = Number(m.levels.clipRegionCount) || 0;
+    if (Number.isFinite(t)) {
+      let line = `Kırpılmanın ölçüldüğü kayıt: ${rec} · ilk kırpılma ${timecode(t, 'player')} civarı`;
+      const seg = (m.segments || []).find((s) => {
+        const a = secondsFromTimecode(s.start);
+        const b = secondsFromTimecode(s.end);
+        return Number.isFinite(a) && Number.isFinite(b) && t >= a && t <= b;
+      });
+      if (seg) line += ` (bölüm ${shortClock(seg.start)}–${shortClock(seg.end)})`;
+      if (n > 1) line += `; ${n} ayrı nokta`;
+      out.push(line + '.');
+    } else {
+      out.push(`Kırpılmanın ölçüldüğü kayıt: ${rec}. Kırpılma zamanı için seviye ölçümünü yenileyin (Seviye ölçümü → “Tüm ölçümleri yap”).`);
+    }
   }
   const note = String((c && (c.clippingNote || (c.report && c.report.clippingNote))) || '').trim();
   if (note) out.push(...narrativeParagraphs(note));
@@ -54218,6 +54272,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.977': {
+    title: 'Kırpılma artık hangi kayıt/bölüm/saniyede görünüyor',
+    body:
+      'Seviye ölçümü artık kırpılmanın İLK ANINI (saniye) ve kaç ayrı noktada olduğunu kaydeder. “Tepe kırpılma” satırında “ilk 00:12:34 civarı (3 nokta)” yazar; “Kırpılma konumu” parçası açıldığında kayıt + ilk kırpılma anı + varsa içinde bulunduğu bölüm yazılır (ör. “KAYIT-01 · ilk 00:12:34 civarı (bölüm 00:12:30–00:12:45)”). Ölçüm zamanı eski kayıtlarda yoktur; Rapor → Kontrol “Kırpılma zamanı ölçülmedi” satırı çıkar, Seviye ölçümü → “Tüm ölçümleri yap” ile bir kez yenileyin.'
+  },
   '2.976': {
     title: 'Sınırlılık bölümü tipografisi tutarlı',
     body:

@@ -1,4 +1,6 @@
-# Devir Notu — İnceleme / Deşifre (v2.976 sonrası)
+# Devir Notu — İnceleme / Deşifre (v2.977 sonrası)
+
+> **OTURUM KAPANIŞI (2026-12-31):** Sürüm **v2.977** canlı. **v2.977 Kırpılma konumu (kayıt/bölüm/saniye):** Seviye ölçümü kırpılmanın ilk anını (saniye) ve nokta sayısını kaydeder; “Tepe kırpılma” satırı “ilk 00:12:34 civarı (N nokta)” yazar; “Kırpılma konumu” parçası kayıt + ilk an + varsa bölümü yazar. Eski ölçümde zaman yoktur; Rapor → Kontrol “Kırpılma zamanı ölçülmedi” der, “Tüm ölçümleri yap” ile bir kez yenilenir. Test: **6073 birim + 648 şema**; akış **601/601**; UI/app **0**. **Açık karar:** deşifredeki gözlem sütununu kaldırma (henüz karar yok).
 
 > **OTURUM KAPANIŞI (2026-12-31):** Sürüm **v2.976** canlı. **v2.976 Sınırlılık bölümü tipografisi tutarlı:** Sınırlılıklar parçaları aynı yapıda (kalın etiket satırı / h4) ve aynı yazı boyutunda; “Ölçülen sınırlılıklar” maddeleri artık üç çıktıda da gövde boyutunda, normal (önce ekranda büyük, çıktıda küçük+italikti); giriş paragrafı diğerleriyle aynı boyutta; “Kapsam paragrafları” → “Kapsam”. Test: **6069 birim + 648 şema**; akış **601/601**; UI/app **0**. **Sıradaki (onaylı):** v2.977 — kırpılma konumunun ZAMANI (hangi kayıt/bölüm/saniye) ölçümden türetilip rapora yazılacak.
 

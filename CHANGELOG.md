@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.976.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.977.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.977 — Kırpılma konumu: hangi kayıt, hangi bölüm, hangi saniye
+
+### KULLANICI NE GÖRECEK
+- Seviye ölçümü artık kırpılmanın **ilk anını (saniye)** ve kaç ayrı noktada
+  olduğunu kaydeder.
+- **“Tepe kırpılma”** satırında zaman yazar: “%0,000 (19 örnek) · ilk 00:12:34
+  civarı (3 nokta)”.
+- **“Kırpılma konumu”** parçası açıldığında kayıt + ilk kırpılma anı + varsa
+  içinde bulunduğu bölüm yazılır: “Kırpılmanın ölçüldüğü kayıt: KAYIT-01 · ilk
+  kırpılma 00:12:34 civarı (bölüm 00:12:30–00:12:45).”
+- **Eski ölçümlerde** zaman yoktur; Rapor → Kontrol’de **“Kırpılma zamanı
+  ölçülmedi”** satırı çıkar. Seviye ölçümü → **“Tüm ölçümleri yap”** ile bir kez
+  yenileyin; zaman rapora yazılır.
+- Veri ve üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
+
+### TEKNİK
+- `analyzeLevels`: kırpılma bölgeleri bir kez sayılır; `clipFirstSec`,
+  `clipRegionCount`, `clipTimesSec` (ilk 30) döner. `analyzeChannelLevels` en
+  kötü kanaldan bunları taşır; `m.levels`'e yazılır.
+- `levelPanelHtml`: “Tepe kırpılma” satırına ilk an + nokta sayısı eklenir.
+- `clipLocationParagraphs`: kayıt + `timecode(clipFirstSec,'player')` + kırpılma
+  anını içeren bölüm (`shortClock`) yazılır; zaman yoksa “ölçümü yenileyin”.
+- `reportReadiness`: `levelsClipTime` (advisory) — kırpılma var ama zaman yok.
+- Birim testleri: sentetik kırpılma → ilk saniye/bölge sayısı; rapor metninde
+  zaman + bölüm.
 
 ## v2.976 — Sınırlılık bölümü tipografisi tutarlı
 
