@@ -3036,6 +3036,12 @@ export function emptyCase(over = {}) {
       // birleştirilsin mi? VARSAYILAN AÇIK: veri değişmez, yalnız dört
       // konuşmacı sütunu tek hücrede gösterilir. Kullanıcı kapatabilir.
       speakerSpan: true,
+      // v2.981 — Eşzamanlı konuşma GÖSTERİMİ (yalnız görünüm; veri değişmez).
+      // simNested: çakışan (farklı konuşmacı) komşu satır “↳” ile girintilenir.
+      // simTable: kayıt başına “Eşzamanlı konuşmalar” yan yana tablosu eklenir.
+      // İkisi de varsayılan KAPALI; mevcut tablo aynen kalır.
+      simNested: false,
+      simTable: false,
       readingShowCode: true,
       readingShowLabel: true,
       readingPartsSchema: 2,
@@ -4708,6 +4714,8 @@ export function normalizeCase(src = {}) {
       readingStyle: ['inline', 'stacked', 'scene'].includes(report.readingStyle) ? report.readingStyle : 'inline',
       findingsDensity: ['', 'comfortable', 'compact'].includes(report.findingsDensity) ? report.findingsDensity : '',
       speakerSpan: report.speakerSpan !== false,
+      simNested: report.simNested === true,
+      simTable: report.simTable === true,
       readingShowCode: report.readingShowCode !== false,
       readingShowLabel: report.readingShowLabel !== false,
       methodText: str(report.methodText ?? c.methodText),

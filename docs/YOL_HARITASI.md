@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.980.**
+yazılır. **Güncel sürüm: v2.981.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.981 Eşzamanlı konuşma gösterimi (opsiyonel): iç içe + yan yana tablo** (2026-12-31):
+> Bulgular → Bölüm ayarları → Görünüm’de iki seçenek (varsayılan kapalı): “Eşzamanlı bölümler: İç içe (↳ girintili)” ve “Eşzamanlı tablosu: Yan yana tablo ekle”. Eşzamanlı ölçülen zaman çakışmasından türer; elle etiket gerekmez; üç çıktı aynı; veri değişmez.
 
 > **v2.980 Kapsama paneli düzeldi + eşzamanlı gözlem eşitleme** (2026-12-31):
 > Kapsama paneli başlığı ve Kapat yapışkan; panel her açılışta baştan başlar (önce “6 boşluk” ve Kapat görünmüyordu). Beyan geçersiz/hiç-verilmemiş ayrılır; “Dinledim” işaretlerinin yalnız kişisel liste olduğu yazar. “Sıradaki iş”te “Eşzamanlı gözlem eksik” (Tümünü işaretle) ve “Eşzamanlı işareti fazla” (Fazla işaretleri kaldır) ile işaretler ölçümle eşitlenir.

@@ -1,10 +1,17 @@
-# Özellikler (v2.980 — mevcut durum)
+# Özellikler (v2.981 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Eşzamanlı konuşma gösterimi (opsiyonel) (v2.981)
+- Bulgular → Bölüm ayarları → Görünüm’de iki seçenek (varsayılan kapalı):
+  “Eşzamanlı bölümler: İç içe (↳ girintili)” ve “Eşzamanlı tablosu: Yan yana
+  tablo ekle”.
+- Eşzamanlı ölçülen zaman çakışmasından türer; elle etiket gerekmez; üç çıktı
+  aynı; veri değişmez.
 
 ## Kapsama paneli düzeldi + eşzamanlı gözlem eşitleme (v2.980)
 - Kapsama paneli başlığı ve “Kapat” yapışkan; panel her açılışta baştan başlar.

@@ -1,4 +1,6 @@
-# Devir Notu — İnceleme / Deşifre (v2.980 sonrası)
+# Devir Notu — İnceleme / Deşifre (v2.981 sonrası)
+
+> **OTURUM KAPANIŞI (2026-12-31):** Sürüm **v2.981** canlı. **v2.981 Eşzamanlı konuşma gösterimi (opsiyonel):** Bulgular → Bölüm ayarları → Görünüm’de iki seçenek (varsayılan kapalı): “Eşzamanlı bölümler: İç içe (↳ girintili)” (çakışan komşu satırın zamanına ↳) ve “Eşzamanlı tablosu: Yan yana tablo ekle” (kayıt altına ÇAKIŞAN ARALIK · KONUŞMACI A · KONUŞMACI B). Ölçümden türer; elle etiket gerekmez; üç çıktı aynı; veri değişmez. Test: **6087 birim + 648 şema**; akış **601/601**; UI/app **0**.
 
 > **OTURUM KAPANIŞI (2026-12-31):** Sürüm **v2.980** canlı. **v2.980 Kapsama paneli düzeldi + eşzamanlı gözlem eşitleme:** Kapsama paneli başlığı ve Kapat yapışkan; panel her açılışta baştan başlar. Beyan geçersiz/hiç-verilmemiş/verilmiş ayrılır; “Dinledim” yalnız kişisel liste. “Sıradaki iş”te “Eşzamanlı gözlem eksik” (Tümünü işaretle) ve “Eşzamanlı işareti fazla” (Fazla işaretleri kaldır) ile işaretler ölçümle eşitlenir. Test: **6079 birim + 648 şema**; akış **601/601**; UI/app **0**.
 

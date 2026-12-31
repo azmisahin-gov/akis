@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.980.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.981.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.981 — Eşzamanlı konuşma gösterimi (opsiyonel): iç içe + yan yana tablo
+
+### KULLANICI NE GÖRECEK
+- **Bulgular → Bölüm ayarları → Görünüm** altında iki yeni seçenek (ikisi de
+  **varsayılan kapalı**; mevcut tablo aynen kalır):
+  - **“Eşzamanlı bölümler: İç içe (↳ girintili)”** — zamanı çakışan (farklı
+    konuşmacı) komşu satırın zamanına **↳** eklenir.
+  - **“Eşzamanlı tablosu: Yan yana tablo ekle”** — her kaydın altına
+    **“Eşzamanlı konuşmalar”** tablosu eklenir: **ÇAKIŞAN ARALIK · KONUŞMACI A ·
+    KONUŞMACI B** (her çakışma çifti bir satır, yan yana).
+- Eşzamanlı **ölçülen zaman çakışmasından** türer; elle “eşzamanlı” etiketi
+  gerekmez. Üç çıktı (HTML/DOCX/UDF) aynı.
+- Veri değişmez; yalnız görünüm.
+
+### TEKNİK
+- Şema: `report.simNested`, `report.simTable` (varsayılan false; normalize korur).
+- `segmentReportTable`: `simNested` açıkken çakışan komşu satırın zaman hücresine
+  ` ↳` eklenir (zaman hücresi her zaman görünür; sütun ayarından bağımsız).
+- `simultaneousTableModel(c, m)`: ölçülen çakışma çiftlerinden yan yana tablo
+  modeli; HTML/DOCX/UDF'te kayıt altında basılır (`simTable` açıkken).
+- Bulgular düzenleyicisine iki seçim + işleyiciler.
+- Birim testleri: varsayılan kapalı, ↳ yalnız çakışan satırda, yan yana tablo
+  başlıkları/satır sayısı.
 
 ## v2.980 — Kapsama paneli düzeldi + eşzamanlı gözlem eşitleme
 

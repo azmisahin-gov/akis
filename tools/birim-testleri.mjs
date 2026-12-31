@@ -147,7 +147,7 @@ const EXPOSE = [
   'shouldAutoCurtain', 'privacyCurtainPref', 'setPrivacyCurtainPref', 'screenPrivacyPanelHtml', 'initPrivacyCurtain', 'showPrivacyCurtain', 'hidePrivacyCurtain', 'privacyCurtainVisible', 'maskedSharePrintHtml', 'printMaskedShare',
   'loopStopTarget', 'LOOP_KEYS',
   'nextScrollTop', 'centeredScrollTop', 'pendingBreakdown', 'pendingSummaryText', 'unreviewedWarningText', 'deliveryReportDateNote', 'syncReportDateToday', 'dateToday', 'workPace', 'remainingWork', 'completionEstimate', 'recentWorkPace', 'materialRemaining', 'remainingListHtml', 'localDayKey', 'beforeWhen', 'todaySplit', 'firstRemainingIndex', 'shortRecordName', 'weeklyPace', 'weeklyPaceHtml', 'longestRemaining', 'longestRemainingHtml', 'workloadSummaryText', 'workloadShortcut', 'workloadPrintHtml', 'controlDistributionHtml', 'workVerdict', 'workDecisionHtml', 'matDurationSec', 'workWindowStart', 'measuredDailyHours', 'workDurationText', 'workEstimateHtml', 'workloadSummaryHtml', 'caseWorkload', 'remainingByMaterial', 'addDaysToDate', 'audioStatusZoneHtml', 'todayPlan', 'todayPlanHtml', 'workloadMiniHtml', 'clampSegMenuPosition', 'insertTagAt', 'stripQuickTags', 'segmentWorkSummary',
-  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'simultaneousSpeakerChoices', 'SIMULTANEOUS_EDGE_TOL', 'isCaseLocked', 'lockSignature', 'captureLockBaselines', 'captureCaseLockBaseline', 'revertLockedCases', 'lockBlockedSegKey', 'LOCK_TRANSIENT_KEYS', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'boundaryIssueNote', 'boundaryDismissedFor', 'saveBoundaryDismissed', 'hiddenBoundaryCount', 'textTagsHiddenFor', 'setTextTagsHidden', 'hiddenTextTagsCount', 'TEXT_TAGS_HIDDEN_KEY', 'BOUNDARY_DISMISS_KEY', 'BOUNDARY_DISMISS_MAX', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
+  'insertSimultaneousSegment', 'nestedOverlapPair', 'resolveSimultaneousParent', 'nestedSegMap', 'simultaneousSpeakerChoices', 'SIMULTANEOUS_EDGE_TOL', 'isCaseLocked', 'lockSignature', 'captureLockBaselines', 'captureCaseLockBaseline', 'revertLockedCases', 'lockBlockedSegKey', 'LOCK_TRANSIENT_KEYS', 'segItemHtml', 'listTimeParts', 'segmentReportTable', 'simultaneousTableModel', 'reportSimNested', 'reportSimTable', 'nextWorkItems', 'nextWorkListHtml', 'applyNextWork', 'boundarySuggestions', 'boundaryRowIndexes', 'BOUNDARY_RULES', 'boundaryDialogHtml', 'boundaryItemsHtml', 'boundaryIssueNote', 'boundaryDismissedFor', 'saveBoundaryDismissed', 'hiddenBoundaryCount', 'textTagsHiddenFor', 'setTextTagsHidden', 'hiddenTextTagsCount', 'TEXT_TAGS_HIDDEN_KEY', 'BOUNDARY_DISMISS_KEY', 'BOUNDARY_DISMISS_MAX', 'hasIntelligibilityGap', 'segPriority', 'transcriptHeightPref', 'applyTranscriptHeightPref',
   'letterModel', 'letterPaperHtml', 'letterAnnexRows', 'letterAnnexLabel', 'letterDefaultBody', 'letterMissingRows', 'LETTER_TEXT', 'letterDateValue', 'reportStructureModel', 'reportStructureHtml',
   'annexDocumentCase', 'letterMovedSectionKeys', 'reportFileNameBase', 'fullReportCase', 'fullReportFileName', 'docxCombinedXml', 'udfCombinedBlob',
   'documentsZipName', 'annexFileName', 'blobSha256Hex', 'udfDocument', 'docxDocument',
@@ -10859,6 +10859,32 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   T.applyNextWork(m, 'overlapClear');
   eq('980: fazla işaret kaldırıldı', m.segments[2].obs.overlap, false);
   eq('980: gerçek çakışma işareti korunur', m.segments[0].obs.overlap, true);
+}
+
+// [198g] v2.981 — Eşzamanlı gösterim (opsiyonel): iç içe + yan yana tablo.
+{
+  console.log('\n[198g] Eşzamanlı gösterim (v2.981)');
+  const c = T.emptyCaseForTest({ id: 'c981' });
+  const m = T.emptyMaterialForTest({ id: 'm981', fileName: 'a.wav', durationSec: 60 });
+  m.segments = [
+    T.emptySegmentForTest({ id: 's1', start: '00:00:00.000', end: '00:00:07.000', speaker: 'S1', review: 'approved', text: 'birinci' }),
+    T.emptySegmentForTest({ id: 's2', start: '00:00:06.000', end: '00:00:09.000', speaker: 'S2', review: 'approved', text: 'ikinci' }),
+    T.emptySegmentForTest({ id: 's3', start: '00:00:20.000', end: '00:00:22.000', speaker: 'S1', review: 'approved', text: 'ucuncu' })
+  ];
+  c.materials = [m];
+  eq('981: iç içe varsayılan kapalı', T.reportSimNested(c), false);
+  eq('981: tablo varsayılan kapalı', T.reportSimTable(c), false);
+  const hasArrow = (st) => st.rows.some((r) => r.some((x) => String(x).includes('↳')));
+  const flat = T.segmentReportTable(c, m);
+  eq('981: normal modda ↳ yok', hasArrow(flat), false);
+  c.report.simNested = true;
+  const nested = T.segmentReportTable(c, m);
+  eq('981: iç içe modda ↳ var', hasArrow(nested), true);
+  eq('981: ↳ çakışan sonraki satırda', String(nested.rows[1][0]).includes('↳'), true);
+  eq('981: çakışmayan satırda ↳ yok', String(nested.rows[2][0]).includes('↳'), false);
+  const sim = T.simultaneousTableModel(c, m);
+  eq('981: yan yana tablo 1 satır', sim && sim.rows.length, 1);
+  eq('981: yan yana A/B başlıkları', sim && sim.headers.join('|'), 'ÇAKIŞAN ARALIK|KONUŞMACI A|KONUŞMACI B');
 }
 
 // [199] v2.405 — Teslim: UYAP alındısı, imzalı UDF, belge seti, .akis manifesti.
