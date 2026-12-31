@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.973.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.974.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,32 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.974 — Kısa ses (öksürme, gülme) artık “problem” değil
+
+### KULLANICI NE GÖRECEK
+- **Kısa konuşma-dışı ses** bölümleri (öksürme, gülme, alkış, ağlama, dil
+  şaklatması) veya “konuşma yok” gözlemi taşıyan bölümler artık **“onaylı ama
+  metinsiz” problemi sayılmaz** ve **“anlaşılmadı” olarak da yazılmaz**;
+  bilirkişi sesi duyup etiketlemiştir.
+- Bu bölümler sınırlılıkta ayrı ve yumuşak bir cümleyle anılır: “N bölümde
+  konuşma yoktur; yalnız ortam sesi veya sessizlik duyulmuştur. Bu bölümler
+  deşifreye alınmamıştır.”
+- **Konuşma duyulup anlaşılamayan** bölümler (`[duyulmuyor]`, `[anlaşılmıyor]`)
+  ise “Anlaşılmadı” olarak işaretlenmelidir; uygulama bunları “onaylı ama
+  metinsiz” olarak gösterir.
+- Böylece 17/25 sayıları daha da netleşir: öksürme/dil şaklatması gibi bölümler
+  “metinsiz problem” listesinden düşer, “konuşma yok” olarak anılır.
+- Veri ve üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
+
+### TEKNİK
+- `NON_SPEECH_SOUND_TAGS` (kısa ses etiketleri) + `segmentIsNoSpeech` (obs.noSpeech
+  VEYA metin yalnız bu etiketlerden) eklendi.
+- `narrativeFacts`: `noTextSegs` “konuşma yok” bölümlerini dışlar; yeni
+  `noSpeechSegments` sayısı eklendi. `segBlankApproved` da bunları dışlar.
+- `limitsMeasuredLines`: konuşma-yok bölümleri için ayrı yumuşak cümle.
+- Birim testleri: öksürme “konuşma yok” sayılır, metinsiz/problem sayılmaz;
+  `[duyulmuyor]` metinsiz kalır; sınırlılık cümlesi doğrulanır.
 
 ## v2.973 — Kırpılma konumu alanı ve yumuşak dil
 

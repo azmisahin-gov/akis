@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.973';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.973';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.973';
-import { openInUdfEditor } from './udf-editor.js?v=2.973';
-import { HELP_HTML } from './help-content.js?v=2.973';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.973';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.973';
-import { createStorage } from './storage/index.js?v=2.973';
-import { createPlatform } from './platform/index.js?v=2.973';
-import { iconSvg } from './icons.js?v=2.973';
+} from './schema.js?v=2.974';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.974';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.974';
+import { openInUdfEditor } from './udf-editor.js?v=2.974';
+import { HELP_HTML } from './help-content.js?v=2.974';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.974';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.974';
+import { createStorage } from './storage/index.js?v=2.974';
+import { createPlatform } from './platform/index.js?v=2.974';
+import { iconSvg } from './icons.js?v=2.974';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.973';
+} from './local-assistant.js?v=2.974';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.973';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.973';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.973';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.973';
+} from './assistant-tasks.js?v=2.974';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.974';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.974';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.974';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.973';
+const APP_VERSION = '2.974';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -16527,6 +16527,30 @@ function segmentHasEnvSound(s) {
   if (!text) return false;
   return ENV_SOUND_TAGS.some((tag) => text.includes(trLowerCase(tag)));
 }
+// v2.974 — KISA KONUŞMA-DIŞI SES ETİKETLERİ. Metin YALNIZ bunlardan oluşuyorsa
+// (veya "konuşma yok" gözlemi varsa) bölümde konuşma YOKTUR: öksürme, gülme,
+// alkış, dil şaklatması gibi. Bu bölümler "anlaşılmadı" ya da "metinsiz problem"
+// DEĞİLDİR; bilirkişi sesi duyup etiketlemiştir. Sessizlik/gürültü/müzik gibi
+// süreli ortam sesleri burada DEĞİL (onlar sınırlılık olabilir).
+const NON_SPEECH_SOUND_TAGS = ['[öksürme]', '[gülme]', '[gülerek]', '[alkış]', '[ağlama]', '[ağlayarak]', '[dil şaklatması]'];
+function bracketTagsOf(text) {
+  const out = [];
+  const re = /\[([^\]]{1,40})\]/g;
+  let m;
+  while ((m = re.exec(String(text == null ? '' : text)))) out.push(`[${m[1].trim()}]`);
+  return out;
+}
+// Bölüm "konuşma yok / yalnız kısa ses" mi? obs.noSpeech VEYA metin yalnız kısa
+// konuşma-dışı ses etiketlerinden oluşuyor (anlamlı söz yok).
+function segmentIsNoSpeech(s) {
+  if (!s) return false;
+  if (s.obs && s.obs.noSpeech) return true;
+  const text = String(s.text || '');
+  if (hasMeaningfulTranscript(text)) return false;
+  const tags = bracketTagsOf(text).map((t) => trLowerCase(t));
+  if (!tags.length) return false;
+  return tags.every((t) => NON_SPEECH_SOUND_TAGS.includes(t));
+}
 function segmentIsLong(s) {
   const a = parseTimecodeStrict(s && s.start);
   const b = parseTimecodeStrict(s && s.end);
@@ -16552,7 +16576,13 @@ function segBlankApproved(s) {
   // olan bölüm yakalanmıyordu. Bu bölümler "25 metinsiz" sayısına giriyor ama
   // hiçbir listede görünmüyordu (17/25 kafa karışıklığının kökü). Artık anlamlı
   // söz içermeyen her onaylı bölüm buraya girer.
-  return segReview(s) === 'approved' && (isHallucination(s && s.text) || !hasMeaningfulTranscript(s && s.text));
+  // v2.974 — "konuşma yok / yalnız kısa ses" (öksürme, dil şaklatması) bölümü
+  // problem DEĞİLDİR; buradan çıkarılır.
+  return (
+    segReview(s) === 'approved' &&
+    (isHallucination(s && s.text) || !hasMeaningfulTranscript(s && s.text)) &&
+    !segmentIsNoSpeech(s)
+  );
 }
 function segMatchesFilter(s, filter, prev, idx, issueSet, mergeSet, boundarySet) {
   const r = segReview(s);
@@ -36307,7 +36337,10 @@ function narrativeFacts(c) {
   // bile “deşifre metni oluşmamıştır” diye yazılabiliyordu. Ölçüt: karara
   // bağlanmış ve anlamlı metni olmayan bölüm. Sessizlik oranı varsa en yükseği
   // yine gösterilir.
-  const noTextSegs = segs.filter((s) => s && isFinalSegmentReview(s) && !hasMeaningfulTranscript(s.text));
+  const noSpeechSegs = segs.filter((s) => s && isFinalSegmentReview(s) && segmentIsNoSpeech(s));
+  const noTextSegs = segs.filter(
+    (s) => s && isFinalSegmentReview(s) && !hasMeaningfulTranscript(s.text) && !segmentIsNoSpeech(s)
+  );
   const silenceSet = new Set(noTextSegs);
   const silenceSegs = noTextSegs.filter(
     (s) => s.silence && s.silence.ok && s.silence.schema === SILENCE_SCHEMA
@@ -36374,6 +36407,7 @@ function narrativeFacts(c) {
     levelsMeasured: levels.length,
     clipped,
     silenceSegments: noTextSegs.length,
+    noSpeechSegments: noSpeechSegs.length,
     maxSilencePct: maxSilence ? Math.round(maxSilence * 100) : 0,
     voiceMeasured: voice.length,
     voiceOutliers,
@@ -36664,6 +36698,12 @@ function limitsMeasuredLines(c) {
   // v2.972 — Ses tutarlılığı ölçüm notu artık ÖLÇÜLEN SINIRLILIKLAR listesine
   // karışmaz; ayrı bir parça olarak (voiceNoteParagraphs) yazılır. Önce burada
   // bir madde gibi ekleniyordu ve listeyi kirletiyordu.
+  // v2.974 — KONUŞMA YOK / YALNIZ KISA SES: bunlar sınırlılık DEĞİL; bilgi
+  // olsun diye ayrı ve yumuşak yazılır (öksürme, gülme, dil şaklatması...).
+  if (f.noSpeechSegments)
+    lines.push(
+      `${f.noSpeechSegments} bölümde konuşma yoktur; yalnız ortam sesi (ör. öksürme, gülme, dil şaklatması) veya sessizlik duyulmuştur. Bu bölümler deşifreye alınmamıştır.`
+    );
   if (f.embeddedCount) {
     const included = !!(c && c.report && c.report.includeEmbedded);
     lines.push(
@@ -54169,6 +54209,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.974': {
+    title: 'Kısa ses (öksürme, gülme) artık “problem” değil',
+    body:
+      'Metni yalnız kısa konuşma-dışı ses etiketinden oluşan bölümler (öksürme, gülme, alkış, ağlama, dil şaklatması) veya “konuşma yok” gözlemi taşıyan bölümler artık “onaylı ama metinsiz” problemi sayılmaz ve “anlaşılmadı” olarak da yazılmaz; bilirkişi sesi duyup etiketlemiştir. Bu bölümler sınırlılıkta ayrı ve yumuşak bir cümleyle anılır: “N bölümde konuşma yoktur; yalnız ortam sesi veya sessizlik duyulmuştur.” Konuşma duyulup anlaşılamayan bölümler ([duyulmuyor], [anlaşılmıyor]) ise “Anlaşılmadı” olarak işaretlenmelidir. Böylece 17/25 sayıları daha da netleşir.'
+  },
   '2.973': {
     title: 'Kırpılma konumu alanı ve yumuşak dil',
     body:

@@ -1,10 +1,19 @@
-# Özellikler (v2.973 — mevcut durum)
+# Özellikler (v2.974 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kısa ses (öksürme, gülme) artık “problem” değil (v2.974)
+- Metni yalnız kısa konuşma-dışı ses etiketinden (öksürme, gülme, alkış,
+  ağlama, dil şaklatması) oluşan veya “konuşma yok” gözlemi taşıyan bölümler
+  artık “onaylı ama metinsiz” problemi ve “anlaşılmadı” sayılmaz.
+- Sınırlılıkta ayrı ve yumuşak cümle: “N bölümde konuşma yoktur; yalnız ortam
+  sesi veya sessizlik duyulmuştur.”
+- Konuşma duyulup anlaşılamayanlar (`[duyulmuyor]`, `[anlaşılmıyor]`)
+  “Anlaşılmadı” işaretlenir. Veri ve üç çıktı aynı.
 
 ## Kırpılma konumu alanı ve yumuşak dil (v2.973)
 - Sınırlılıklara isteğe bağlı “Kırpılma konumu” alanı: bilirkişi “KAYIT-01 ·

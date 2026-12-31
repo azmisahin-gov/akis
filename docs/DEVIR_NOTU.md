@@ -1,4 +1,6 @@
-# Devir Notu — İnceleme / Deşifre (v2.973 sonrası)
+# Devir Notu — İnceleme / Deşifre (v2.974 sonrası)
+
+> **OTURUM KAPANIŞI (2026-12-30):** Sürüm **v2.974** canlı. **v2.974 Kısa ses artık “problem” değil:** Metni yalnız kısa konuşma-dışı ses etiketinden (öksürme, gülme, alkış, ağlama, dil şaklatması) oluşan veya “konuşma yok” gözlemi taşıyan bölümler artık “onaylı ama metinsiz” problemi ve “anlaşılmadı” sayılmaz; sınırlılıkta “N bölümde konuşma yoktur; yalnız ortam sesi veya sessizlik duyulmuştur” diye anılır. Konuşma duyulup anlaşılamayanlar ([duyulmuyor], [anlaşılmıyor]) “Anlaşılmadı” işaretlenir. Test: **6060 birim + 648 şema**; akış **601/601**; UI/app **0**. Onaylı beş sürüm (v2.970–v2.974) tamamlandı.
 
 > **OTURUM KAPANIŞI (2026-12-30):** Sürüm **v2.973** canlı. **v2.973 Kırpılma konumu alanı ve yumuşak dil:** Sınırlılıklara isteğe bağlı “Kırpılma konumu” alanı (`clippingNote`); not yalnız “Kırpılma konumu” parçası (varsayılan kapalı) açıkken rapora girer, kapalıyken yalnız yumuşak ölçüm cümlesi kalır. Kırpılma cümlesi yumuşatıldı (“kayıt sırasında bozulmuştur” → “ses sinyalinde kırpılma (tepe taşması) tespit edilmiştir”). Varsayılanı olmayan alanlarda “VARSAYILAN METİN” rozeti çıkmaz. Test: **6055 birim + 648 şema**; akış **601/601**; UI/app **0**. Onaylı dört sürüm (v2.970–v2.973) tamamlandı.
 

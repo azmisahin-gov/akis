@@ -111,7 +111,7 @@ const EXPOSE = [
   'REPLAY_LAST_SEC', 'SEEK_STEP_SEC', 'SEEK_FINE_STEP_SEC',
   'segStopTargetReached', 'armSegStop', 'syncSegStopTarget',
   'segQuickCheck', 'segCounts', 'segMatchesFilter', 'tcRange',
-  'segSpeakerMissing', 'segBlankApproved', 'firstMaterialMissingLevels', 'firstEmptyFileMaterial',
+  'segSpeakerMissing', 'segBlankApproved', 'segmentIsNoSpeech', 'bracketTagsOf', 'NON_SPEECH_SOUND_TAGS', 'firstMaterialMissingLevels', 'firstEmptyFileMaterial',
   'udfImageBlock', 'udfVisualTargetWidth', 'docImageScale',
   'fmtBytesShort', 'ministryChecklistHtml',
   'wavFormatFromHeader', 'pcmPeaksInto', 'computeWavPeaks', 'packSizeLimit',
@@ -10530,6 +10530,18 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const clipOff = { ...c, report: { ...(c.report || {}), clippingNote: 'KAYIT-01 · 00:12:34', parts: { limits: { clipLocation: false } } } };
   eq('kırpılma konumu kapalıyken yok', T.limitsRenderGroups(clipOff).some((g) => g.key === 'clipLocation'), false);
   eq('kırpılma konumu dosya verisidir', T.isEmptyCase({ ...T.emptyCaseForTest({ id: 'eclip' }), report: { clippingNote: 'x' } }), false);
+  // v2.974 — KISA SES (öksürme) "metinsiz problem" DEĞİL, "konusma yok".
+  const cough = T.emptySegmentForTest({ id: 'cough', start: '00:00:22.000', end: '00:00:23.000', speaker: 'S1', review: 'approved', text: '[öksürme]' });
+  eq('öksürme konusma yok sayilir', T.segmentIsNoSpeech(cough), true);
+  eq('öksürme metinsiz problem degil', T.segBlankApproved(cough), false);
+  const cCough = T.emptyCaseForTest({ id: 'ccough' });
+  const mCough = T.emptyMaterialForTest({ id: 'mcough', fileName: 'c.wav', durationSec: 30 });
+  mCough.segments = [cough, T.emptySegmentForTest({ id: 'sp', start: '00:00:24.000', end: '00:00:26.000', speaker: 'S1', review: 'approved', text: '[duyulmuyor]' })];
+  cCough.materials = [mCough];
+  const fCough = T.narrativeFacts(cCough);
+  eq('konusma yok sayisi', fCough.noSpeechSegments, 1);
+  eq('öksürme metinsiz sayilmaz', fCough.silenceSegments, 1);
+  eq('konusma yok cumlesi sinirlikta', /1 bölümde konuşma yoktur/.test(T.limitsMeasuredLines(cCough).join(' ')), true);
   eq('sınırlılık gömülü', /gömülü bilgi var; bu bilgi dosya etiketidir/.test(limText), true);
   const cNoClip = { ...c, materials: [{ ...c.materials[0], levels: { ok: true, schema: 3, clippedSamples: 0 } }] };
   eq('kırpılmasız seviye satırı yok', /ses düzeyi|kırpılma/.test(T.limitsMeasuredLines(cNoClip).join(' ')), false);

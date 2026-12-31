@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.973.**
+yazılır. **Güncel sürüm: v2.974.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.974 Kısa ses (öksürme, gülme) artık “problem” değil** (2026-12-30):
+> Metni yalnız kısa konuşma-dışı ses etiketinden oluşan bölümler (öksürme, gülme, alkış, ağlama, dil şaklatması) veya “konuşma yok” gözlemi taşıyan bölümler artık “onaylı ama metinsiz” problemi ve “anlaşılmadı” sayılmaz; sınırlılıkta “N bölümde konuşma yoktur; yalnız ortam sesi veya sessizlik duyulmuştur” diye anılır. Konuşma duyulup anlaşılamayanlar ([duyulmuyor], [anlaşılmıyor]) “Anlaşılmadı” işaretlenir. Veri ve üç çıktı aynı.
 
 > **v2.973 Kırpılma konumu alanı ve yumuşak dil** (2026-12-30):
 > Sınırlılıklara isteğe bağlı “Kırpılma konumu” alanı eklendi (ör. “KAYIT-01 · 00:12:34 civarı tepe kırpılması”). Not yalnız “Kırpılma konumu” parçası açıkken rapora girer; kapalıyken yalnız yumuşak ölçüm cümlesi kalır. Kırpılma cümlesi yumuşatıldı: “kayıt sırasında bozulmuştur” yerine “ses sinyalinde kırpılma (tepe taşması) tespit edilmiştir”. Veri ve üç çıktı aynı.
