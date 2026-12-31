@@ -1,10 +1,18 @@
-# Özellikler (v2.975 — mevcut durum)
+# Özellikler (v2.976 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Sınırlılık bölümü tipografisi tutarlı (v2.976)
+- Sınırlılıklar parçaları aynı yapıda (kalın etiket satırı / h4) ve aynı yazı
+  boyutunda; “Ölçülen sınırlılıklar” maddeleri artık üç çıktıda da gövde
+  boyutunda, normal (önce ekranda büyük, çıktıda küçük+italikti).
+- Giriş paragrafı diğer paragraflarla aynı boyutta.
+- “Kapsam paragrafları” → “Kapsam”.
+- Metin ve üç çıktı aynı.
 
 ## Sınırlılık tutarlılığı — yinelenen sayı, gömülü bilgi, kırpılma konumu (v2.975)
 - Metinsiz bölümlerin tamamı “anlaşılmadı” ise sınırlılıkta artık iki kez aynı

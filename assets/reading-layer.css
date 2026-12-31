@@ -4330,6 +4330,8 @@ body.report-full .report-stage-bar { position: sticky; top: 0; z-index: 5; backg
 .report-paper .paper-table,
 .report-paper .paper-section p,
 .report-paper .paper-muted,
+.report-paper .paper-list,
+.report-paper .paper-list li,
 .report-paper .paper-footer,
 .report-paper .paper-topline,
 .report-paper .paper-section h4,
@@ -4480,6 +4482,9 @@ body.report-full .report-stage-bar { position: sticky; top: 0; z-index: 5; backg
   color: var(--paper-ink);
 }
 .report-paper .paper-list li { margin: 3px 0; }
+/* v2.976 — Sınırlılık parça etiketi: gövde boyutunda kalın satır; içerikten
+   küçük bir boşlukla ayrılır (tutarlı yapı: etiket satırı + içerik). */
+.report-paper .paper-section p.lim-label { margin: 8px 0 2px; }
 @media print {
   .report-paper .paper-list { break-inside: avoid; }
 }

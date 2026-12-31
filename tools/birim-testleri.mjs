@@ -10803,6 +10803,13 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('975: denetim dosya adı sızdırmaz', privJson.includes('Gizli-Kisi-Adi'), false);
 }
 
+// [198d] v2.976 — Sınırlılık tipografi tutarlılığı: "Kapsam" etiketi.
+{
+  console.log('\n[198d] Sınırlılık tipografi tutarlılığı (v2.976)');
+  const scopeDef = __schemaMod.REPORT_SECTION_PARTS.limits.find((d) => d.key === 'scopeNote');
+  eq('976: kapsam parça etiketi', scopeDef && scopeDef.label, 'Kapsam');
+}
+
 // [199] v2.405 — Teslim: UYAP alındısı, imzalı UDF, belge seti, .akis manifesti.
 {
   console.log('\n[199] Teslim ve bütünlük (v2.405)');

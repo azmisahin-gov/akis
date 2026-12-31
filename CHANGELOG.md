@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.975.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.976.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,30 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.976 — Sınırlılık bölümü tipografisi tutarlı
+
+### KULLANICI NE GÖRECEK
+- Sınırlılıklar bölümündeki parçalar artık **aynı yapıda ve aynı yazı
+  boyutunda**: her parça bir kalın etiket satırı (başlıklı modda h4), ardından
+  gövde boyutunda içerik.
+- **“Ölçülen sınırlılıklar” maddeleri** önce ekranda büyük (16px), çıktıda
+  küçük ve italikti; artık üç çıktıda da gövde boyutunda, normal yazı.
+- Giriş paragrafı da küçük/gri değil; diğer paragraflarla aynı boyutta.
+- **“Kapsam paragrafları” → “Kapsam”** olarak sadeleştirildi.
+- Veri ve metin değişmez; yalnız tipografi/gösterim tutarlılaştırıldı. Üç çıktı
+  (HTML/DOCX/UDF) aynı metni üretir.
+
+### TEKNİK
+- HTML `limits` renderer: birleşik modda tüm parçalar kalın etiket satırı +
+  gövde paragrafları; intro etiketsiz lead; maddeler `<ul class="paper-list">`.
+- DOCX `limits`: maddeler `wP` varsayılan boyut (22 = 11pt), italik/gri kaldı;
+  etiketler gövde boyu kalın; başlıklı modda h4 gövde boyu.
+- UDF `limits`: maddeler varsayılan boyut (11pt), italik/gri kaldı; etiketler
+  gövde boyu kalın; başlıklı modda h4 gövde boyu.
+- CSS: `.report-paper .paper-list` (ve `li`) 11px kuralına eklendi; `.lim-label`
+  boşluğu. Böylece ekran maddeleri paragraflarla aynı boyutta.
+- Şema: `limits.scopeNote` etiketi `Kapsam`.
 
 ## v2.975 — Sınırlılık tutarlılığı (yinelenen sayı, gömülü bilgi, kırpılma konumu)
 

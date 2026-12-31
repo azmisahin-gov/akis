@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.975.**
+yazılır. **Güncel sürüm: v2.976.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.976 Sınırlılık bölümü tipografisi tutarlı** (2026-12-31):
+> Sınırlılıklar parçaları aynı yapıda (kalın etiket satırı / h4) ve aynı yazı boyutunda. “Ölçülen sınırlılıklar” maddeleri ekranda büyük, çıktıda küçük+italikti; artık üç çıktıda da gövde boyutunda, normal. Giriş paragrafı da küçük/gri değil. “Kapsam paragrafları” → “Kapsam”. Metin ve üç çıktı aynı.
 
 > **v2.975 Sınırlılık tutarlılığı (yinelenen sayı, gömülü bilgi, kırpılma konumu)** (2026-12-31):
 > Metinsiz bölümlerin tamamı “anlaşılmadı” ise sınırlılıkta artık iki kez aynı sayı yazılmaz (“18 … 18”); ikinci cümle yalnız “anlaşılmadı” olmayan (onaylı/belirsiz, gözden geçirilmeli) bölüm varsa çıkar. “Dosyaya gömülü bilgi” sınırlılığı yalnız ilgili bölüm görünürken yazılır (arşivliyse havada kalmaz). “Kırpılma konumu” parçası açılınca kırpılmanın ölçüldüğü kaydı otomatik yazar. Denetim’deki kırpılma bulgusu özgün ad modunda bile takma ad kullanır (dosya adı sızmaz).

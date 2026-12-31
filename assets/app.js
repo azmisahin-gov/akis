@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.975';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.975';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.975';
-import { openInUdfEditor } from './udf-editor.js?v=2.975';
-import { HELP_HTML } from './help-content.js?v=2.975';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.975';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.975';
-import { createStorage } from './storage/index.js?v=2.975';
-import { createPlatform } from './platform/index.js?v=2.975';
-import { iconSvg } from './icons.js?v=2.975';
+} from './schema.js?v=2.976';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.976';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.976';
+import { openInUdfEditor } from './udf-editor.js?v=2.976';
+import { HELP_HTML } from './help-content.js?v=2.976';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.976';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.976';
+import { createStorage } from './storage/index.js?v=2.976';
+import { createPlatform } from './platform/index.js?v=2.976';
+import { iconSvg } from './icons.js?v=2.976';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.975';
+} from './local-assistant.js?v=2.976';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.975';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.975';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.975';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.975';
+} from './assistant-tasks.js?v=2.976';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.976';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.976';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.976';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.975';
+const APP_VERSION = '2.976';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -39587,19 +39587,21 @@ function renderReport() {
       return out + `</div>`;
     },
     // v2.261 — SINIRLILIKLAR: serbest metin + bölüm işaretlerinden ölçülen özet.
+    // v2.976 — TİPOGRAFİ TUTARLILIĞI: bütün parçalar aynı yapıda — başlıklı
+    // modda h4, birleşik modda kalın etiket satırı — ve içerik gövde boyutunda.
+    // Önce "ölçülen sınırlılıklar" maddeleri ekranda büyük (paper-list 16px),
+    // çıktıda küçük+italikti; giriş de küçük/griydi. Artık hepsi aynı boyut.
     limits: () => {
       let body = '';
       for (const g of limitsRenderGroups(c)) {
         if (g.headed) body += `<h4>${esc(g.subNo ? g.subNo + '. ' : '')}${esc(g.heading)}</h4>`;
+        else if (g.key !== 'intro') body += `<p class="lim-label"><b>${esc(g.heading)}:</b></p>`;
         if (g.items) {
-          if (!g.headed) body += `<p><b>${esc(g.heading)}:</b></p>`;
           body += `<ul class="paper-list">${g.items.map((l) => `<li>${esc(l)}</li>`).join('')}</ul>`;
           continue;
         }
-        const cls = g.muted ? ' class="paper-muted"' : '';
-        g.paras.forEach((p, i) => {
-          if (!g.headed && i === 0 && !g.muted) body += `<p><b>${esc(g.heading)}:</b> ${esc(p)}</p>`;
-          else body += `<p${cls}>${esc(p)}</p>`;
+        g.paras.forEach((p) => {
+          body += `<p>${esc(p)}</p>`;
         });
       }
       return `<div class="paper-section"><h3>${esc(H('limits'))}</h3>${body}${timeConflictInlineHtml(c)}</div>`;
@@ -40662,32 +40664,26 @@ function docxXml(c) {
       return out;
     },
     // v2.261 — SINIRLILIKLAR ayrı bölüm. v2.961 — gösterim şekli + kalın etiket.
+    // v2.976 — TİPOGRAFİ TUTARLILIĞI: maddeler gövde boyutunda (önce 8,5pt
+    // italikti), etiketler gövde boyutunda kalın; başlıklı modda h4 gövde boyu.
     limits: () => {
       let out = headingXml(H('limits'));
       for (const g of limitsRenderGroups(c)) {
         if (g.headed)
           out += wP(`${g.subNo ? g.subNo + '. ' : ''}${g.heading}`, {
             bold: true,
-            size: 20,
             color: '385873',
             before: 80,
             after: 40,
             keep: true
           });
+        else if (g.key !== 'intro') out += wP(`${g.heading}:`, { bold: true, keepLines: true });
         if (g.items) {
-          if (!g.headed) out += wP(`${g.heading}:`, { bold: true, color: '6F8295', size: 17, keepLines: true });
-          out += g.items.map((l) => wP(`• ${l}`, { color: '6F8295', size: 17, italic: true, keepLines: true })).join('');
+          out += g.items.map((l) => wP(`• ${l}`, { keepLines: true })).join('');
           continue;
         }
-        g.paras.forEach((p, i) => {
-          if (!g.headed && i === 0 && !g.muted) {
-            out += `<w:p><w:pPr><w:spacing w:after="80"/><w:jc w:val="both"/><w:ind w:firstLine="709"/></w:pPr>${wRun(
-              `${g.heading}: `,
-              { bold: true }
-            )}${wRun(p)}</w:p>`;
-          } else {
-            out += wP(p, g.muted ? { color: '6F8295', size: 17, keep: true } : { align: 'both', firstLine: 709 });
-          }
+        g.paras.forEach((p) => {
+          out += wP(p, { align: 'both', firstLine: 709 });
         });
       }
       return out;
@@ -41940,30 +41936,27 @@ async function udfDocument(opts = {}) {
       });
     },
     // v2.261 — SINIRLILIKLAR ayrı bölüm.
+    // v2.976 — TİPOGRAFİ TUTARLILIĞI: maddeler gövde boyutunda (önce 9pt
+    // italikti), etiketler gövde boyutunda kalın; başlıklı modda h4 gövde boyu.
     limits: () => {
       el.push(h(H('limits')));
       for (const g of limitsRenderGroups(c)) {
         if (g.headed)
           el.push(
             paragraph(`${g.subNo ? g.subNo + '. ' : ''}${g.heading}`, {
-              size: 10,
               bold: true,
               color: 'mid',
               before: 4,
               after: 3
             })
           );
+        else if (g.key !== 'intro') el.push(paragraph(`${g.heading}:`, { bold: true, after: 2 }));
         if (g.items) {
-          if (!g.headed) el.push(paragraph(`${g.heading}:`, { size: 9, bold: true, color: 'muted', after: 2 }));
-          for (const l of g.items) el.push(paragraph(`• ${l}`, { size: 9, italic: true, color: 'muted', after: 2 }));
+          for (const l of g.items) el.push(paragraph(`• ${l}`, { after: 2 }));
           continue;
         }
-        g.paras.forEach((p, i) => {
-          if (!g.headed && i === 0 && !g.muted) {
-            el.push(paragraphRuns([{ text: `${g.heading}: `, bold: true }, { text: p }], { align: 3, after: 4 }));
-          } else {
-            el.push(paragraph(p, g.muted ? { size: 9, italic: true, color: 'muted', after: 4 } : { justify: true }));
-          }
+        g.paras.forEach((p) => {
+          el.push(paragraph(p, { justify: true }));
         });
       }
     },
@@ -54225,6 +54218,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.976': {
+    title: 'Sınırlılık bölümü tipografisi tutarlı',
+    body:
+      'Sınırlılıklar bölümündeki parçalar artık aynı yapıda ve aynı yazı boyutunda: her parça bir kalın etiket satırı (başlıklı modda h4) ve ardından gövde boyutunda içerik. Önce “Ölçülen sınırlılıklar” maddeleri ekranda büyük (16px), çıktıda küçük ve italikti; giriş paragrafı da küçük/griydi. Artık üç çıktıda (HTML/DOCX/UDF) aynı boyut ve aynı yapı. “Kapsam paragrafları” etiketi “Kapsam” olarak sadeleştirildi.'
+  },
   '2.975': {
     title: 'Sınırlılık tutarlılığı: yinelenen sayı, gömülü bilgi, kırpılma konumu',
     body:

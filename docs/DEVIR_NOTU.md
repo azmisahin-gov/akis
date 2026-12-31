@@ -1,4 +1,6 @@
-# Devir Notu — İnceleme / Deşifre (v2.975 sonrası)
+# Devir Notu — İnceleme / Deşifre (v2.976 sonrası)
+
+> **OTURUM KAPANIŞI (2026-12-31):** Sürüm **v2.976** canlı. **v2.976 Sınırlılık bölümü tipografisi tutarlı:** Sınırlılıklar parçaları aynı yapıda (kalın etiket satırı / h4) ve aynı yazı boyutunda; “Ölçülen sınırlılıklar” maddeleri artık üç çıktıda da gövde boyutunda, normal (önce ekranda büyük, çıktıda küçük+italikti); giriş paragrafı diğerleriyle aynı boyutta; “Kapsam paragrafları” → “Kapsam”. Test: **6069 birim + 648 şema**; akış **601/601**; UI/app **0**. **Sıradaki (onaylı):** v2.977 — kırpılma konumunun ZAMANI (hangi kayıt/bölüm/saniye) ölçümden türetilip rapora yazılacak.
 
 > **OTURUM KAPANIŞI (2026-12-31):** Sürüm **v2.975** canlı. **v2.975 Sınırlılık tutarlılığı:** Metinsiz bölümlerin tamamı “anlaşılmadı” ise sınırlılıkta artık iki kez aynı sayı yazılmaz (“18 … 18”); ikinci cümle yalnız onaylı/belirsiz metinsiz bölüm varsa çıkar. “Dosyaya gömülü bilgi” sınırlılığı yalnız ilgili bölüm görünürken yazılır. “Kırpılma konumu” parçası açılınca kırpılmanın ölçüldüğü kaydı otomatik yazar. Denetim kırpılma bulgusu özgün ad modunda bile takma ad kullanır (dosya adı sızmaz). Test: **6068 birim + 648 şema**; akış **601/601**; UI/app **0**. **Açık karar:** deşifredeki gözlem sütununu kaldırma (henüz karar yok); kaldırılırsa eşzamanlı gözlem cümleleri havada kalır.
 

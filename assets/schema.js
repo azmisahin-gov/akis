@@ -2523,7 +2523,7 @@ export const REPORT_SECTION_PARTS = {
     // burada varsayılan KAPALI (tekrar yok). ANAHTAR `scopeNote`: eski
     // dosyalarda `scope:true` kayıtlı olsa bile yeni anahtar KAPALI başlar
     // (kayıt göçü); istenirse ayardan açılır.
-    { key: 'scopeNote', label: 'Kapsam paragrafları', defaultOff: true },
+    { key: 'scopeNote', label: 'Kapsam', defaultOff: true },
     { key: 'procedureNote', label: 'Ek rapor ve itiraz' }
   ],
   tech: [
