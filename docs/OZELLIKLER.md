@@ -1,10 +1,17 @@
-# Özellikler (v2.981 — mevcut durum)
+# Özellikler (v2.982 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Eşzamanlı: ayrı tablo kaldırıldı, ↳ açıklaması (v2.982)
+- Ayrı “Eşzamanlı konuşmalar” (yan yana) tablosu kaldırıldı; okurken akışı
+  bozuyor ve sayfayı çoğaltıyordu.
+- “Eşzamanlı bölümler: İç içe (↳ girintili)” korunur; açıkken çakışan komşu
+  satırın zamanına ↳ eklenir ve tablonun altına tek satır açıklama gelir.
+- Üç çıktı aynı; veri değişmez.
 
 ## Eşzamanlı konuşma gösterimi (opsiyonel) (v2.981)
 - Bulgular → Bölüm ayarları → Görünüm’de iki seçenek (varsayılan kapalı):

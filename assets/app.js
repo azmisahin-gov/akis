@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.981';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.981';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.981';
-import { openInUdfEditor } from './udf-editor.js?v=2.981';
-import { HELP_HTML } from './help-content.js?v=2.981';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.981';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.981';
-import { createStorage } from './storage/index.js?v=2.981';
-import { createPlatform } from './platform/index.js?v=2.981';
-import { iconSvg } from './icons.js?v=2.981';
+} from './schema.js?v=2.982';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.982';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.982';
+import { openInUdfEditor } from './udf-editor.js?v=2.982';
+import { HELP_HTML } from './help-content.js?v=2.982';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.982';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.982';
+import { createStorage } from './storage/index.js?v=2.982';
+import { createPlatform } from './platform/index.js?v=2.982';
+import { iconSvg } from './icons.js?v=2.982';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.981';
+} from './local-assistant.js?v=2.982';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.981';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.981';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.981';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.981';
+} from './assistant-tasks.js?v=2.982';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.982';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.982';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.982';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.981';
+const APP_VERSION = '2.982';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -30728,12 +30728,9 @@ const TURN_BAND_CSS = `#${TURN_BAND_HEX.toLowerCase()}`;
 function reportSpeakerSpan(c) {
   return !(c && c.report && c.report.speakerSpan === false);
 }
-// v2.981 — Eşzamanlı konuşma gösterimi (yalnız görünüm). İkisi de varsayılan kapalı.
+// v2.981 — Eşzamanlı konuşma gösterimi (yalnız görünüm). Varsayılan kapalı.
 function reportSimNested(c) {
   return !!(c && c.report && c.report.simNested === true);
-}
-function reportSimTable(c) {
-  return !!(c && c.report && c.report.simTable === true);
 }
 // Kimlik ADA göre değil kayıt içi konuşmacı kaydına göre kurulur; aynı adı
 // taşıyan iki kişi yanlışlıkla birleşmesin. Atanmamış bölüm birleştirilmez.
@@ -30831,44 +30828,6 @@ function segmentReportTable(c, m) {
   const st = reportTableColumns(c, 'segments', REPORT_TEXT.segmentHeadersObs, rows, undefined, undefined, segmentHiddenColumns(segs));
   if (reportSpeakerSpan(c)) applySpeakerSpans(st, m, segs);
   return st;
-}
-// v2.981 — EŞZAMANLI KONUŞMALAR (yan yana) tablosu. Ölçülen zaman çakışması
-// çiftlerinden üretilir; elle etiket gerekmez. Yalnız görünüm.
-function simultaneousTableModel(c, m) {
-  const segs = (m && m.segments) || [];
-  const fmt = findingsTimeFormat(c);
-  const rows = [];
-  const seen = new Set();
-  for (const it of segmentTimeIssues(segs)) {
-    if (it.cls !== 'simultaneous' || it.i == null || it.j == null) continue;
-    const a = segs[it.i];
-    const b = segs[it.j];
-    if (!a || !b) continue;
-    const key = it.i < it.j ? `${it.i}-${it.j}` : `${it.j}-${it.i}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    const sa = secondsFromTimecode(a.start);
-    const sb = secondsFromTimecode(b.start);
-    const swap = Number.isFinite(sa) && Number.isFinite(sb) && sb < sa;
-    const L = swap ? b : a;
-    const R = swap ? a : b;
-    const Li = swap ? it.j : it.i;
-    const Ri = swap ? it.i : it.j;
-    const ea = secondsFromTimecode(a.end);
-    const eb = secondsFromTimecode(b.end);
-    const ovA = Math.max(sa, sb);
-    const ovB = Math.min(ea, eb);
-    const win = Number.isFinite(ovA) && Number.isFinite(ovB) && ovB > ovA ? tcRange(ovA, ovB, fmt) : '—';
-    const side = (idx, s) => {
-      const sp = segSpeakerCells(c, m, s);
-      const who = sp.label || sp.code || '—';
-      const txt = String(s.text || '').trim() || '—';
-      return `${who} · ${segmentNoLabel(idx + 1)} · ${tcRange(s.start, s.end, fmt)} — “${txt}”`;
-    };
-    rows.push([win, side(Li, L), side(Ri, R)]);
-  }
-  if (!rows.length) return null;
-  return { headers: ['ÇAKIŞAN ARALIK', 'KONUŞMACI A', 'KONUŞMACI B'], rows, widths: [140, 315, 315], timeCols: [0] };
 }
 function chanModeText(m) {
   const mode = channelMode(m);
@@ -32899,17 +32858,6 @@ function reportPartsInlineHtml(c, key) {
           .join('') +
         `</select></label>`
       : '';
-  const simTableHtml =
-    parent === 'findings'
-      ? `<label class="rse-part-mode">Eşzamanlı tablosu: <select data-sim-table>` +
-        [
-          ['off', 'Ekleme'],
-          ['on', 'Yan yana tablo ekle']
-        ]
-          .map(([v, l]) => `<option value="${v}"${(reportSimTable(c) ? 'on' : 'off') === v ? ' selected' : ''}>${l}</option>`)
-          .join('') +
-        `</select></label>`
-      : '';
   // v2.760 — Sütun sırası/başlığı mevcut panelde; buradan tek tıkla açılır.
   const columnsLink =
     parent === 'findings'
@@ -32922,7 +32870,7 @@ function reportPartsInlineHtml(c, key) {
       `<div class="rse-part-group-head">Görünüm</div>` +
       modeHtml +
       `<p class="rtech-hint">Yeni dosyada Bulgular “Alt başlıklı” gelir; kayıt alt parçaları 9.1.1.1 gibi numara alır. “Birleşik” seçilirse numarasız akar.</p>` +
-      resetBtn + densityHtml + timeHtml + speakerSpanHtml + simNestedHtml + simTableHtml +
+      resetBtn + densityHtml + timeHtml + speakerSpanHtml + simNestedHtml +
       `<div class="rse-part-group-head">Bölüm parçaları</div>` +
       rows +
       `<div class="rse-part-group-head">Sütun sırası ve başlığı</div>` +
@@ -39706,13 +39654,9 @@ function renderReport() {
                   const st = segmentReportTable(c, m);
                   if (title) recOut += `<p class="paper-muted"><b>${esc(title)}</b></p>`;
                   recOut += paperTable(st, fdCompact ? { cls: 'paper-table is-compact' } : {});
-                  if (reportSimTable(c)) {
-                    const simT = simultaneousTableModel(c, m);
-                    if (simT)
-                      recOut +=
-                        `<p class="paper-muted"><b>Eşzamanlı konuşmalar</b></p>` +
-                        paperTable(simT, fdCompact ? { cls: 'paper-table is-compact' } : {});
-                  }
+                  // v2.982 — ↳ göstergesi açıkken tek satır açıklama (ayrı tablo YOK).
+                  if (reportSimNested(c) && st.rows.some((r) => r.some((x) => String(x).includes('↳'))))
+                    recOut += `<p class="paper-muted">↳ = bu satırın zamanı bir önceki bölümle çakışıyor (eşzamanlı konuşma).</p>`;
                   if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'obs')) {
                     const obsNotes = segmentObsNotes(m);
                     if (obsNotes.length)
@@ -40771,13 +40715,8 @@ function docxXml(c) {
                   const st = segmentReportTable(c, m);
                   recOut += titleXml;
                   recOut += wTable([[...st.headers], ...st.rows], { widths: st.widths, header: true, keepLast: !!ambT, density: findingsDensity(c), bands: st.bands });
-                  if (reportSimTable(c)) {
-                    const simT = simultaneousTableModel(c, m);
-                    if (simT)
-                      recOut +=
-                        wP('Eşzamanlı konuşmalar', { bold: true, color: '6F8295', size: 17, keepLines: true }) +
-                        wTable([[...simT.headers], ...simT.rows], { widths: simT.widths, header: true, density: findingsDensity(c) });
-                  }
+                  if (reportSimNested(c) && st.rows.some((r) => r.some((x) => String(x).includes('↳'))))
+                    recOut += wP('↳ = bu satırın zamanı bir önceki bölümle çakışıyor (eşzamanlı konuşma).', { color: '6F8295', size: 17, keepLines: true });
                   if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'obs')) {
                     const obsNotes = segmentObsNotes(m);
                     if (obsNotes.length)
@@ -42044,13 +41983,8 @@ async function udfDocument(opts = {}) {
                   const st = segmentReportTable(c, m);
                   if (titleP) recEl.push(titleP);
                   recEl.push(table([[...st.headers], ...st.rows], st.widths, { header: true, density: findingsDensity(c), bands: st.bands }));
-                  if (reportSimTable(c)) {
-                    const simT = simultaneousTableModel(c, m);
-                    if (simT) {
-                      recEl.push(paragraph('Eşzamanlı konuşmalar', { size: 9, bold: true, color: 'mid', after: 3 }));
-                      recEl.push(table([[...simT.headers], ...simT.rows], simT.widths, { header: true, density: findingsDensity(c) }));
-                    }
-                  }
+                  if (reportSimNested(c) && st.rows.some((r) => r.some((x) => String(x).includes('↳'))))
+                    recEl.push(paragraph('↳ = bu satırın zamanı bir önceki bölümle çakışıyor (eşzamanlı konuşma).', { size: 9, color: 'muted', after: 4 }));
                   if (P('columnNotes', m.id) && !reportColumnOn(c, 'segments', 'obs')) {
                     const obsNotes = segmentObsNotes(m);
                     if (obsNotes.length) {
@@ -52124,18 +52058,6 @@ $('#reportSectionEditorFields')?.addEventListener('change', (e) => {
     }
     return;
   }
-  const stg = e.target.closest('[data-sim-table]');
-  if (stg) {
-    const c = currentCase();
-    if (c) {
-      c.report = c.report || {};
-      c.report.simTable = stg.value === 'on';
-      persist();
-      renderReport();
-      setReportEditSection(reportEditKey);
-    }
-    return;
-  }
   const ft = e.target.closest('[data-findings-time]');
   if (ft) {
     const c = currentCase();
@@ -54439,6 +54361,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.982': {
+    title: 'Eşzamanlı: ayrı tablo kaldırıldı, ↳ açıklaması eklendi',
+    body:
+      'Ayrı “Eşzamanlı konuşmalar” tablosu (yan yana) kaldırıldı; okurken akışı bozuyor ve sayfayı çoğaltıyordu. Yerine “Eşzamanlı bölümler: İç içe (↳ girintili)” seçeneği korunur; açıkken çakışan komşu satırın zamanına ↳ eklenir ve tablonun altına tek satır açıklama gelir: “↳ = bu satırın zamanı bir önceki bölümle çakışıyor (eşzamanlı konuşma).” Böylece okuyan kişi, okurken iki satırın neden aynı anda göründüğünü anlar; ayrı tablo ve fazladan sayfa yok. Üç çıktı aynı; veri değişmez.'
+  },
   '2.981': {
     title: 'Eşzamanlı konuşma gösterimi (opsiyonel): iç içe + yan yana tablo',
     body:

@@ -3037,11 +3037,9 @@ export function emptyCase(over = {}) {
       // konuşmacı sütunu tek hücrede gösterilir. Kullanıcı kapatabilir.
       speakerSpan: true,
       // v2.981 — Eşzamanlı konuşma GÖSTERİMİ (yalnız görünüm; veri değişmez).
-      // simNested: çakışan (farklı konuşmacı) komşu satır “↳” ile girintilenir.
-      // simTable: kayıt başına “Eşzamanlı konuşmalar” yan yana tablosu eklenir.
-      // İkisi de varsayılan KAPALI; mevcut tablo aynen kalır.
+      // simNested: çakışan (farklı konuşmacı) komşu satır “↳” ile işaretlenir.
+      // Varsayılan KAPALI; mevcut tablo aynen kalır.
       simNested: false,
-      simTable: false,
       readingShowCode: true,
       readingShowLabel: true,
       readingPartsSchema: 2,
@@ -4715,7 +4713,6 @@ export function normalizeCase(src = {}) {
       findingsDensity: ['', 'comfortable', 'compact'].includes(report.findingsDensity) ? report.findingsDensity : '',
       speakerSpan: report.speakerSpan !== false,
       simNested: report.simNested === true,
-      simTable: report.simTable === true,
       readingShowCode: report.readingShowCode !== false,
       readingShowLabel: report.readingShowLabel !== false,
       methodText: str(report.methodText ?? c.methodText),

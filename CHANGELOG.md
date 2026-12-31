@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.981.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.982.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,27 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.982 — Eşzamanlı: ayrı tablo kaldırıldı, ↳ açıklaması eklendi
+
+### KULLANICI NE GÖRECEK
+- **Ayrı “Eşzamanlı konuşmalar” (yan yana) tablosu kaldırıldı.** Okurken akışı
+  bozuyor ve sayfayı gereksiz çoğaltıyordu; okurun satırları sırayla okurken
+  çakışmayı görmesi gerekiyordu.
+- **“Eşzamanlı bölümler: İç içe (↳ girintili)”** seçeneği korunur. Açıkken
+  çakışan komşu satırın zamanına **↳** eklenir **ve** tablonun altına tek satır
+  açıklama gelir: “↳ = bu satırın zamanı bir önceki bölümle çakışıyor (eşzamanlı
+  konuşma).”
+- Böylece okuyan kişi, okurken iki satırın neden aynı anda göründüğünü anlar;
+  ayrı tablo ve fazladan sayfa yok. Üç çıktı aynı; veri değişmez.
+
+### TEKNİK
+- Şema: `report.simTable` kaldırıldı; yalnız `report.simNested` kaldı.
+- `simultaneousTableModel`, `reportSimTable`, ilgili düğme/işleyici ve üç
+  çıktıdaki tablo bloğu kaldırıldı.
+- `simNested` açıkken transcript tablosunun altına tek satır `↳` açıklaması
+  (HTML/DOCX/UDF) — yalnız o kayıtta çakışma varsa.
+- Testler: yalnız iç içe (↳) kontrolleri kaldı.
 
 ## v2.981 — Eşzamanlı konuşma gösterimi (opsiyonel): iç içe + yan yana tablo
 

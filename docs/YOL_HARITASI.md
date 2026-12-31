@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.981.**
+yazılır. **Güncel sürüm: v2.982.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.982 Eşzamanlı: ayrı tablo kaldırıldı, ↳ açıklaması eklendi** (2026-12-31):
+> Ayrı “Eşzamanlı konuşmalar” (yan yana) tablosu kaldırıldı (akışı bozuyor, sayfa çoğaltıyordu). “Eşzamanlı bölümler: İç içe (↳ girintili)” korunur; açıkken çakışan komşu satırın zamanına ↳ eklenir ve tablonun altına tek satır açıklama gelir. Okurken anlaşılır; ayrı tablo yok. Üç çıktı aynı.
 
 > **v2.981 Eşzamanlı konuşma gösterimi (opsiyonel): iç içe + yan yana tablo** (2026-12-31):
 > Bulgular → Bölüm ayarları → Görünüm’de iki seçenek (varsayılan kapalı): “Eşzamanlı bölümler: İç içe (↳ girintili)” ve “Eşzamanlı tablosu: Yan yana tablo ekle”. Eşzamanlı ölçülen zaman çakışmasından türer; elle etiket gerekmez; üç çıktı aynı; veri değişmez.
