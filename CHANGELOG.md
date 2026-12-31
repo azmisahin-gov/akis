@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.979.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.980.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,33 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.980 — Kapsama paneli düzeldi + eşzamanlı gözlem eşitleme
+
+### KULLANICI NE GÖRECEK
+- **Kapsama paneli başlığı ve “Kapat” düğmesi** artık kaydırınca da üstte
+  kalır (yapışkan). Panel **her açılışta baştan başlar**; önce eski kaydırma
+  yüzünden “6 boşluk” satırı ve Kapat görünmüyordu.
+- **Boşluk beyanı netleşti:** beyan verilmişse “dinlenmiş; konuşma yok”,
+  bölümler değiştiği için geçersizse “beyan geçersiz — yeniden verin”, hiç
+  verilmemişse “beyan verin”. Tek tek **“Dinledim” işaretlerinin yalnız kişisel
+  kontrol listesi** olduğu ve rapora yazılmadığı açıkça yazar.
+- **Eşzamanlı gözlem eşitleme:** “Sıradaki iş”te iki tek tık —
+  **“Eşzamanlı gözlem eksik”** (ölçülen zaman çakışması var, işaret yok) →
+  *Tümünü işaretle*; **“Eşzamanlı işareti fazla”** (işaret var, zaman çakışması
+  yok) → *Fazla işaretleri kaldır*. Böylece işaretler ölçümle uyuşur; 278 ve 36
+  çelişkisi giderilir.
+- Veri ve üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
+
+### TEKNİK
+- CSS: `.coverage-panel .term-head` yapışkan başlık.
+- `renderCoveragePanel`: taze açılışta `scrollTop = 0` (eski kaydırma korunmaz).
+- Kapsama paneli: “Tüm kayıtlarda beyan ver” toplu düğmesi kaldırıldı; yerine
+  geçersiz/hiç-verilmemiş ayrımı + “Dinledim = kişisel liste” notu.
+- `nextWorkItems`: `overlapObs` (eksik) `warn`; yeni `overlapObsExtra` (fazla).
+- `applyNextWork('overlapClear')`: ölçülen çakışması olmayan “eşzamanlı”
+  işaretlerini kaldırır (yalnız kullanıcı eylemiyle; veri otomatik değişmez).
+- Birim testleri: eksik/fazla sayımı ve fazla işaretlerin kaldırılması.
 
 ## v2.979 — Sınırlılık: kapsam dili + eşzamanlı yalnız ölçümle
 

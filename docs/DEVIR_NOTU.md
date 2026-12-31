@@ -1,4 +1,6 @@
-# Devir Notu — İnceleme / Deşifre (v2.979 sonrası)
+# Devir Notu — İnceleme / Deşifre (v2.980 sonrası)
+
+> **OTURUM KAPANIŞI (2026-12-31):** Sürüm **v2.980** canlı. **v2.980 Kapsama paneli düzeldi + eşzamanlı gözlem eşitleme:** Kapsama paneli başlığı ve Kapat yapışkan; panel her açılışta baştan başlar. Beyan geçersiz/hiç-verilmemiş/verilmiş ayrılır; “Dinledim” yalnız kişisel liste. “Sıradaki iş”te “Eşzamanlı gözlem eksik” (Tümünü işaretle) ve “Eşzamanlı işareti fazla” (Fazla işaretleri kaldır) ile işaretler ölçümle eşitlenir. Test: **6079 birim + 648 şema**; akış **601/601**; UI/app **0**.
 
 > **OTURUM KAPANIŞI (2026-12-31):** Sürüm **v2.979** canlı. **v2.979 Sınırlılık: kapsam dili + eşzamanlı yalnız ölçümle:** Kapsam cümlesi “%91 bölümlere ayrıldı; kalan %9 (800 aralık, 09:54)”; beyan varsa “dinlenmiş; konuşma yok”, yoksa “ayrıca değerlendirilmelidir”. Eşzamanlı konuşma yalnız ölçümle (zaman çakışması); manuel gözlem işareti ve 998/756/278/720/36 kesişimleri rapora girmez. Kapsam panelinde “Tüm kayıtlarda beyan ver” tek tık. Test: **6075 birim + 648 şema**; akış **601/601**; UI/app **0**.
 

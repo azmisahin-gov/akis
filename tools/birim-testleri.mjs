@@ -10841,6 +10841,26 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('977: kırpılma zamanı raporda', /00:05/.test(txt) && /bölüm 00:00:04–00:00:06/.test(txt), true);
 }
 
+// [198f] v2.980 — Eşzamanlı gözlem ölçümle uyuşmazlığı (eksik/fazla).
+{
+  console.log('\n[198f] Eşzamanlı gözlem uyuşmazlığı (v2.980)');
+  const c = T.emptyCaseForTest({ id: 'c980ov' });
+  const m = T.emptyMaterialForTest({ id: 'm980ov', fileName: 'a.wav', durationSec: 20 });
+  const s1 = T.emptySegmentForTest({ id: 'o1', start: '00:00:00.000', end: '00:00:05.000', speaker: 'S1', review: 'approved', text: 'a' });
+  const s2 = T.emptySegmentForTest({ id: 'o2', start: '00:00:03.000', end: '00:00:08.000', speaker: 'S2', review: 'approved', text: 'b' });
+  const s3 = T.emptySegmentForTest({ id: 'o3', start: '00:00:10.000', end: '00:00:15.000', speaker: 'S1', review: 'approved', text: 'c' });
+  s1.obs = { overlap: true };
+  s3.obs = { overlap: true };
+  m.segments = [s1, s2, s3];
+  c.materials = [m];
+  const items = T.nextWorkItems(m);
+  eq('980: eksik eşzamanlı gözlem 1', (items.find((x) => x.key === 'overlapObs') || {}).count, 1);
+  eq('980: fazla eşzamanlı işareti 1', (items.find((x) => x.key === 'overlapObsExtra') || {}).count, 1);
+  T.applyNextWork(m, 'overlapClear');
+  eq('980: fazla işaret kaldırıldı', m.segments[2].obs.overlap, false);
+  eq('980: gerçek çakışma işareti korunur', m.segments[0].obs.overlap, true);
+}
+
 // [199] v2.405 — Teslim: UYAP alındısı, imzalı UDF, belge seti, .akis manifesti.
 {
   console.log('\n[199] Teslim ve bütünlük (v2.405)');

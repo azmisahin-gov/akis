@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.979.**
+yazılır. **Güncel sürüm: v2.980.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.980 Kapsama paneli düzeldi + eşzamanlı gözlem eşitleme** (2026-12-31):
+> Kapsama paneli başlığı ve Kapat yapışkan; panel her açılışta baştan başlar (önce “6 boşluk” ve Kapat görünmüyordu). Beyan geçersiz/hiç-verilmemiş ayrılır; “Dinledim” işaretlerinin yalnız kişisel liste olduğu yazar. “Sıradaki iş”te “Eşzamanlı gözlem eksik” (Tümünü işaretle) ve “Eşzamanlı işareti fazla” (Fazla işaretleri kaldır) ile işaretler ölçümle eşitlenir.
 
 > **v2.979 Sınırlılık: kapsam dili + eşzamanlı yalnız ölçümle** (2026-12-31):
 > Kapsam cümlesi “%91 bölümlere ayrıldı; kalan %9 (800 aralık, 09:54)” diye netleşti; kalan aralıklar için beyan varsa “dinlenmiş; konuşma yok”, yoksa “ayrıca değerlendirilmelidir”. Eşzamanlı konuşma yalnız ölçümle (zaman çakışması) yazılır; manuel gözlem işareti ve 998/756/278/720/36 kesişimleri kalktı. Kapsam panelinde “Tüm kayıtlarda beyan ver” tek tık.

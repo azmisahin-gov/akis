@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.979';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.979';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.979';
-import { openInUdfEditor } from './udf-editor.js?v=2.979';
-import { HELP_HTML } from './help-content.js?v=2.979';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.979';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.979';
-import { createStorage } from './storage/index.js?v=2.979';
-import { createPlatform } from './platform/index.js?v=2.979';
-import { iconSvg } from './icons.js?v=2.979';
+} from './schema.js?v=2.980';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.980';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.980';
+import { openInUdfEditor } from './udf-editor.js?v=2.980';
+import { HELP_HTML } from './help-content.js?v=2.980';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.980';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.980';
+import { createStorage } from './storage/index.js?v=2.980';
+import { createPlatform } from './platform/index.js?v=2.980';
+import { iconSvg } from './icons.js?v=2.980';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.979';
+} from './local-assistant.js?v=2.980';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.979';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.979';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.979';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.979';
+} from './assistant-tasks.js?v=2.980';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.980';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.980';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.980';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.979';
+const APP_VERSION = '2.980';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -15952,35 +15952,6 @@ function setGapReview(m, on) {
   persist();
   renderCoveragePanel(m);
 }
-// v2.979 — TÜM KAYITLARDA boşluk beyanı: her kayıt için tek tek uğraşmak
-// yerine, boşluğu olan tüm kayıtlara "boşlukları dinledim — konuşma yok"
-// beyanını tek tıkla yazar. Beyan yine kullanıcı eylemidir; otomatik değil.
-function setGapReviewAll(on, rerenderMaterialId) {
-  const c = currentCase();
-  if (!c) return;
-  const mats = (c.materials || []).filter((m) => m && !m.duplicateOf);
-  let done = 0;
-  for (const m of mats) {
-    const cov = segmentCoverage(m.segments || [], Number(matDuration(m)) || 0);
-    if (!cov.ok || !cov.gaps.length) continue;
-    if (on) {
-      m.gapReview = { sig: coverageGapSignature(cov), at: new Date().toISOString() };
-      done++;
-    } else if (m.gapReview) {
-      m.gapReview = null;
-      done++;
-    }
-  }
-  persist();
-  renderReport();
-  const rm = mats.find((m) => m.id === rerenderMaterialId) || mats.find((m) => m.id === appState.activeMaterialId) || mats[0];
-  if (rm) renderCoveragePanel(rm);
-  showToast(
-    on
-      ? `Boşluğu olan ${done} kayıtta “boşlukları dinledim — konuşma yok” beyanı verildi.`
-      : `Boşluk beyanı ${done} kayıtta geri alındı.`
-  );
-}
 function segFilter(m) {
   return m.uiFilter || 'all';
 }
@@ -16939,7 +16910,22 @@ function nextWorkItems(m) {
     'Zamanları çakışan iki konuşmacı var; “eşzamanlı” işareti eklenebilir.',
     simMissing.length,
     simMissing.length ? simMissing[0] : -1,
-    { tone: 'info', apply: 'overlap' }
+    { tone: 'warn', apply: 'overlap' }
+  );
+  // v2.980 — TERS YÖN: “eşzamanlı” işareti var ama ölçülen zaman çakışması yok.
+  // Ölçüm artık esastır; bu fazla işaretler tek tıkla kaldırılabilir.
+  const simExtra = [];
+  for (let i = 0; i < segs.length; i++) {
+    const s = segs[i];
+    if (s && s.obs && s.obs.overlap && !simSet.has(i) && nestedOverlapPair(segs, i) < 0) simExtra.push(i);
+  }
+  add(
+    'overlapObsExtra',
+    'Eşzamanlı işareti fazla (zaman çakışması yok)',
+    '“Eşzamanlı” işareti var ama iki farklı konuşmacının zamanı çakışmıyor; işaret kaldırılabilir.',
+    simExtra.length,
+    simExtra.length ? simExtra[0] : -1,
+    { tone: 'warn', apply: 'overlapClear' }
   );
 
   // 7. Kontrol bekleyen bölüm — en yüksek inceleme önceliği başta.
@@ -17150,7 +17136,7 @@ function nextWorkListHtml(m) {
         `<button type="button" class="mini-button" data-nw-go="${esc(it.key)}" title="Bu işin ilk örneğine git">Git</button>` +
         (it.apply
           ? `<button type="button" class="mini-button primary" data-nw-apply="${esc(it.apply)}" title="Bu işi tüm uygun bölümlerde uygula">${
-              it.apply === 'overlap' ? 'Tümünü işaretle' : it.apply === 'tags' ? 'Metne ekle' : 'Tümüne ekle'
+              it.apply === 'overlap' ? 'Tümünü işaretle' : it.apply === 'overlapClear' ? 'Fazla işaretleri kaldır' : it.apply === 'tags' ? 'Metne ekle' : 'Tümüne ekle'
             }</button>`
           : '') +
         (it.skip
@@ -17438,7 +17424,7 @@ function goNextWork(m, key) {
 // Konuşmacı ataması, metin ve onay kararı ASLA otomatik yazılmaz.
 function applyNextWork(m, key) {
   const segs = (m && m.segments) || [];
-  if (key !== 'overlap' && key !== 'inaudible' && key !== 'tags') return;
+  if (key !== 'overlap' && key !== 'overlapClear' && key !== 'inaudible' && key !== 'tags') return;
   const targets = [];
   if (key === 'tags') {
     for (let i = 0; i < segs.length; i++) {
@@ -17491,6 +17477,19 @@ function applyNextWork(m, key) {
       const s = segs[i];
       if (s && !(s.obs && s.obs.overlap) && nestedOverlapPair(segs, i) < 0) targets.push(i);
     }
+  } else if (key === 'overlapClear') {
+    // v2.980 — Fazla “eşzamanlı” işaretlerini kaldır: ölçülen zaman çakışması
+    // OLMAYAN ama işaretli bölümler.
+    const simSet = new Set();
+    for (const it of segmentTimeIssues(segs)) {
+      if (it.cls !== 'simultaneous') continue;
+      if (it.i != null) simSet.add(it.i);
+      if (it.j != null) simSet.add(it.j);
+    }
+    for (let i = 0; i < segs.length; i++) {
+      const s = segs[i];
+      if (s && s.obs && s.obs.overlap && !simSet.has(i) && nestedOverlapPair(segs, i) < 0) targets.push(i);
+    }
   } else {
     for (let i = 0; i < segs.length; i++) {
       const s = segs[i];
@@ -17501,15 +17500,23 @@ function applyNextWork(m, key) {
     showToast('Uygulanacak bölüm kalmadı.');
     return;
   }
-  snapshotForUndo(key === 'overlap' ? 'eşzamanlı gözlem işaretlendi' : 'anlaşılmadı gözlemi işaretlendi');
+  const isClear = key === 'overlapClear';
+  snapshotForUndo(
+    isClear ? 'eşzamanlı gözlem işareti kaldırıldı' : key === 'overlap' ? 'eşzamanlı gözlem işaretlendi' : 'anlaşılmadı gözlemi işaretlendi'
+  );
   for (const i of targets) {
     const s = segs[i];
     s.obs = s.obs || {};
-    s.obs[key] = true;
+    if (isClear) s.obs.overlap = false;
+    else s.obs[key] = true;
   }
   logEvent(
     m,
-    key === 'overlap' ? 'Eşzamanlı gözlem toplu işaretlendi' : 'Anlaşılmadı gözlemi toplu işaretlendi',
+    isClear
+      ? 'Eşzamanlı gözlem işaretleri kaldırıldı'
+      : key === 'overlap'
+        ? 'Eşzamanlı gözlem toplu işaretlendi'
+        : 'Anlaşılmadı gözlemi toplu işaretlendi',
     `${targets.length} bölüm · yalnız gözlem işareti; metin ve onay değişmedi`
   );
   persist();
@@ -17518,7 +17525,9 @@ function applyNextWork(m, key) {
   renderOverview();
   refreshNextWorkDialog(m);
   showToast(
-    `${targets.length} bölümde ${key === 'overlap' ? '“eşzamanlı”' : '“anlaşılmıyor”'} gözlemi işaretlendi. Metin ve onay değişmedi.`
+    isClear
+      ? `${targets.length} bölümden “eşzamanlı” işareti kaldırıldı. Metin ve onay değişmedi.`
+      : `${targets.length} bölümde ${key === 'overlap' ? '“eşzamanlı”' : '“anlaşılmıyor”'} gözlemi işaretlendi. Metin ve onay değişmedi.`
   );
 }
 
@@ -20678,15 +20687,15 @@ function coveragePanelHtml(m) {
         `</div>`
     );
     // v2.718 — Boşluk kontrol beyanı: rapor cümlesi buna göre yazılır.
+    // v2.980 — BEYAN GEÇERSİZ (bölümler değişti) ile HİÇ VERİLMEMİŞ ayrılır.
+    // Tek tek “Dinledim” işaretleri yalnız kişisel kontrol listesidir; rapora
+    // yazılmaz — bu açıkça söylenir (kullanıcı bunları beyan sanıyordu).
     const gr = gapReviewState(m, cov);
+    const stale = !!(m.gapReview && m.gapReview.sig && m.gapReview.sig !== gr.sig);
     parts.push(
       gr.reviewed
         ? `<div class="cov-review cov-ok"><span>✓ Boşluklar dinlendi${gr.at ? ` (${esc(new Date(gr.at).toLocaleString('tr-TR'))})` : ''}; bu aralıklarda konuşma bulunmadı beyan edildi.</span><button type="button" class="mini-button" data-gap-review-clear="${esc(m.id)}" title="Beyanı geri al">Geri al</button></div>`
-        : `<div class="cov-review"><span>Boşlukları dinlediyseniz ve konuşma yoksa işaretleyin; rapor bunu “konuşma bulunmadı” diye yazar. İşaretlemezseniz rapor “kontrol edilmelidir” der.</span><button type="button" class="mini-button" data-gap-review="${esc(m.id)}" title="Boşlukları dinledim; konuşma yok">Boşlukları dinledim — konuşma yok</button></div>`
-    );
-    // v2.979 — TÜM KAYITLAR: her kayıt için tek tek beyan vermek yerine tek tık.
-    parts.push(
-      `<div class="cov-review"><span>Tüm kayıtlarda boşlukları dinlediyseniz tek tıkla beyan verin.</span><button type="button" class="mini-button" data-gap-review-all="1" data-gap-review-mat="${esc(m.id)}" title="Boşluğu olan tüm kayıtlarda: boşlukları dinledim — konuşma yok">Tüm kayıtlarda beyan ver</button></div>`
+        : `<div class="cov-review${stale ? ' cov-warn' : ''}"><span>${stale ? 'Beyan verilmişti ama bölümler değişti; geçersiz oldu. Yeniden beyan verin.' : 'Boşlukları dinlediyseniz ve konuşma yoksa beyan verin; rapor “konuşma bulunmadı” yazar.'} <small>Tek tek “Dinledim” işaretleri yalnız kişisel kontrol listesidir; rapora yazılmaz.</small></span><button type="button" class="mini-button" data-gap-review="${esc(m.id)}" title="Boşlukları dinledim; konuşma yok">Boşlukları dinledim — konuşma yok</button></div>`
     );
     const segs = m.segments || [];
     const visibleGaps = filter === 'all' ? cov.gaps : cov.gaps.filter((g) => !listened.has(gapKey(g)));
@@ -20832,7 +20841,9 @@ function restoreCoveragePanel(m, snap) {
 function renderCoveragePanel(m) {
   const panel = $(`#coverage-panel-${CSS.escape(m.id)}`);
   if (!panel) return;
-  const keepScroll = panel.hidden ? Number(m.__coverageScroll) || 0 : panel.scrollTop || 0;
+  // v2.980 — Taze açılışta BAŞA dön: eski kaydırma konumu başlığı ve Kapat’ı
+  // gizliyordu. Panel zaten açıkken (işlem sonrası) konum korunur.
+  const keepScroll = panel.hidden ? 0 : panel.scrollTop || 0;
   panel.hidden = false;
   panel.innerHTML = coveragePanelHtml(m);
   panel.scrollTop = keepScroll;
@@ -49286,8 +49297,6 @@ document.addEventListener('click', (e) => {
     } else if (b.dataset.gapReview !== undefined) {
       const m = c.materials.find((x) => x.id === b.dataset.gapReview);
       if (m) setGapReview(m, true);
-    } else if (b.dataset.gapReviewAll !== undefined) {
-      setGapReviewAll(true, b.dataset.gapReviewMat);
     } else if (b.dataset.gapReviewClear !== undefined) {
       const m = c.materials.find((x) => x.id === b.dataset.gapReviewClear);
       if (m) setGapReview(m, false);
@@ -54303,6 +54312,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.980': {
+    title: 'Kapsama paneli düzeldi + eşzamanlı gözlem eşitleme',
+    body:
+      'Kapsama panelinin başlığı ve “Kapat” düğmesi artık kaydırınca da üstte kalır; panel her açılışta baştan başlar (önce eski kaydırma yüzünden “6 boşluk” satırı ve Kapat görünmüyordu). Boşluk beyanı netleşti: beyan verilmişse “dinlenmiş; konuşma yok”, bölümler değiştiği için geçersizse “beyan geçersiz, yeniden verin”, hiç verilmemişse “beyan verin”. Tek tek “Dinledim” işaretlerinin yalnız kişisel kontrol listesi olduğu, rapora yazılmadığı açıkça yazar. Eşzamanlı konuşmada ölçümle uyuşmayan işaretler için “Sıradaki iş”te iki tek tık: “Eşzamanlı gözlem eksik” (ölçülen çakışma var, işaret yok) → Tümünü işaretle; “Eşzamanlı işareti fazla” (işaret var, çakışma yok) → Fazla işaretleri kaldır.'
+  },
   '2.979': {
     title: 'Sınırlılık: kapsam dili + eşzamanlı yalnız ölçümle',
     body:

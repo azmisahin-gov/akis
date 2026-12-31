@@ -1,10 +1,17 @@
-# Özellikler (v2.979 — mevcut durum)
+# Özellikler (v2.980 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kapsama paneli düzeldi + eşzamanlı gözlem eşitleme (v2.980)
+- Kapsama paneli başlığı ve “Kapat” yapışkan; panel her açılışta baştan başlar.
+- Boşluk beyanı: geçersiz (bölümler değişti) / hiç verilmemiş / verilmiş ayrılır;
+  “Dinledim” işaretlerinin yalnız kişisel liste olduğu yazar.
+- “Sıradaki iş”: “Eşzamanlı gözlem eksik” (Tümünü işaretle) ve “Eşzamanlı işareti
+  fazla” (Fazla işaretleri kaldır) ile işaretler ölçümle eşitlenir.
 
 ## Sınırlılık: kapsam dili + eşzamanlı yalnız ölçümle (v2.979)
 - Kapsam cümlesi: “%91 bölümlere ayrıldı; kalan %9 (800 aralık, 09:54)”.

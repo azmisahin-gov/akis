@@ -6426,6 +6426,16 @@ input[type="radio"] {
 .coverage-panel .term-head { display: flex; align-items: flex-start; gap: 8px; }
 .coverage-panel .term-head > small { flex: 1; min-width: 0; }
 .coverage-panel .term-head > button { flex: none; }
+/* v2.980 — Başlık + Kapat HER ZAMAN görünür: panel kaydırılınca üstte kalır.
+   Önce başlık kayıp gidiyordu; kullanıcı “6 boşluk” satırını ve Kapat’ı
+   göremiyordu. */
+.coverage-panel .term-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--surface-2);
+  padding-bottom: 6px;
+}
 /* v2.815 — SINIR ÖNERİSİ. Öneri gösterir; hiçbir işlemi kendiliğinden
    uygulamaz. Bölme/birleştirme gerekçesi ve güven düzeyi metinle yazılır;
    renk tek başına anlam taşımaz. */
