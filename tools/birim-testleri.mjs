@@ -10756,6 +10756,53 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('kırpılma bulgusu kayıt adı taşır', clipFinding && /KAYIT-01/.test(clipFinding.label), true);
 }
 
+// [198c] v2.975 — Sınırlılık tutarlılığı: yinelenen metinsiz cümlesi, gömülü
+// bilgi kapısı, kırpılma konumu otomatik kayıt adı, Denetim takma ad gizliliği.
+{
+  console.log('\n[198c] Sınırlılık tutarlılığı (v2.975)');
+  // 1) YALNIZ "anlaşılmadı" bölümleri metinsizse ikinci cümle YAZILMAZ.
+  const cIn = T.emptyCaseForTest({ id: 'c975in' });
+  const mIn = T.emptyMaterialForTest({ id: 'm975in', fileName: 'a.wav', durationSec: 10 });
+  mIn.segments = [T.emptySegmentForTest({ id: 's1', start: '00:00:00.000', end: '00:00:05.000', speaker: 'S1', review: 'inaudible', text: '[anlaşılmıyor]' })];
+  cIn.materials = [mIn];
+  const fIn = T.narrativeFacts(cIn);
+  eq('975: anlaşılmadı = metinsiz', fIn.silenceSegments === fIn.inaudibleSilenceBoth && fIn.silenceSegments === 1, true);
+  const inLim = T.limitsMeasuredLines(cIn).join(' ');
+  eq('975: anlaşılmadı cümlesi var', /1 bölümde konuşma duyulmuş, ancak söylenenler anlaşılamamıştır/.test(inLim), true);
+  eq('975: yinelenen metinsiz cümlesi YOK', /anlaşılabilir bir konuşma tespit edilememiştir/.test(inLim), false);
+
+  // 2) GÖMÜLÜ BİLGİ: bölüm arşivdeyse sınırlılıkta anılmaz; açıksa anılır.
+  const cEmb = T.emptyCaseForTest({ id: 'c975emb' });
+  const mEmb = T.emptyMaterialForTest({ id: 'm975emb', fileName: 'a.wav', durationSec: 10 });
+  mEmb.origin = { embedded: { software: 'X' } };
+  cEmb.materials = [mEmb];
+  cEmb.report.archived = { embeddedInfo: true };
+  eq('975: gömülü arşivdeyken satır yok', /gömülü bilgi/.test(T.limitsMeasuredLines(cEmb).join(' ')), false);
+  cEmb.report.archived = {};
+  eq('975: gömülü açıkken satır var', /gömülü bilgi/.test(T.limitsMeasuredLines(cEmb).join(' ')), true);
+
+  // 3) KIRPILMA KONUMU: açıkken kayıt adını OTOMATİK yazar (not boş olsa da).
+  const cLoc = T.emptyCaseForTest({ id: 'c975loc' });
+  const mLoc = T.emptyMaterialForTest({ id: 'm975loc', fileName: 'a.wav', durationSec: 10 });
+  mLoc.levels = { ok: true, schema: T.LEVELS_SCHEMA, clippedSamples: 5, clippedRatio: 0.01 };
+  cLoc.materials = [mLoc];
+  cLoc.report.parts = { limits: { clipLocation: true } };
+  const locG = T.limitsRenderGroups(cLoc).find((g) => g.key === 'clipLocation');
+  eq('975: kırpılma konumu kayıt adını taşır', !!locG && /Kırpılmanın ölçüldüğü kayıt/.test((locG.paras || []).join(' ')) && /KAYIT-01/.test((locG.paras || []).join(' ')), true);
+
+  // 4) DENETİM GİZLİLİĞİ: özgün ad modunda bile kırpılma bulgusu TAKMA AD yazar.
+  const cPriv = T.emptyCaseForTest({ id: 'c975priv' });
+  const mPriv = T.emptyMaterialForTest({ id: 'm975priv', fileName: 'Gizli-Kisi-Adi.wav', durationSec: 10 });
+  mPriv.levels = { ok: true, schema: T.LEVELS_SCHEMA, clippedSamples: 5, clippedRatio: 0.01 };
+  cPriv.materials = [mPriv];
+  cPriv.report.anonRecords = false;
+  const privModel = T.diagnosticModel(cPriv);
+  const privFinding = privModel.findings.find((f) => f.code === 'clippedRecords');
+  const privJson = JSON.stringify(privModel);
+  eq('975: denetim kırpılma takma ad yazar', !!privFinding && /KAYIT-01/.test(privFinding.label), true);
+  eq('975: denetim dosya adı sızdırmaz', privJson.includes('Gizli-Kisi-Adi'), false);
+}
+
 // [199] v2.405 — Teslim: UYAP alındısı, imzalı UDF, belge seti, .akis manifesti.
 {
   console.log('\n[199] Teslim ve bütünlük (v2.405)');

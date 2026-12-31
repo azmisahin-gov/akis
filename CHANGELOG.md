@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.974.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.975.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,34 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.975 — Sınırlılık tutarlılığı (yinelenen sayı, gömülü bilgi, kırpılma konumu)
+
+### KULLANICI NE GÖRECEK
+- **Yinelenen sayı kalktı.** Metinsiz bölümlerin tamamı “anlaşılmadı” ise
+  sınırlılıkta artık iki kez aynı sayı yazılmaz (“18 … 18” gibi). İkinci cümle
+  yalnız “anlaşılmadı” **olmayan** (onaylı/belirsiz, gözden geçirilmeli) bölüm
+  varsa çıkar.
+- **Gömülü bilgi havada kalmaz.** “Dosyaya gömülü bilgi” sınırlılığı yalnız
+  ilgili bölüm raporda görünürken yazılır; bölüm arşivliyse/kapalıysa anılmaz.
+- **Kırpılma konumu otomatik.** “Kırpılma konumu” parçası açıldığında
+  kırpılmanın ölçüldüğü kaydı **kendisi yazar** (ör. “Kırpılmanın ölçüldüğü
+  kayıt: KAYIT-01.”); bölüm/zaman ayrıntısını isterseniz not alanına eklersiniz.
+- **Denetim gizliliği.** Denetim’deki kırpılma bulgusu, özgün dosya adı modunda
+  bile kaydı **takma adla** (KAYIT-01…) yazar; dosya adı sızmaz.
+- Veri ve üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
+
+### TEKNİK
+- `limitsMeasuredLines`: sessizlik/metinsiz cümlesi yalnız
+  `silenceSegments - inaudibleSilenceBoth > 0` iken yazılır (yinelenme yok).
+- `limitsMeasuredLines`: gömülü bilgi satırı `reportSectionOn(c,'embeddedInfo')`
+  ile kapılanır.
+- `clipLocationParagraphs`: ölçülen kırpılma olan kayıtları
+  `reportRecordName` ile otomatik listeler; kullanıcı notu eklenir.
+- `diagnosticModel`: `clippedRecords` bulgusu `reportRecordMap` ile **her zaman**
+  takma ad kullanır (özgün ad modunda dosya adı sızmaz).
+- Birim testleri: yinelenme yok, gömülü bilgi kapısı, kırpılma konumu otomatik
+  kayıt adı, Denetim takma ad gizliliği.
 
 ## v2.974 — Kısa ses (öksürme, gülme) artık “problem” değil
 

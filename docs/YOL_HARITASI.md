@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.974.**
+yazılır. **Güncel sürüm: v2.975.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.975 Sınırlılık tutarlılığı (yinelenen sayı, gömülü bilgi, kırpılma konumu)** (2026-12-31):
+> Metinsiz bölümlerin tamamı “anlaşılmadı” ise sınırlılıkta artık iki kez aynı sayı yazılmaz (“18 … 18”); ikinci cümle yalnız “anlaşılmadı” olmayan (onaylı/belirsiz, gözden geçirilmeli) bölüm varsa çıkar. “Dosyaya gömülü bilgi” sınırlılığı yalnız ilgili bölüm görünürken yazılır (arşivliyse havada kalmaz). “Kırpılma konumu” parçası açılınca kırpılmanın ölçüldüğü kaydı otomatik yazar. Denetim’deki kırpılma bulgusu özgün ad modunda bile takma ad kullanır (dosya adı sızmaz).
 
 > **v2.974 Kısa ses (öksürme, gülme) artık “problem” değil** (2026-12-30):
 > Metni yalnız kısa konuşma-dışı ses etiketinden oluşan bölümler (öksürme, gülme, alkış, ağlama, dil şaklatması) veya “konuşma yok” gözlemi taşıyan bölümler artık “onaylı ama metinsiz” problemi ve “anlaşılmadı” sayılmaz; sınırlılıkta “N bölümde konuşma yoktur; yalnız ortam sesi veya sessizlik duyulmuştur” diye anılır. Konuşma duyulup anlaşılamayanlar ([duyulmuyor], [anlaşılmıyor]) “Anlaşılmadı” işaretlenir. Veri ve üç çıktı aynı.

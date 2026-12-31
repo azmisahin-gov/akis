@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.974';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.974';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.974';
-import { openInUdfEditor } from './udf-editor.js?v=2.974';
-import { HELP_HTML } from './help-content.js?v=2.974';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.974';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.974';
-import { createStorage } from './storage/index.js?v=2.974';
-import { createPlatform } from './platform/index.js?v=2.974';
-import { iconSvg } from './icons.js?v=2.974';
+} from './schema.js?v=2.975';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.975';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.975';
+import { openInUdfEditor } from './udf-editor.js?v=2.975';
+import { HELP_HTML } from './help-content.js?v=2.975';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.975';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.975';
+import { createStorage } from './storage/index.js?v=2.975';
+import { createPlatform } from './platform/index.js?v=2.975';
+import { iconSvg } from './icons.js?v=2.975';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.974';
+} from './local-assistant.js?v=2.975';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.974';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.974';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.974';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.974';
+} from './assistant-tasks.js?v=2.975';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.975';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.975';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.975';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.974';
+const APP_VERSION = '2.975';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -36680,20 +36680,20 @@ function limitsMeasuredLines(c) {
     // nerede bulunacağını söylemiyordu. Artık metinsiz sayının "anlaşılmadı"
     // bölümlerinden farkı ve kalan onaylı/belirsiz bölümlerin gözden geçirilmesi
     // gerektiği açıkça yazılır.
-    let line = `${f.silenceSegments} bölümde anlaşılabilir bir konuşma tespit edilememiştir; bu bölümlerin metni boş ya da yalnız gösterim etiketi içerir.`;
-    if (r.inaudible) {
-      if (f.inaudibleSilenceBoth === r.inaudible) {
-        const other = f.silenceSegments - r.inaudible;
-        line +=
-          other > 0
-            ? ` Bunlardan ${r.inaudible} tanesi yukarıda “anlaşılmadı” olarak işaretlenen bölümlerdir; kalan ${other} tanesi onaylı ya da belirsiz okumalı olup metninde anlamlı söz bulunmayan bölümlerdir ve bunların kararı gözden geçirilmelidir.`
-            : ` Bu bölümlerin tamamı yukarıda “anlaşılmadı” olarak işaretlenen bölümlerdir.`;
+    // v2.975 — YİNELEME GİDERİLDİ: metinsiz bölümlerin TAMAMI "anlaşılmadı"
+    // ise bu cümle ilk cümleyi tekrar eder ("18 ... 18"). Yalnız "anlaşılmadı"
+    // OLMAYAN metinsiz bölüm varsa (onaylı/belirsiz, gözden geçirilmeli) yazılır.
+    const nonInaudibleTextless = f.silenceSegments - f.inaudibleSilenceBoth;
+    if (nonInaudibleTextless > 0) {
+      let line = `${f.silenceSegments} bölümde anlaşılabilir bir konuşma tespit edilememiştir; bu bölümlerin metni boş ya da yalnız gösterim etiketi içerir.`;
+      if (r.inaudible && f.inaudibleSilenceBoth === r.inaudible) {
+        line += ` Bunlardan ${r.inaudible} tanesi yukarıda “anlaşılmadı” olarak işaretlenen bölümlerdir; kalan ${nonInaudibleTextless} tanesi onaylı ya da belirsiz okumalı olup metninde anlamlı söz bulunmayan bölümlerdir ve bunların kararı gözden geçirilmelidir.`;
       } else if (f.inaudibleSilenceBoth > 0)
-        line += ` Bu ${f.silenceSegments} bölümden ${f.inaudibleSilenceBoth} tanesi “anlaşılmadı” işaretli bölümlerle kesişir; kalan ${f.silenceSegments - f.inaudibleSilenceBoth} tanesinin kararı gözden geçirilmelidir.`;
+        line += ` Bu ${f.silenceSegments} bölümden ${f.inaudibleSilenceBoth} tanesi “anlaşılmadı” işaretli bölümlerle kesişir; kalan ${nonInaudibleTextless} tanesinin kararı gözden geçirilmelidir.`;
       else line += ' Bu ölçüm, yukarıdaki sözleri anlaşılamayan bölümlerden ayrıdır.';
+      if (f.maxSilencePct) line += ` (Bu bölümlerde ölçülen en yüksek sessizlik oranı %${f.maxSilencePct}.)`;
+      lines.push(line);
     }
-    if (f.maxSilencePct) line += ` (Bu bölümlerde ölçülen en yüksek sessizlik oranı %${f.maxSilencePct}.)`;
-    lines.push(line);
   }
   // v2.972 — Ses tutarlılığı ölçüm notu artık ÖLÇÜLEN SINIRLILIKLAR listesine
   // karışmaz; ayrı bir parça olarak (voiceNoteParagraphs) yazılır. Önce burada
@@ -36704,7 +36704,9 @@ function limitsMeasuredLines(c) {
     lines.push(
       `${f.noSpeechSegments} bölümde konuşma yoktur; yalnız ortam sesi (ör. öksürme, gülme, dil şaklatması) veya sessizlik duyulmuştur. Bu bölümler deşifreye alınmamıştır.`
     );
-  if (f.embeddedCount) {
+  // v2.975 — GÖMÜLÜ BİLGİ KAPISI: bölüm arşivde/kapalıysa okuyucu göremez;
+  // sınırlılıkta "gömülü bilgi var" demek havada kalır. Yalnız bölüm görünürken yaz.
+  if (f.embeddedCount && reportSectionOn(c, 'embeddedInfo')) {
     const included = !!(c && c.report && c.report.includeEmbedded);
     lines.push(
       `${f.embeddedCount} kayıtta dosyaya gömülü bilgi var; bu bilgi dosya etiketidir, kayıt zamanı kanıtı değildir.` +
@@ -36795,11 +36797,21 @@ function voiceNoteParagraphs(c) {
     `Teknik ölçüm notu: Otomatik perde ölçümü ${f.voiceOutliers} bölümde atanan konuşmacı profilinden sapma göstermiştir. Bu ölçüm kimlik tespiti değildir; konuşmacı etiketleri bilirkişi tarafından dinlenerek verilmiştir.`
   ];
 }
-// Kırpılma konumu: kullanıcının yazdığı konum notu (varsa). Ölçüm yoksa da
-// yazılmışsa gösterilir; boşsa parça çıkmaz.
+// Kırpılma konumu: ölçülen kırpılma varsa kayıt ad(lar)ını OTOMATİK yazar;
+// ayrıca kullanıcının yazdığı konum notu (varsa) eklenir. Boşsa parça çıkmaz.
 function clipLocationParagraphs(c) {
-  const t = String((c && (c.clippingNote || (c.report && c.report.clippingNote))) || '').trim();
-  return narrativeParagraphs(t);
+  const out = [];
+  const materials = ((c && c.materials) || []).filter((m) => m && !m.duplicateOf);
+  const clipped = materials.filter(
+    (m) => m.levels && m.levels.ok && m.levels.schema === LEVELS_SCHEMA && Number(m.levels.clippedSamples) > 0
+  );
+  if (clipped.length) {
+    const names = clipped.map((m) => reportRecordName(c, m)).join(', ');
+    out.push(`Kırpılmanın ölçüldüğü kayıt${clipped.length > 1 ? 'lar' : ''}: ${names}.`);
+  }
+  const note = String((c && (c.clippingNote || (c.report && c.report.clippingNote))) || '').trim();
+  if (note) out.push(...narrativeParagraphs(note));
+  return out;
 }
 function limitsParagraphs(c) {
   const userText = String((c && c.limitationsText) || '').trim();
@@ -46278,10 +46290,14 @@ function diagnosticModel(c) {
     (m) => m && m.levels && m.levels.ok && m.levels.schema === LEVELS_SCHEMA && Number(m.levels.clippedSamples) > 0
   );
   if (clippedMats.length) {
+    // v2.975 — GİZLİLİK: Denetim paylaşılabilir; kayıtlar HER ZAMAN takma adla
+    // (KAYIT-01…) yazılır. Özgün ad modu (anonRecords:false) Denetim'e sızmaz.
+    const aliasMap = reportRecordMap(c);
+    const aliasOf = (m) => (m && m.id && aliasMap.get(m.id)) || 'KAYIT-??';
     findings.push({
       severity: 'advisory',
       code: 'clippedRecords',
-      label: `Kırpılma tespit edilen kayıt: ${clippedMats.map((m) => reportRecordName(c, m)).join(', ')}`,
+      label: `Kırpılma tespit edilen kayıt: ${clippedMats.map(aliasOf).join(', ')}`,
       count: clippedMats.length,
       target: 'audio'
     });
@@ -54209,6 +54225,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.975': {
+    title: 'Sınırlılık tutarlılığı: yinelenen sayı, gömülü bilgi, kırpılma konumu',
+    body:
+      'Metinsiz bölümlerin tamamı “anlaşılmadı” ise sınırlılıkta artık İKİ kez aynı sayı yazılmaz (“18 … 18” gibi); ikinci cümle yalnız “anlaşılmadı” olmayan (onaylı/belirsiz, gözden geçirilmeli) bölüm varsa çıkar. “Dosyaya gömülü bilgi” sınırlılığı yalnız ilgili bölüm raporda görünürken yazılır; bölüm arşivliyse havada kalmaz. “Kırpılma konumu” parçası açıldığında kırpılmanın ölçüldüğü kaydı OTOMATİK yazar (ör. “Kırpılmanın ölçüldüğü kayıt: KAYIT-01.”); ek açıklama isteğe bağlıdır. Denetim’deki kırpılma bulgusu özgün ad modunda bile kayıtları takma adla yazar (dosya adı sızmaz).'
+  },
   '2.974': {
     title: 'Kısa ses (öksürme, gülme) artık “problem” değil',
     body:

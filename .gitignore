@@ -24,6 +24,9 @@ desktop.ini
 /*.docx
 /*.pdf
 
+# Denetim tanı raporu dışa aktarımları (kök = yayın; tanı dosyası kökte tutulmaz)
+/akis-denetim-*.json
+
 # Kurgusal demo paketi İZLENİR (kullanıcıya indirilebilir örnek; gerçek veri değil)
 !sample_data/demo/*.akis
 # Denetim örneği .akis paketleri İZLENİR (kurgusal denetim dosyası; gerçek veri değil)

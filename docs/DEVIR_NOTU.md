@@ -1,4 +1,6 @@
-# Devir Notu — İnceleme / Deşifre (v2.974 sonrası)
+# Devir Notu — İnceleme / Deşifre (v2.975 sonrası)
+
+> **OTURUM KAPANIŞI (2026-12-31):** Sürüm **v2.975** canlı. **v2.975 Sınırlılık tutarlılığı:** Metinsiz bölümlerin tamamı “anlaşılmadı” ise sınırlılıkta artık iki kez aynı sayı yazılmaz (“18 … 18”); ikinci cümle yalnız onaylı/belirsiz metinsiz bölüm varsa çıkar. “Dosyaya gömülü bilgi” sınırlılığı yalnız ilgili bölüm görünürken yazılır. “Kırpılma konumu” parçası açılınca kırpılmanın ölçüldüğü kaydı otomatik yazar. Denetim kırpılma bulgusu özgün ad modunda bile takma ad kullanır (dosya adı sızmaz). Test: **6068 birim + 648 şema**; akış **601/601**; UI/app **0**. **Açık karar:** deşifredeki gözlem sütununu kaldırma (henüz karar yok); kaldırılırsa eşzamanlı gözlem cümleleri havada kalır.
 
 > **OTURUM KAPANIŞI (2026-12-30):** Sürüm **v2.974** canlı. **v2.974 Kısa ses artık “problem” değil:** Metni yalnız kısa konuşma-dışı ses etiketinden (öksürme, gülme, alkış, ağlama, dil şaklatması) oluşan veya “konuşma yok” gözlemi taşıyan bölümler artık “onaylı ama metinsiz” problemi ve “anlaşılmadı” sayılmaz; sınırlılıkta “N bölümde konuşma yoktur; yalnız ortam sesi veya sessizlik duyulmuştur” diye anılır. Konuşma duyulup anlaşılamayanlar ([duyulmuyor], [anlaşılmıyor]) “Anlaşılmadı” işaretlenir. Test: **6060 birim + 648 şema**; akış **601/601**; UI/app **0**. Onaylı beş sürüm (v2.970–v2.974) tamamlandı.
 

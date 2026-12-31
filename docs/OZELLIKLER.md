@@ -1,10 +1,20 @@
-# Özellikler (v2.974 — mevcut durum)
+# Özellikler (v2.975 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Sınırlılık tutarlılığı — yinelenen sayı, gömülü bilgi, kırpılma konumu (v2.975)
+- Metinsiz bölümlerin tamamı “anlaşılmadı” ise sınırlılıkta artık iki kez aynı
+  sayı yazılmaz (“18 … 18”); ikinci cümle yalnız onaylı/belirsiz metinsiz bölüm
+  varsa çıkar.
+- “Dosyaya gömülü bilgi” sınırlılığı yalnız ilgili bölüm raporda görünürken
+  yazılır (arşivliyse havada kalmaz).
+- “Kırpılma konumu” parçası açılınca kırpılmanın ölçüldüğü kaydı otomatik yazar;
+  bölüm/zaman ayrıntısı isteğe bağlı notta.
+- Denetim’deki kırpılma bulgusu özgün ad modunda bile takma ad (KAYIT-01…) yazar.
 
 ## Kısa ses (öksürme, gülme) artık “problem” değil (v2.974)
 - Metni yalnız kısa konuşma-dışı ses etiketinden (öksürme, gülme, alkış,
