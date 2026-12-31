@@ -10488,12 +10488,17 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   // 2) Sınırlılık: yalnız ölçülen kalemler.
   const lim = T.limitsMeasuredLines(c);
   const limText = lim.join(' ');
+  // v2.978 — Kırpılma artık ayrı "Kırpılma" parçasında (varsayılan açık);
+  // "Ölçülen sınırlılıklar" listesinde DEĞİL.
+  const clipGroup198 = T.limitsRenderGroups(c).find((g) => g.key === 'clipLocation');
+  const clipText198 = ((clipGroup198 && clipGroup198.paras) || []).join(' ');
   eq(
-    'sınırlılık kırpılma (yumuşak dil)',
-    /1 kayıtta ses sinyalinde kırpılma \(tepe taşması\) tespit edilmiştir/.test(limText),
+    'kırpılma parçası (yumuşak dil)',
+    /1 kayıtta ses sinyalinde kırpılma \(tepe taşması\) tespit edilmiştir/.test(clipText198),
     true
   );
-  eq('kırpılma nedensel iddia yok', /kayıt sırasında .*bozulmuştur/.test(limText), false);
+  eq('kırpılma ölçülen listede YOK', /kırpılma/.test(limText), false);
+  eq('kırpılma nedensel iddia yok', /kayıt sırasında .*bozulmuştur/.test(clipText198), false);
   eq(
     'sınırlılık sessizlik',
     /1 bölümde anlaşılabilir bir konuşma tespit edilememiştir.*en yüksek sessizlik oranı %40/.test(limText),

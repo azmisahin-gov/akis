@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.977.**
+yazılır. **Güncel sürüm: v2.978.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.978 Kırpılma tek parça (aç/kapat, taşı)** (2026-12-31):
+> Kırpılmayla ilgili her şey tek “Kırpılma” parçasında (ölçüm cümlesi + kayıt + ilk an + bölüm + nokta/örnek + ≈süre). Parça varsayılan AÇIK; kırpılma yoksa çizilmez; kapatılır ve ↑/↓ ile taşınır (önce kapalı olduğu için taşıma görünmüyordu). Kırpılma “Ölçülen sınırlılıklar” listesinden çıktı.
 
 > **v2.977 Kırpılma konumu: kayıt, bölüm, saniye** (2026-12-31):
 > Seviye ölçümü kırpılmanın ilk anını (saniye) ve nokta sayısını kaydeder. “Tepe kırpılma” satırı “ilk 00:12:34 civarı (3 nokta)” yazar; “Kırpılma konumu” parçası kayıt + ilk an + varsa bölümü yazar. Eski ölçümde zaman yoktur; Rapor → Kontrol “Kırpılma zamanı ölçülmedi” der, “Tüm ölçümleri yap” ile bir kez yenilenir.

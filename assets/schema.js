@@ -2516,9 +2516,10 @@ export const REPORT_SECTION_PARTS = {
     // kullanıcı ↑/↓ ile değiştirilebilir (`after: 'text'` eski dosyalar için).
     { key: 'voiceNote', label: 'Ses tutarlılığı ölçüm notu', defaultOff: true, after: 'text' },
     // v2.973 — Kırpılma konumu: bilirkişi "şu kayıtta şu aralıkta kırpılma"
-    // yazar. Varsayılan KAPALI; açılınca yalnız yazılmışsa görünür. Kapalıyken
-    // yalnız yumuşak ölçüm cümlesi kalır.
-    { key: 'clipLocation', label: 'Kırpılma konumu', defaultOff: true, after: 'voiceNote' },
+    // yazar. v2.978 — Kırpılma TEK parça: ölçüm cümlesi + kayıt + zaman +
+    // bölüm burada toplanır. Varsayılan AÇIK (kırpılma varsa görünür; yoksa
+    // parça çizilmez); kullanıcı kapatabilir, ↑/↓ ile taşıyabilir.
+    { key: 'clipLocation', label: 'Kırpılma', after: 'voiceNote' },
     // v2.633/v2.634 — 56.12 kapsam paragrafı atama/kapsam bölümünde var;
     // burada varsayılan KAPALI (tekrar yok). ANAHTAR `scopeNote`: eski
     // dosyalarda `scope:true` kayıtlı olsa bile yeni anahtar KAPALI başlar

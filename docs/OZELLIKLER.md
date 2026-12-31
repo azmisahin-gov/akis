@@ -1,10 +1,17 @@
-# Özellikler (v2.977 — mevcut durum)
+# Özellikler (v2.978 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Kırpılma tek parça (aç/kapat, taşı) (v2.978)
+- Kırpılmayla ilgili her şey tek “Kırpılma” parçasında: ölçüm cümlesi + kayıt +
+  ilk an + bölüm + nokta/örnek + ≈süre.
+- Parça varsayılan AÇIK; kırpılma yoksa çizilmez; kapatılır ve “Bölüm
+  ayarları”ndan ↑/↓ ile taşınır.
+- Kırpılma “Ölçülen sınırlılıklar” listesinden çıktı; tek yerde.
 
 ## Kırpılma konumu: kayıt, bölüm, saniye (v2.977)
 - Seviye ölçümü kırpılmanın ilk anını (saniye) ve kaç ayrı noktada olduğunu

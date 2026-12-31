@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.977';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.977';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.977';
-import { openInUdfEditor } from './udf-editor.js?v=2.977';
-import { HELP_HTML } from './help-content.js?v=2.977';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.977';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.977';
-import { createStorage } from './storage/index.js?v=2.977';
-import { createPlatform } from './platform/index.js?v=2.977';
-import { iconSvg } from './icons.js?v=2.977';
+} from './schema.js?v=2.978';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.978';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.978';
+import { openInUdfEditor } from './udf-editor.js?v=2.978';
+import { HELP_HTML } from './help-content.js?v=2.978';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.978';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.978';
+import { createStorage } from './storage/index.js?v=2.978';
+import { createPlatform } from './platform/index.js?v=2.978';
+import { iconSvg } from './icons.js?v=2.978';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.977';
+} from './local-assistant.js?v=2.978';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.977';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.977';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.977';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.977';
+} from './assistant-tasks.js?v=2.978';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.978';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.978';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.978';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.977';
+const APP_VERSION = '2.978';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -36706,13 +36706,9 @@ function limitsMeasuredLines(c) {
     lines.push(
       `${r.ambiguousUnchosen} bölümde iki farklı okuma mümkündür; hangisinin doğru olduğu kayıttan kesin olarak anlaşılamamış, iki okuma da yazılmıştır.`
     );
-  if (f.clipped)
-    lines.push(
-      // v2.973 — YUMUŞAK DİL: "kayıt sırasında bozulmuştur" nedensel iddiası
-      // fazla güçlüydü; yalnız ölçülen durum yazılır, konum istenirse
-      // "Kırpılma konumu" parçasıyla ayrıca belirtilir.
-      `${f.clipped} kayıtta ses sinyalinde kırpılma (tepe taşması) tespit edilmiştir; bu, sesin en yüksek noktalarında kısa süreli bozulma olabileceğini gösterir. Duyulmayan içerik tahminle tamamlanmamıştır.`
-    );
+  // v2.978 — KIRPILMA AYRI PARÇA: kırpılma cümlesi artık "Ölçülen sınırlılıklar"
+  // listesinde DEĞİL; kendi "Kırpılma" parçasında (clipLocationParagraphs)
+  // toplanır. Böylece kullanıcı tek yerden açıp kapatır ve sırasını değiştirir.
   if (f.silenceSegments) {
     // v2.970 — 17/25 AYRIMI SADELEŞTİRİLDİ. Eski cümle "konuşma duyulmamış veya
     // anlamlı bir metin oluşmamıştır" diyor ama bu 8 bölümün onaylı olduğunu ve
@@ -36836,31 +36832,40 @@ function voiceNoteParagraphs(c) {
     `Teknik ölçüm notu: Otomatik perde ölçümü ${f.voiceOutliers} bölümde atanan konuşmacı profilinden sapma göstermiştir. Bu ölçüm kimlik tespiti değildir; konuşmacı etiketleri bilirkişi tarafından dinlenerek verilmiştir.`
   ];
 }
-// Kırpılma konumu: ölçülen kırpılma varsa kayıt ad(lar)ını, İLK KIRPILMA
-// ANINI (saniye) ve varsa içinde bulunduğu bölümü OTOMATİK yazar; ayrıca
-// kullanıcının yazdığı konum notu eklenir. Boşsa parça çıkmaz.
+// Kırpılma parçası: kırpılma cümlesi + kayıt + ilk an + bölüm + nokta/örnek
+// bilgisi TEK yerde. Kullanıcı bu parçayı açıp kapatır ve ↑/↓ ile taşır.
 function clipLocationParagraphs(c) {
   const out = [];
   const materials = ((c && c.materials) || []).filter((m) => m && !m.duplicateOf);
   const clipped = materials.filter(
     (m) => m.levels && m.levels.ok && m.levels.schema === LEVELS_SCHEMA && Number(m.levels.clippedSamples) > 0
   );
-  for (const m of clipped) {
-    const rec = reportRecordName(c, m);
-    const t = Number(m.levels.clipFirstSec);
-    const n = Number(m.levels.clipRegionCount) || 0;
-    if (Number.isFinite(t)) {
-      let line = `Kırpılmanın ölçüldüğü kayıt: ${rec} · ilk kırpılma ${timecode(t, 'player')} civarı`;
-      const seg = (m.segments || []).find((s) => {
-        const a = secondsFromTimecode(s.start);
-        const b = secondsFromTimecode(s.end);
-        return Number.isFinite(a) && Number.isFinite(b) && t >= a && t <= b;
-      });
-      if (seg) line += ` (bölüm ${shortClock(seg.start)}–${shortClock(seg.end)})`;
-      if (n > 1) line += `; ${n} ayrı nokta`;
-      out.push(line + '.');
-    } else {
-      out.push(`Kırpılmanın ölçüldüğü kayıt: ${rec}. Kırpılma zamanı için seviye ölçümünü yenileyin (Seviye ölçümü → “Tüm ölçümleri yap”).`);
+  if (clipped.length) {
+    out.push(
+      `${clipped.length} kayıtta ses sinyalinde kırpılma (tepe taşması) tespit edilmiştir; bu, sesin en yüksek noktalarında kısa süreli bozulma olabileceğini gösterir. Duyulmayan içerik tahminle tamamlanmamıştır.`
+    );
+    for (const m of clipped) {
+      const rec = reportRecordName(c, m);
+      const t = Number(m.levels.clipFirstSec);
+      const n = Number(m.levels.clipRegionCount) || 0;
+      const samples = Number(m.levels.clippedSamples) || 0;
+      const rate = Number(m.levels.analysisRate) || 0;
+      const durText = rate > 0 ? ` · toplam ${samples} örnek (≈${(samples / rate).toFixed(3).replace('.', ',')} sn)` : '';
+      if (Number.isFinite(t)) {
+        let line = `Kırpılmanın ölçüldüğü kayıt: ${rec} · ilk kırpılma ${timecode(t, 'player')} civarı`;
+        const seg = (m.segments || []).find((s) => {
+          const a = secondsFromTimecode(s.start);
+          const b = secondsFromTimecode(s.end);
+          return Number.isFinite(a) && Number.isFinite(b) && t >= a && t <= b;
+        });
+        if (seg) line += ` (bölüm ${shortClock(seg.start)}–${shortClock(seg.end)})`;
+        if (n > 1) line += ` · ${n} ayrı nokta`;
+        out.push(line + durText + '.');
+      } else {
+        out.push(
+          `Kırpılmanın ölçüldüğü kayıt: ${rec}${durText}. Kırpılma zamanı için seviye ölçümünü yenileyin (Seviye ölçümü → “Tüm ölçümleri yap”).`
+        );
+      }
     }
   }
   const note = String((c && (c.clippingNote || (c.report && c.report.clippingNote))) || '').trim();
@@ -54272,6 +54277,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.978': {
+    title: 'Kırpılma tek parça: aç/kapat ve taşı',
+    body:
+      'Kırpılmayla ilgili her şey artık tek “Kırpılma” parçasında: ölçüm cümlesi + kayıt + ilk kırpılma anı + bölüm + nokta/örnek sayısı (ör. “1 kayıtta … KAYIT-01 · ilk kırpılma 02:29 civarı · 5 ayrı nokta · toplam 19 örnek (≈0,001 sn)”). Parça varsayılan AÇIK; kırpılma yoksa çizilmez. Kapatabilir, “Bölüm ayarları”ndan ↑/↓ ile taşıyabilirsiniz (önceden kapalı olduğu için taşıma görünmüyordu). Kırpılma “Ölçülen sınırlılıklar” listesinden çıktı; tek yerde.'
+  },
   '2.977': {
     title: 'Kırpılma artık hangi kayıt/bölüm/saniyede görünüyor',
     body:

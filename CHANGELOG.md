@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.977.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.978.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,28 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.978 — Kırpılma tek parça (aç/kapat, taşı)
+
+### KULLANICI NE GÖRECEK
+- Kırpılmayla ilgili her şey artık **tek “Kırpılma” parçasında**: ölçüm
+  cümlesi + kayıt + ilk kırpılma anı + bölüm + nokta/örnek sayısı. Örnek:
+  “1 kayıtta ses sinyalinde kırpılma tespit edilmiştir… Kırpılmanın ölçüldüğü
+  kayıt: KAYIT-01 · ilk kırpılma 02:29 civarı · 5 ayrı nokta · toplam 19 örnek
+  (≈0,001 sn).”
+- Parça **varsayılan AÇIK**; kırpılma yoksa hiç çizilmez. **Kapatabilirsiniz**;
+  “Bölüm ayarları”ndan **↑/↓** ile taşıyabilirsiniz (önceden kapalı olduğu için
+  taşıma görünmüyordu).
+- Kırpılma artık “Ölçülen sınırlılıklar” listesinde değil; tek yerde.
+- Veri ve üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
+
+### TEKNİK
+- `limitsMeasuredLines`: kırpılma satırı çıkarıldı.
+- `clipLocationParagraphs`: özet cümle + kayıt + `timecode(clipFirstSec)` +
+  bölüm + nokta sayısı + `clippedSamples/analysisRate` süresi.
+- Şema: `limits.clipLocation` etiketi **“Kırpılma”**, `defaultOff` kaldırıldı
+  (varsayılan açık). `after:'voiceNote'`.
+- Birim + rapor tutarlılık testleri yeni parçaya göre güncellendi.
 
 ## v2.977 — Kırpılma konumu: hangi kayıt, hangi bölüm, hangi saniye
 
