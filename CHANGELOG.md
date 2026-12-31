@@ -6,7 +6,7 @@ derlenmiştir. Önceki dosya tek bir sürüm başlığı altında yüzden fazla 
 (yaklaşık 13'ü birebir tekrar) sıralıyordu; burada aynı bilgiler konuya göre
 gruplanmıştır.
 
-**Güncel sürüm: v2.978.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
+**Güncel sürüm: v2.979.** Sürüm numarası `MAJOR.MINOR` biçimindedir ve tek
 kaynaktan gelir: `assets/app.js` içindeki `APP_VERSION`. Her güncellemede o
 değer, bu dosyadaki yeni başlık ve `docs/YOL_HARITASI.md` birlikte artırılır.
 
@@ -22,6 +22,33 @@ Kayıtlar en yeniden en eskiye doğru sıralanır. Yol haritası:
 > **tarihsel** kayıttır.
 
 > Eski sürümler (v2.363 ve öncesi) `docs/ARSIV/CHANGELOG_ARSIV.md` dosyasındadır.
+
+## v2.979 — Sınırlılık: kapsam dili + eşzamanlı yalnız ölçümle
+
+### KULLANICI NE GÖRECEK
+- **Kapsam cümlesi netleşti:** “Sesin, toplam süre üzerinden, %91 kadarı
+  bölümlere ayrılmıştır; kalan %9 (800 aralık, toplam 09:54) …”. Kalan aralıklar
+  için **beyan verildiyse** “dinlenmiş; bu aralıklarda konuşma bulunmadığı için
+  ayrı bölüm oluşturulmamıştır”, **verilmediyse** “ayrıca değerlendirilmelidir”
+  yazar. “Kontrol etmemişiz” izlenimi veren “tespit edilmemiştir” kalktı.
+- **Eşzamanlı konuşma artık yalnız ölçümle yazılır:** “998 bölümde iki farklı
+  konuşmacı aynı zaman aralığında konuşmuştur (zaman çakışması)…”. Manuel
+  “eşzamanlı konuşma” gözlem işareti rapora karışmaz; **756/278/720/36 gibi
+  ikili sayılar ve kesişim cümleleri kalktı**.
+- **Tek tık beyan:** Kapsam panelinde **“Tüm kayıtlarda beyan ver”** — boşluğu
+  olan tüm kayıtlara “boşlukları dinledim — konuşma yok” beyanını tek tıkla
+  yazar (her kaydı tek tek dolaşmaya gerek yok).
+- Veri ve üç çıktı (HTML/DOCX/UDF) aynı metni üretir.
+
+### TEKNİK
+- `limitsMeasuredLines`: kapsam cümlesine kalan yüzde (`gapSec/totalSec`) ve
+  iki durumlu (beyanlı/beyansız) resmî dil; uygulama/panel dili YOK.
+- `limitsMeasuredLines`: eşzamanlı blok yalnız `timeKinds.simultaneous`;
+  `overlapObs` cümlesi ve kesişim ayrıntıları kaldırıldı.
+- `limitationKinds`: eşzamanlı türü yalnız ölçümden.
+- `setGapReviewAll`: tüm kayıtlara toplu boşluk beyanı; kapsam panelinde düğme.
+- Testler: kapsam cümlesi, ölçüm-temelli eşzamanlı, gözlem cümlesinin
+  yazılmaması.
 
 ## v2.978 — Kırpılma tek parça (aç/kapat, taşı)
 

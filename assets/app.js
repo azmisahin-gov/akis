@@ -252,16 +252,16 @@ import {
   normalizeMinistryChecklist,
   ministryChecklistHasData,
   emptySegment
-} from './schema.js?v=2.978';
-import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.978';
-import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.978';
-import { openInUdfEditor } from './udf-editor.js?v=2.978';
-import { HELP_HTML } from './help-content.js?v=2.978';
-import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.978';
-import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.978';
-import { createStorage } from './storage/index.js?v=2.978';
-import { createPlatform } from './platform/index.js?v=2.978';
-import { iconSvg } from './icons.js?v=2.978';
+} from './schema.js?v=2.979';
+import { buildTemelRapor, temelRaporHtml, temelRaporPrintHtml } from './temel-rapor.js?v=2.979';
+import { moveInList, moveKeyTo, moveTreeBlock, mainSectionNumbers, revisionDigest, compareRevisionGroups } from './report-model.js?v=2.979';
+import { openInUdfEditor } from './udf-editor.js?v=2.979';
+import { HELP_HTML } from './help-content.js?v=2.979';
+import { VIEWS, VIEW_GROUPS, VIEW_GROUP_ORDER, viewById } from './views.js?v=2.979';
+import { COMMAND_GROUPS, COMMANDS, commandById, searchCommands, WORD_ACTIONS, wordActionById } from './commands.js?v=2.979';
+import { createStorage } from './storage/index.js?v=2.979';
+import { createPlatform } from './platform/index.js?v=2.979';
+import { iconSvg } from './icons.js?v=2.979';
 import {
   LA_COMMON_ENDPOINTS,
   LA_PROVIDER_DEFS,
@@ -278,7 +278,7 @@ import {
   validateLocalEndpoint,
   detectLocalAssistantContext,
   testLocalAssistantConnection
-} from './local-assistant.js?v=2.978';
+} from './local-assistant.js?v=2.979';
 import {
   ASSISTANT_HARD_MAX_CHARS,
   ASSISTANT_MAX_CHARS,
@@ -300,17 +300,17 @@ import {
   SUMMARY_BULLET_MODE_IDS,
   SUMMARY_BULLET_PRESETS,
   summaryBulletRange
-} from './assistant-tasks.js?v=2.978';
-import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.978';
-import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.978';
-import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.978';
+} from './assistant-tasks.js?v=2.979';
+import { CTX_NATIVE_SELECTOR, ctxActionById, ctxMenuPlan } from './context-menu.js?v=2.979';
+import { privacyMaskEntries, maskShareText, privacyCopyPayload, shareCopyText } from './privacy.js?v=2.979';
+import { createTabGuard, TAB_CHANNEL_NAME } from './tab-guard.js?v=2.979';
 
 const $ = (s, root = document) => root.querySelector(s);
 const $$ = (s, root = document) => [...root.querySelectorAll(s)];
 // TEK SÜRÜM KAYNAĞI. Arayüzdeki sürüm etiketi buradan okunur. Her sürüm
 // güncellemesinde yalnızca bu satır ve CHANGELOG başlığı değiştirilir; belgeler
 // bu numaraya göre hizalanır. Sürüm şeması: MAJOR.MINOR (bkz. docs/YOL_HARITASI.md).
-const APP_VERSION = '2.978';
+const APP_VERSION = '2.979';
 // v2.963 — Atölye modu: deneysel temel rapor (varsayılan) veya özet atölyesi.
 let atolyeMode = 'temel-rapor';
 // v2.506 — Depolama ve platform tek kapıdan: tarayıcı bugün, masaüstü yarın.
@@ -15952,6 +15952,35 @@ function setGapReview(m, on) {
   persist();
   renderCoveragePanel(m);
 }
+// v2.979 — TÜM KAYITLARDA boşluk beyanı: her kayıt için tek tek uğraşmak
+// yerine, boşluğu olan tüm kayıtlara "boşlukları dinledim — konuşma yok"
+// beyanını tek tıkla yazar. Beyan yine kullanıcı eylemidir; otomatik değil.
+function setGapReviewAll(on, rerenderMaterialId) {
+  const c = currentCase();
+  if (!c) return;
+  const mats = (c.materials || []).filter((m) => m && !m.duplicateOf);
+  let done = 0;
+  for (const m of mats) {
+    const cov = segmentCoverage(m.segments || [], Number(matDuration(m)) || 0);
+    if (!cov.ok || !cov.gaps.length) continue;
+    if (on) {
+      m.gapReview = { sig: coverageGapSignature(cov), at: new Date().toISOString() };
+      done++;
+    } else if (m.gapReview) {
+      m.gapReview = null;
+      done++;
+    }
+  }
+  persist();
+  renderReport();
+  const rm = mats.find((m) => m.id === rerenderMaterialId) || mats.find((m) => m.id === appState.activeMaterialId) || mats[0];
+  if (rm) renderCoveragePanel(rm);
+  showToast(
+    on
+      ? `Boşluğu olan ${done} kayıtta “boşlukları dinledim — konuşma yok” beyanı verildi.`
+      : `Boşluk beyanı ${done} kayıtta geri alındı.`
+  );
+}
 function segFilter(m) {
   return m.uiFilter || 'all';
 }
@@ -20654,6 +20683,10 @@ function coveragePanelHtml(m) {
       gr.reviewed
         ? `<div class="cov-review cov-ok"><span>✓ Boşluklar dinlendi${gr.at ? ` (${esc(new Date(gr.at).toLocaleString('tr-TR'))})` : ''}; bu aralıklarda konuşma bulunmadı beyan edildi.</span><button type="button" class="mini-button" data-gap-review-clear="${esc(m.id)}" title="Beyanı geri al">Geri al</button></div>`
         : `<div class="cov-review"><span>Boşlukları dinlediyseniz ve konuşma yoksa işaretleyin; rapor bunu “konuşma bulunmadı” diye yazar. İşaretlemezseniz rapor “kontrol edilmelidir” der.</span><button type="button" class="mini-button" data-gap-review="${esc(m.id)}" title="Boşlukları dinledim; konuşma yok">Boşlukları dinledim — konuşma yok</button></div>`
+    );
+    // v2.979 — TÜM KAYITLAR: her kayıt için tek tek beyan vermek yerine tek tık.
+    parts.push(
+      `<div class="cov-review"><span>Tüm kayıtlarda boşlukları dinlediyseniz tek tıkla beyan verin.</span><button type="button" class="mini-button" data-gap-review-all="1" data-gap-review-mat="${esc(m.id)}" title="Boşluğu olan tüm kayıtlarda: boşlukları dinledim — konuşma yok">Tüm kayıtlarda beyan ver</button></div>`
     );
     const segs = m.segments || [];
     const visibleGaps = filter === 'all' ? cov.gaps : cov.gaps.filter((g) => !listened.has(gapKey(g)));
@@ -36751,37 +36784,27 @@ function limitsMeasuredLines(c) {
   const emptyFiles = ((c && c.materials) || []).filter((m) => matSize(m) === 0).length;
   if (emptyFiles) lines.push(`${emptyFiles} kayıt 0 bayt olduğu için deşifre ve ölçüm yapılamadı.`);
   if (f.coverageKnown && f.gaps) {
+    // v2.979 — KAPSAM DİLİ: %91 + kalan %9 birlikte, tek cümlede. "tespit
+    // edilmemiştir" yerine ya "dinlenmiş; konuşma yok" ya da "beyan verilmemiş
+    // (bölümler değiştiyse eski beyan geçersiz)". Böylece "kontrol etmemişiz"
+    // izlenimi doğmaz.
+    const gapPct = Math.max(0, Math.min(100, Math.round((f.gapSec / (f.totalSec || 1)) * 100)));
+    const base = `Sesin, toplam süre üzerinden, %${f.coveragePct} kadarı bölümlere ayrılmıştır; kalan %${gapPct} (${f.gaps} aralık, toplam ${fmtShort(f.gapSec)})`;
     lines.push(
       f.gapsReviewed
-        ? `Sesin, toplam süre üzerinden, %${f.coveragePct} kadarı bölümlere ayrılmıştır. Bölümlenmemiş ${f.gaps} aralık (toplam ${fmtShort(f.gapSec)}) dinlenmiş; bu aralıklarda konuşma bulunmadığı için ayrı bölüm oluşturulmamıştır.`
-        : `Sesin, toplam süre üzerinden, %${f.coveragePct} kadarı bölümlere ayrılmıştır. ${f.gaps} aralık (toplam ${fmtShort(f.gapSec)}) bölümlenmemiştir; bu aralıkların konuşma içerip içermediği tespit edilmemiştir.`
+        ? `${base} dinlenmiş; bu aralıklarda konuşma bulunmadığı için ayrı bölüm oluşturulmamıştır.`
+        : `${base} bölümlere ayrılmamıştır; bu aralıklar ayrıca değerlendirilmelidir.`
     );
   }
-  // ZAMAN BULGULARI AYRI AYRI yazılır (v2.661):
-  //  • farklı konuşmacıların bilinçli üst üste konuşması → sınır hatası DEĞİL
-  //  • aynı konuşmacının çakışması / aynı aralığın yinelenmesi → kontrol gerekir
+  // v2.979 — EŞZAMANLI KONUŞMA YALNIZ ÖLÇÜMLE: farklı konuşmacıların zaman
+  // çakışması (ölçülen) yazılır. Manuel "eşzamanlı konuşma" gözlem işareti
+  // rapora KARIŞMAZ (kullanıcı kararı); böylece 998/756/278 gibi ikili sayılar
+  // ve kesişim cümleleri kalkar.
   const tk = f.timeKinds || {};
   if (tk.simultaneous) {
-    let line = `${tk.simultaneous} bölümde iki farklı konuşmacı aynı zaman aralığında konuşmuştur. Duyulabildiği ölçüde her iki konuşmacının sözleri ayrı bölümlerde yazılmıştır; bu bölümlerin zaman aralıkları bilerek çakışır ve bu bir sınır hatası değildir.`;
-    if (f.overlapObs) {
-      if (f.simultaneousOverlapBoth === tk.simultaneous)
-        line += ' Bu bölümlerin tamamı, aşağıdaki eşzamanlı konuşma gözlem işareti taşıyan bölümlerin de içindedir.';
-      else if (f.simultaneousOverlapBoth > 0)
-        line += ` Bu bölümlerden ${f.simultaneousOverlapBoth} tanesi, aşağıdaki eşzamanlı konuşma gözlem işareti taşıyan bölümlerle kesişir; ${tk.simultaneous - f.simultaneousOverlapBoth} bölüm yalnız zaman çakışması taşır.`;
-      else line += ' Bu ölçüm, aşağıdaki eşzamanlı konuşma gözlem işaretli bölümlerden ayrıdır.';
-    }
-    lines.push(line);
-  }
-  if (f.overlapObs) {
-    let line = `${f.overlapObs} bölümde eşzamanlı konuşma gözlem işareti vardır; bu aralıklarda konuşmacıların ayrıştırılması zorlaşabilir. Kimin ne zaman konuştuğu konuşmacı–metin zaman grafiğinde gösterilmiştir.`;
-    if (tk.simultaneous && f.simultaneousOverlapBoth > 0) {
-      const onlyObs = f.overlapObs - f.simultaneousOverlapBoth;
-      line +=
-        onlyObs > 0
-          ? ` Bu bölümlerden ${onlyObs} tanesi yalnız gözlem işareti taşır; ${f.simultaneousOverlapBoth} bölüm zaman çakışmasıyla ortaktır.`
-          : ' Bu bölümlerin tamamı zaman çakışmasıyla ortaktır.';
-    }
-    lines.push(line);
+    lines.push(
+      `${tk.simultaneous} bölümde iki farklı konuşmacı aynı zaman aralığında konuşmuştur (zaman çakışması). Duyulabildiği ölçüde her iki konuşmacının sözleri ayrı bölümlerde yazılmıştır; bu bölümlerin zaman aralıkları bilerek çakışır ve bu bir sınır hatası değildir.`
+    );
   }
   return lines;
 }
@@ -36911,7 +36934,8 @@ function limitationKinds(f) {
   if (f.clipped) out.push('ses bozulması');
   if (f.silenceSegments) out.push('anlaşılabilir konuşma tespit edilemeyen bölümler');
   if (f.gaps) out.push('bölümlendirme dışında kalan aralıklar');
-  if ((f.timeKinds && f.timeKinds.simultaneous) || f.overlapObs) out.push('eşzamanlı konuşmalar');
+  // v2.979 — Eşzamanlı konuşma yalnız ÖLÇÜMLE; gözlem işareti sınırlılık türü sayılmaz.
+  if (f.timeKinds && f.timeKinds.simultaneous) out.push('eşzamanlı konuşmalar');
   if (f.embeddedCount) out.push('dosyaya gömülü bilgi');
   return out;
 }
@@ -49262,6 +49286,8 @@ document.addEventListener('click', (e) => {
     } else if (b.dataset.gapReview !== undefined) {
       const m = c.materials.find((x) => x.id === b.dataset.gapReview);
       if (m) setGapReview(m, true);
+    } else if (b.dataset.gapReviewAll !== undefined) {
+      setGapReviewAll(true, b.dataset.gapReviewMat);
     } else if (b.dataset.gapReviewClear !== undefined) {
       const m = c.materials.find((x) => x.id === b.dataset.gapReviewClear);
       if (m) setGapReview(m, false);
@@ -54277,6 +54303,11 @@ function renderVersionHistory() {
       .join('');
 }
 const VERSION_NOTICES = {
+  '2.979': {
+    title: 'Sınırlılık: kapsam dili + eşzamanlı yalnız ölçümle',
+    body:
+      'Kapsam cümlesi netleşti: “Sesin %91 kadarı bölümlere ayrılmıştır; kalan %9 (800 aralık, 09:54) …”. Kalan aralıklar için beyan verdiyse “dinlenmiş; konuşma bulunmadığı için ayrı bölüm oluşturulmamıştır”, vermediyse “ayrıca değerlendirilmelidir” yazar (artık “kontrol etmemişiz” izlenimi yok). Eşzamanlı konuşma artık YALNIZ ÖLÇÜMLE yazılır (zaman çakışması); manuel “eşzamanlı konuşma” gözlem işareti rapora karışmaz, 998/756/278 gibi ikili sayılar ve kesişim cümleleri kalktı. Kapsam panelinde “Tüm kayıtlarda beyan ver” düğmesi: boşluğu olan tüm kayıtlara tek tıkla beyan yazar.'
+  },
   '2.978': {
     title: 'Kırpılma tek parça: aç/kapat ve taşı',
     body:

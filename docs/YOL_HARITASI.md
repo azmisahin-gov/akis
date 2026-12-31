@@ -2,11 +2,14 @@
 
 AKİS sürüm numarasını `MAJOR.MINOR` biçiminde tutar. Tek kaynak
 `assets/app.js` içindeki `APP_VERSION` değeridir; arayüzdeki etiket oradan
-yazılır. **Güncel sürüm: v2.978.**
+yazılır. **Güncel sürüm: v2.979.**
 
 Her güncellemede üç yer birlikte artırılır: `APP_VERSION`, bu dosyadaki ilgili
 başlık ve `CHANGELOG.md`. Ayrıntılı sürüm geçmişi:
 [`../CHANGELOG.md`](../CHANGELOG.md).
+
+> **v2.979 Sınırlılık: kapsam dili + eşzamanlı yalnız ölçümle** (2026-12-31):
+> Kapsam cümlesi “%91 bölümlere ayrıldı; kalan %9 (800 aralık, 09:54)” diye netleşti; kalan aralıklar için beyan varsa “dinlenmiş; konuşma yok”, yoksa “ayrıca değerlendirilmelidir”. Eşzamanlı konuşma yalnız ölçümle (zaman çakışması) yazılır; manuel gözlem işareti ve 998/756/278/720/36 kesişimleri kalktı. Kapsam panelinde “Tüm kayıtlarda beyan ver” tek tık.
 
 > **v2.978 Kırpılma tek parça (aç/kapat, taşı)** (2026-12-31):
 > Kırpılmayla ilgili her şey tek “Kırpılma” parçasında (ölçüm cümlesi + kayıt + ilk an + bölüm + nokta/örnek + ≈süre). Parça varsayılan AÇIK; kırpılma yoksa çizilmez; kapatılır ve ↑/↓ ile taşınır (önce kapalı olduğu için taşıma görünmüyordu). Kırpılma “Ölçülen sınırlılıklar” listesinden çıktı.

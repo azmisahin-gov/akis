@@ -1,10 +1,18 @@
-# Özellikler (v2.978 — mevcut durum)
+# Özellikler (v2.979 — mevcut durum)
 
 Bu belge, AKİS'in **güncel sürümünde çalışan** özellikleri listeler. Yol haritası
 ve tamamlanma durumu için [`YOL_HARITASI.md`](YOL_HARITASI.md) dosyasına bakın.
 Parantez içinde sürüm etiketi taşıyan maddeler o sürümde eklenen davranışı
 anlatır; sonraki sürümde kaldırılan ayrıntılar için **güncel bölüm** ve
 `CHANGELOG.md` esastır.
+
+## Sınırlılık: kapsam dili + eşzamanlı yalnız ölçümle (v2.979)
+- Kapsam cümlesi: “%91 bölümlere ayrıldı; kalan %9 (800 aralık, 09:54)”.
+  Kalan aralıklar için beyan varsa “dinlenmiş; konuşma yok”, yoksa “ayrıca
+  değerlendirilmelidir”. “tespit edilmemiştir” kalktı.
+- Eşzamanlı konuşma yalnız ölçümle (zaman çakışması) yazılır; manuel gözlem
+  işareti ve 998/756/278/720/36 kesişimleri rapora girmez.
+- Kapsam panelinde “Tüm kayıtlarda beyan ver” tek tık.
 
 ## Kırpılma tek parça (aç/kapat, taşı) (v2.978)
 - Kırpılmayla ilgili her şey tek “Kırpılma” parçasında: ölçüm cümlesi + kayıt +

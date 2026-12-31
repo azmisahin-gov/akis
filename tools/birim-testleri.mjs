@@ -10554,7 +10554,7 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   eq('gömülü hariç sınırlılık', /rapora dahil edilmedi/.test(T.limitsMeasuredLines(cOffEmb).join(' ')), true);
   const cZero = { ...c, materials: [{ ...c.materials[0], size: 1000 }, { ...c.materials[0], id: 'mz', size: 0, duration: 0, segments: [] }] };
   eq('0 bayt sınırlılık', /1 kayıt 0 bayt olduğu için/.test(T.limitsMeasuredLines(cZero).join(' ')), true);
-  eq('sınırlılık kapsam (kontrol edilmedi)', /Sesin, toplam süre üzerinden, %\d+ kadarı bölümlere ayrılmıştır\. 1 aralık \(toplam .*\) bölümlenmemiştir; bu aralıkların konuşma içerip içermediği tespit edilmemiştir/.test(limText), true);
+  eq('sınırlılık kapsam (kontrol edilmedi)', /Sesin, toplam süre üzerinden, %\d+ kadarı bölümlere ayrılmıştır; kalan %\d+ \(1 aralık, toplam .*\) bölümlere ayrılmamıştır; bu aralıklar ayrıca değerlendirilmelidir/.test(limText), true);
   // v2.718 — Boşluklar dinlendiyse rapor "konuşma bulunmadı" der; otomatik değil.
   {
     const m0 = c.materials[0];
@@ -10628,8 +10628,11 @@ console.log('\n== [189] DOCX XML güvenliği: kontrol karakteri + kaçış (v2.3
   const tagItem = (T.reportReadiness(cTag).items || []).find((x) => x.key === 'blankText');
   eq('onaylı [anlaşılmıyor] hazırlıkta görünür', !!tagItem, true);
   eq('onaylı [anlaşılmıyor] sayısı 1', tagItem && tagItem.count, 1);
-  eq('533/756 ilişkisi: kesişim', /Bu bölümlerden 1 tanesi, aşağıdaki eşzamanlı konuşma gözlem işareti taşıyan bölümlerle kesişir; 2 bölüm yalnız zaman çakışması taşır/.test(lim), true);
-  eq('756/533 ilişkisi: yalnız gözlem', /Bu bölümlerden 1 tanesi yalnız gözlem işareti taşır; 1 bölüm zaman çakışmasıyla ortaktır/.test(lim), true);
+  // v2.979 — Eşzamanlı konuşma yalnız ÖLÇÜMLE yazılır; gözlem işareti ve
+  // kesişim cümleleri rapora girmez.
+  eq('eşzamanlı yalnız ölçümle yazılır', /3 bölümde iki farklı konuşmacı aynı zaman aralığında konuşmuştur/.test(lim), true);
+  eq('gözlem işareti cümlesi raporda YOK', /gözlem işareti/.test(lim), false);
+  eq('kesişim cümlesi raporda YOK', /kesişir|ortaktır|yalnız gözlem/.test(lim), false);
   const con = T.conclusionDraftText(c);
   eq('sonuçta zaman çakışması sayısı yok', /\d+ bölümde iki farklı konuşmacı/.test(con), false);
   eq('sonuçta gözlem sayısı yok', /\d+ bölümde eşzamanlı konuşma gözlem/.test(con), false);
@@ -13197,7 +13200,7 @@ console.log('\n[265] Veriye dayalı yöntem, ayrı zaman bulguları, hukuki par�
   const lim = T.limitsMeasuredLines(t).join(' ');
   eq('aynı konuşmacı çakışması raporda işlem dili yok', /aynı konuşmacının bölümleri zaman bakımından çakışmaktadır/.test(lim), false);
   eq('eski birleşik ifade yok', /zaman çakışması veya tekrarı/.test(lim), false);
-  eq('eşzamanlı konuşma gözlem işareti ayrı satır', /eşzamanlı konuşma gözlem işareti vardır/.test(lim), true);
+  eq('gözlem işareti raporda yazılmaz (yalnız ölçüm)', /gözlem işareti/.test(lim), false);
   eq('mükerrer yoksa sonuçta mükerrer cümlesi yok', /mükerrer/i.test(T.conclusionDraftText(c)), false);
 }
 console.log('\n[266] Üst üste konuşma ile sınır hatası ayrıldı (v2.661)');
